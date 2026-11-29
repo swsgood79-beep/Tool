@@ -27,51 +27,8 @@ type ERPDBForeignKey struct {
 	RefObject string `json:"ref_object"`
 	RefColumn string `json:"ref_column"`
 }
-type erpDBReceiptKey struct{}
-type erpDBObserveKey struct{}
-type ERPDBObservationAccess struct {
-	ViewServerState             bool `json:"view_server_state"`
-	ViewServerPerformanceState  bool `json:"view_server_performance_state"`
-	AlterAnyEventSession        bool `json:"alter_any_event_session"`
-	CreateAnyEventSession       bool `json:"create_any_event_session"`
-	AlterAnyEventSessionEnabled bool `json:"alter_any_event_session_enable"`
-	DropAnyEventSession         bool `json:"drop_any_event_session"`
-	ExtendedEventsAvailable     bool `json:"extended_events_available"`
-}
-
-type ERPDBReceiptMetadata struct {
-	Kind     string `json:"kind"`
-	Schema   string `json:"schema"`
-	Object   string `json:"object"`
-	Parent   string `json:"parent"`
-	Name     string `json:"name"`
-	Type     string `json:"type"`
-	Position int    `json:"position"`
-	Flag     bool   `json:"flag"`
-	Detail   string `json:"detail"`
-}
-
-type erpReceiptContractKey struct{}
-type ERPReceiptDefinition struct {
-	Name       string `json:"name"`
-	Definition string `json:"definition"`
-	Visible    bool   `json:"visible"`
-	Redacted   bool   `json:"redacted"`
-}
 type ERPDBReport struct {
-	UIReceipt *ERPUIReceiptReport `json:"ui_receipt,omitempty"`
-
-	ReceiptDefinitions []ERPReceiptDefinition `json:"receipt_definitions,omitempty"`
-
 	Certificates []ERPCertificateRow `json:"certificates,omitempty"`
-
-	Observation *ERPObservationReport `json:"observation,omitempty"`
-
-	ObservationAccess *ERPDBObservationAccess `json:"observation_access,omitempty"`
-
-	ReceiptMetadata       []ERPDBReceiptMetadata `json:"receipt_metadata,omitempty"`
-	ReceiptRequested      bool                   `json:"receipt_requested,omitempty"`
-	ReceiptViewDefinition bool                   `json:"receipt_view_definition,omitempty"`
 
 	Customers       []ERPDBCustomer       `json:"customer_candidates,omitempty"`
 	OutstandingRows []OrderOutstandingRow `json:"outstanding_rows,omitempty"`
@@ -97,29 +54,6 @@ type ERPDBView struct {
 
 func dbProbeMessage(r ERPDBReport) string {
 	switch r.Status {
-	case "ui_receipt":
-		return uiReceiptMessage(r.UIReceipt)
-	case "receipt_contract":
-		if r.Truncated || len(r.ReceiptDefinitions) != 3 {
-			return "입고 저장 로직을 모두 확인하지 못했습니다. 결과 파일을 확인해 주세요"
-		}
-		for _, d := range r.ReceiptDefinitions {
-			if !d.Visible || d.Redacted {
-				return "일부 저장 로직의 권한 제한 또는 민감정보 제외가 있습니다"
-			}
-		}
-		return "입고 저장 로직 3개 조회 완료 · 실행하거나 자료를 변경하지 않았습니다"
-	case "observation_access":
-		return "입고 관찰 권한 확인 완료 · 아직 DB 호출 기록을 시작하지 않았습니다"
-	case "receipt_metadata":
-		message := fmt.Sprintf("입고 연동 구조 진단 완료 · 메타데이터 %d개 · 실제 입고는 실행하지 않았습니다", len(r.ReceiptMetadata))
-		if !r.ReceiptViewDefinition {
-			message += " · 정의 조회 권한 제한: 일부 구조가 보이지 않을 수 있습니다"
-		}
-		if r.Truncated {
-			message += " · 결과 일부 잘림: 전체 분석 미완료"
-		}
-		return message
 	case "purchase_preview":
 		return fmt.Sprintf("가공사업부 발주 미리보기 %d행 조회 완료 · 실제 작업 목록에는 반영하지 않았습니다", len(r.PurchaseRows))
 	case "ok":
@@ -188,38 +122,17 @@ func decodeDBProbe(raw []byte) ERPDBReport {
 		r.ConfigReason = ""
 	}
 	switch r.Stage {
-	case "process_job", "process_start", "process_attach", "process_wait", "process_exit", "response_decode", "order_outstanding", "purchase_preview", "config_path", "config_read", "config_parse", "connection_options", "connect", "columns", "relations", "receipt_metadata", "observation_access", "observation", "certificates", "receipt_contract", "ui_receipt", "done":
+	case "process_job", "process_start", "process_attach", "process_wait", "process_exit", "response_decode", "order_outstanding", "purchase_preview", "config_path", "config_read", "config_parse", "connection_options", "connect", "columns", "relations", "certificates", "done":
 	default:
 		r.Stage = ""
 	}
 	switch r.Status {
-	case "ui_receipt", "receipt_contract", "certificates", "observation", "observation_access", "receipt_metadata", "order_outstanding", "purchase_preview", "ok", "config_missing", "ambiguous", "config_invalid", "timeout", "unsupported", "login_failed", "database_denied", "tls_failed", "metadata_failed", "failed":
+	case "certificates", "order_outstanding", "purchase_preview", "ok", "config_missing", "ambiguous", "config_invalid", "timeout", "unsupported", "login_failed", "database_denied", "tls_failed", "metadata_failed", "failed":
 	default:
 		r.Status = "failed"
 	}
-	if r.Observation != nil && len(r.Observation.Events) > 2000 {
-		r.Observation.Events = r.Observation.Events[:2000]
-		r.Observation.Truncated = true
-	}
 	if len(r.Certificates) > 5000 {
 		r.Certificates = r.Certificates[:5000]
-		r.Truncated = true
-	}
-	if r.UIReceipt != nil {
-		sanitizeUIReceiptReport(r.UIReceipt)
-	}
-	if len(r.ReceiptDefinitions) > 3 {
-		r.ReceiptDefinitions = r.ReceiptDefinitions[:3]
-		r.Truncated = true
-	}
-	for i := range r.ReceiptDefinitions {
-		if len(r.ReceiptDefinitions[i].Definition) > 600000 {
-			r.ReceiptDefinitions[i].Definition = ""
-			r.Truncated = true
-		}
-	}
-	if len(r.ReceiptMetadata) > 5000 {
-		r.ReceiptMetadata = r.ReceiptMetadata[:5000]
 		r.Truncated = true
 	}
 	if len(r.Customers) > 20000 {
@@ -280,24 +193,25 @@ func (a *App) erpDBHTTP(w http.ResponseWriter, r *http.Request, s Session) bool 
 	case r.URL.Path == "/machining-admin/db-check" && r.Method == "GET":
 		jsonReply(w, a.dbProbeView())
 	case r.URL.Path == "/machining-admin/db-check/download" && r.Method == "GET":
-		if a.erpDBReport == nil || a.erpDBBusy || (a.erpDBReport.UIReceipt != nil && !a.erpDBReport.UIReceipt.Saved) {
+		if a.erpDBReport == nil || a.erpDBBusy {
 			http.Error(w, "진단 완료 후 내려받을 수 있습니다", 409)
 			return true
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		filename := "ERP-db-check.json"
-		if a.erpDBReport.UIReceipt != nil {
-			filename = "ERP-ui-receipt-check.json"
-		}
-		if a.erpDBReport.Status == "receipt_contract" {
-			filename = "ERP-receipt-contract.json"
-		}
-		if a.erpDBReport.ReceiptRequested {
-			filename = "ERP-receipt-check.json"
-		}
 		w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 		json.NewEncoder(w).Encode(a.erpDBReport)
 	case r.URL.Path == "/machining-admin/db-check" && r.Method == "POST":
+		mode := r.FormValue("mode")
+		switch mode {
+		case "receipt", "observe-access", "receipt-contract", "ui-receipt":
+			http.Error(w, "자동입고 관련 진단 기능은 제거했습니다", http.StatusGone)
+			return true
+		}
+		if mode != "" && mode != "preview" {
+			http.Error(w, "지원하지 않는 진단 방식입니다", 400)
+			return true
+		}
 		if a.erpDBBusy {
 			http.Error(w, "이미 DB 진단이 진행 중입니다", 409)
 			return true
@@ -314,23 +228,6 @@ func (a *App) erpDBHTTP(w http.ResponseWriter, r *http.Request, s Session) bool 
 		parent := a.erpDBContext
 		if parent == nil {
 			parent = context.Background()
-		}
-		mode := r.FormValue("mode")
-		if mode != "" && mode != "preview" && mode != "receipt" && mode != "observe-access" && mode != "receipt-contract" && mode != "ui-receipt" {
-			http.Error(w, "지원하지 않는 진단 방식입니다", 400)
-			return true
-		}
-		if mode == "ui-receipt" {
-			parent = context.WithValue(parent, erpUIReceiptKey{}, true)
-		}
-		if mode == "receipt-contract" {
-			parent = context.WithValue(parent, erpReceiptContractKey{}, true)
-		}
-		if mode == "observe-access" {
-			parent = context.WithValue(parent, erpDBObserveKey{}, true)
-		}
-		if mode == "receipt" {
-			parent = context.WithValue(parent, erpDBReceiptKey{}, true)
 		}
 		var preview erpDBPreviewRange
 		if mode == "preview" {
@@ -360,23 +257,8 @@ func (a *App) erpDBHTTP(w http.ResponseWriter, r *http.Request, s Session) bool 
 				result.DateFrom = preview.From
 				result.DateTo = preview.To
 			}
-			result.ReceiptRequested = mode == "receipt"
-			if mode == "ui-receipt" && result.UIReceipt == nil {
-				reason := "failed"
-				if result.Status == "unsupported" {
-					reason = "unsupported"
-				}
-				if result.Status == "timeout" {
-					reason = "timeout"
-				}
-				result.UIReceipt = &ERPUIReceiptReport{Reason: reason}
-				result.Status = "ui_receipt"
-			}
 			result.Version = releaseVersion
 			result.At = time.Now()
-			if result.UIReceipt != nil {
-				saveUIReceiptReport(a.dir, &result)
-			}
 			a.mu.Lock()
 			a.erpDBReport = &result
 			a.erpDBBusy = false

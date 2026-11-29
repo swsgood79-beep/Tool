@@ -713,7 +713,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Retire old clients as well: no preparation or desktop process can run.
-	if r.URL.Path == "/erp-receipt-helper/prepare" {
+	if r.URL.Path == "/erp-receipt-helper/prepare" || r.URL.Path == "/machining-admin/receipt-observer" || strings.HasPrefix(r.URL.Path, "/machining-admin/receipt-observer/") {
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "ERP 입력 도우미 기능은 제거했습니다. 미입고 현황에서 품목별 발주번호를 확인해 주세요", http.StatusGone)
 		return
