@@ -24,6 +24,7 @@ func resolveOutstandingCustomers(rows []OrderOutstandingRow, customers []ERPDBCu
 	result := make([]OrderOutstandingRow, len(rows))
 	for i, row := range rows {
 		row.Purchase = strings.TrimSpace(row.Purchase)
+		row.Part = strings.TrimSpace(row.Part)
 		code := strings.TrimSpace(row.CustomerCode)
 		if code != "" {
 			names := map[string]bool{}

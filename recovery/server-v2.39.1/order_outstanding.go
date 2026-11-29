@@ -10,6 +10,7 @@ import (
 
 type erpOrderOutstandingKey struct{}
 type OrderOutstandingRow struct {
+	Part          string  `json:"part,omitempty"`
 	SequenceKnown bool    `json:"sequence_known,omitempty"`
 	Purchase      string  `json:"purchase,omitempty"`
 	Sequence      int     `json:"sequence,omitempty"`

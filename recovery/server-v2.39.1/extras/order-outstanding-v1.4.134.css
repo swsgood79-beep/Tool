@@ -15,3 +15,21 @@
 .outstanding-dialog .outstanding-body:empty{padding:0}
 .outstanding-dialog .outstanding-body>section:first-child>h3{margin-top:0}
 .outstanding-dialog .outstanding-body:focus-visible{outline:2px solid var(--ui-link,#1764cf);outline-offset:-3px}
+
+.outstanding-dialog .outstanding-search{display:flex;gap:8px;align-items:center;margin-top:12px;min-width:0}
+.outstanding-dialog .outstanding-search input{flex:1 1 auto;width:0;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--ui-line-strong,#c1cbda);border-radius:8px;background:var(--ui-surface,#fff);color:var(--ui-ink,#172030)}
+.outstanding-dialog .outstanding-search button{flex:0 0 auto;min-height:44px;margin:0;padding:8px 14px;border:1px solid var(--ui-action,#1764cf);border-radius:8px;background:var(--ui-action,#1764cf);color:#fff}
+.outstanding-dialog .outstanding-search button:disabled{background:var(--ui-input,#e9eef5);color:var(--ui-secondary,#44536a);border-color:var(--ui-line-strong,#c1cbda);opacity:1}
+.outstanding-dialog .outstanding-body>section{width:100%;min-width:0}
+.outstanding-dialog .outstanding-body table{table-layout:auto;min-width:720px;width:100%}
+.outstanding-dialog .outstanding-body th,.outstanding-dialog .outstanding-body td{font-size:14px;padding:10px 8px}
+.outstanding-dialog .outstanding-body th:nth-child(1){width:110px;min-width:96px}
+.outstanding-dialog .outstanding-body th:nth-child(2){width:auto;min-width:200px}
+.outstanding-dialog .outstanding-body th:nth-child(3){width:64px;min-width:48px}
+.outstanding-dialog .outstanding-body th:nth-child(4){width:180px;min-width:150px}
+.outstanding-dialog .outstanding-body th:nth-child(5){width:120px;min-width:110px}
+.outstanding-dialog .outstanding-item td:nth-child(2){white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.outstanding-dialog .outstanding-item td:nth-child(3){white-space:nowrap}
+.outstanding-dialog .outstanding-body thead th:first-child,.outstanding-dialog .outstanding-item td:first-child{position:sticky;left:-16px;z-index:1;box-shadow:1px 0 var(--ui-line,#d7e1ed)}
+.outstanding-dialog .outstanding-purchase strong{position:sticky;left:0;display:inline-block;max-width:calc(100vw - 70px);white-space:normal;overflow-wrap:anywhere}
+.outstanding-dialog .outstanding-scroll-hint{flex:0 0 auto;margin:0;padding:6px 16px;font-size:12px;color:var(--ui-muted,#5e6e83);background:var(--ui-surface,#fff);border-top:1px solid var(--ui-line,#d7e1ed)}

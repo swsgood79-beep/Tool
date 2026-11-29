@@ -117,16 +117,25 @@
   const status = node('p');
   status.setAttribute('role', 'status');
   const header = node('div'); header.className='outstanding-header';
-  header.append(title, toolbar, stamp, status);
+  const search = node('form');search.className='outstanding-search';search.setAttribute('role','search');
+  const searchInput=node('input');searchInput.type='search';searchInput.enterKeyHint='search';
+  searchInput.placeholder=showPurchase ? '품명·품번·거래처·발주번호 검색' : '품명·품번·거래처 검색';
+  searchInput.setAttribute('aria-label',searchInput.placeholder);
+  const searchButton=node('button','검색');searchButton.type='submit';searchButton.disabled=true;
+  search.append(searchInput,searchButton);
+  header.append(title, toolbar, search, stamp, status);
   const content = node('div'); content.className='outstanding-body'; content.tabIndex=0;
   content.setAttribute('role','region');content.setAttribute('aria-label','미입고 품목 목록');
-  dialog.append(header, content);
+  const scrollHint=node('p','표를 좌우로 밀어 확인');scrollHint.className='outstanding-scroll-hint';scrollHint.hidden=true;
+  dialog.append(header, content, scrollHint);
   document.body.append(dialog);
   let selected;
   let opener;
   let generation = 0;
   let controller;
   let detailTimer;
+  let allRows=null;
+  let filterTimer;
   const date = value => /^\d{8}$/.test(value) ? `${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6)}` : value || '확인 불가';
   function render(rows) {
     const groups = new Map();
@@ -142,7 +151,7 @@
       const table = node('table');
       const head = node('thead');
       const labels = node('tr');
-      for (const label of ['품명', '수량', '거래처', '입고예정일']) labels.append(node('th', label));
+      for (const label of ['품명', '품번', '수량', '거래처', '입고예정일']) labels.append(node('th', label));
       head.append(labels);
       const body = node('tbody');
       const batches = new Map();
@@ -154,13 +163,13 @@
       for (const [purchase, lines] of batches) {
         if (showPurchase) {
           const purchaseRow=node('tr');purchaseRow.className='outstanding-purchase';
-          const cell=node('td');cell.colSpan=4;
+          const cell=node('td');cell.colSpan=5;
           cell.append(node('strong',purchase ? `발주번호 ${purchase}` : '발주번호 확인 불가'));
           purchaseRow.append(cell);body.append(purchaseRow);
         }
         for (const item of lines) {
           const row=node('tr');row.className='outstanding-item';
-          for(const value of [item.item || '확인 불가', item.quantity.toLocaleString('ko-KR'), item.customer || '확인 불가', date(item.due)]) row.append(node('td',value));
+          for(const value of [item.item || '확인 불가', item.part || '확인 불가', item.quantity.toLocaleString('ko-KR'), item.customer || '확인 불가', date(item.due)]) row.append(node('td',value));
           body.append(row);
         }
       }
@@ -169,9 +178,27 @@
       content.append(section);
     }
   }
+  function updateScrollHint(){scrollHint.hidden=!dialog.open||content.scrollWidth<=content.clientWidth+1;}
+  function applyFilter(){
+    if(!Array.isArray(allRows)) return;
+    const terms=searchInput.value.trim().toLocaleLowerCase('ko-KR').split(/\s+/).filter(Boolean);
+    const rows=allRows.filter(row=>{
+      const text=[row.robot,row.item,row.part,row.customer,showPurchase?row.purchase:''].join(' ').toLocaleLowerCase('ko-KR');
+      return terms.every(term=>text.includes(term));
+    });
+    status.className='';status.textContent=terms.length ? `${allRows.length}품목 중 ${rows.length}품목` : allRows.length ? `${allRows.length}품목` : '미입고 없음';
+    render(rows);
+    if(terms.length&&!rows.length) content.append(node('p','검색 결과가 없습니다'));
+    content.scrollTop=0;content.scrollLeft=0;
+    requestAnimationFrame(updateScrollHint);
+  }
+  search.addEventListener('submit',event=>{event.preventDefault();clearTimeout(filterTimer);applyFilter();});
+  searchInput.addEventListener('input',()=>{clearTimeout(filterTimer);filterTimer=setTimeout(applyFilter,120);});
+  new ResizeObserver(updateScrollHint).observe(content);
   function open(card, button) {
     selected = {id: card.dataset.project, number: card.dataset.order};
     opener = button;
+    searchInput.value='';
     title.textContent = `수주 ${selected.number} · 미입고 현황`;
     if (!dialog.open) dialog.showModal();
     load(true);
@@ -180,6 +207,7 @@
     ++generation;
     controller?.abort();
     clearTimeout(detailTimer);
+    clearTimeout(filterTimer);allRows=null;searchButton.disabled=true;scrollHint.hidden=true;
     content.replaceChildren();
     content.scrollTop=0;
     stamp.textContent = '';
@@ -209,7 +237,7 @@
       const rows = value.rows || [];
       status.textContent = rows.length ? `${rows.length}품목` : '미입고 없음';
       stamp.textContent = '조회 시각 ' + new Date(value.at).toLocaleString('ko-KR', {timeZone: 'Asia/Seoul'});
-      render(rows);
+      allRows=rows;searchButton.disabled=false;applyFilter();
       refresh.disabled = false;
     } catch (error) {
       if (current !== generation || error.name === 'AbortError') return;
@@ -223,7 +251,7 @@
   dialog.addEventListener('close', () => {
     ++generation;
     controller?.abort();
-    clearTimeout(detailTimer);
+    clearTimeout(detailTimer);clearTimeout(filterTimer);allRows=null;
     if (opener?.isConnected && !opener.hidden) opener.focus({preventScroll: true});
   });
   new MutationObserver(() => {
