@@ -145,6 +145,14 @@ func (a *App) orderOutstandingCardsHTTP(w http.ResponseWriter, r *http.Request) 
 			}
 			if detail && entry.State == "ready" {
 				view.Rows = append([]OrderOutstandingRow{}, entry.Rows...)
+				session, authenticated := a.session(r)
+				if r.URL.Query().Get("purchase") != "1" || !authenticated || !managerAccount(&a.state, session) {
+					for i := range view.Rows {
+						view.Rows[i].Purchase = ""
+						view.Rows[i].Sequence = 0
+						view.Rows[i].SequenceKnown = false
+					}
+				}
 			}
 		}
 		views[id] = view
@@ -209,9 +217,13 @@ func (a *App) orderOutstandingCardsMarkup(page, name string, value any) string {
 	if name != "work.html" && name != "admin.html" {
 		return page
 	}
-	assets := `<link rel="stylesheet" href="/order-outstanding-v1.4.116.css"><link rel="stylesheet" href="/order-outstanding-cards-v1.4.119.css"><script defer src="/order-outstanding-cards-v1.4.132.js"></script>`
-	assets += `<link rel="stylesheet" href="/order-outstanding-v1.4.132.css"><link rel="stylesheet" href="/admin-card-layout-v1.4.131.css">`
-	marker := `<div id="order-outstanding-config" hidden data-endpoint="/order-outstanding/` + template.HTMLEscapeString(a.state.Board) + `"></div>`
+	assets := `<link rel="stylesheet" href="/order-outstanding-v1.4.116.css"><link rel="stylesheet" href="/order-outstanding-cards-v1.4.119.css"><script defer src="/order-outstanding-cards-v1.4.134.js"></script>`
+	assets += `<link rel="stylesheet" href="/order-outstanding-v1.4.134.css"><link rel="stylesheet" href="/admin-card-layout-v1.4.131.css">`
+	showPurchase := "false"
+	if name == "admin.html" {
+		showPurchase = "true"
+	}
+	marker := `<div id="order-outstanding-config" hidden data-endpoint="/order-outstanding/` + template.HTMLEscapeString(a.state.Board) + `" data-show-purchase="` + showPurchase + `"></div>`
 
 	page = strings.Replace(page, "</head>", assets+"</head>", 1)
 	return strings.Replace(page, "</body>", marker+"</body>", 1)
