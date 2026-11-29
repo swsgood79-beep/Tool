@@ -1,0 +1,10 @@
+# PC1.4.134 recovery
+
+Branch work-pc-v1.4.134; public PC133 remains until release verification.
+Implemented worker PO redaction (including owner viewing worker route), manager-only explicit PO opt-in with response-copy redaction; admin groups PO per robot without quantity aggregation. Five columns include actual h.ITM_CD part source, unknown explicit. Fixed header/search/count; horizontal+vertical body scrolling, sticky item name. Search includes PO only for manager and preserves query on refresh. No ERP writes/helper or operating state changes.
+
+Files: order_outstanding_cards.go, order_outstanding.go, order_outstanding_customers.go, erp-db-probe.ps1, production.go, extras134 JS/CSS, role tests, outstanding_dialog134_test.go, audit/browser-outstanding-v1.4.134.cjs, release scripts/docs.
+
+Tests: full Go68.703s and related race11.204s passed, Linux/Windows vet logs empty. Browser16-case suite in progress with synthetic data only; test mode changes must clear synthetic cache. Earlier fixture stale-zero-cache issue fixed. Search phrase matches each field as full substring to avoid accidental robot-character matches. No company files included.
+
+Next: finish browser screenshots/mobile verification, final WindowsGUI build, source checkpoint push, package134 immutable new archives, exact source rebuild, publish updater and verify public full downloads before reporting release.

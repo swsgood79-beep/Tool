@@ -181,14 +181,14 @@
   function updateScrollHint(){scrollHint.hidden=!dialog.open||content.scrollWidth<=content.clientWidth+1;}
   function applyFilter(){
     if(!Array.isArray(allRows)) return;
-    const terms=searchInput.value.trim().toLocaleLowerCase('ko-KR').split(/\s+/).filter(Boolean);
+    const query=searchInput.value.trim().toLocaleLowerCase('ko-KR');
     const rows=allRows.filter(row=>{
-      const text=[row.robot,row.item,row.part,row.customer,showPurchase?row.purchase:''].join(' ').toLocaleLowerCase('ko-KR');
-      return terms.every(term=>text.includes(term));
+      const fields=[row.robot,row.item,row.part,row.customer,showPurchase?row.purchase:''];
+      return !query||fields.some(value=>String(value||'').toLocaleLowerCase('ko-KR').includes(query));
     });
-    status.className='';status.textContent=terms.length ? `${allRows.length}품목 중 ${rows.length}품목` : allRows.length ? `${allRows.length}품목` : '미입고 없음';
+    status.className='';status.textContent=query.length ? `${allRows.length}품목 중 ${rows.length}품목` : allRows.length ? `${allRows.length}품목` : '미입고 없음';
     render(rows);
-    if(terms.length&&!rows.length) content.append(node('p','검색 결과가 없습니다'));
+    if(query.length&&!rows.length) content.append(node('p','검색 결과가 없습니다'));
     content.scrollTop=0;content.scrollLeft=0;
     requestAnimationFrame(updateScrollHint);
   }

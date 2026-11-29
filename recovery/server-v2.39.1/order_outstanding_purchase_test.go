@@ -6,10 +6,8 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
-	"os/exec"
 	"strings"
 	"testing"
-	"time"
 )
 
 func purchaseDisplayFixtureRows() []OrderOutstandingRow {
@@ -34,18 +32,25 @@ func purchaseDisplayFixture(t *testing.T) (*App, string, string) {
 	}
 	return a, id, other
 }
-func TestOutstandingPurchaseVisibleForWorkerAndAdminNoInput132(t *testing.T) {
+func TestOutstandingPurchaseRoleVisibilityAndNoInput134(t *testing.T) {
 	a, id, _ := purchaseDisplayFixture(t)
 	owner := adminCookie(a)
 	before := string(jsonRaw(a.state))
 	getCardOutstanding(t, a, id, "")
 	view := awaitCardOutstanding(t, a, id)
-	if len(view.Rows) != 3 || view.Rows[0].Purchase != "TEST-PO-0001-LONG-123456789012345678901234567890" || view.Rows[1].Purchase != "TEST-PO-0002" || !view.Rows[1].SequenceKnown || view.Rows[2].Purchase != "" {
+	if len(view.Rows) != 3 || view.Rows[0].Purchase != "" || view.Rows[1].Purchase != "" || view.Rows[1].SequenceKnown || view.Rows[2].Purchase != "" {
 		t.Fatal("per-row purchase identity lost", view)
 	}
-	response := call(a, "GET", "/order-outstanding/"+a.state.Board+"?projects="+id+"&detail=1", nil, owner)
+	response := call(a, "GET", "/order-outstanding/"+a.state.Board+"?projects="+id+"&detail=1&purchase=1", nil, owner)
 	if response.Code != 200 || !strings.Contains(response.Body.String(), "TEST-PO-0002") || strings.Contains(response.Body.String(), "snapshot") {
 		t.Fatal(response.Code, response.Body.String())
+	}
+	forged := call(a, "GET", "/order-outstanding/"+a.state.Board+"?projects="+id+"&detail=1&purchase=1", nil)
+	if strings.Contains(forged.Body.String(), "TEST-PO-") {
+		t.Fatal("anonymous opt-in leaked PO")
+	}
+	if a.outstandingCards["TEST-001"].Rows[0].Purchase == "" {
+		t.Fatal("response redaction mutated cache")
 	}
 	for _, path := range []string{"/?design-tab=orders", "/work/" + a.state.Board} {
 		page := call(a, "GET", path, nil, owner).Body.String()
@@ -78,30 +83,5 @@ func TestOutstandingPurchaseVisibleForWorkerAndAdminNoInput132(t *testing.T) {
 	}
 	if before != string(jsonRaw(a.state)) {
 		t.Fatal("read-only purchase view or retired helper mutated data")
-	}
-}
-func TestOutstandingPurchaseBrowser132(t *testing.T) {
-	if os.Getenv("ALPHA132_BROWSER") != "1" {
-		t.Skip("optional Chromium")
-	}
-	a, id, other := purchaseDisplayFixture(t)
-	owner := adminCookie(a)
-	completed := time.Now()
-	a.state.Projects[0].Setting.Completed = &completed
-	a.state.Projects[0].Setting.Worker = "가상 작업자 가나다 · 가상 작업자 라마바사"
-	before := string(jsonRaw(a.state))
-	server := httptest.NewServer(http.HandlerFunc(a.ServeHTTP))
-	defer server.Close()
-	options := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "id": id, "other": other, "board": a.state.Board}
-	command := exec.Command("node", "audit/browser-outstanding-purchase-v1.4.132.cjs", server.URL, string(jsonRaw(options)))
-	command.Stdout = os.Stdout
-	command.Stderr = os.Stderr
-	if err := command.Run(); err != nil {
-		t.Fatal(err)
-	}
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if before != string(jsonRaw(a.state)) {
-		t.Fatal("purchase popup changed operational state")
 	}
 }
