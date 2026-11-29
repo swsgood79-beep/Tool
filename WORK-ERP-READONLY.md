@@ -23,3 +23,15 @@ PUBLIC VERIFIED2026-11-29 09:22 KST. Release00dfdb3 on recovery-v2.39.1. 공개 
 PC134 latest user request2026-11-30 approved previews: worker hides purchase numbers; admin groups same PO within each robot without combining quantities or losing items. Header title/actions/timestamp/count fixed; only robots/items scroll below (not six fixed item rows). New134JS/CSS and authorized manager API purchase opt-in, worker PO redaction on response copy. Existing read-only/retired auto-receipt scope preserved. Tests pending; branch134 source checkpoint. Uploaded business screenshots must not enter public repository.
 
 134 approved final design now applied in source: adjacent item/part/qty/vendor/due columns, part reads actual h.ITM_CD (same existing machining Part source), no inferred example values. Fixed-header search by item/part/vendor/robot, plus PO only in admin. Local debounced/submit filtering with original vs filtered count and no-results distinction, preserves query across refresh; horizontally/vertically scrollable body with clear horizontal hint and sticky item-name column. Data remains read-only and no helper reintroduced. Source checkpoint before tests; no public deployment until verification.
+
+# PC1.4.134 recovery
+
+Branch work-pc-v1.4.134; public PC133 remains until release verification.
+Implemented worker PO redaction (including owner viewing worker route), manager-only explicit PO opt-in with response-copy redaction; admin groups PO per robot without quantity aggregation. Five columns include actual h.ITM_CD part source, unknown explicit. Fixed header/search/count; horizontal+vertical body scrolling, sticky item name. Search includes PO only for manager and preserves query on refresh. No ERP writes/helper or operating state changes.
+
+Files: order_outstanding_cards.go, order_outstanding.go, order_outstanding_customers.go, erp-db-probe.ps1, production.go, extras134 JS/CSS, role tests, outstanding_dialog134_test.go, audit/browser-outstanding-v1.4.134.cjs, release scripts/docs.
+
+Tests: full Go68.703s and related race11.204s passed, Linux/Windows vet logs empty. Browser16-case suite in progress with synthetic data only; test mode changes must clear synthetic cache. Earlier fixture stale-zero-cache issue fixed. Search phrase matches each field as full substring to avoid accidental robot-character matches. No company files included.
+
+Next: finish browser screenshots/mobile verification, final WindowsGUI build, source checkpoint push, package134 immutable new archives, exact source rebuild, publish updater and verify public full downloads before reporting release.
+

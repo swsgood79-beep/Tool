@@ -105,6 +105,6 @@ current = {
     'sha256': sha(windows.read_bytes()),
     'exe_sha256': sha(binary),
     'bytes': windows.stat().st_size,
-    'notes': '자동입고 관련 메뉴·진단 코드 전체 정리 · ERP 조회 기능 유지 · APK1.0.11',
+    'notes': '미입고 검색·품번 열 추가 · 관리자 발주번호 묶음 · 작업자 발주번호 숨김 · 상단 고정 및 목록 양방향 스크롤 · APK1.0.11',
 }
 (out / 'pc-update.json').write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n')
