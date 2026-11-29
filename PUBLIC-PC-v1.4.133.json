@@ -1,0 +1,24 @@
+{
+  "version": "1.4.133",
+  "release_commit": "00dfdb3",
+  "verified_at_utc": "2026-11-29T00:22:36.495598+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.133.zip",
+      "bytes": 38681674,
+      "sha256": "9140d2a948a1497831019332a833e18bf2831d461856cd96bb5163fcf474e2b9",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.133-App-v1.0.11.zip",
+      "bytes": 36424484,
+      "sha256": "8e1113d6d2c87a41d05b32f8e82bb454457d638c286e7e662b23af95b462c5f9",
+      "verified": true
+    }
+  ],
+  "field_verification_pending": [
+    "Company ERP live read-only result reconciliation remains network-local; no automatic receipt/observer/window recognition runtime or field checks to resume"
+  ]
+}
