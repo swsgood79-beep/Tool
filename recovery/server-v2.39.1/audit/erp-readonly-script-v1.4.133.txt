@@ -1,0 +1,1 @@
+PASS: remaining connection/outstanding/purchase-preview/certificate PowerShell parses. Auto-receipt/trace/window-recognition branches absent. No DB or native calls executed.

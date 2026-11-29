@@ -11,3 +11,7 @@
 수정 파일: erp_db_probe.go, erp_db_powershell.go, erp-db-probe.ps1, machining.html, 새 erp-db-check133JS, main/model/machining 라우팅, 관련 삭제. 초기 연결/조회/미입고 테스트1.069s 통과. 후속: 종료모드/백업보존/남은 조회 기능·화면 회귀, 실제 가상자료 스크린샷, 전체Go/race/vet/Windows/source rebuild/공개다운로드/업데이트 검증.
 
 작업 브랜치 work-pc-v1.4.133. 원래 /workspace/Tool 구버전/로컬 변경은 건드리지 않음. 이전 작업 이력 WORK-ERP-UI-RECEIPT.md는 기록이며 최신 지시가 우선.
+
+중간 검증: 종료된 모든 모드/URL410·조회프로브0회·운영 State/기존 합성 백업 보존·삭제된 보고서 필드 미노출·남은 연결/조회/성적서 테스트1.408s 통과. 남은 전체 PowerShell(성적서 포함) AST 파싱 및 자동입고/관찰/창인식 분기 부재 확인 통과. 전체Go/race/vet/Windows와 가상자료 실제 브라우저 검증 진행 중.
+
+최종 검증: 전체Go79.054s·관련race15.458s·Linux/Windows vet·WindowsGUI 교차빌드 통과. 실제 Chromium8조건(320/390/430/1100×밝음/다크)34.385s 통과: 제거된 메뉴 부재, 연결 확인/발주 미리보기/JSON다운로드, 성적서 엑셀 링크, 미입고 품목별 발주번호/조회전용/가로넘침 없음/운영 State 보존. PowerShell 전체 파싱 및 자동입고 분기 부재 통과. 화면은 가상 자료. 다음 단계: 변경 소스/메모 저장, 새133 패키지·배포 소스 정확한 재빌드·공개 다운로드/업데이트 정보 검증.

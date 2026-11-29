@@ -1,0 +1,52 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual simplified admin DB panel: retired actions absent, connection/preview/download work; certificate export link and read-only per-item purchase preserved. Synthetic ERP data."
+    }
+  ]
+}
