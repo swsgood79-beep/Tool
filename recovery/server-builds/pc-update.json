@@ -1,8 +1,8 @@
 {
-  "version": "1.4.138",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.138.zip",
-  "sha256": "f022a14a48e52d7a95bbeaceec030bae8c367566ce52a1dc24159a5053c76159",
-  "exe_sha256": "5700e611c08eb0b4fdcba648bc0b3256adbd54f64084b6d7037ed283397c72c2",
-  "bytes": 38704896,
-  "notes": "관리자 미입고 표 제목 고정/겹침 수정 · 발주번호를 표 제목 위에 표시 · 작업자 화면 유지 · APK1.0.11"
+  "version": "1.4.139",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.139.zip",
+  "sha256": "9144d89f5d8019cffe6d82519c474f861b2ccdb42eeb2ff21b63f2644b934cdc",
+  "exe_sha256": "5df34b1501af89181341564f7c135106a80493a4c9796f547c1d8692531e2801",
+  "bytes": 38717920,
+  "notes": "관리자 하단 토크 · 최종관리자 글 바로 수정/삭제 · 작업자/관리자 출고일정 미입고 조회 · APK1.0.11"
 }
