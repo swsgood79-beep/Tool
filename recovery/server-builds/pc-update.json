@@ -1,8 +1,8 @@
 {
-  "version": "1.4.134",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.134.zip",
-  "sha256": "737d18c8cec21024524ceea2e7ee51e5a60d2550f9c81d7aa860d24afa7ed420",
-  "exe_sha256": "b9db9a699639b157dc73cc79f134b88a0dd8a59c99ddf2c4ec7daa43e9ed86a4",
-  "bytes": 38690277,
-  "notes": "미입고 검색·품번 열 추가 · 관리자 발주번호 묶음 · 작업자 발주번호 숨김 · 상단 고정 및 목록 양방향 스크롤 · APK1.0.11"
+  "version": "1.4.135",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.135.zip",
+  "sha256": "af5e41614c5fd028cd20e4c99c3360a6224d936b46b6232859f734d04f392c80",
+  "exe_sha256": "a3248e97ca6a4f5ba2c81de92f7200b4f898945a937f007cb575be9fe075d93d",
+  "bytes": 38695863,
+  "notes": "PC 업데이트 최신 커밋 조회로 캐시 지연 우회 · 즉시 확인 표시 및 결과 안내 · 자동 확인30초 · 기존 자료와 APK1.0.11 유지"
 }
