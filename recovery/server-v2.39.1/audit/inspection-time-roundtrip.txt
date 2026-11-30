@@ -1,0 +1,14 @@
+=== RUN   TestInspectorCompletionUsesApprovalTime
+=== RUN   TestInspectorCompletionUsesApprovalTime/combined
+=== RUN   TestInspectorCompletionUsesApprovalTime/separate
+--- PASS: TestInspectorCompletionUsesApprovalTime (0.15s)
+    --- PASS: TestInspectorCompletionUsesApprovalTime/combined (0.07s)
+    --- PASS: TestInspectorCompletionUsesApprovalTime/separate (0.07s)
+=== RUN   TestInspectionCompletionTimeFullRoundTrip
+=== RUN   TestInspectionCompletionTimeFullRoundTrip/combined
+=== RUN   TestInspectionCompletionTimeFullRoundTrip/separate
+--- PASS: TestInspectionCompletionTimeFullRoundTrip (0.30s)
+    --- PASS: TestInspectionCompletionTimeFullRoundTrip/combined (0.13s)
+    --- PASS: TestInspectionCompletionTimeFullRoundTrip/separate (0.17s)
+PASS
+ok  	wanryotalk-reconstructed-server	0.760s
