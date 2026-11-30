@@ -26,7 +26,7 @@ func TestDisplayPreferencesOwnerSaveUndoAndIsolation(t *testing.T) {
 	if w := call(a, "GET", "/ui-display-settings", nil, member); w.Code != 403 {
 		t.Fatal("member editor", w.Code)
 	}
-	if w := call(a, "GET", "/ui-display-settings", nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "display-studio-v1.4.142.js") {
+	if w := call(a, "GET", "/ui-display-settings", nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "display-studio-v1.4.143.js") {
 		t.Fatal("owner page", w.Code, w.Body.String())
 	}
 	form := url.Values{"csrf": {"admin-csrf"}, "revision": {"0"}, "action": {"save"}, "preferences": {`{"texts":{"out.due":"입고날짜"},"fonts":{"table":13.5},"colors":{"dark":{"robot-text":"#99ddff"}}}`}}

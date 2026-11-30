@@ -29,7 +29,7 @@ var extras embed.FS
 var templates *template.Template
 
 func init() {
-	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"inspectorName": inspectionName, "inspectorSource": inspectionSource, "noticeBroadcastView": func(n Announcement, csrf string) map[string]any { return map[string]any{"Notice": n, "CSRF": csrf} }, "kst": func(v any) string {
+	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"inspectionTimeShort": inspectionTimeShort, "inspectionBrief": inspectionBrief, "inspectorName": inspectionName, "inspectorSource": inspectionSource, "noticeBroadcastView": func(n Announcement, csrf string) map[string]any { return map[string]any{"Notice": n, "CSRF": csrf} }, "kst": func(v any) string {
 		switch t := v.(type) {
 		case *time.Time:
 			if t != nil {
@@ -92,7 +92,7 @@ func init() {
 		}
 		if path == "web/inspection-review.html" {
 			markup = strings.Replace(markup, "{{with .Review}}", `{{if .InspectorToRecord}}<aside class="inspector-preview"><span>검사 완료 시 기록될 검사자</span><strong>{{.InspectorToRecord}}</strong><small>현재 로그인한 관리자 계정으로 자동 기록됩니다.</small></aside>{{end}}{{with .Review}}`, 1)
-			markup = strings.Replace(markup, `<p class="small muted">완료 {{kst .State.Completed}}</p>`, `{{template "inspector-stage" .State}}`, 1)
+			markup = strings.Replace(markup, `<p class="small muted">완료 {{kst .State.Completed}}</p>`, `{{template "inspector-stage143" .State}}`, 1)
 
 			combinedReject := `<form class="inspection-reject-form" method="post" action="/projects/{{.ID}}/inspection"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="reject"><input type="hidden" name="inspection" value="combined"><input type="hidden" name="request" value="{{.Setting.EventID}}"><button class="danger full" {{if not .Active}}disabled{{end}}>통합검사 반려 · 재신청</button></form>`
 			markup = strings.Replace(markup, `<p class="small muted">실제 검사를 마친 항목만 완료 처리해 주세요.</p>`, combinedReject+`<p class="small muted">검사를 마쳤으면 완료, 다시 작업해야 하면 반려를 눌러 주세요. 반려하면 작업자가 다시 신청해야 합니다.</p>`, 1)

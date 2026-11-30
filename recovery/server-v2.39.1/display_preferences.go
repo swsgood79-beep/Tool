@@ -210,5 +210,5 @@ func (a *App) displayMarkup(s, name string, v any) string {
 	}
 	payload := template.HTMLEscapeString(string(jsonRaw(data)))
 	meta := `<meta id="alpha-display-config" data-values="` + payload + `" data-endpoint="/ui-display/` + template.HTMLEscapeString(a.state.Board) + `">`
-	return strings.Replace(s, "<head>", `<head>`+meta+`<link rel="stylesheet" href="/display-preferences-v1.4.142.css"><script defer src="/display-preferences-v1.4.142.js"></script>`, 1)
+	return strings.Replace(s, "<head>", `<head>`+meta+`<link rel="stylesheet" href="/display-preferences-v1.4.143.css"><script defer src="/display-preferences-v1.4.142.js"></script>`, 1)
 }

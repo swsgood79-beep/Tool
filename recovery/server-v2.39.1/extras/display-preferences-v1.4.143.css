@@ -1,0 +1,46 @@
+html[data-display-body] body{font-size:var(--display-body)!important}
+html[data-display-heading] h1,html[data-display-heading] h2,html[data-display-heading] .outstanding-dialog .outstanding-body>section>h3{font-size:var(--display-heading)!important}
+html[data-display-table] .outstanding-dialog .outstanding-body :is(th,td),html[data-display-table] table :is(th,td){font-size:var(--display-table)!important}
+html[data-display-button] :is(button,.button,.order-outstanding-button){font-size:var(--display-button)!important}
+html[data-display-nav] .design-bottom-nav span{font-size:var(--display-nav)!important}
+/* Editing controls keep a readable palette even while previewing unusual colors. */
+.display-studio{color:#203047;background:#f3f6fa;padding:20px;border-radius:14px;font:15px/1.5 system-ui,sans-serif;max-width:1200px;margin:16px auto 90px}
+.display-studio *{box-sizing:border-box}.display-studio h1{font-size:25px!important;margin:0}.display-studio h2{font-size:19px!important}.display-studio p{margin:8px 0}
+.display-studio .studio-grid{display:grid;grid-template-columns:minmax(270px,1fr) minmax(280px,1fr);gap:20px;align-items:start}
+.display-studio .studio-controls,.display-studio .studio-preview-wrap{min-width:0}.display-studio details{background:#fff;border:1px solid #ccd8e7;border-radius:10px;margin:12px 0;padding:12px}.display-studio summary{font-weight:700;cursor:pointer;min-height:32px}
+.display-studio label{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0;flex-wrap:wrap;color:#203047}.display-studio label>span{flex:1;min-width:115px}
+.display-studio input{background:#fff!important;color:#203047!important;border:1px solid #aebdd0!important;border-radius:6px;padding:8px;font:15px system-ui!important;min-height:40px;width:55%;margin:0}.display-studio input[type=color]{width:70px;padding:4px}.display-studio input[type=number]{width:100px}
+.display-studio button,.display-studio .studio-back{background:#1764cf!important;color:white!important;border:0!important;border-radius:8px;padding:10px 14px;font:14px system-ui!important;min-height:42px;cursor:pointer;margin:3px}.display-studio button.secondary{background:#e5edf7!important;color:#203047!important}.display-studio button:disabled{opacity:.55;cursor:wait}
+.display-studio .studio-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.display-studio .studio-status{min-height:28px;font-weight:650;color:#154d8b}.display-studio .studio-status[data-error=true]{color:#b5263b}.display-studio small{color:#536780}
+.display-studio .studio-preview-wrap{position:sticky;top:12px}.display-studio .studio-preview{background:var(--sample-bg);color:var(--sample-text);padding:16px;border:1px solid var(--sample-line);border-radius:12px;font-size:var(--sample-body,16px);overflow:auto;min-height:400px}
+.display-studio .sample-card{background:var(--sample-surface);border:1px solid var(--sample-line);border-radius:12px;padding:14px}.display-studio .sample-title{color:var(--sample-ink);font-size:var(--sample-heading,20px);font-weight:750;margin-bottom:12px}.display-studio .sample-robot{background:var(--sample-robot-bg);color:var(--sample-robot-text);border:1px solid var(--sample-robot-border);border-left:4px solid var(--sample-robot-accent);padding:10px;border-radius:8px;font-size:var(--sample-heading,20px);font-weight:700;overflow-wrap:anywhere;margin:16px 0 10px}
+.display-studio .sample-button{display:inline-block;background:var(--sample-action);color:#fff;border-radius:7px;padding:8px 10px;font-size:var(--sample-button,15px);margin:0 3px 8px 0}.display-studio .sample-table{border-collapse:collapse;width:100%;font-size:var(--sample-table,12.5px)}.display-studio .sample-table th,.display-studio .sample-table td{position:static!important;text-align:left;padding:8px 4px;border-bottom:1px solid var(--sample-line);color:var(--sample-text);background:var(--sample-surface);font-size:inherit!important;overflow-wrap:anywhere}.display-studio .sample-table th{background:var(--sample-subtle);white-space:nowrap}.display-studio .sample-nav{display:flex;justify-content:space-around;margin-top:18px;padding:12px 0;background:var(--sample-surface);color:var(--sample-link);font-size:var(--sample-nav,11px);border-radius:8px}.display-studio [data-preview-key]{cursor:pointer;outline-offset:3px}.display-studio [data-preview-key]:hover{outline:2px dashed #44a4e8}
+@media(max-width:750px){.display-studio{padding:12px;margin:10px 4px 90px}.display-studio .studio-grid{display:flex;flex-direction:column-reverse}.display-studio .studio-preview-wrap{position:static;width:100%}.display-studio .studio-controls{width:100%}.display-studio .studio-preview{min-height:0;padding:10px}}
+/* The legacy main rule has a 320px minimum content width. Include padding
+   in the studio width so even a 320px handset can edit without page overflow. */
+html main.display-studio{box-sizing:border-box;min-width:0!important;width:calc(100% - 16px)!important}
+
+.display-studio-mobile{display:none}
+@media(max-width:767px){html main.display-studio,.display-settings-link{display:none!important}.display-studio-mobile{display:block;padding:24px;margin:16px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:12px}.display-studio-mobile h1{font-size:22px}.display-studio-mobile a{display:inline-block;padding:12px 0}}
+
+html body [data-ui-text][data-display-custom-size][data-ui-default]{font-size:var(--display-item-size)!important}
+html body [data-ui-text][data-display-custom-color][data-ui-default]{color:var(--display-item-color)!important}
+.display-studio .studio-filter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.display-studio .studio-filter select,.display-studio .studio-filter input{width:100%;background:#fff;color:#203047;min-height:42px;border:1px solid #aebdd0;border-radius:6px;padding:8px;font:15px system-ui}
+.display-studio .studio-controls label[hidden]{display:none}.display-studio .studio-selected{padding:12px;background:#eaf3ff;border:1px solid #bed6f5;border-radius:8px;margin:12px 0}.display-studio .studio-selected input{width:100px}.display-studio .studio-selected input[type=color]{width:60px}.display-studio .studio-selected strong{overflow-wrap:anywhere}.display-studio .studio-text-count{font-size:13px;color:#536780}
+
+/* Optional shared colors also reach the dedicated machining/purchasing layouts.
+   Semantic success/error states keep their own colors. Editor controls stay neutral. */
+html[data-display-color-bg],html[data-display-color-bg] body{background:var(--ui-bg)!important}
+html[data-display-color-text] body{color:var(--ui-text)!important}
+html[data-display-color-surface] :is(.order-card,.import-box,dialog,.card,.community-page){background:var(--ui-surface)!important}
+html[data-display-color-ink] :is(h1,h2,h3){color:var(--ui-ink)}
+html[data-display-color-link] a{color:var(--ui-link)}
+html[data-display-color-action] button:not(.danger):not(.complete):not(.success):not(.quiet){background:var(--ui-action)}
+html[data-display-color-line] :is(.order-card,.import-box,dialog,.card,input,select,textarea){border-color:var(--ui-line)}
+html[data-display-color-subtle] :is(.work-table,.preview-table) th{background:var(--ui-subtle)}
+.display-studio :is(h1,h2,h3),.display-studio label,.display-studio summary{color:#203047!important}
+.display-studio label>span{overflow-wrap:anywhere}
+/* Keep the selected wording and its controls within a typical PC viewport. */
+.display-studio .studio-selected{display:flex;flex-wrap:wrap;gap:8px}.display-studio .studio-selected>strong{flex:0 0 100%}.display-studio .studio-selected>label{flex:1 1 100px;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;margin:0}.display-studio .studio-selected label>span{min-width:0;font-size:12px}.display-studio .studio-selected>button{flex:0 0 100%;margin:0}
+html[data-display-table] table :is(td,th) :is(span,strong,small,time,a){font-size:inherit!important}
+.display-studio .sample-caption{font-size:13px;color:var(--sample-text);margin:14px 0 6px}.display-studio .sample-wording-row{border-bottom:1px solid var(--sample-line);padding:8px 0;overflow-wrap:anywhere}.display-studio .sample-wording-row p{margin:0}.display-studio .sample-nav [data-preview-key]{padding:8px 3px;min-width:0;overflow-wrap:anywhere}.display-studio [data-preview-key]:focus-visible{outline:2px dashed #44a4e8}

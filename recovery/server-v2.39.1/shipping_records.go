@@ -390,6 +390,9 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			view["ShippingPending"] = record.ArchivedAt == nil
 			current := a.shippingCurrentNotes(&a.state, *record)
 			view["Record"], view["Saved"] = &current, r.URL.Query().Get("saved") == "1"
+			if admin {
+				view["InspectionTiming"] = inspectionTimeEvidence(&a.state, *record)
+			}
 			phone := cleanPhone(record.Project.DesignerPhone)
 			if len(phone) >= 7 && len(phone) <= 30 {
 				view["CallURL"] = template.URL("tel:" + phone)
