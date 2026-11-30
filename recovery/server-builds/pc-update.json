@@ -1,8 +1,8 @@
 {
-  "version": "1.4.135",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.135.zip",
-  "sha256": "af5e41614c5fd028cd20e4c99c3360a6224d936b46b6232859f734d04f392c80",
-  "exe_sha256": "a3248e97ca6a4f5ba2c81de92f7200b4f898945a937f007cb575be9fe075d93d",
-  "bytes": 38695863,
-  "notes": "PC 업데이트 최신 커밋 조회로 캐시 지연 우회 · 즉시 확인 표시 및 결과 안내 · 자동 확인30초 · 기존 자료와 APK1.0.11 유지"
+  "version": "1.4.136",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.136.zip",
+  "sha256": "162926541b7ee489b996cd3909360691ba574fa88e1c2b7bb415294f4d7e0eff",
+  "exe_sha256": "e8128ad3f8165d46a0aae1bf94c254a9a68bd6b2c236d38bb6973a1cb4757844",
+  "bytes": 38701155,
+  "notes": "미입고 품명 고정 해제 · 품번 열 여백 축소 및 내용에 맞춘 표 너비 · 상단 검색 고정 유지 · APK1.0.11"
 }
