@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "role": "worker",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 320,
+      "height": 480,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 320,
+      "height": 480,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "robot_code_contrast": 7.796123660144984,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "robot_code_contrast": 9.77916076237251,
+      "result": "pass",
+      "scope": "Actual readonly popup: admin PO caption precedes each table header, generic sticky table headers overridden and equal vertical displacement with data verified; robot code only/no label, themed background/border/contrast and full wrap, explicit light/dark overrides OS tested at390; worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    }
+  ]
+}
