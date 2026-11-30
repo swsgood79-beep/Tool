@@ -273,6 +273,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.purchasingWorkerMarkup(s, name)
 	s = a.orderOutstandingCardsMarkup(s, name, v)
 	s = a.accountMarkup(s, name, v)
+	s = a.displayMarkup(s, name, v)
 	if name == "admin.html" {
 		s = strings.Replace(s, "</body>", `</body>`, 1)
 	}
@@ -724,6 +725,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/erp-receipt-helper/prepare" || r.URL.Path == "/machining-admin/receipt-observer" || strings.HasPrefix(r.URL.Path, "/machining-admin/receipt-observer/") {
 		w.Header().Set("Cache-Control", "no-store")
 		http.Error(w, "ERP 입력 도우미 기능은 제거했습니다. 미입고 현황에서 품목별 발주번호를 확인해 주세요", http.StatusGone)
+		return
+	}
+	if a.displayHTTP(w, r) {
 		return
 	}
 	if a.orderOutstandingCardsHTTP(w, r) {

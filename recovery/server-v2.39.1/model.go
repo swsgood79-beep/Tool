@@ -74,6 +74,9 @@ type Event struct {
 	RequestedAt, Completed                                   *time.Time
 }
 type State struct {
+	Display                   *DisplayPreferences          `json:",omitempty"`
+	DisplayUndo               *DisplayPreferences          `json:",omitempty"`
+	DisplayRevision           int64                        `json:",omitempty"`
 	MachiningResets           []MachiningResetAudit        `json:",omitempty"`
 	TeamNotices               []TeamNotice                 `json:",omitempty"`
 	MachiningJobs             []MachiningJob               `json:",omitempty"`
