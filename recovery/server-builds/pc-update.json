@@ -1,8 +1,8 @@
 {
-  "version": "1.4.137",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.137.zip",
-  "sha256": "2a5fd25dc7c346404f9e605dcab17f76c8e43302fdc048fce98cda4347fdf5fe",
-  "exe_sha256": "83e9cb5917c3f254fab1c4e8e56010d9a3961c167c329be938d1f826ccfeaf6a",
-  "bytes": 38701852,
-  "notes": "미입고 로봇품번 강조 · 다크/밝은 화면 색상·배경·테두리 개선 · 안내 글자 없이 실제 품번만 표시 · APK1.0.11"
+  "version": "1.4.138",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.138.zip",
+  "sha256": "f022a14a48e52d7a95bbeaceec030bae8c367566ce52a1dc24159a5053c76159",
+  "exe_sha256": "5700e611c08eb0b4fdcba648bc0b3256adbd54f64084b6d7037ed283397c72c2",
+  "bytes": 38704896,
+  "notes": "관리자 미입고 표 제목 고정/겹침 수정 · 발주번호를 표 제목 위에 표시 · 작업자 화면 유지 · APK1.0.11"
 }
