@@ -1,8 +1,8 @@
 {
-  "version": "1.4.136",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.136.zip",
-  "sha256": "162926541b7ee489b996cd3909360691ba574fa88e1c2b7bb415294f4d7e0eff",
-  "exe_sha256": "e8128ad3f8165d46a0aae1bf94c254a9a68bd6b2c236d38bb6973a1cb4757844",
-  "bytes": 38701155,
-  "notes": "미입고 품명 고정 해제 · 품번 열 여백 축소 및 내용에 맞춘 표 너비 · 상단 검색 고정 유지 · APK1.0.11"
+  "version": "1.4.137",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.137.zip",
+  "sha256": "2a5fd25dc7c346404f9e605dcab17f76c8e43302fdc048fce98cda4347fdf5fe",
+  "exe_sha256": "83e9cb5917c3f254fab1c4e8e56010d9a3961c167c329be938d1f826ccfeaf6a",
+  "bytes": 38701852,
+  "notes": "미입고 로봇품번 강조 · 다크/밝은 화면 색상·배경·테두리 개선 · 안내 글자 없이 실제 품번만 표시 · APK1.0.11"
 }
