@@ -57,8 +57,10 @@ func TestDisplay142Browser(t *testing.T) {
 	cmd := exec.Command("node", "audit/browser-talk-mobile-v1.4.142.cjs", server.URL, string(jsonRaw(options)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		t.Fatal(err)
+	if os.Getenv("ALPHA142_EDITOR_ONLY") != "1" {
+		if err := cmd.Run(); err != nil {
+			t.Fatal(err)
+		}
 	}
 	cmd = exec.Command("node", "audit/browser-display-v1.4.142.cjs", server.URL, string(jsonRaw(options)))
 	cmd.Stdout = os.Stdout

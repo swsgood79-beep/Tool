@@ -7,16 +7,17 @@
  function mark(e,key){if(!e||e.closest('.display-studio'))return;if(!e.dataset.uiText){e.dataset.uiText=key;e.dataset.uiDefault=e.textContent}const value=text(key,e.dataset.uiDefault);if(e.textContent!==value)e.textContent=value}
  function paint(){
   document.querySelectorAll('[data-ui-text]').forEach(e=>{if(!e.closest('.display-studio'))mark(e,e.dataset.uiText)});
-  document.querySelectorAll('.design-bottom-nav [data-tab]').forEach(a=>mark(a.querySelector('span:last-child'),'nav.'+a.dataset.tab));
+  document.querySelectorAll('.design-bottom-nav [data-tab]').forEach(a=>mark(a.querySelector(':scope > span:not(.talk-unread-badge)'),'nav.'+a.dataset.tab));
   document.querySelectorAll('.design-orders-title h1').forEach(e=>mark(e,'orders.title'));
+  document.querySelectorAll('.design-list-title').forEach(e=>mark(e,'work.title'));
   document.querySelectorAll('.talk-page-title,.talk-board-heading h1').forEach(e=>mark(e,'talk.title'));
   const palette=prefs.colors?.[theme()]||{};
   for(const e of document.querySelectorAll('.outstanding-dialog'))for(const key of ['bg','text','border','accent']){
    const value=palette['robot-'+key],name='--outstanding-robot-'+key;if(value)e.style.setProperty(name,value);else e.style.removeProperty(name);
   }
   if(document.querySelector('#admin-account-config[data-owner=true]')){
-   for(const menu of document.querySelectorAll('.design-menu-links'))if(!menu.querySelector('[href="/ui-display-settings"]')){
-    const a=document.createElement('a');a.href='/ui-display-settings';a.textContent='화면 꾸미기';menu.append(a);
+   for(const menu of [...document.querySelectorAll('.design-menu-links')].slice(0,1))if(!menu.querySelector('[href="/ui-display-settings"]')){
+    const a=document.createElement('a');a.href='/ui-display-settings';a.className='design-menu-link';a.textContent='화면 꾸미기';menu.append(a);
    }
   }
  }
