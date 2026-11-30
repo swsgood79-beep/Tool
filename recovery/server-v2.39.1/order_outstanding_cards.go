@@ -72,7 +72,7 @@ func (a *App) orderOutstandingCardsHTTP(w http.ResponseWriter, r *http.Request) 
 			return true
 		}
 		p := a.state.project(n)
-		if p == nil || p.Hidden || p.Shipping.Completed != nil || p.LegacyCompleted {
+		if p == nil || p.Hidden || (r.URL.Query().Get("calendar") != "1" && (p.Shipping.Completed != nil || p.LegacyCompleted)) {
 			http.NotFound(w, r)
 			return true
 		}
@@ -217,7 +217,7 @@ func (a *App) orderOutstandingCardsMarkup(page, name string, value any) string {
 	if name != "work.html" && name != "admin.html" {
 		return page
 	}
-	assets := `<link rel="stylesheet" href="/order-outstanding-v1.4.116.css"><link rel="stylesheet" href="/order-outstanding-cards-v1.4.119.css"><script defer src="/order-outstanding-cards-v1.4.138.js"></script>`
+	assets := `<link rel="stylesheet" href="/order-outstanding-v1.4.116.css"><link rel="stylesheet" href="/order-outstanding-cards-v1.4.119.css"><script defer src="/order-outstanding-cards-v1.4.139.js"></script>`
 	assets += `<link rel="stylesheet" href="/order-outstanding-v1.4.138.css"><link rel="stylesheet" href="/admin-card-layout-v1.4.131.css">`
 	showPurchase := "false"
 	if name == "admin.html" {

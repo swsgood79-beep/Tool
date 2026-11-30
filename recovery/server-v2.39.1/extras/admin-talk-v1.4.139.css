@@ -1,0 +1,9 @@
+html[data-alpha-design=modern] .design-bottom-nav[data-admin-talk=true]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.talk-admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.talk-admin-actions form{margin:0}
+.talk-admin-actions a,.talk-admin-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;padding:8px 14px;border:1px solid var(--ui-line,#ced9e7);border-radius:7px;background:var(--ui-subtle,#edf2f8);color:var(--ui-text,#29415b);text-decoration:none;font-size:13px}
+.talk-admin-actions .danger{color:var(--ui-red-ink,#b12d45)}
+
+.calendar-order .design-order-footer{gap:10px;justify-content:space-between;flex-wrap:wrap}
+.calendar-order .order-outstanding-button{flex:0 1 auto;max-width:100%}
+.calendar-order:not(.e-card){flex-wrap:wrap}

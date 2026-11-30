@@ -25,8 +25,8 @@ type CommunityPost struct {
 }
 type CommunityView struct {
 	CommunityPost
-	CanEdit, Liked bool
-	CategoryLabel  string
+	CanEdit, Liked, OwnPost bool
+	CategoryLabel           string
 }
 
 func communityCategory(s string) string {
@@ -83,6 +83,7 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	owner := communityIdentity(w, r, r.Method == "GET")
+	communityOwner := admin && session.AccountID == ""
 	if r.Method == "POST" {
 		if !admin && (owner == "" || !equal(r.FormValue("csrf"), a.state.Board)) {
 			http.Error(w, "작업자 요청을 확인할 수 없습니다. 화면을 새로고침해 주세요.", 403)
@@ -103,10 +104,19 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 		switch action {
 		case "save":
 			if admin {
-				http.NotFound(w, r)
-				return true
+				id := r.FormValue("id")
+				if id != "" {
+					n := findCommunity(&a.state, id)
+					if !communityOwner && (n == nil || n.Owner != owner) {
+						http.Error(w, "수정 권한이 없습니다.", 403)
+						return true
+					}
+				}
+				if id == "" {
+					r.Form.Set("author", nativeAccountLabel(&a.state, session.AccountID))
+				}
 			}
-			err = a.saveCommunity(r, owner)
+			err = a.saveCommunity(r, owner, communityOwner && r.FormValue("id") != "")
 		case "like", "comment", "delete", "delete-comment":
 			err = a.commitAnnouncement(func(s *State) error {
 				n := findCommunity(s, r.FormValue("id"))
@@ -115,6 +125,9 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 				}
 				switch action {
 				case "delete":
+					if admin && r.FormValue("revision") != "" && n.Revision != number(r.FormValue("revision")) {
+						return errors.New("글이 변경되었습니다. 새로고침 후 다시 확인해 주세요.")
+					}
 					if !admin && n.Owner != owner {
 						return errors.New("이 브라우저에서 작성한 글만 삭제할 수 있습니다.")
 					}
@@ -125,9 +138,6 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 						}
 					}
 				case "like":
-					if admin {
-						return errors.New("작업자 화면에서 이용해 주세요.")
-					}
 					found := false
 					for i, v := range n.Likes {
 						if v == owner {
@@ -141,9 +151,6 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 					}
 					n.Revision++
 				case "comment":
-					if admin {
-						return errors.New("작업자 화면에서 이용해 주세요.")
-					}
 					author, text := strings.TrimSpace(r.FormValue("author")), strings.TrimSpace(r.FormValue("text"))
 					if author == "" || text == "" || utf8.RuneCountInString(author) > 30 || utf8.RuneCountInString(text) > 1000 {
 						return errors.New("작성자(30자 이내)와 댓글(1,000자 이내)을 입력해 주세요.")
@@ -194,7 +201,7 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 		http.Error(w, "지원하지 않는 요청입니다.", 405)
 		return true
 	}
-	v := map[string]any{"Board": a.state.Board, "WorkerURL": "/work/" + a.state.Board, "CommunityAdmin": admin, "CSRF": a.state.Board}
+	v := map[string]any{"Board": a.state.Board, "WorkerURL": "/work/" + a.state.Board, "CommunityAdmin": admin, "CommunityOwner": communityOwner, "CommunityInteractive": true, "CSRF": a.state.Board}
 	if admin {
 		v["CSRF"] = session.CSRF
 	}
@@ -228,13 +235,13 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	if len(tail) == 1 && tail[0] == "new" || len(tail) == 2 && tail[1] == "edit" {
-		if admin {
-			http.NotFound(w, r)
-			return true
-		}
+
 		q := CommunityPost{Category: "daily"}
+		if admin {
+			q.Author = nativeAccountLabel(&a.state, session.AccountID)
+		}
 		if n != nil {
-			if n.Owner != owner {
+			if n.Owner != owner && !communityOwner {
 				http.Error(w, "이 브라우저에서 작성한 글만 수정할 수 있습니다.", 403)
 				return true
 			}
@@ -249,7 +256,7 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	if n != nil {
-		q := CommunityView{CommunityPost: *n, CanEdit: admin || n.Owner == owner, CategoryLabel: communityCategory(n.Category)}
+		q := CommunityView{CommunityPost: *n, CanEdit: admin || n.Owner == owner, OwnPost: n.Owner == owner, CategoryLabel: communityCategory(n.Category)}
 		for _, like := range n.Likes {
 			if like == owner {
 				q.Liked = true
@@ -308,7 +315,7 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if query != "" && !strings.Contains(strings.ToLower(n.Author+" "+n.Title+" "+n.Text), query) {
 			continue
 		}
-		q := CommunityView{CommunityPost: n, CanEdit: admin || n.Owner == owner, CategoryLabel: communityCategory(n.Category)}
+		q := CommunityView{CommunityPost: n, CanEdit: admin || n.Owner == owner, OwnPost: n.Owner == owner, CategoryLabel: communityCategory(n.Category)}
 		for _, like := range n.Likes {
 			if like == owner {
 				q.Liked = true
@@ -340,19 +347,25 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 	a.render(w, "community.html", v)
 	return true
 }
-func (a *App) saveCommunity(r *http.Request, owner string) error {
+func (a *App) saveCommunity(r *http.Request, owner string, moderator bool) error {
 	author, title, text, category := strings.TrimSpace(r.FormValue("author")), strings.TrimSpace(r.FormValue("title")), strings.TrimSpace(r.FormValue("text")), r.FormValue("category")
 	if author == "" || title == "" || text == "" || utf8.RuneCountInString(author) > 30 || utf8.RuneCountInString(title) > 120 || utf8.RuneCountInString(text) > 10000 || communityCategory(category) == "" {
 		return errors.New("작성자·분류·제목·내용을 확인해 주세요. 작성자 30자, 제목 120자, 내용 10,000자 이내입니다.")
 	}
 	n := CommunityPost{ID: token(), Owner: owner, CreatedAt: time.Now()}
 	id := r.FormValue("id")
+	if moderator && id == "" {
+		return errors.New("수정할 게시글을 확인해 주세요.")
+	}
 	if id != "" {
 		old := findCommunity(&a.state, id)
-		if old == nil || old.Owner != owner {
+		if old == nil || (!moderator && old.Owner != owner) {
 			return errors.New("이 브라우저에서 작성한 글만 수정할 수 있습니다.")
 		}
 		n = *old
+		if moderator {
+			author = old.Author
+		}
 		if n.Revision != number(r.FormValue("revision")) {
 			return errors.New("글이 변경되었습니다. 새로고침 후 수정해 주세요.")
 		}

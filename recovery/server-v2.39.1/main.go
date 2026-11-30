@@ -41,7 +41,7 @@ func init() {
 		return ""
 	}}).ParseFS(web, "web/*.html"))
 	templates = template.Must(templates.ParseFS(extras, "extras/*.html"))
-	talk, _ := extras.ReadFile("extras/talk-board-v1.4.39.html")
+	talk, _ := extras.ReadFile("extras/talk-board-v1.4.139.html")
 	talkMarkup := strings.Replace(string(talk), "</nav>", `<a href="{{if .CommunityAdmin}}/manuals-admin{{else}}/manuals/{{.Board}}{{end}}" {{if eq .Category "manual"}}aria-current="page"{{end}}>매뉴얼 게시판</a></nav>`, 1)
 	templates = template.Must(templates.Parse(talkMarkup))
 	dataNotice, errNotice := extras.ReadFile("extras/announcements.html")
