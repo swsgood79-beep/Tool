@@ -1,8 +1,8 @@
 {
-  "version": "1.4.142",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.142.zip",
-  "sha256": "a05da49217c5cf76028c816256afc5a8a98b421fd3fd4acc9abca36dc4410cd0",
-  "exe_sha256": "1f5f53b1a34a070f25a349922aa82184bee6c2720103eae5d7814e8feff88e54",
-  "bytes": 38769671,
-  "notes": "PC 대표관리자 화면 꾸미기: 전체 메뉴 고정 문구 검색·개별 글씨/색상 편집 · 미입고 입고예정 네 글자 · APK1.0.11 유지"
+  "version": "1.4.143",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.143.zip",
+  "sha256": "f93545da220ad42ccb325ab82587fe42290ad0b63e4b8933d4591197413ea444",
+  "exe_sha256": "5ade4539a7c1729091bb2090344928d792ce983883d350a0799224a62671d5e3",
+  "bytes": 38792215,
+  "notes": "화면 꾸미기 선택 분류에 맞는 미리보기 · 관리자 검사 신청/완료 초단위 표시·읽기 전용 시각 확인 · APK1.0.11 유지"
 }
