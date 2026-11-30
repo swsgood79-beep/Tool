@@ -78,3 +78,42 @@ func TestTalkLikeInlineAndFallback140(t *testing.T) {
 		})
 	}
 }
+
+func TestTalkReactionReturnAndAnonymousGuard140(t *testing.T) {
+	for _, role := range []string{"worker", "owner", "member"} {
+		t.Run(role, func(t *testing.T) {
+			a, admin, id := talkFixture139(t)
+			viewer := communityOwner(t, a)
+			base := "/community/" + a.state.Board
+			csrf := a.state.Board
+			cookies := []*http.Cookie{viewer}
+			if role != "worker" {
+				base = "/community-admin"
+				csrf = "admin-csrf"
+				if role == "member" {
+					admin = talkMember139(a)
+					csrf = "member-csrf"
+				}
+				cookies = append(cookies, admin)
+				if w := jsonLike140(a, base+"/like", url.Values{"csrf": {csrf}, "id": {id}}); w.Code != 401 {
+					t.Fatal("anonymous admin like", w.Code)
+				}
+			}
+			original := string(jsonRaw(findCommunity(&a.state, id).Comments))
+			form := url.Values{"csrf": {csrf}, "id": {id}, "author": {"가상 댓글 작성자"}, "text": {"가상 새 댓글"}}
+			w := call(a, "POST", base+"/comment", form, cookies...)
+			if w.Code != 303 || w.Header().Get("Location") != base+"/"+id+"#comments" {
+				t.Fatal("comment returned to list", w.Code, w.Header())
+			}
+			n := findCommunity(&a.state, id)
+			form.Set("comment", n.Comments[len(n.Comments)-1].ID)
+			w = call(a, "POST", base+"/delete-comment", form, cookies...)
+			if w.Code != 303 || w.Header().Get("Location") != base+"/"+id+"#comments" {
+				t.Fatal("comment delete returned to list", w.Code, w.Header())
+			}
+			if original != string(jsonRaw(findCommunity(&a.state, id).Comments)) {
+				t.Fatal("unrelated comments changed")
+			}
+		})
+	}
+}

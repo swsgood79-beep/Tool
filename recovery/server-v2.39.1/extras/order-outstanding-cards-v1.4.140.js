@@ -236,7 +236,8 @@
     if(!overlayHistory||history.state?.[overlayKey]===overlayHistory.token)return;
     const previous=overlayHistory;overlayHistory=null;event.stopImmediatePropagation();
     if(dialog.open)dialog.close();
-    requestAnimationFrame(()=>{scrollTo({left:previous.x,top:previous.y,behavior:'instant'});history.scrollRestoration=previous.restoration});
+    history.scrollRestoration=previous.restoration;
+    requestAnimationFrame(()=>scrollTo({left:previous.x,top:previous.y,behavior:'instant'}));
   },true);
 
   search.addEventListener('submit',event=>{event.preventDefault();clearTimeout(filterTimer);applyFilter();});
