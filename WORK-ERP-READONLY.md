@@ -37,3 +37,5 @@ Next: finish browser screenshots/mobile verification, final WindowsGUI build, so
 
 
 Visual QA found differing intrinsic table widths left shorter robot tables out of view at the shared horizontal end. Fixed uniform900px table layout (minimum100% container), long part wraps inside its column without truncation; new browser assertion verifies final robot due column remains reachable. Re-running16 cases before packaging.
+
+Final validation passed: Chromium16 cases76.404s (worker/admin ×320/390/430/1100 ×light/dark), synthetic-only real screenshots,60-row XY scrolling/fixed header, search/error/zero/PO authorization and operating-state preservation. FullGo68.703s, race11.204s, Linux/Windows vet, PowerShell AST, final WindowsGUI build passed. Next immutable134 packaging and exact source rebuild, then public updater/download verification.

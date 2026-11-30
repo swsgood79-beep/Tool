@@ -1,0 +1,132 @@
+{
+  "results": [
+    {
+      "role": "worker",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 320,
+      "height": 480,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 320,
+      "height": 480,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Actual readonly popup: worker PO omitted, admin PO grouped per robot with intact rows, actual-code fixture, five columns, local search, fixed header with body XY scrolling, short viewport, refresh/error/zero handling"
+    }
+  ]
+}
