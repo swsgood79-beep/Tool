@@ -15,6 +15,7 @@ import (
 const manualFileLimit int64 = 300 << 20
 
 type ManualPost struct {
+	Revision                       int64 `json:",omitempty"`
 	ID, Title, Text, Author, Owner string
 	CreatedAt                      time.Time
 	Files                          []ShippingAttachment
@@ -148,8 +149,25 @@ func (a *App) manualHTTP(w http.ResponseWriter, r *http.Request) bool {
 		http.ServeContent(w, r, f.Name, f.CreatedAt, &manualFileReader{dir: dir, file: *f, index: -1})
 		return true
 	}
+	if r.Method == "GET" && len(tail) == 2 && tail[1] == "edit" {
+		if !admin || session.AccountID != "" {
+			a.mu.Unlock()
+			http.Error(w, "최종관리자만 매뉴얼을 수정할 수 있습니다.", 403)
+			return true
+		}
+		for _, post := range a.state.Manuals {
+			if post.ID == tail[0] {
+				a.render(w, "manual-edit.html", map[string]any{"Base": base, "Post": post, "CSRF": csrf, "Board": board, "WorkerURL": "/work/" + board, "CommunityAdmin": true})
+				a.mu.Unlock()
+				return true
+			}
+		}
+		a.mu.Unlock()
+		http.NotFound(w, r)
+		return true
+	}
 	if r.Method == "GET" && len(tail) <= 1 {
-		v := map[string]any{"Base": base, "Category": "manual", "Talk": "/community/" + board, "WorkerURL": "/work/" + board, "Board": board, "CSRF": csrf, "CommunityAdmin": admin, "Author": author, "UploadKey": token(), "Owner": owner, "Saved": r.URL.Query().Get("saved") == "1"}
+		v := map[string]any{"Base": base, "Category": "manual", "Talk": "/community/" + board, "WorkerURL": "/work/" + board, "Board": board, "CSRF": csrf, "CommunityAdmin": admin, "CommunityOwner": admin && session.AccountID == "", "Author": author, "UploadKey": token(), "Owner": owner, "Saved": r.URL.Query().Get("saved") == "1"}
 		if admin {
 			v["Talk"] = "/community-admin"
 		}
@@ -218,7 +236,7 @@ func (a *App) manualHTTP(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	a.mu.Unlock()
-	if r.Method != "POST" || len(tail) != 1 || (tail[0] != "save" && tail[0] != "delete") {
+	if r.Method != "POST" || len(tail) != 1 || (tail[0] != "save" && tail[0] != "delete" && tail[0] != "update") {
 		http.NotFound(w, r)
 		return true
 	}
@@ -243,11 +261,48 @@ func (a *App) manualHTTP(w http.ResponseWriter, r *http.Request) bool {
 		http.Error(w, "요청 인증을 확인해 주세요.", 403)
 		return true
 	}
+	if tail[0] == "update" {
+		if !admin || session.AccountID != "" {
+			a.mu.Unlock()
+			http.Error(w, "최종관리자만 매뉴얼을 수정할 수 있습니다.", 403)
+			return true
+		}
+		title, text := strings.TrimSpace(r.FormValue("title")), strings.TrimSpace(r.FormValue("text"))
+		if !validText(title, 120) || utf8.RuneCountInString(text) > 5000 {
+			a.mu.Unlock()
+			http.Error(w, "제목·내용을 확인해 주세요.", 400)
+			return true
+		}
+		err = a.commitAnnouncement(func(s *State) error {
+			for i := range s.Manuals {
+				p := &s.Manuals[i]
+				if p.ID == r.FormValue("id") {
+					if p.Revision != number(r.FormValue("revision")) {
+						return fmt.Errorf("글이 변경되었습니다. 새로고침 후 다시 수정해 주세요.")
+					}
+					p.Title, p.Text = title, text
+					p.Revision++
+					return nil
+				}
+			}
+			return fmt.Errorf("매뉴얼을 찾을 수 없습니다.")
+		})
+		a.mu.Unlock()
+		if err != nil {
+			http.Error(w, err.Error(), 409)
+		} else {
+			http.Redirect(w, r, base+"/"+r.FormValue("id"), 303)
+		}
+		return true
+	}
 	if tail[0] == "delete" {
 		var removed []Photo
 		err = a.commitAnnouncement(func(s *State) error {
 			for i, post := range s.Manuals {
 				if post.ID == r.FormValue("id") {
+					if admin && r.FormValue("revision") != "" && post.Revision != number(r.FormValue("revision")) {
+						return fmt.Errorf("글이 변경되었습니다. 다시 확인해 주세요.")
+					}
 					if !admin && post.Owner != owner {
 						return fmt.Errorf("작성한 브라우저에서만 삭제할 수 있습니다.")
 					}

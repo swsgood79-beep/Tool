@@ -44,6 +44,11 @@ func init() {
 	talk, _ := extras.ReadFile("extras/talk-board-v1.4.139.html")
 	talkMarkup := strings.Replace(string(talk), "</nav>", `<a href="{{if .CommunityAdmin}}/manuals-admin{{else}}/manuals/{{.Board}}{{end}}" {{if eq .Category "manual"}}aria-current="page"{{end}}>매뉴얼 게시판</a></nav>`, 1)
 	templates = template.Must(templates.Parse(talkMarkup))
+	talkEdit, errTalkEdit := extras.ReadFile("extras/talk-edit-v1.4.139.html")
+	if errTalkEdit != nil {
+		panic(errTalkEdit)
+	}
+	templates = template.Must(templates.Parse(string(talkEdit)))
 	dataNotice, errNotice := extras.ReadFile("extras/announcements.html")
 	if errNotice != nil {
 		panic(errNotice)

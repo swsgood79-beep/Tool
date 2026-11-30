@@ -33,7 +33,7 @@ func TestTalkAdminOwnerEditPreservesMetadata139(t *testing.T) {
 	accounts := string(jsonRaw(a.state.AdminAccounts))
 	projects := string(jsonRaw(a.state.Projects))
 	path := "/community-admin/" + id + "/edit"
-	if w := call(a, "GET", path, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "수정 저장") {
+	if w := call(a, "GET", path, nil, owner); w.Code != 200 || (!strings.Contains(w.Body.String(), "수정 저장") || !strings.Contains(w.Body.String(), "readonly")) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	if w := call(a, "GET", path, nil, member); w.Code != 403 {
@@ -94,8 +94,43 @@ func TestOutstandingCalendarCompletedReadOnly139(t *testing.T) {
 	if before != string(jsonRaw(a.state)) {
 		t.Fatal("calendar lookup changed saved data")
 	}
+	a.mu.Lock()
 	a.state.Projects[0].Hidden = true
+	a.mu.Unlock()
 	if w := call(a, "GET", path+"&calendar=1", nil); w.Code != 404 {
 		t.Fatal("calendar exposed hidden project", w.Code)
+	}
+}
+
+func TestTalkManualOwnerEditKeepsFiles139(t *testing.T) {
+	a, owner, _ := talkFixture139(t)
+	member := talkMember139(a)
+	post := ManualPost{ID: token(), Title: "가상 매뉴얼", Text: "원래 설명", Author: "가상 파일 작성자", Owner: "synthetic-owner", CreatedAt: time.Now(), Files: []ShippingAttachment{{ID: token(), Name: "synthetic.txt", Size: 4}}, Revision: 3}
+	a.state.Manuals = []ManualPost{post}
+	path := "/manuals-admin/" + post.ID + "/edit"
+	if w := call(a, "GET", path, nil, member); w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+	if w := call(a, "GET", path, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "synthetic.txt") {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	v := url.Values{"csrf": {"wrong"}, "id": {post.ID}, "revision": {"3"}, "title": {"수정 매뉴얼"}, "text": {"수정 설명"}}
+	if w := call(a, "POST", "/manuals-admin/update", v, owner); w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+	v.Set("csrf", "member-csrf")
+	if w := call(a, "POST", "/manuals-admin/update", v, member); w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+	v.Set("csrf", "admin-csrf")
+	if w := call(a, "POST", "/manuals-admin/update", v, owner); w.Code != 303 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	actual := a.state.Manuals[0]
+	if actual.Title != "수정 매뉴얼" || actual.Author != post.Author || actual.Owner != post.Owner || !actual.CreatedAt.Equal(post.CreatedAt) || string(jsonRaw(actual.Files)) != string(jsonRaw(post.Files)) {
+		t.Fatal("manual edit lost original metadata/attachments")
+	}
+	if w := call(a, "POST", "/manuals-admin/update", v, owner); w.Code != 409 {
+		t.Fatal("stale manual update accepted", w.Code)
 	}
 }

@@ -7,3 +7,5 @@ html[data-alpha-design=modern] .design-bottom-nav[data-admin-talk=true]{grid-tem
 .calendar-order .design-order-footer{gap:10px;justify-content:space-between;flex-wrap:wrap}
 .calendar-order .order-outstanding-button{flex:0 1 auto;max-width:100%}
 .calendar-order:not(.e-card){flex-wrap:wrap}
+
+.talk-admin-actions{grid-column:1/-1}

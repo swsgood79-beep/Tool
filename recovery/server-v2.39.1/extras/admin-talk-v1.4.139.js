@@ -11,7 +11,7 @@
   const label=document.createElement('span');label.textContent='토크';link.append(svg,label);nav.insertBefore(link,nav.querySelector('[data-tab=menu]'));
  }
  link.href='/community-admin';
- const sync=()=>{if((meta.dataset.page.startsWith('community')||meta.dataset.page==='manuals.html')&&document.body.dataset.designTab!=='menu'){
+ const sync=()=>{if((meta.dataset.page.startsWith('community')||meta.dataset.page.startsWith('manual'))&&document.body.dataset.designTab!=='menu'){
   for(const item of nav.querySelectorAll('[aria-current]'))if(item!==link)item.removeAttribute('aria-current');link.setAttribute('aria-current','page');
  }};
  sync();new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-design-tab']});

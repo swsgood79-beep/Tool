@@ -111,6 +111,9 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 						http.Error(w, "수정 권한이 없습니다.", 403)
 						return true
 					}
+					if n != nil {
+						r.Form.Set("author", n.Author)
+					}
 				}
 				if id == "" {
 					r.Form.Set("author", nativeAccountLabel(&a.state, session.AccountID))
