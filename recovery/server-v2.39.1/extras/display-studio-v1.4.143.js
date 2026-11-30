@@ -25,7 +25,7 @@
   if(!selected){const empty=document.createElement('p');empty.textContent='검색 결과가 없습니다. 검색어나 화면 분류를 바꿔 주세요.';preview.append(empty);return}
   if(category==='하단 메뉴'){
    const title=document.createElement('div');title.className='sample-title';title.textContent='하단 메뉴';const note=document.createElement('p');note.textContent='관리자·작업자 메뉴 이름과 글씨를 확인하세요.';preview.append(title,note);
-   for(const [caption,keys]of [['관리자',['nav.home','nav.orders','nav.inspection','nav.community','nav.menu']],['작업자',['nav.home','nav.work','nav.calendar','nav.community','nav.menu']]]){
+   for(const [caption,keys]of [['관리자',['nav.home','nav.orders','nav.inspection','nav.community','nav.menu']],['작업자',['nav.work','nav.calendar','nav.directory','nav.community','nav.menu']],['관리자 앱',['nav.work','nav.calendar','nav.inspection','nav.community','nav.menu']]]){
     const label=document.createElement('p');label.className='sample-caption';label.textContent=caption;const nav=document.createElement('div');nav.className='sample-nav';for(const key of keys)nav.append(span(key));preview.append(label,nav);
    }return;
   }
