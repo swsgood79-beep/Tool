@@ -1,8 +1,8 @@
 {
-  "version": "1.4.139",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.139.zip",
-  "sha256": "9144d89f5d8019cffe6d82519c474f861b2ccdb42eeb2ff21b63f2644b934cdc",
-  "exe_sha256": "5df34b1501af89181341564f7c135106a80493a4c9796f547c1d8692531e2801",
-  "bytes": 38717920,
-  "notes": "관리자 하단 토크 · 최종관리자 글 바로 수정/삭제 · 작업자/관리자 출고일정 미입고 조회 · APK1.0.11"
+  "version": "1.4.140",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.140.zip",
+  "sha256": "506d4bfc90860345191d55ca9c70b105bf4bb525e3a2a63f7f977322da7a5c26",
+  "exe_sha256": "77f02dfe2adeb57c5495a1d99f5aae85e3d49407a43c34068e8f3095cbfc334c",
+  "bytes": 38733061,
+  "notes": "좋아요 현재 글 유지 · 모바일 미입고 한눈에/큰 글씨 보기 · 뒤로가기로 팝업 먼저 닫기 · APK1.0.11"
 }
