@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "result": "pass",
+      "scope": "appearance editing is PC-only; mobile owner menu hides editor and direct URL shows PC notice; saved appearance still applies on mobile"
+    },
+    {
+      "width": 390,
+      "result": "pass",
+      "scope": "appearance editing is PC-only; mobile owner menu hides editor and direct URL shows PC notice; saved appearance still applies on mobile"
+    },
+    {
+      "width": 430,
+      "result": "pass",
+      "scope": "appearance editing is PC-only; mobile owner menu hides editor and direct URL shows PC notice; saved appearance still applies on mobile"
+    },
+    {
+      "result": "pass",
+      "scope": "preview matches category/search/selected item for all groups; admin/worker nav previews, no-result disable; read-only second-precision timestamp evidence and clipboard fallback; cross-menu catalog/search, individual font/color on live settings form with input preservation; preview isolation, clickable labels, text/font/dark-color save, live open worker popup refresh without reload, optimistic conflict, undo, default preview and save, restricted editor"
+    }
+  ],
+  "catalog_count": 787
+}

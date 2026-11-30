@@ -57,7 +57,7 @@ manifest = {
     'original_assets_verified': 57,
     'windows_gui_exe_sha256': sha(binary),
     'windows_gui_exe_bytes': len(binary),
-    'field_verification': 'Read-only purchase view tested with synthetic rows; no ERP input/helper runtime. Company ERP result reconciliation remains field-specific.',
+    'field_verification': 'Appearance preview synchronization and timestamp evidence verified with synthetic records. Reported operating inspection-time discrepancy remains unreproduced; root cause is not claimed resolved. No historical timestamps changed.',
     'source_files': {str(path.relative_to(root)): sha(path.read_bytes()) for path in sorted(root.glob('*.go'))},
 }
 manifest_path = root / 'audit/build-manifest-v1.4.143.json'
