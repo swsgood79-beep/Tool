@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -120,9 +122,10 @@ func TestPCUpdateManualJoinsInFlight135(t *testing.T) {
 	release := make(chan struct{})
 	var calls atomic.Int32
 	u.client.Transport = pcTestTransport(func(r *http.Request) (*http.Response, error) {
-		calls.Add(1)
-		close(entered)
-		<-release
+		if calls.Add(1) == 1 {
+			close(entered)
+			<-release
+		}
 		return &http.Response{StatusCode: 503, Body: io.NopCloser(strings.NewReader("synthetic unavailable"))}, nil
 	})
 	automatic := make(chan struct{})
@@ -146,7 +149,70 @@ func TestPCUpdateManualJoinsInFlight135(t *testing.T) {
 		t.Fatal("manual result missing")
 	}
 	<-automatic
-	if calls.Load() != 1 || u.snapshot().Busy || !strings.Contains(u.snapshot().Message, "503") {
+	if calls.Load() != 3 || u.snapshot().Busy || !strings.Contains(u.snapshot().Message, "503") {
 		t.Fatal(calls.Load(), u.snapshot())
+	}
+}
+
+func TestPCUpdateManualBypassesStaleBranch135(t *testing.T) {
+	u := pcTestUpdater(t, pcTestZIP(t, []string{"AlphaWorkComplete-Recovered.exe"}, pcTestPE()), pcTestPE())
+	next := u.manifest
+	stale := next
+	stale.Version = releaseVersion
+	stale.URL = pcUpdateBase + "AlphaWorkComplete-Recovered-Windows-x64-v" + releaseVersion + ".zip"
+	commit := strings.Repeat("a", 40)
+	var branch, head, pinned int
+	u.view.Available = false
+	u.client.Transport = pcTestTransport(func(r *http.Request) (*http.Response, error) {
+		var value any
+		switch {
+		case r.URL.Host == "api.github.com":
+			head++
+			value = map[string]any{"ref": "refs/heads/recovery-v2.39.1", "object": map[string]string{"sha": commit, "type": "commit"}}
+		case strings.Contains(r.URL.Path, "/"+commit+"/"):
+			pinned++
+			value = next
+		default:
+			branch++
+			value = stale
+		}
+		data, _ := json.Marshal(value)
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(data))}, nil
+	})
+	u.check(context.Background())
+	if u.snapshot().Available {
+		t.Fatal("stale fixture did not reproduce delayed update")
+	}
+	u.checkInteractive(context.Background())
+	if v := u.snapshot(); !v.Available || v.Version != next.Version || v.Busy {
+		t.Fatal(v)
+	}
+	if branch != 1 || head != 1 || pinned != 1 {
+		t.Fatal(branch, head, pinned)
+	}
+}
+
+func TestPCUpdateManualHeadFailureFallback135(t *testing.T) {
+	for _, sha := range []string{"", "../bad", strings.Repeat("A", 40), strings.Repeat("a", 39)} {
+		u := newPCUpdater()
+		u.client.Transport = pcTestTransport(func(r *http.Request) (*http.Response, error) {
+			data, _ := json.Marshal(map[string]any{"ref": "refs/heads/recovery-v2.39.1", "object": map[string]string{"type": "commit", "sha": sha}})
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(data))}, nil
+		})
+		if _, e := u.latestManifestURL(context.Background()); e == nil {
+			t.Fatal("untrusted revision", sha)
+		}
+	}
+	u := pcTestUpdater(t, pcTestZIP(t, []string{"AlphaWorkComplete-Recovered.exe"}, pcTestPE()), pcTestPE())
+	existing := u.client.Transport
+	u.client.Transport = pcTestTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Host == "api.github.com" {
+			return &http.Response{StatusCode: 403, Body: io.NopCloser(strings.NewReader("synthetic rate limit"))}, nil
+		}
+		return existing.RoundTrip(r)
+	})
+	u.checkInteractive(context.Background())
+	if v := u.snapshot(); !v.Available || v.Busy {
+		t.Fatal("API failure blocked existing valid update", v)
 	}
 }

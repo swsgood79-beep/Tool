@@ -42,7 +42,7 @@ manifest = {
     'apk_changed': False,
     'apk_sha256': apk_hash,
     'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
-    'change': 'Manual PC update check immediately shows checking status and presents install/latest/error result; joins in-flight automatic checks. Poll every30s with8s metadata deadline. Preserve download integrity and saved data.',
+    'change': 'Manual PC update check immediately shows checking status and presents install/latest/error result; joins in-flight automatic checks. Manual checks resolve GitHub HEAD and fetch an immutable-commit manifest to bypass stale branch cache, with bounded API-failure fallback. Poll every30s with8s metadata deadline. Preserve download integrity and saved data.',
     'go_test_all': 'pass',
     'go_race_related': 'pass',
     'go_vet_linux': 'pass',
@@ -108,6 +108,6 @@ current = {
     'sha256': sha(windows.read_bytes()),
     'exe_sha256': sha(binary),
     'bytes': windows.stat().st_size,
-    'notes': 'PC 업데이트 버튼 즉시 확인 표시 및 결과 안내 · 자동 확인30초 · 기존 자료와 APK1.0.11 유지',
+    'notes': 'PC 업데이트 최신 커밋 조회로 캐시 지연 우회 · 즉시 확인 표시 및 결과 안내 · 자동 확인30초 · 기존 자료와 APK1.0.11 유지',
 }
 (out / 'pc-update.json').write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n')

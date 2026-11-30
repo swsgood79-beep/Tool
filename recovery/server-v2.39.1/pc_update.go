@@ -21,6 +21,8 @@ import (
 
 const pcUpdateBase = "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/"
 const pcUpdateManifestURL = pcUpdateBase + "pc-update.json"
+const pcUpdateHeadURL = "https://api.github.com/repos/swsgood79-beep/Tool/git/ref/heads/recovery-v2.39.1"
+const pcUpdateRawRepo = "https://raw.githubusercontent.com/swsgood79-beep/Tool/"
 const pcUpdateMaxBytes = 100 << 20
 const pcUpdateCheckInterval = 30 * time.Second
 const pcUpdateCheckTimeout = 8 * time.Second
@@ -86,12 +88,14 @@ func (u *pcUpdater) runChecks(ctx context.Context, interval time.Duration) {
 func (u *pcUpdater) checkInteractive(ctx context.Context) {
 	ctx, cancel := context.WithTimeout(ctx, pcUpdateCheckTimeout+time.Second)
 	defer cancel()
-	u.check(ctx)
 	tick := time.NewTicker(25 * time.Millisecond)
 	defer tick.Stop()
 	for {
 		v := u.snapshot()
-		if !v.Busy || !v.Checking {
+		if !v.Busy {
+			break
+		}
+		if !v.Checking {
 			return
 		}
 		select {
@@ -100,6 +104,45 @@ func (u *pcUpdater) checkInteractive(ctx context.Context) {
 		case <-tick.C:
 		}
 	}
+	u.checkFrom(ctx, true)
+}
+
+// Resolve a branch through GitHub's API, then fetch immutable commit content.
+// This avoids treating a stale raw-branch/CDN manifest as the latest release.
+func (u *pcUpdater) latestManifestURL(ctx context.Context) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	req, e := http.NewRequestWithContext(ctx, http.MethodGet, pcUpdateHeadURL+"?t="+strconv.FormatInt(time.Now().UnixNano(), 10), nil)
+	if e != nil {
+		return "", e
+	}
+	req.Header.Set("Cache-Control", "no-cache")
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("User-Agent", "Alpha-PC-Updater")
+	resp, e := u.client.Do(req)
+	if e != nil {
+		return "", e
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return "", fmt.Errorf("GitHub 최신 버전 확인 응답 %d", resp.StatusCode)
+	}
+	raw, e := io.ReadAll(io.LimitReader(resp.Body, 32769))
+	var ref struct {
+		Ref    string `json:"ref"`
+		Object struct {
+			Type string `json:"type"`
+			SHA  string `json:"sha"`
+		} `json:"object"`
+	}
+	if e != nil || len(raw) > 32768 || json.Unmarshal(raw, &ref) != nil {
+		return "", errors.New("GitHub 버전 정보를 읽지 못했습니다")
+	}
+	digest, e := hex.DecodeString(ref.Object.SHA)
+	if ref.Ref != "refs/heads/recovery-v2.39.1" || ref.Object.Type != "commit" || e != nil || len(digest) != 20 || strings.ToLower(ref.Object.SHA) != ref.Object.SHA {
+		return "", errors.New("GitHub 배포 커밋을 확인하지 못했습니다")
+	}
+	return pcUpdateRawRepo + ref.Object.SHA + "/recovery/server-builds/pc-update.json", nil
 }
 
 func pcVersion(s string) ([3]int, error) {
@@ -164,13 +207,23 @@ func (u *pcUpdater) failed(e error) {
 	u.view.Checking = false
 	u.view.Message = "업데이트 실패 · 기존 버전으로 계속 사용 중: " + e.Error()
 }
-func (u *pcUpdater) check(ctx context.Context) {
+func (u *pcUpdater) check(ctx context.Context) { u.checkFrom(ctx, false) }
+func (u *pcUpdater) checkFrom(ctx context.Context, fresh bool) {
 	if !u.begin("새 버전 확인 중…", true) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(ctx, pcUpdateCheckTimeout)
 	defer cancel()
-	req, e := http.NewRequestWithContext(ctx, http.MethodGet, pcUpdateManifestURL+"?t="+strconv.FormatInt(time.Now().Unix(), 10), nil)
+	manifestURL := pcUpdateManifestURL
+	var freshnessError error
+	if fresh {
+		if resolved, e := u.latestManifestURL(ctx); e == nil {
+			manifestURL = resolved
+		} else {
+			freshnessError = e
+		}
+	}
+	req, e := http.NewRequestWithContext(ctx, http.MethodGet, manifestURL+"?t="+strconv.FormatInt(time.Now().UnixNano(), 10), nil)
 	if e != nil {
 		u.failed(e)
 		return
@@ -205,6 +258,8 @@ func (u *pcUpdater) check(ctx context.Context) {
 	u.view.Available = pcNewer(m.Version, releaseVersion)
 	if u.view.Available {
 		u.view.Message = "새 버전 v" + m.Version + " · 업데이트를 누르면 내려받은 뒤 재시작합니다"
+	} else if freshnessError != nil {
+		u.view.Message = "현재 확인된 PC 버전 v" + releaseVersion + " · GitHub 최신 확인이 지연되어 30초 뒤 다시 확인합니다"
 	} else {
 		u.view.Message = "최신 PC 버전 v" + releaseVersion + " 사용 중"
 	}
