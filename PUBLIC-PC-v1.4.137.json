@@ -1,0 +1,25 @@
+{
+  "version": "1.4.137",
+  "release_commit": "32d0f0885151534c41ebc0e098522a314b6332f5",
+  "verified_at_utc": "2026-11-30T00:41:26.266440+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.137.zip",
+      "bytes": 38701852,
+      "sha256": "2a5fd25dc7c346404f9e605dcab17f76c8e43302fdc048fce98cda4347fdf5fe",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.137-App-v1.0.11.zip",
+      "bytes": 38778785,
+      "sha256": "c09e529b255da24b8e9b5f5cf0dead823390c62faea793119319773cd15cdd4a",
+      "verified": true
+    }
+  ],
+  "field_verification_pending": [
+    "Company-PC GitHub API availability and publication-to-discovery timing remain field verification; native UI cross-built, not executed in this Linux environment"
+  ]
+}
