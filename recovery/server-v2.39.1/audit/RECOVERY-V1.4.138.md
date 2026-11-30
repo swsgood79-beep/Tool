@@ -1,0 +1,9 @@
+# PC138 recovery
+
+User screenshot: admin popup table labels stick at top and overlap during vertical scroll; move purchase number ABOVE labels. Worker screen accepted. Work branch work-pc-v1.4.138, base public1371669099. Root cause confirmed original web/style.css .admin-page th{position:sticky;top:0;z-index:1}; previous horizontal-only tests missed vertical pinning. Original57web files remain unchanged; scoped popup override only.
+
+Implemented138 JS/CSS: each admin PO within a robot gets its own table with semantic caption ABOVE thead, then exact item rows. Explicit static/inset/z-index override for popup table head/caption only. Fixed popup search/status header stays, compact shared measured columns and full robot highlight/wrapping retained. Worker render still one table per robot without PO caption. No DB/operating-state mutation, no input/helper, accounts/settings/APK preserved;135 updater improvements retained.
+
+Files: extras/order-outstanding-cards-v1.4.138.js, extras/order-outstanding-v1.4.138.css, order_outstanding_cards.go, production.go, outstanding_dialog138_test.go, audit/browser-outstanding-v1.4.138.cjs and release docs/scripts. Browser tests running:16 role/width/theme cases plus explicit theme overrides, per-PO caption/header/data order, computed static TH, equal actual vertical displacement of thead/TH/data after120px scroll, overlap-free midscroll screenshots, compact horizontal movement/search/permissions/data-state preservation.
+
+Next inspect actual admin light/dark compact/midscroll screenshots and show user; fullGo/race/vet/WindowsGUI; source/test checkpoint; immutable138 artifacts/exact source rebuild/public updater and complete-download verification. Only synthetic fixtures in public repo; uploaded screenshot is private. Do not claim company ERP query results or update latency measured.
