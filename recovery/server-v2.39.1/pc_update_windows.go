@@ -180,7 +180,7 @@ func (d *winDesktop) pcUpdateCommand() {
 	if !view.Available || view.Checking {
 		d.ManualPCUpdateCheck = true
 		d.set(idPCUpdate, "새 버전 확인 중…")
-		d.set(idPCUpdateStatus, "새 버전 확인 중… · 잠시 기다려 주세요 (최대 8초)")
+		d.set(idPCUpdateStatus, "새 버전 확인 중… · 잠시 기다려 주세요")
 		win("UpdateWindow", d.Controls[idPCUpdate])
 		win("UpdateWindow", d.Controls[idPCUpdateStatus])
 		go func() {

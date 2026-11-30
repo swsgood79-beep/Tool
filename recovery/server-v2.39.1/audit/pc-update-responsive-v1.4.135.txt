@@ -1,1 +1,1 @@
-ok  	wanryotalk-reconstructed-server	0.464s
+ok  	wanryotalk-reconstructed-server	0.395s

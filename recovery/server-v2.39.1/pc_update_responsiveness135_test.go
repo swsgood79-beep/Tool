@@ -216,3 +216,21 @@ func TestPCUpdateManualHeadFailureFallback135(t *testing.T) {
 		t.Fatal("API failure blocked existing valid update", v)
 	}
 }
+
+func TestPCUpdateUnavailableHeadDoesNotClaimLatest135(t *testing.T) {
+	u := pcTestUpdater(t, pcTestZIP(t, []string{"AlphaWorkComplete-Recovered.exe"}, pcTestPE()), pcTestPE())
+	u.manifest.Version = releaseVersion
+	u.manifest.URL = pcUpdateBase + "AlphaWorkComplete-Recovered-Windows-x64-v" + releaseVersion + ".zip"
+	u.view.Available = false
+	existing := u.client.Transport
+	u.client.Transport = pcTestTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Host == "api.github.com" {
+			return nil, errors.New("synthetic blocked API")
+		}
+		return existing.RoundTrip(r)
+	})
+	u.checkInteractive(context.Background())
+	if v := u.snapshot(); v.Busy || v.Available || !strings.Contains(v.Message, "지연") || strings.HasPrefix(v.Message, "최신 PC 버전") {
+		t.Fatal(v)
+	}
+}
