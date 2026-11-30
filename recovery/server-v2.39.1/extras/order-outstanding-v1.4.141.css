@@ -1,0 +1,69 @@
+/* Read-only item/purchase details. Match the existing system/app palette. */
+.outstanding-dialog table tbody tr td{background:var(--ui-surface,#fff);color:var(--ui-text,#293547)}
+.outstanding-dialog table thead th{background:var(--ui-subtle,#f0f3f7);color:var(--ui-ink,#172030)}
+.outstanding-dialog table tr.outstanding-purchase>td{background:var(--ui-subtle,#f0f3f7);color:var(--ui-text,#293547);padding:10px 8px 7px;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.outstanding-dialog .outstanding-purchase strong{font-size:13px;font-weight:650}
+.outstanding-dialog .outstanding-purchase small{font-size:12px;color:var(--ui-muted,#5e6e83);white-space:normal;overflow-wrap:anywhere}
+.outstanding-dialog .outstanding-error{color:var(--ui-red-ink,#b72b43)}
+
+/* Header stays fixed; only robot sections/items scroll below the count. */
+.outstanding-dialog[open]{display:flex;flex-direction:column;padding:0;max-height:calc(100vh - 24px);max-height:min(720px,calc(100dvh - 24px));overflow:hidden}
+.outstanding-dialog .outstanding-header{flex:0 0 auto;min-width:0;padding:16px;border-bottom:1px solid var(--ui-line,#d7e1ed);background:var(--ui-surface,#fff);color:var(--ui-text,#293547)}
+.outstanding-dialog .outstanding-header h2{margin:0 0 12px;overflow-wrap:anywhere}
+.outstanding-dialog .outstanding-header p{margin:10px 0 0;overflow-wrap:anywhere}
+.outstanding-dialog .outstanding-body{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:16px;background:var(--ui-surface,#fff);color:var(--ui-text,#293547)}
+.outstanding-dialog .outstanding-body:empty{padding:0}
+.outstanding-dialog .outstanding-body>section:first-child>h3{margin-top:0}
+.outstanding-dialog .outstanding-body:focus-visible{outline:2px solid var(--ui-link,#1764cf);outline-offset:-3px}
+
+.outstanding-dialog .outstanding-search{display:flex;gap:8px;align-items:center;margin-top:12px;min-width:0}
+.outstanding-dialog .outstanding-search input{flex:1 1 auto;width:0;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid var(--ui-line-strong,#c1cbda);border-radius:8px;background:var(--ui-surface,#fff);color:var(--ui-ink,#172030)}
+.outstanding-dialog .outstanding-search button{flex:0 0 auto;min-height:44px;margin:0;padding:8px 14px;border:1px solid var(--ui-action,#1764cf);border-radius:8px;background:var(--ui-action,#1764cf);color:#fff}
+.outstanding-dialog .outstanding-search button:disabled{background:var(--ui-input,#e9eef5);color:var(--ui-secondary,#44536a);border-color:var(--ui-line-strong,#c1cbda);opacity:1}
+.outstanding-dialog .outstanding-body>section{width:100%;min-width:0}
+.outstanding-dialog .outstanding-body table{table-layout:auto;min-width:0;width:max-content;max-width:none}
+.outstanding-dialog .outstanding-body th,.outstanding-dialog .outstanding-body td{font-size:14px;padding:10px 8px}
+.outstanding-dialog .outstanding-item td{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.outstanding-dialog .outstanding-item td:nth-child(3){white-space:nowrap}
+.outstanding-dialog .outstanding-purchase strong{display:inline-block;max-width:calc(100vw - 70px);white-space:normal;overflow-wrap:anywhere}
+.outstanding-dialog .outstanding-scroll-hint{flex:0 0 auto;margin:0;padding:6px 16px;font-size:12px;color:var(--ui-muted,#5e6e83);background:var(--ui-surface,#fff);border-top:1px solid var(--ui-line,#d7e1ed)}
+/* Override legacy four-column percentage widths and keep short headers intact. */
+.outstanding-dialog .outstanding-body th{width:auto;min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+
+/* Robot code only: no extra label or action; emphasize group boundaries. */
+.outstanding-dialog{--outstanding-robot-bg:#edf6ff;--outstanding-robot-text:#154d8b;--outstanding-robot-border:#bfd8f4;--outstanding-robot-accent:#1764cf}
+@media(prefers-color-scheme:dark){
+ html:not([data-alpha-theme=light]) .outstanding-dialog{--outstanding-robot-bg:#15364b;--outstanding-robot-text:#a9edff;--outstanding-robot-border:#378ba9;--outstanding-robot-accent:#44d3ed}
+}
+html[data-alpha-theme=dark] .outstanding-dialog{--outstanding-robot-bg:#15364b;--outstanding-robot-text:#a9edff;--outstanding-robot-border:#378ba9;--outstanding-robot-accent:#44d3ed}
+.outstanding-dialog .outstanding-body>section>h3{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:20px 0 12px;padding:10px 12px;border:1px solid var(--outstanding-robot-border);border-inline-start:4px solid var(--outstanding-robot-accent);border-radius:8px;background:var(--outstanding-robot-bg);color:var(--outstanding-robot-text);font-size:clamp(17px,2.4vw,20px);font-weight:750;line-height:1.5;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-overflow:clip}
+.outstanding-dialog .outstanding-body>section:first-child>h3{margin-top:0}
+
+/* The admin page has generic sticky TH styles. Popup table headers must scroll
+   normally with their own rows; only the popup search/status header stays put. */
+.outstanding-dialog .outstanding-body thead,
+.outstanding-dialog .outstanding-body thead tr,
+.outstanding-dialog .outstanding-body thead th,
+.outstanding-dialog .outstanding-body caption{position:static;inset:auto;top:auto;left:auto;z-index:auto;transform:none}
+.outstanding-dialog .outstanding-body .outstanding-purchase-table{margin-top:0;margin-bottom:16px}
+.outstanding-dialog .outstanding-body caption.outstanding-purchase{caption-side:top;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:break-word;padding:10px 8px;background:var(--ui-subtle,#f0f3f7);color:var(--ui-text,#293547);border-bottom:1px solid var(--ui-line,#d7e1ed)}
+
+@media(max-width:600px){
+ .outstanding-dialog[open]{max-height:calc(100dvh - 12px)}
+ .outstanding-dialog .outstanding-header{padding:12px}
+ .outstanding-dialog .outstanding-header h2{font-size:16px;line-height:1.4;margin-bottom:8px}
+ .outstanding-dialog .outstanding-header p{font-size:13px;line-height:1.4;margin-top:7px}
+ .outstanding-dialog .outstanding-toolbar{gap:8px}
+ .outstanding-dialog .outstanding-toolbar button{min-height:44px;padding:8px 10px;font-size:13px}
+ .outstanding-dialog .outstanding-search{margin-top:8px}
+ .outstanding-dialog .outstanding-body{padding:12px}
+ .outstanding-dialog .outstanding-body>section>h3{font-size:15.5px;line-height:1.45;padding:8px 10px;margin-bottom:10px}
+ .outstanding-dialog[data-table-view=fit] .outstanding-body table{min-width:0;max-width:100%;width:100%}
+ .outstanding-dialog[data-table-view=fit] .outstanding-body th,
+ .outstanding-dialog[data-table-view=fit] .outstanding-body .outstanding-item td{font-size:12.5px;line-height:1.45;padding:6px 4px;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+ .outstanding-dialog[data-table-view=fit] .outstanding-body caption.outstanding-purchase{font-size:12px;padding:7px 4px}
+ .outstanding-dialog[data-table-view=fit] .outstanding-purchase strong{font-size:12px}
+}
+
+/* Only due-date display is shortened; retain full ISO in time datetime/title. */
+.outstanding-dialog .outstanding-item td:last-child time{display:inline-block;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}

@@ -217,8 +217,8 @@ func (a *App) orderOutstandingCardsMarkup(page, name string, value any) string {
 	if name != "work.html" && name != "admin.html" {
 		return page
 	}
-	assets := `<link rel="stylesheet" href="/order-outstanding-v1.4.116.css"><link rel="stylesheet" href="/order-outstanding-cards-v1.4.119.css"><script defer src="/order-outstanding-cards-v1.4.140.js"></script>`
-	assets += `<link rel="stylesheet" href="/order-outstanding-v1.4.140.css"><link rel="stylesheet" href="/admin-card-layout-v1.4.131.css">`
+	assets := `<link rel="stylesheet" href="/order-outstanding-v1.4.116.css"><link rel="stylesheet" href="/order-outstanding-cards-v1.4.119.css"><script defer src="/order-outstanding-cards-v1.4.141.js"></script>`
+	assets += `<link rel="stylesheet" href="/order-outstanding-v1.4.141.css"><link rel="stylesheet" href="/admin-card-layout-v1.4.131.css">`
 	showPurchase := "false"
 	if name == "admin.html" {
 		showPurchase = "true"
