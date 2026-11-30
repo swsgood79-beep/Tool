@@ -1,0 +1,5 @@
+.talk-center-like form{display:flex;flex-direction:column;align-items:center;gap:6px}
+.talk-like-status{display:block;min-height:20px;line-height:20px;text-align:center;color:var(--ui-muted,#5e6e83);font-size:12px}
+.talk-like-status.is-error{color:var(--ui-red-ink,#b12d45);max-width:320px}
+.talk-like-button:disabled{cursor:wait}
+#talk-like{scroll-margin-top:90px}

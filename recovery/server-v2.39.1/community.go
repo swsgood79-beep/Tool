@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -191,11 +192,43 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		a.pruneCommunityPhotos(removed)
+		if action == "like" && strings.Contains(r.Header.Get("Accept"), "application/json") {
+			n := findCommunity(&a.state, r.FormValue("id"))
+			liked := false
+			for _, identity := range n.Likes {
+				if identity == owner {
+					liked = true
+					break
+				}
+			}
+			jsonReply(w, map[string]any{"ok": true, "id": n.ID, "liked": liked, "likes": len(n.Likes), "revision": n.Revision})
+			return true
+		}
 		next := "/community/" + a.state.Board
 		if admin {
 			next = "/community-admin"
-		} else if action == "comment" || action == "like" || action == "delete-comment" {
-			next += "/" + r.FormValue("id")
+		}
+		if action == "comment" || action == "like" || action == "delete-comment" {
+			next += "/" + url.PathEscape(r.FormValue("id"))
+			query := url.Values{}
+			category := r.FormValue("return_category")
+			if category == "all" || communityCategory(category) != "" {
+				query.Set("category", category)
+			}
+			if q := r.FormValue("return_q"); len(q) <= 1000 && q != "" {
+				query.Set("q", q)
+			}
+			if page := number(r.FormValue("return_page")); page > 0 {
+				query.Set("page", fmtID(page))
+			}
+			if len(query) > 0 {
+				next += "?" + query.Encode()
+			}
+			if action == "like" {
+				next += "#talk-like"
+			} else {
+				next += "#comments"
+			}
 		}
 		http.Redirect(w, r, next, 303)
 		return true

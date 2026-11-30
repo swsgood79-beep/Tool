@@ -1,0 +1,10 @@
+# PC140 recovery
+
+Active requests: likes must stay on current talk detail, not return to list; mobile outstanding should show all columns with smaller readable fit option; device/browser Back must close outstanding popup before navigating background. User explicitly said continue after environment restart. Branch work-pc-v1.4.140, base public139aca339d. Original workspace untouched.
+
+Implemented source pending browser verification:
+- Fixed admin reaction redirect (old admin branch skipped post ID). JSON Accept for like returns committed own liked/count/revision. New detail-only JS toggles in-place with disabled/busy guard, no navigation/scroll, status/error, no automatic retry, refreshes hidden deletion revision. No-JS fallback returns same post+safe filter context and likes/comments anchor. Worker/admin CSRF/auth existing protections preserved.
+- New140 outstanding JS/CSS defaults mobile<=600 to fit table:12.5px text, wrapping all actual values, percentage columns/no clipping, compact fixed header, large-font/wide toggle. Desktop old content-measured widths retained. No label on robot title; theme highlighting preserved.
+- Opening popup pushes one same-URL history entry. Capture-phase popstate closes only popup and prevents background handlers, restores original scroll. Close/Escape consumes overlay entry; existing APK1.0.11 native Back calls WebView goBack, so no APK source/binary changes. Native pinch minimum zoom is not claimed changed; fit view avoids requiring pinch-out.
+
+Files community.go/main.go/order_outstanding_cards.go/production.go; extras140 talk board/like JS/CSS/outstanding JS/CSS; talk_like140_test.go. Initial like auth/JSON/fallback tests1.434s passed. Remaining browser tests for owner/member/worker likes incl failed fetch/duplicates/no-JS; fit/wide all columns and history Back/close from main/calendar; actual synthetic screenshots; fullGo/race/vet/WindowsGUI; checkpoints, immutable140 packaging/exact source rebuild/public updater/download proof. No real company data or uploaded screenshot in repo. No operating records/accounts/settings/roles/APK/old releases changed.

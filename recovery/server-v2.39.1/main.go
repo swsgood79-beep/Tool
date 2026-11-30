@@ -41,7 +41,7 @@ func init() {
 		return ""
 	}}).ParseFS(web, "web/*.html"))
 	templates = template.Must(templates.ParseFS(extras, "extras/*.html"))
-	talk, _ := extras.ReadFile("extras/talk-board-v1.4.139.html")
+	talk, _ := extras.ReadFile("extras/talk-board-v1.4.140.html")
 	talkMarkup := strings.Replace(string(talk), "</nav>", `<a href="{{if .CommunityAdmin}}/manuals-admin{{else}}/manuals/{{.Board}}{{end}}" {{if eq .Category "manual"}}aria-current="page"{{end}}>매뉴얼 게시판</a></nav>`, 1)
 	templates = template.Must(templates.Parse(talkMarkup))
 	talkEdit, errTalkEdit := extras.ReadFile("extras/talk-edit-v1.4.139.html")
@@ -262,6 +262,9 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	}
 	s = strings.Replace(s, "</body>", a.workerReconnectMarkup(name, v)+"</body>", 1)
 	s = mobileDesignPreview(s, name, v)
+	if name == "community-detail.html" {
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/talk-like-v1.4.140.css"><script defer src="/talk-like-v1.4.140.js"></script></head>`, 1)
+	}
 	s = a.shippingRecordMarkup(s, name, v)
 	s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/split-shipping-v1.4.105.css"></head>`, 1)
 	if name == "inspection-review.html" || name == "shipping-records.html" || name == "inspection-inspectors.html" || name == "admin-accounts.html" {
