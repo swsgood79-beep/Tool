@@ -22,6 +22,8 @@ import (
 const pcUpdateBase = "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/"
 const pcUpdateManifestURL = pcUpdateBase + "pc-update.json"
 const pcUpdateMaxBytes = 100 << 20
+const pcUpdateCheckInterval = 30 * time.Second
+const pcUpdateCheckTimeout = 8 * time.Second
 
 type pcUpdateManifest struct {
 	Version   string `json:"version"`
@@ -32,9 +34,9 @@ type pcUpdateManifest struct {
 	Notes     string `json:"notes"`
 }
 type pcUpdateView struct {
-	Message, Version string
-	Busy, Available  bool
-	Percent          int
+	Message, Version          string
+	Busy, Available, Checking bool
+	Percent                   int
 }
 type pcUpdater struct {
 	mu       sync.Mutex
@@ -51,6 +53,55 @@ func newPCUpdater() *pcUpdater {
 		return nil
 	}}, view: pcUpdateView{Message: "새 버전을 자동 확인합니다"}}
 }
+func (v pcUpdateView) buttonLabel() string {
+	if v.Busy {
+		if v.Checking {
+			return "새 버전 확인 중…"
+		}
+		return fmt.Sprintf("다운로드·설치 준비 %d%%", min(v.Percent, 100))
+	}
+	if v.Available {
+		return "v" + v.Version + " 업데이트"
+	}
+	return "PC 업데이트 확인"
+}
+
+// Check immediately, then poll frequently without overlapping downloads/checks.
+// The interval is injectable for cancellation/retry tests; desktop uses 30s.
+func (u *pcUpdater) runChecks(ctx context.Context, interval time.Duration) {
+	u.check(ctx)
+	tick := time.NewTicker(interval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			u.check(ctx)
+		}
+	}
+}
+
+// Manual checks join an automatic in-flight check instead of silently returning.
+func (u *pcUpdater) checkInteractive(ctx context.Context) {
+	ctx, cancel := context.WithTimeout(ctx, pcUpdateCheckTimeout+time.Second)
+	defer cancel()
+	u.check(ctx)
+	tick := time.NewTicker(25 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		v := u.snapshot()
+		if !v.Busy || !v.Checking {
+			return
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
 func pcVersion(s string) ([3]int, error) {
 	var v [3]int
 	p := strings.Split(s, ".")
@@ -94,13 +145,14 @@ func (m pcUpdateManifest) validate() error {
 	return nil
 }
 func (u *pcUpdater) snapshot() pcUpdateView { u.mu.Lock(); defer u.mu.Unlock(); return u.view }
-func (u *pcUpdater) begin(message string) bool {
+func (u *pcUpdater) begin(message string, checking bool) bool {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	if u.view.Busy {
 		return false
 	}
 	u.view.Busy = true
+	u.view.Checking = checking
 	u.view.Message = message
 	u.view.Percent = 0
 	return true
@@ -109,13 +161,14 @@ func (u *pcUpdater) failed(e error) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	u.view.Busy = false
+	u.view.Checking = false
 	u.view.Message = "업데이트 실패 · 기존 버전으로 계속 사용 중: " + e.Error()
 }
 func (u *pcUpdater) check(ctx context.Context) {
-	if !u.begin("새 버전 확인 중…") {
+	if !u.begin("새 버전 확인 중…", true) {
 		return
 	}
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, pcUpdateCheckTimeout)
 	defer cancel()
 	req, e := http.NewRequestWithContext(ctx, http.MethodGet, pcUpdateManifestURL+"?t="+strconv.FormatInt(time.Now().Unix(), 10), nil)
 	if e != nil {
@@ -147,6 +200,7 @@ func (u *pcUpdater) check(ctx context.Context) {
 	defer u.mu.Unlock()
 	u.manifest = m
 	u.view.Busy = false
+	u.view.Checking = false
 	u.view.Version = m.Version
 	u.view.Available = pcNewer(m.Version, releaseVersion)
 	if u.view.Available {
@@ -180,7 +234,7 @@ func pcValidateEXE(path string) error {
 
 // Stage on the executable's volume. No changes to the live executable or data.
 func (u *pcUpdater) download(ctx context.Context, target string) (stage string, err error) {
-	if !u.begin("업데이트 다운로드 준비 중…") {
+	if !u.begin("업데이트 다운로드 준비 중…", false) {
 		return "", errors.New("이미 업데이트를 진행 중입니다")
 	}
 	defer func() {

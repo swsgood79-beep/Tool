@@ -49,20 +49,21 @@ func wp(p any) uintptr {
 func signed(v int32) uintptr { return uintptr(uint32(v)) }
 
 const (
-	wmPaint         = 0x000f
-	wmClose         = 0x0010
-	wmDestroy       = 2
-	wmSize          = 5
-	wmCommand       = 0x111
-	wmTimer         = 0x113
-	wmLButtonUp     = 0x202
-	wmLButtonDouble = 0x203
-	wmRButtonUp     = 0x205
-	wmTray          = 0x8001
-	wmNativeStop    = 0x8002
-	wmNotice        = 0x8003
-	wmPCUpdate      = 0x8004
-	wmDrawItem      = 0x2b
+	wmPaint               = 0x000f
+	wmClose               = 0x0010
+	wmDestroy             = 2
+	wmSize                = 5
+	wmCommand             = 0x111
+	wmTimer               = 0x113
+	wmLButtonUp           = 0x202
+	wmLButtonDouble       = 0x203
+	wmRButtonUp           = 0x205
+	wmTray                = 0x8001
+	wmNativeStop          = 0x8002
+	wmNotice              = 0x8003
+	wmPCUpdate            = 0x8004
+	wmDrawItem            = 0x2b
+	wmPCUpdateCheckResult = 0x8005
 )
 
 var (
@@ -121,6 +122,7 @@ type winDesktop struct {
 	Speech                                           *inspectionAnnouncer
 	SpeechReady                                      bool
 	Updater                                          *pcUpdater
+	ManualPCUpdateCheck                              bool
 	UpdateContext                                    context.Context
 }
 
@@ -326,19 +328,7 @@ func (d *winDesktop) run(ready chan<- error) {
 		ctx, cancel := context.WithCancel(context.Background())
 		d.UpdateContext = ctx
 		defer cancel()
-		go func() {
-			d.Updater.check(ctx)
-			tick := time.NewTicker(5 * time.Minute)
-			defer tick.Stop()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case <-tick.C:
-					d.Updater.check(ctx)
-				}
-			}
-		}()
+		go d.Updater.runChecks(ctx, pcUpdateCheckInterval)
 	}
 	var m winMessage
 	for {
@@ -520,13 +510,7 @@ func (d *winDesktop) refresh() {
 	if d.Updater != nil {
 		u := d.Updater.snapshot()
 		d.set(idPCUpdateStatus, u.Message)
-		label := "PC 업데이트 확인"
-		if u.Busy {
-			label = fmt.Sprintf("업데이트 진행 중 %d%%", min(u.Percent, 100))
-		} else if u.Available {
-			label = "v" + u.Version + " 업데이트"
-		}
-		d.set(idPCUpdate, label)
+		d.set(idPCUpdate, u.buttonLabel())
 	} else if d.App.testMode {
 		d.set(idPCUpdateStatus, "격리 테스트 모드에서는 PC 자동 업데이트를 사용하지 않습니다")
 	}
@@ -812,6 +796,9 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 			return 0
 		case wmNativeStop:
 			d.shutdown()
+			return 0
+		case wmPCUpdateCheckResult:
+			d.pcUpdateCheckResult()
 			return 0
 		case wmPCUpdate:
 			d.shutdown()

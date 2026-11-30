@@ -162,15 +162,31 @@ func preparePCUpdateHelper(stage, target, data, listen string) error {
 }
 
 func (d *winDesktop) pcUpdateCommand() {
-	if d.Updater == nil || d.Closing {
+	if d.Closing {
+		return
+	}
+	if d.Updater == nil {
+		win("MessageBoxW", d.Window, uintptr(unsafe.Pointer(wide("격리 테스트 모드에서는 PC 업데이트를 실행하지 않습니다."))), uintptr(unsafe.Pointer(wide("PC 업데이트"))), 0x40)
 		return
 	}
 	view := d.Updater.snapshot()
-	if view.Busy {
+	if d.ManualPCUpdateCheck {
 		return
 	}
-	if !view.Available {
-		go d.Updater.check(d.UpdateContext)
+	if view.Busy && !view.Checking {
+		win("MessageBoxW", d.Window, uintptr(unsafe.Pointer(wide(view.Message))), uintptr(unsafe.Pointer(wide("PC 업데이트 진행 중"))), 0x40)
+		return
+	}
+	if !view.Available || view.Checking {
+		d.ManualPCUpdateCheck = true
+		d.set(idPCUpdate, "새 버전 확인 중…")
+		d.set(idPCUpdateStatus, "새 버전 확인 중… · 잠시 기다려 주세요 (최대 8초)")
+		win("UpdateWindow", d.Controls[idPCUpdate])
+		win("UpdateWindow", d.Controls[idPCUpdateStatus])
+		go func() {
+			d.Updater.checkInteractive(d.UpdateContext)
+			win("PostMessageW", d.Window, wmPCUpdateCheckResult, 0, 0)
+		}()
 		return
 	}
 	message := "PC v" + view.Version + "로 업데이트하시겠습니까?\n\n다운로드와 검증 후 프로그램을 재시작합니다. 재시작하는 동안 휴대폰 접속·알림이 잠시 중단됩니다. 기존 수주·사진·저장 위치는 유지합니다."
@@ -202,4 +218,24 @@ func (d *winDesktop) pcUpdateCommand() {
 		}
 		win("PostMessageW", d.Window, wmPCUpdate, 0, 0)
 	}()
+}
+
+// Runs on the native UI thread: every manual check has an explicit result.
+func (d *winDesktop) pcUpdateCheckResult() {
+	d.ManualPCUpdateCheck = false
+	if d.Closing || d.Updater == nil {
+		return
+	}
+	v := d.Updater.snapshot()
+	d.set(idPCUpdate, v.buttonLabel())
+	d.set(idPCUpdateStatus, v.Message)
+	if v.Available && !v.Busy {
+		d.pcUpdateCommand()
+		return
+	}
+	message := v.Message
+	if v.Busy && v.Checking {
+		message = "업데이트 확인이 지연되고 있습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요."
+	}
+	win("MessageBoxW", d.Window, uintptr(unsafe.Pointer(wide(message))), uintptr(unsafe.Pointer(wide("PC 업데이트 확인 결과"))), 0x40)
 }
