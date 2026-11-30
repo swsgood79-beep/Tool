@@ -17,7 +17,7 @@
   }
   if(document.querySelector('#admin-account-config[data-owner=true]')){
    for(const menu of [...document.querySelectorAll('.design-menu-links')].slice(0,1))if(!menu.querySelector('[href="/ui-display-settings"]')){
-    const a=document.createElement('a');a.href='/ui-display-settings';a.className='design-menu-link';a.textContent='화면 꾸미기';menu.append(a);
+    const a=document.createElement('a');a.href='/ui-display-settings';a.className='design-menu-link display-settings-link';a.textContent='화면 꾸미기';menu.append(a);
    }
   }
  }

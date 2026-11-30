@@ -19,3 +19,6 @@ html[data-display-nav] .design-bottom-nav span{font-size:var(--display-nav)!impo
 /* The legacy main rule has a 320px minimum content width. Include padding
    in the studio width so even a 320px handset can edit without page overflow. */
 html main.display-studio{box-sizing:border-box;min-width:0!important;width:calc(100% - 16px)!important}
+
+.display-studio-mobile{display:none}
+@media(max-width:767px){html main.display-studio,.display-settings-link{display:none!important}.display-studio-mobile{display:block;padding:24px;margin:16px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:12px}.display-studio-mobile h1{font-size:22px}.display-studio-mobile a{display:inline-block;padding:12px 0}}

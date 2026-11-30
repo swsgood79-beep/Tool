@@ -45,7 +45,7 @@ manifest = {
     'apk_changed': False,
     'apk_sha256': apk_hash,
     'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
-    'change': 'Owner self-service appearance editor: supported labels, bounded font sizes, separate light/dark colors, synthetic live preview, atomic shared save, defaults and prior-save undo. Owner/CSRF/revision validation. Outstanding due header uses four-character 입고예정 and measures header/date width. Operating data and APK unchanged.',
+    'change': 'PC-only owner self-service appearance editor (mobile editor links hidden; mobile pages receive saved preferences): supported labels, bounded font sizes, separate light/dark colors, synthetic live preview, atomic shared save, defaults and prior-save undo. Owner/CSRF/revision validation. Outstanding due header uses four-character 입고예정 and measures header/date width. Operating data and APK unchanged.',
     'go_test_all': 'pass',
     'go_race_related': 'pass',
     'go_vet_linux': 'pass',
