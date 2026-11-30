@@ -1,0 +1,37 @@
+{
+  "version": "1.4.142",
+  "release_commit": "a99ebbd6acab2ac23ed994bd11af3abe6be31dfc",
+  "verified_at_utc": "2026-11-30T06:17:36.980542+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.142.zip",
+      "bytes": 38769671,
+      "sha256": "a05da49217c5cf76028c816256afc5a8a98b421fd3fd4acc9abca36dc4410cd0",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.142-App-v1.0.11.zip",
+      "bytes": 39877571,
+      "sha256": "871edbe44d524c1ffd245f2072c821d8aa9ac84bffc96c19da9dd7c32d9f6289",
+      "verified": true
+    }
+  ],
+  "field_verification_pending": [
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "recovery/server-v2.39.1/audit/display-editor-all-menus-v1.4.142.png",
+      "sha256": "8c3bc17d4459c715d66eb798aaaef864f0febc9e4d6e0d8fafa8a5d18a263769",
+      "verified": true
+    },
+    {
+      "file": "recovery/server-v2.39.1/audit/display-live-settings-v1.4.142.png",
+      "sha256": "b9b688b7af759ca2fe67f630fa0e8d79199f1a3da62e2ede46d9df08657a162f",
+      "verified": true
+    }
+  ]
+}
