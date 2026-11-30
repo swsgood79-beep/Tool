@@ -1,8 +1,8 @@
 {
-  "version": "1.4.133",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.133.zip",
-  "sha256": "9140d2a948a1497831019332a833e18bf2831d461856cd96bb5163fcf474e2b9",
-  "exe_sha256": "8e32ed9b3c94f4aa41c88df52c6124f7c2fa9ec034c26b71d9f3485c20f8bbf4",
-  "bytes": 38681674,
-  "notes": "자동입고 관련 메뉴·진단 코드 전체 정리 · ERP 조회 기능 유지 · APK1.0.11"
+  "version": "1.4.134",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.134.zip",
+  "sha256": "737d18c8cec21024524ceea2e7ee51e5a60d2550f9c81d7aa860d24afa7ed420",
+  "exe_sha256": "b9db9a699639b157dc73cc79f134b88a0dd8a59c99ddf2c4ec7daa43e9ed86a4",
+  "bytes": 38690277,
+  "notes": "미입고 검색·품번 열 추가 · 관리자 발주번호 묶음 · 작업자 발주번호 숨김 · 상단 고정 및 목록 양방향 스크롤 · APK1.0.11"
 }
