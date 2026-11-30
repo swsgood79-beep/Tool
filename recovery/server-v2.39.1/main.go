@@ -135,6 +135,7 @@ func init() {
 		panic(err)
 	}
 	templates = template.Must(templates.Parse(strings.Replace(string(marketTemplate), `{{if .Market.Error}}<p class="error" role="alert">{{.Market.Error}}</p>{{end}}`, "", 1)))
+	initDisplayCatalog(templates)
 }
 
 const notice = `<aside class="recovery-banner">격리 테스트판 v1.4.105 · 기존 자료와 분리 · 외부 연동 꺼짐 <a href="/recovery-status">기능 차이 확인</a> · <a href="/">관리자</a></aside>`
@@ -163,6 +164,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 				}
 			}
 		}
+		page = a.displayMarkup(page, name, v)
 		w.Write([]byte(page))
 		return
 	}

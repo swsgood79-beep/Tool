@@ -102,3 +102,58 @@ func TestDisplayPreferencesRejectUnsafeOrInvalidSettings(t *testing.T) {
 		t.Fatal("config exposed login")
 	}
 }
+
+func TestDisplayCatalogAcrossMenusAndLiteralIsolation(t *testing.T) {
+	if len(displayTexts) < 120 {
+		t.Fatalf("catalog too narrow: %d", len(displayTexts))
+	}
+	t.Logf("%d editable labels in %d registrations", len(displayTexts), len(displayTextGroups))
+	for _, group := range []string{"설정", "토크", "검사", "가공 작업", "계정·권한", "전체 메뉴"} {
+		found := false
+		for _, g := range displayTextGroups {
+			if g == group {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal("missing menu", group)
+		}
+	}
+	input := `<h1>고정 제목</h1><p>{{.ProjectName}}</p><button id="dynamic">진행 중</button><label>계정 이름<input name="name" value="{{.Name}}"></label><script>const text='<h1>코드 문자열</h1>';</script>`
+	savedTexts, savedGroups := displayTexts, displayTextGroups
+	displayTexts = append([]DisplayTextDef(nil), displayTexts...)
+	displayTextGroups = map[string]string{}
+	for k, v := range savedGroups {
+		displayTextGroups[k] = v
+	}
+	defer func() { displayTexts = savedTexts; displayTextGroups = savedGroups }()
+	blocked := false
+	annotated := string(annotateDisplayLiteral([]byte(input), "synthetic", &blocked))
+	if !strings.Contains(annotated, `{{displayMarker `) || !strings.Contains(annotated, `<label><span data-ui-text=`) || !strings.Contains(annotated, `value="{{.Name}}"`) || !strings.Contains(annotated, `<p>{{.ProjectName}}</p>`) || !strings.Contains(annotated, `<button id="dynamic">진행 중</button>`) || !strings.Contains(annotated, `const text='<h1>코드 문자열</h1>';`) {
+		t.Fatal("catalog altered dynamic data/script or lost static labels", annotated)
+	}
+	for _, p := range []DisplayPreferences{{Styles: map[string]DisplayTextStyle{"out.due": {Size: 33}}}, {Styles: map[string]DisplayTextStyle{"unknown": {Size: 12}}}, {Styles: map[string]DisplayTextStyle{"out.due": {Light: "url(x)"}}}} {
+		if validateDisplay(p) == nil {
+			t.Fatal("invalid per-item style accepted")
+		}
+	}
+	a := fixture(t)
+	owner := adminCookie(a)
+	w := call(a, "GET", "/tts-settings", nil, owner)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `<!--alpha-ui:`) {
+		t.Fatal("settings not editable", w.Code)
+	}
+	p := DisplayPreferences{Styles: map[string]DisplayTextStyle{"out.due": {Size: 15, Dark: "#ffdd77"}}}
+	form := url.Values{"csrf": {"admin-csrf"}, "revision": {"0"}, "action": {"save"}, "preferences": {string(jsonRaw(p))}}
+	if w := call(a, "POST", "/ui-display-settings", form, owner); w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	fresh, err := newApp(a.dir)
+	if err != nil || fresh.state.Display.Styles["out.due"].Size != 15 {
+		t.Fatal("item styles not persisted", err)
+	}
+	runtime := call(a, "GET", "/ui-display/"+a.state.Board, nil).Body.String()
+	if strings.Contains(runtime, `"texts":[`) || strings.Contains(runtime, `"groups"`) {
+		t.Fatal("full editing catalog leaked into repeated runtime polling")
+	}
+}

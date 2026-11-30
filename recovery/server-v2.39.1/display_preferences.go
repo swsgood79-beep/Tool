@@ -15,6 +15,12 @@ type DisplayPreferences struct {
 	Texts  map[string]string            `json:"texts,omitempty"`
 	Fonts  map[string]float64           `json:"fonts,omitempty"`
 	Colors map[string]map[string]string `json:"colors,omitempty"`
+	Styles map[string]DisplayTextStyle  `json:"styles,omitempty"`
+}
+type DisplayTextStyle struct {
+	Size  float64 `json:"size,omitempty"`
+	Light string  `json:"light,omitempty"`
+	Dark  string  `json:"dark,omitempty"`
 }
 type DisplayTextDef struct {
 	Key, Label, Default string
@@ -80,10 +86,23 @@ func validateDisplay(p DisplayPreferences) error {
 			}
 		}
 	}
+	for key, style := range p.Styles {
+		if _, ok := displayTextGroups[key]; !ok {
+			return fmt.Errorf("지원하지 않는 문구 스타일입니다")
+		}
+		if style.Size != 0 && (style.Size < 10 || style.Size > 32 || style.Size*2 != float64(int(style.Size*2))) {
+			return fmt.Errorf("개별 글씨는 10~32 범위로 입력해 주세요")
+		}
+		for _, v := range []string{style.Light, style.Dark} {
+			if v != "" && (len(v) != 7 || v[0] != '#' || strings.Trim(v[1:], "0123456789abcdefABCDEF") != "") {
+				return fmt.Errorf("개별 글자 색상을 확인해 주세요")
+			}
+		}
+	}
 	return nil
 }
 func (a *App) displayPayload() map[string]any {
-	return map[string]any{"revision": a.state.DisplayRevision, "preferences": a.state.Display, "texts": displayTexts, "fonts": displayFonts, "colors": displayColors}
+	return map[string]any{"revision": a.state.DisplayRevision, "preferences": a.state.Display, "texts": displayTexts, "fonts": displayFonts, "colors": displayColors, "groups": displayTextGroups}
 }
 func (a *App) displayHTTP(w http.ResponseWriter, r *http.Request) bool {
 	if strings.HasPrefix(r.URL.Path, "/ui-display/") {
@@ -93,7 +112,7 @@ func (a *App) displayHTTP(w http.ResponseWriter, r *http.Request) bool {
 			http.NotFound(w, r)
 		} else {
 			w.Header().Set("Cache-Control", "no-store")
-			jsonReply(w, a.displayPayload())
+			jsonReply(w, a.displayRuntimePayload())
 		}
 		return true
 	}
@@ -131,7 +150,7 @@ func (a *App) displayHTTP(w http.ResponseWriter, r *http.Request) bool {
 		next = a.state.DisplayUndo
 	case "save":
 		raw := r.FormValue("preferences")
-		if len(raw) > 32768 {
+		if len(raw) > 524288 {
 			fail("설정이 너무 큽니다", 400)
 			return true
 		}
@@ -164,11 +183,32 @@ func (a *App) displayHTTP(w http.ResponseWriter, r *http.Request) bool {
 	jsonReply(w, reply)
 	return true
 }
+func (a *App) displayRuntimePayload() map[string]any {
+	return map[string]any{"revision": a.state.DisplayRevision, "preferences": a.state.Display}
+}
 func (a *App) displayMarkup(s, name string, v any) string {
 	if !strings.Contains(s, `id="alpha-design"`) {
-		return s
+		data, ok := v.(map[string]any)
+		if !ok {
+			return s
+		}
+		csrf, _ := data["CSRF"].(string)
+		authorized := csrf != "" && equal(csrf, a.state.Board)
+		for _, session := range a.sessions {
+			if csrf != "" && equal(csrf, session.CSRF) && validAccountSession(&a.state, session) {
+				authorized = true
+				break
+			}
+		}
+		if !authorized || !strings.Contains(s, "</head>") {
+			return s
+		}
 	}
-	payload := template.HTMLEscapeString(string(jsonRaw(a.displayPayload())))
+	data := a.displayRuntimePayload()
+	if name == "ui-display-settings.html" {
+		data = a.displayPayload()
+	}
+	payload := template.HTMLEscapeString(string(jsonRaw(data)))
 	meta := `<meta id="alpha-display-config" data-values="` + payload + `" data-endpoint="/ui-display/` + template.HTMLEscapeString(a.state.Board) + `">`
 	return strings.Replace(s, "<head>", `<head>`+meta+`<link rel="stylesheet" href="/display-preferences-v1.4.142.css"><script defer src="/display-preferences-v1.4.142.js"></script>`, 1)
 }

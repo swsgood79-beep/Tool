@@ -22,3 +22,21 @@ html main.display-studio{box-sizing:border-box;min-width:0!important;width:calc(
 
 .display-studio-mobile{display:none}
 @media(max-width:767px){html main.display-studio,.display-settings-link{display:none!important}.display-studio-mobile{display:block;padding:24px;margin:16px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:12px}.display-studio-mobile h1{font-size:22px}.display-studio-mobile a{display:inline-block;padding:12px 0}}
+
+html [data-ui-text][data-display-custom-size]{font-size:var(--display-item-size)!important}
+html [data-ui-text][data-display-custom-color]{color:var(--display-item-color)!important}
+.display-studio .studio-filter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.display-studio .studio-filter select,.display-studio .studio-filter input{width:100%;background:#fff;color:#203047;min-height:42px;border:1px solid #aebdd0;border-radius:6px;padding:8px;font:15px system-ui}
+.display-studio .studio-controls label[hidden]{display:none}.display-studio .studio-selected{padding:12px;background:#eaf3ff;border:1px solid #bed6f5;border-radius:8px;margin:12px 0}.display-studio .studio-selected input{width:100px}.display-studio .studio-selected input[type=color]{width:60px}.display-studio .studio-selected strong{overflow-wrap:anywhere}.display-studio .studio-text-count{font-size:13px;color:#536780}
+
+/* Optional shared colors also reach the dedicated machining/purchasing layouts.
+   Semantic success/error states keep their own colors. Editor controls stay neutral. */
+html[data-display-color-bg],html[data-display-color-bg] body{background:var(--ui-bg)!important}
+html[data-display-color-text] body{color:var(--ui-text)!important}
+html[data-display-color-surface] :is(.order-card,.import-box,dialog,.card,.community-page){background:var(--ui-surface)!important}
+html[data-display-color-ink] :is(h1,h2,h3){color:var(--ui-ink)}
+html[data-display-color-link] a{color:var(--ui-link)}
+html[data-display-color-action] button:not(.danger):not(.complete):not(.success):not(.quiet){background:var(--ui-action)}
+html[data-display-color-line] :is(.order-card,.import-box,dialog,.card,input,select,textarea){border-color:var(--ui-line)}
+html[data-display-color-subtle] :is(.work-table,.preview-table) th{background:var(--ui-subtle)}
+.display-studio :is(h1,h2,h3),.display-studio label,.display-studio summary{color:#203047!important}
+.display-studio label>span{overflow-wrap:anywhere}
