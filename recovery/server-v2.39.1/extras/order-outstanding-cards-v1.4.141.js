@@ -254,7 +254,15 @@
 
   search.addEventListener('submit',event=>{event.preventDefault();clearTimeout(filterTimer);applyFilter();});
   searchInput.addEventListener('input',()=>{clearTimeout(filterTimer);filterTimer=setTimeout(applyFilter,120);});
-  new ResizeObserver(updateScrollHint).observe(content);
+  let lastContentWidth=0;
+  new ResizeObserver(()=>{
+    const width=content.clientWidth,changed=lastContentWidth>0&&width>0&&width!==lastContentWidth;
+    lastContentWidth=width;
+    if(changed&&dialog.open&&mobileView.matches&&dialog.dataset.tableView==='fit'&&Array.isArray(allRows)){
+      const y=content.scrollTop;applyFilter();content.scrollTop=y;
+    }
+    updateScrollHint();
+  }).observe(content);
   function open(card, button) {
     selected = {id: card.dataset.project, number: card.dataset.order, calendar: card.classList.contains('calendar-order')};
     opener = button;

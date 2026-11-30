@@ -14,6 +14,11 @@ const {chromium}=require('playwright'),assert=require('assert'),fs=require('fs')
    const fit=await body.evaluate(e=>({overflow:e.scrollWidth-e.clientWidth,cells:[...e.querySelectorAll('.outstanding-item td')].map(td=>({font:parseFloat(getComputedStyle(td).fontSize),overflow:td.scrollWidth-td.clientWidth,right:td.getBoundingClientRect().right})),right:e.getBoundingClientRect().right}));
    assert(fit.overflow<=1&&fit.cells.every(x=>x.overflow<=1&&x.font>=12&&x.right<=fit.right+1),'fit view must show every full wrapped cell inside viewport');
    assert((await dialog.locator('.outstanding-item').allTextContents()).some(text=>text.includes('TEST-PART-ENCODER-12345678901234567890123456789012345678901234567890')));
+   if(width===390){
+    await page.setViewportSize({width:320,height});await page.waitForFunction(()=>{const e=document.querySelector('.outstanding-body');return e&&e.scrollWidth<=e.clientWidth+1});
+    assert(await dialog.locator('.outstanding-item time').evaluateAll(elements=>elements.every(e=>{const r=e.getBoundingClientRect(),cell=e.parentElement.getBoundingClientRect();return r.right<=cell.right+1&&e.parentElement.scrollWidth<=e.parentElement.clientWidth+1})),'dates must still fit after resizing within mobile breakpoint');
+    await page.setViewportSize({width,height});await page.waitForFunction(()=>{const e=document.querySelector('.outstanding-body');return e&&e.scrollWidth<=e.clientWidth+1});
+   }
    await dialog.screenshot({path:`audit/outstanding-fit-${role}-${width}-${theme}-v1.4.141.png`});
    await dialog.getByRole('button',{name:'큰 글씨로 보기',exact:true}).click();assert.equal(await dialog.getAttribute('data-table-view'),'wide');assert(await body.evaluate(e=>e.scrollWidth>e.clientWidth));await dialog.screenshot({path:`audit/outstanding-wide-${role}-${width}-${theme}-v1.4.141.png`});
    await dialog.getByRole('button',{name:'한눈에 보기',exact:true}).click();assert(await body.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
