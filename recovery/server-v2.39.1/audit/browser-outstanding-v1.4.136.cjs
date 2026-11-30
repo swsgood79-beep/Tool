@@ -32,7 +32,7 @@ const {chromium}=require('playwright');const assert=require('assert');const fs=r
    let text=0;for(const cell of cells){const range=document.createRange();range.selectNodeContents(cell);text=Math.max(text,range.getBoundingClientRect().width);}
    return {column:cells[0].getBoundingClientRect().width,text,position:getComputedStyle(e.querySelector('.outstanding-item td')).position,table:e.querySelector('table').getBoundingClientRect().width};
   });
-  assert(compact.column-compact.text<28&&compact.column<230,'part column must fit real content with only cell padding');assert.equal(compact.position,'static');assert(compact.table<850,'short codes must not force old 900px table');
+  assert(compact.column-compact.text<28&&compact.column<230,'part column must fit real content with only cell padding');assert.equal(compact.position,'static');assert.equal(await dialog.locator('th').nth(2).evaluate(e=>getComputedStyle(e).whiteSpace),'nowrap');assert(compact.table<850,'short codes must not force old 900px table');
   await dialog.screenshot({path:`audit/outstanding-compact-${role}-${width}-${theme}-v1.4.136.png`});
   const nameCell=dialog.locator('.outstanding-item').first().locator('td').nth(0),partCell=dialog.locator('.outstanding-item').first().locator('td').nth(1);
   const nameBefore=await nameCell.boundingBox(),partBefore=await partCell.boundingBox(),headBefore=await header.boundingBox();

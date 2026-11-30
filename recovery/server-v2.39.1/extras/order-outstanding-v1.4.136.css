@@ -27,3 +27,5 @@
 .outstanding-dialog .outstanding-item td:nth-child(3){white-space:nowrap}
 .outstanding-dialog .outstanding-purchase strong{display:inline-block;max-width:calc(100vw - 70px);white-space:normal;overflow-wrap:anywhere}
 .outstanding-dialog .outstanding-scroll-hint{flex:0 0 auto;margin:0;padding:6px 16px;font-size:12px;color:var(--ui-muted,#5e6e83);background:var(--ui-surface,#fff);border-top:1px solid var(--ui-line,#d7e1ed)}
+/* Override legacy four-column percentage widths and keep short headers intact. */
+.outstanding-dialog .outstanding-body th{width:auto;min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal}
