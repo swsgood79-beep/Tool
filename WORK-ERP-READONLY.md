@@ -63,3 +63,13 @@ Final cache-bypass validation: focused updater0.395s, fullGo59.389s, race4.677s,
 Final135 packages built from37eb42b; WindowsZIPaf5e41614c5fd028cd20e4c99c3360a6224d936b46b6232859f734d04f392c80; sourceZIP231011bf56ee9aae6c00b33183d70cd2bf3f8fd5eb110025501c9587604a80f4. Full archived checksum validation, WindowsGUI exact-source EXE and read-only bridge rebuild identical; APK1.0.11 unchanged. No135 artifacts had previously been published. Next public135 commit/updater and full download/immutable manifest proof.
 
 PUBLIC VERIFIED2026-11-30 09:14 KST: release278a5a7 on recovery-v2.39.1. Public updater and immutable commit manifest equal135 expected; full Windows/sourceZIP downloads, SHA sidecars, ZIP integrity, EXEhash and exact-source rebuild proof verified. PUBLIC-PC-v1.4.135.json records evidence. Source/tests/GitHub save/deployment complete, clean checkout after memo. Corporate PC GitHub API reachability and actual publication-to-discovery latency remain unmeasured; no claim of instant update or real Windows runtime screenshot.135 discovery itself still runs134 old client until135 installed. No operating data/accounts/settings/APK or prior releases changed.
+
+# PC136 recovery
+
+User: fixed item-name column overlaps when horizontally scrolling; part column has excessive unused width. Branch work-pc-v1.4.136; public base PC135 cb713cd. Preserve original workspace/old release artifacts/data/rights/settings/APK and PC135 update discovery improvements.
+
+Implemented new136 JS/CSS: remove all sticky table columns/PO labels, keep only popup top header fixed. Measure intrinsic item/part/qty/vendor/due widths from actual rendered content, then align all robot tables to same compact measured widths to keep shared horizontal scroll consistent. No900px/min100% table or auto-fill blank part space. Long full values remain visible via horizontal scroll; no truncation. Search recalculates widths for visible rows. Existing worker PO suppression/admin grouping unchanged.
+
+Files: extras/order-outstanding-cards-v1.4.136.js, extras/order-outstanding-v1.4.136.css, order_outstanding_cards.go, production.go, outstanding_dialog136_test.go and audit/browser-outstanding-v1.4.136.cjs. Browser16-case regression running on synthetic rows: compact part width vs measured text, name+part equal scroll displacement/no overlap, header fixed, long data/PO authorization/search/error/zero preservation. Native/ERP operations unchanged. No uploaded company screenshot/data saved.
+
+Next: inspect actual synthetic screenshots, full/race/vet/WindowsGUI, source/test checkpoint push, immutable136 packages and exact source rebuild, public updater/download verification. Do not claim deployment until checked.
