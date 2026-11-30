@@ -35,3 +35,5 @@ Tests: full Go68.703s and related race11.204s passed, Linux/Windows vet logs emp
 
 Next: finish browser screenshots/mobile verification, final WindowsGUI build, source checkpoint push, package134 immutable new archives, exact source rebuild, publish updater and verify public full downloads before reporting release.
 
+
+Visual QA found differing intrinsic table widths left shorter robot tables out of view at the shared horizontal end. Fixed uniform900px table layout (minimum100% container), long part wraps inside its column without truncation; new browser assertion verifies final robot due column remains reachable. Re-running16 cases before packaging.
