@@ -146,7 +146,7 @@ func initDisplayCatalog(t *template.Template) {
 	all := t.Templates()
 	sort.Slice(all, func(i, j int) bool { return all[i].Name() < all[j].Name() })
 	for _, entry := range all {
-		if entry.Tree == nil || entry.Name() == "ui-display-settings.html" {
+		if entry.Tree == nil || entry.Name() == "ui-display-settings.html" || strings.Contains(entry.Name(), "login") || strings.Contains(entry.Name(), "entry-gate") || strings.Contains(entry.Name(), "passkey-enter") || strings.Contains(entry.Name(), "passkey-handoff") || strings.Contains(entry.Name(), "passkey-unregistered") {
 			continue
 		}
 		blocked := false

@@ -23,8 +23,8 @@ html main.display-studio{box-sizing:border-box;min-width:0!important;width:calc(
 .display-studio-mobile{display:none}
 @media(max-width:767px){html main.display-studio,.display-settings-link{display:none!important}.display-studio-mobile{display:block;padding:24px;margin:16px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:12px}.display-studio-mobile h1{font-size:22px}.display-studio-mobile a{display:inline-block;padding:12px 0}}
 
-html [data-ui-text][data-display-custom-size]{font-size:var(--display-item-size)!important}
-html [data-ui-text][data-display-custom-color]{color:var(--display-item-color)!important}
+html body [data-ui-text][data-display-custom-size][data-ui-default]{font-size:var(--display-item-size)!important}
+html body [data-ui-text][data-display-custom-color][data-ui-default]{color:var(--display-item-color)!important}
 .display-studio .studio-filter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.display-studio .studio-filter select,.display-studio .studio-filter input{width:100%;background:#fff;color:#203047;min-height:42px;border:1px solid #aebdd0;border-radius:6px;padding:8px;font:15px system-ui}
 .display-studio .studio-controls label[hidden]{display:none}.display-studio .studio-selected{padding:12px;background:#eaf3ff;border:1px solid #bed6f5;border-radius:8px;margin:12px 0}.display-studio .studio-selected input{width:100px}.display-studio .studio-selected input[type=color]{width:60px}.display-studio .studio-selected strong{overflow-wrap:anywhere}.display-studio .studio-text-count{font-size:13px;color:#536780}
 
@@ -40,3 +40,6 @@ html[data-display-color-line] :is(.order-card,.import-box,dialog,.card,input,sel
 html[data-display-color-subtle] :is(.work-table,.preview-table) th{background:var(--ui-subtle)}
 .display-studio :is(h1,h2,h3),.display-studio label,.display-studio summary{color:#203047!important}
 .display-studio label>span{overflow-wrap:anywhere}
+/* Keep the selected wording and its controls within a typical PC viewport. */
+.display-studio .studio-selected{display:flex;flex-wrap:wrap;gap:8px}.display-studio .studio-selected>strong{flex:0 0 100%}.display-studio .studio-selected>label{flex:1 1 100px;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;margin:0}.display-studio .studio-selected label>span{min-width:0;font-size:12px}.display-studio .studio-selected>button{flex:0 0 100%;margin:0}
+html[data-display-table] table :is(td,th) :is(span,strong,small,time,a){font-size:inherit!important}

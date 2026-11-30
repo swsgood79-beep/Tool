@@ -17,12 +17,13 @@ def sha(data):
 binary = Path('/workspace/work/AlphaWorkComplete-Recovered-v1.4.142.exe').read_bytes()
 pe = struct.unpack_from('<I', binary, 0x3c)[0]
 assert struct.unpack_from('<H', binary, pe + 24 + 68)[0] == 2
-for name in ['go-full-v1.4.142.txt', 'go-race-v1.4.142.txt', 'browser-v1.4.142.txt']:
+for name in ['go-full-v1.4.142.txt', 'go-race-v1.4.142.txt', 'browser-v1.4.142.txt', 'browser-editor-v1.4.142.txt']:
     log = (root / 'audit' / name).read_text()
     assert 'ok  ' in log and 'FAIL' not in log, name
 for name in ['go-vet-linux-v1.4.142.txt', 'go-vet-windows-v1.4.142.txt']:
     assert not (root / 'audit' / name).read_text().strip(), name
 editor = json.loads((root / 'audit/browser-display-v1.4.142.json').read_text())
+assert editor['catalog_count'] >= 700
 assert len(editor['results']) == 4 and all(r['result']=='pass' for r in editor['results'])
 browser = json.loads((root / 'audit/browser-release-v1.4.142.json').read_text())
 assert len(browser['results']) == 24
@@ -45,13 +46,14 @@ manifest = {
     'apk_changed': False,
     'apk_sha256': apk_hash,
     'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
-    'change': 'PC-only owner self-service appearance editor (mobile editor links hidden; mobile pages receive saved preferences): supported labels, bounded font sizes, separate light/dark colors, synthetic live preview, atomic shared save, defaults and prior-save undo. Owner/CSRF/revision validation. Outstanding due header uses four-character 입고예정 and measures header/date width. Operating data and APK unchanged.',
+    'change': 'PC-only owner self-service appearance editor (mobile editor links hidden; mobile pages receive saved preferences): Cross-menu static labels with groups/search and per-item font/color; bounded shared font sizes, separate light/dark colors, synthetic live preview, atomic shared save, defaults and prior-save undo. Owner/CSRF/revision validation. Outstanding due header uses four-character 입고예정 and measures header/date width. Operating data and APK unchanged.',
     'go_test_all': 'pass',
     'go_race_related': 'pass',
     'go_vet_linux': 'pass',
     'go_vet_windows': 'pass',
     'browser': browser,
     'appearance_editor_browser': editor,
+    'editable_static_wording_count': editor['catalog_count'],
     'original_assets_verified': 57,
     'windows_gui_exe_sha256': sha(binary),
     'windows_gui_exe_bytes': len(binary),
@@ -109,6 +111,6 @@ current = {
     'sha256': sha(windows.read_bytes()),
     'exe_sha256': sha(binary),
     'bytes': windows.stat().st_size,
-    'notes': '대표관리자 화면 꾸미기: 문구·글씨·밝은/다크 색상 직접 편집 · 미입고 입고예정 네 글자 · APK1.0.11 유지',
+    'notes': 'PC 대표관리자 화면 꾸미기: 전체 메뉴 고정 문구 검색·개별 글씨/색상 편집 · 미입고 입고예정 네 글자 · APK1.0.11 유지',
 }
 (out / 'pc-update.json').write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n')
