@@ -1,8 +1,8 @@
 {
-  "version": "1.4.141",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.141.zip",
-  "sha256": "f5e3d9e2cc238c3c14c473557ad35d8ec3cdb371f088295283c006bd158f5175",
-  "exe_sha256": "1ee886a757cdff4447d5ffea8e46fcd495641ceab5bfc2386385a638ac4424e8",
-  "bytes": 38734218,
-  "notes": "미입고 날짜26.11.24 형식 한 줄 표시 · 원본 날짜/기존 화면 유지 · APK1.0.11"
+  "version": "1.4.142",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.142.zip",
+  "sha256": "a05da49217c5cf76028c816256afc5a8a98b421fd3fd4acc9abca36dc4410cd0",
+  "exe_sha256": "1f5f53b1a34a070f25a349922aa82184bee6c2720103eae5d7814e8feff88e54",
+  "bytes": 38769671,
+  "notes": "PC 대표관리자 화면 꾸미기: 전체 메뉴 고정 문구 검색·개별 글씨/색상 편집 · 미입고 입고예정 네 글자 · APK1.0.11 유지"
 }
