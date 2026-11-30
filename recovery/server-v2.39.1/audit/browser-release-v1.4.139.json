@@ -1,0 +1,172 @@
+{
+  "results": [
+    {
+      "role": "owner",
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "owner",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "member",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "admin five-tab direct Talk, owner quick edit/delete confirmation and metadata preservation; worker same board; calendar pending/zero/re-render/actions/role-specific outstanding popup"
+    }
+  ]
+}
