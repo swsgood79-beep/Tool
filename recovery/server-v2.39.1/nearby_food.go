@@ -195,7 +195,12 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 	fail := func(msg string, status int) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(status)
-		jsonReply(w, map[string]any{"ok": false, "error": msg, "used": foodSettings(&a.state).Analyses})
+		current := foodSettings(&a.state)
+		used := current.Analyses
+		if current.Month != time.Now().In(kst).Format("2006-01") {
+			used = 0
+		}
+		jsonReply(w, map[string]any{"ok": false, "error": msg, "used": used})
 	}
 	cfg := foodSettings(&a.state)
 	if r.URL.Path == "/nearby-food" && r.Method == "GET" {
