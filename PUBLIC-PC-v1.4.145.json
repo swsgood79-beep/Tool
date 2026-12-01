@@ -1,0 +1,38 @@
+{
+  "version": "1.4.145",
+  "release_commit": "827d67c2629202848c17b38fb407dc6fe15354f9",
+  "verified_at_utc": "2026-12-01T04:55:23.111574+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.145.zip",
+      "bytes": 38838573,
+      "sha256": "927e86e4473ca4740f45cd46a6f2951614849b4d982b0070e573133fb4e32a56",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.145-App-v1.0.11.zip",
+      "bytes": 37327035,
+      "sha256": "c7b5a1ccbc164d97fe1527d94b760b2b2bc4dd76f25cef288a7da2eab4c27542",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "food_validation": "Synthetic source URL variants, missing-source classifications and failed attempt UI tested. User reported a live PC144 missing-source failure; exact cause awaits non-sensitive PC145 diagnostic. No live paid API calls from Cloud.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "food-search-failure-v1.4.145.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
