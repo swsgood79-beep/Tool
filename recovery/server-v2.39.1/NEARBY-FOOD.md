@@ -17,3 +17,7 @@
 
 ## PC1.4.148 연결 오류 진단
 Gemini 요청별 HTTP 제한120초, 두 단계 전체context180초, Alpha 서버 WriteTimeout180초입니다. 화면 대기 안내는 최대3분입니다. 연결 실패에는 원인 오류를 표시하고 서버콘솔에도 기록합니다. 비200 응답은 본문 최대500바이트를 기록하고400/404에는Google 상세 메시지 또는본문앞부분을 표시합니다. 키가 포함되면 가립니다. 실제운영오류본문/검색로그는공개저장소에올리지않습니다. 기존키/주소/모델/검색분리흐름유지,자동재시도없음. 실제 연결 오류의 원인이타임아웃인지다른네트워크문제인지는 현장 새상세오류 확인이필요합니다.
+
+
+## PC1.4.149 추론/출력 설정과 종료 사유
+사용자 지정으로 검색과JSON 양쪽generationConfig에 maxOutputTokens16384와 thinkingConfig.thinkingLevel LOW를 적용합니다. thinkingBudget을 쓰지 않습니다. 최대출력한도를 올린 것으로 실제 토큰 사용량/요금은 Google 기준입니다. 중단/잘림은 실제finishReason·thoughtsTokenCount·candidatesTokenCount를 표시하고,후보0개는promptFeedback유무를표시합니다.1차검색/2차JSON실패단계도구분합니다.잘린응답저장/게시금지와자동재시도없음,기존120/180초제한유지. 실제운영중단이MAX_TOKENS였는지는이전응답사유가제공되지않아미확정이며실계정성공도미검증입니다.

@@ -4,3 +4,5 @@
 구현:nearby_food_gemini.go 1차검색/2차JSON 모두16384/LOW,thinkingBudget사용안함. 후보0개는promptFeedback있음/없음(null없음)과토큰수표시. 후보있으면실제종료사유/추론·출력토큰표시,후보여러개수도표시. 모델ID와중단진단콘솔로그,1차/2차오류구분. 기존STOP검증/잘린자료저장·게시금지/자동재시도없음 유지.120/180초timeout·서버Write180·HTTP500바이트로그/키가림 유지. production.go149.
 검증:nearby_food149_test.go 양쪽payload16384/LOW·thinkingBudget없음/검색JSON분리,MAX_TOKENS·SAFETY·후보0feedback유무/null·후보2개·중단후추가호출/저장없음 합성검증중.
 남음:브라우저가상화면/전체Go/race/vet/Windows빌드/소스중간푸시/149새ZIP·아카이브재빌드·공개검증. 실제148사례 FinishReason/실토큰은아직제공되지않았으므로MAX_TOKENS확정·실계정성공으로보고하지않음. 실제키/주소/업무자료/오류원문공개금지. 기존키·계정·권한·운영자료/ERP조회전용/APK1.0.11/기존검사시각유지.143검사시각운영원인미확정유지.
+
+구현중간d072cef GitHub저장。단위1.127s/전체Go101.429s/race14.107s/최종browser14.897s/양쪽vet/WindowsGUIbuild성공。全て合成API/仮想資料。次ソース저장·새149ZIP·아카이브재빌드일치·공개download。実会社APIの성공/以前の中断原因は未確定。

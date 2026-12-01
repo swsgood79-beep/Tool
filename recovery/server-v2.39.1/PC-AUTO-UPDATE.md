@@ -44,3 +44,6 @@ PC1.4.147: 기본 gemini-4-hydrogen, 카카오 요구 제거. 1차 Google Search
 
 
 PC1.4.148: Gemini 요청120초/전체context180초/서버응답180초. 연결 실패 원인과 비200본문500바이트 로그,400/404 Google상세 원인 표시. API키가림·자동재시도없음·기존키/주소/운영자료/APK유지. 실제 연결성공은현장확인필요.
+
+
+PC1.4.149: Hydrogen 양쪽호출 maxOutputTokens16384/thinkingLevel LOW(thinkingBudget없음). 중단시실제finishReason·추론/출력토큰·후보0promptFeedback유무·실패단계표시.자동재시도없음/미완료저장금지·기존키/자료/APK유지.실제API성공은현장확인필요.

@@ -53,3 +53,5 @@
 - PC147 사용자 최신 명시 지시가146보다 우선: 카카오 대신 기존 Gemini 키로 gemini-4-hydrogen을 사용합니다. Go REST 1차 tools=[{"google_search":{}}] 일반텍스트(응답MIME/schema 금지), 2차는 실제1차텍스트/groundingChunks를 도구 없이 JSON으로 변환합니다. metadata 및 queries/chunks camel/snake 모두 파싱, 검색어OR출처면 검색 성공. 출처URL없음은 검색실패와 구분하되 미확인 글 저장/게시 금지. 사용자 요청으로 누락시 model/tools/원본groundingMetadata를 로컬 관리자 오류/콘솔에 출력합니다. API키/인증헤더/전체요청·응답본문은 출력하지 않으며 실제 운영 원본진단/로그는 공개저장소에 올리지 않습니다. 카카오 키 요구/실행경로는 제거하고 기존 저장키·좌표글·운영자료는 보존합니다. 하이드로젠/검색 실제 성공은 현장 검증 전 완료라고 주장하지 않습니다.
 
 - PC148 사용자 지정: Gemini HTTP 요청120초/두단계context180초/서버WriteTimeout180초. client.Do 원인오류를 로컬로그와 사용자원인표시에 보존하고 비200본문은 최대500바이트만 읽어 로그,400/404는 Google상세도 표시합니다. 키포함시 가림. 실제운영 오류본문·로그를 공개저장소에 올리지 않습니다. 기존모델/키/데이터/자동재시도없음 유지.
+
+- PC149 사용자 지정: Hydrogen 1차검색·2차JSON generationConfig 모두 maxOutputTokens16384,thinkingConfig.thinkingLevel LOW. thinkingBudget 금지.중단시실제finishReason·추론/출력토큰·실패단계,후보0은promptFeedback유무표시.잘린응답저장/게시/자동재시도금지유지.실제중단원인/성공은현장확인전미확정.
