@@ -156,3 +156,6 @@ PC1.4.146: 실제 카카오 로컬 API 주소→좌표→반경 음식점 목록
 
 
 PC1.4.147: 기본 gemini-4-hydrogen, 카카오 요구 제거. 1차 Google Search 일반텍스트/2차 도구 없는 JSON 완전 분리. groundingMetadata 및 내부필드 camel/snake 지원, 검색어OR출처 성공. 누락시 로컬 관리자·콘솔에 모델/tools/원본 metadata 진단. 기존 Gemini키·주소·초안·운영자료/APK 유지. 실제 API 권한·성공은 현장 확인 필요. 상세 NEARBY-FOOD.md.
+
+
+PC1.4.148: Gemini 요청120초/전체context180초/서버응답180초. 연결 실패 원인과 비200본문500바이트 로그,400/404 Google상세 원인 표시. API키가림·자동재시도없음·기존키/주소/운영자료/APK유지. 실제 연결성공은현장확인필요.

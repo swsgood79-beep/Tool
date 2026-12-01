@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "food card/menu/real uploaded photo/source attribution; map lazy load; no page overflow; worker cannot manage food article; sandboxed search markup"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "food card/menu/real uploaded photo/source attribution; map lazy load; no page overflow; worker cannot manage food article; sandboxed search markup"
+    },
+    {
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "food card/menu/real uploaded photo/source attribution; map lazy load; no page overflow; worker cannot manage food article; sandboxed search markup"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "food card/menu/real uploaded photo/source attribution; map lazy load; no page overflow; worker cannot manage food article; sandboxed search markup"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "food card/menu/real uploaded photo/source attribution; map lazy load; no page overflow; worker cannot manage food article; sandboxed search markup"
+    },
+    {
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "food card/menu/real uploaded photo/source attribution; map lazy load; no page overflow; worker cannot manage food article; sandboxed search markup"
+    },
+    {
+      "result": "pass",
+      "scope": "Hydrogen request transport deadline cause displayed, key not echoed, failed attempt reflected; snake-case sources-only search succeeds; no Kakao key UI; failed analysis count reflected; no draft on failure and no auto retry; private address prefill with fragment removed; radius save/restart; secret never echoed; no paid calls for settings; duplicate click guard; candidate selection/menu edit/photo import confirmation; reviewed daily publish; in-place edits preserve likes/photos; clone posts another venue without AI call; root-only editor"
+    }
+  ],
+  "live_gemini": "not_called; synthetic provider and photo fixtures only"
+}
