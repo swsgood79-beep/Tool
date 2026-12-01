@@ -538,7 +538,7 @@ func run() error {
 	url := "http://" + ln.Addr().String()
 	a.localURL = url
 	fmt.Printf("%s\n관리자: %s\n저장 폴더: %s\n", productTitle(a.testMode), url, *dir)
-	srv := &http.Server{Handler: a, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 1 << 20}
+	srv := &http.Server{Handler: a, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 180 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 1 << 20}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	desktopStarted := false

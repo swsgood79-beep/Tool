@@ -144,20 +144,52 @@ func foodGeminiCall(ctx context.Context, key string, body any, client *http.Clie
 	req.Header.Set("x-goog-api-key", key)
 	response, err := client.Do(req)
 	if err != nil {
-		return result, errors.New("Gemini 연결에 실패했습니다. 회사 PC 인터넷 연결을 확인해 주세요")
+		if key != "" && strings.Contains(err.Error(), key) {
+			err = errors.New(strings.ReplaceAll(err.Error(), key, "[API 키 숨김]"))
+		}
+		log.Printf("[food-gemini] request error: %v", err)
+		return result, fmt.Errorf("Gemini 연결에 실패했습니다. 회사 PC 인터넷 연결을 확인해 주세요 (원인: %v)", err)
 	}
 	defer response.Body.Close()
-	switch response.StatusCode {
-	case 200:
-	case 400, 404:
-		return result, errors.New("Gemini 모델 또는 응답 형식을 이용할 수 없습니다. 프로젝트·모델 지원을 확인해 주세요")
-	case 401, 403:
-		return result, errors.New("Gemini API 키·프로젝트 권한·결제 설정을 확인해 주세요")
-	case 429:
-		return result, errors.New("Gemini 사용 한도에 도달했거나 요청이 많습니다. Google 사용량을 확인해 주세요")
-	default:
-		return result, errors.New("Gemini가 응답하지 못했습니다. 잠시 후 다시 시도해 주세요")
+	if response.StatusCode != http.StatusOK {
+		snippet, readErr := io.ReadAll(io.LimitReader(response.Body, 500))
+		detail := string(snippet)
+		if key != "" {
+			detail = strings.ReplaceAll(detail, key, "[API 키 숨김]")
+		}
+		detail = strings.ToValidUTF8(detail, "�")
+		log.Printf("[food-gemini] HTTP %d response: %s", response.StatusCode, detail)
+		if readErr != nil {
+			msg := readErr.Error()
+			if key != "" {
+				msg = strings.ReplaceAll(msg, key, "[API 키 숨김]")
+			}
+			log.Printf("[food-gemini] response body read error: %s", msg)
+		}
+		var googleError struct {
+			Error struct {
+				Message string `json:"message"`
+			} `json:"error"`
+		}
+		if json.Unmarshal([]byte(detail), &googleError) == nil && googleError.Error.Message != "" {
+			detail = googleError.Error.Message
+		}
+		detail = strings.TrimSpace(detail)
+		if detail == "" {
+			detail = "응답 본문 없음"
+		}
+		switch response.StatusCode {
+		case 400, 404:
+			return result, fmt.Errorf("Gemini 모델 또는 응답 형식을 이용할 수 없습니다. 프로젝트·모델 지원을 확인해 주세요 (HTTP %d · 원인: %s)", response.StatusCode, detail)
+		case 401, 403:
+			return result, errors.New("Gemini API 키·프로젝트 권한·결제 설정을 확인해 주세요")
+		case 429:
+			return result, errors.New("Gemini 사용 한도에 도달했거나 요청이 많습니다. Google 사용량을 확인해 주세요")
+		default:
+			return result, errors.New("Gemini가 응답하지 못했습니다. 잠시 후 다시 시도해 주세요")
+		}
 	}
+
 	raw, err := io.ReadAll(io.LimitReader(response.Body, 2*1024*1024+1))
 	if err != nil || len(raw) > 2*1024*1024 || json.Unmarshal(raw, &result) != nil {
 		return result, errors.New("Gemini 응답 형식을 확인하지 못했습니다")
@@ -178,13 +210,13 @@ func foodResponseText(response foodGeminiResponse) string {
 }
 
 func researchNearbyFood(ctx context.Context, key string, cfg FoodSettings) (FoodResearch, error) {
-	client := &http.Client{Timeout: 55 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := &http.Client{Timeout: 120 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	return researchFoodWithClient(ctx, key, cfg, client)
 }
 
 // Search uses text output only; structured extraction is a separate request.
 func researchFoodWithClient(parent context.Context, key string, cfg FoodSettings, client *http.Client) (FoodResearch, error) {
-	ctx, cancel := context.WithTimeout(parent, 110*time.Second)
+	ctx, cancel := context.WithTimeout(parent, 180*time.Second)
 	defer cancel()
 	var out FoodResearch
 	location, _ := json.Marshal(map[string]any{"기준주소": cfg.Address, "희망반경km": cfg.RadiusKM, "최대후보수": cfg.Candidates})
