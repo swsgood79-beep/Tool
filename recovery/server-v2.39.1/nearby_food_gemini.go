@@ -61,7 +61,7 @@ func foodGeminiCall(ctx context.Context, key string, body any, client *http.Clie
 	switch response.StatusCode {
 	case 200:
 	case 400, 404:
-		return result, errors.New("Gemini 검색 모델 또는 도구를 이용할 수 없습니다. 프로젝트·모델 지원을 확인해 주세요")
+		return result, errors.New("Gemini 모델 또는 응답 형식을 이용할 수 없습니다. 프로젝트·모델 지원을 확인해 주세요")
 	case 401, 403:
 		return result, errors.New("Gemini API 키·프로젝트 권한·결제 설정을 확인해 주세요")
 	case 429:
