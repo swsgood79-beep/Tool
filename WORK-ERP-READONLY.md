@@ -1,3 +1,231 @@
+# Alpha ERP 읽기 전용 정리 — PC1.4.133
+
+사용자의2026-11-29 최신 요청: 자동입고를 사용하지 않으므로 관련된 것을 모두 제거. 이전 입고 자동화/도우미/진단 작업은 재개하지 않는다.
+
+현재 공개132: ERP 입력 도우미 제거, 기본 작업자/관리자 수주카드 미입고 현황에 품목별 실제 발주번호 표시. 기존 계정/권한/운영 자료/설정/APK1.0.11 보존.
+
+133 구현: 입고 연동 구조 진단, 입고 저장 로직 확인, 실제 입고 SQL 관찰, ERP 창/UIA/MSAA 인식 영역과 실행 코드/보고서 타입/컨텍스트/임베드/스크립트/전용 테스트 제거. 오래된 관찰URL과 입고 전용 DB 진단 모드 종료410, 실행/DB 접근 금지. 관련 사용 설명/전용 프런트 및 테스트 러너 제거. 개인 PC의 이전 진단 파일/백업/보류 기록과 이미 배포된 버전 파일은 삭제하지 않는다.
+
+유지: 기존 ERP INI 연결, 읽기 전용 DB 연결 확인/발주 미리보기/5분 조회 갱신, 미입고/품목별 발주번호, 검사성적서 엑셀 조회, 가공 작업·공정 이력·부분 수량·2차 완료 알림·ERP 입고 상태 확인. 실제 ERP 등록/수량 변경은 없음.
+
+수정 파일: erp_db_probe.go, erp_db_powershell.go, erp-db-probe.ps1, machining.html, 새 erp-db-check133JS, main/model/machining 라우팅, 관련 삭제. 초기 연결/조회/미입고 테스트1.069s 통과. 후속: 종료모드/백업보존/남은 조회 기능·화면 회귀, 실제 가상자료 스크린샷, 전체Go/race/vet/Windows/source rebuild/공개다운로드/업데이트 검증.
+
+작업 브랜치 work-pc-v1.4.133. 원래 /workspace/Tool 구버전/로컬 변경은 건드리지 않음. 이전 작업 이력 WORK-ERP-UI-RECEIPT.md는 기록이며 최신 지시가 우선.
+
+중간 검증: 종료된 모든 모드/URL410·조회프로브0회·운영 State/기존 합성 백업 보존·삭제된 보고서 필드 미노출·남은 연결/조회/성적서 테스트1.408s 통과. 남은 전체 PowerShell(성적서 포함) AST 파싱 및 자동입고/관찰/창인식 분기 부재 확인 통과. 전체Go/race/vet/Windows와 가상자료 실제 브라우저 검증 진행 중.
+
+최종 검증: 전체Go79.054s·관련race15.458s·Linux/Windows vet·WindowsGUI 교차빌드 통과. 실제 Chromium8조건(320/390/430/1100×밝음/다크)34.385s 통과: 제거된 메뉴 부재, 연결 확인/발주 미리보기/JSON다운로드, 성적서 엑셀 링크, 미입고 품목별 발주번호/조회전용/가로넘침 없음/운영 State 보존. PowerShell 전체 파싱 및 자동입고 분기 부재 통과. 화면은 가상 자료. 다음 단계: 변경 소스/메모 저장, 새133 패키지·배포 소스 정확한 재빌드·공개 다운로드/업데이트 정보 검증.
+
+133 새 패키지 검증 완료: WindowsZIP9140d2a948a1497831019332a833e18bf2831d461856cd96bb5163fcf474e2b9; sourceZIP8e1113d6d2c87a41d05b32f8e82bb454457d638c286e7e662b23af95b462c5f9. 전체 소스 체크섬·정확한 Windows EXE/기존 읽기 전용 ERP 브리지 재빌드 일치, APK1.0.11 유지. 배포/업데이트 공개 후 전체 다운로드 검증 예정. 기존 배포 파일·개인 업무 파일/백업 삭제 없음.
+
+PUBLIC VERIFIED2026-11-29 09:22 KST. Release00dfdb3 on recovery-v2.39.1. 공개 Windows/source 전체 다운로드·ZIP/SHA sidecar 무결성·자동 업데이트 정보/bytes/hash/EXE digest·소스 재빌드 증거 일치. PUBLIC-PC-v1.4.133.json 보관. 최종 메모 커밋만 추가. 자동입고 관련 네 진단 영역/런타임/전용프런트/실행모드 정리 구현·테스트·GitHub 저장·배포 완료. 개인 기록/백업/설정/권한/계정/APK/기존 배포 파일 유지. 남은 ERP 기능은 기존 읽기 전용 연결/미입고 품목별 발주번호/발주미리보기/성적서엑셀. 다음 사용 단계 PC 업데이트 확인133 적용 후 화면 새로고침. 자동입고 관찰/창인식 현장 검증을 재개하지 않는다.
+
+PC134 latest user request2026-11-30 approved previews: worker hides purchase numbers; admin groups same PO within each robot without combining quantities or losing items. Header title/actions/timestamp/count fixed; only robots/items scroll below (not six fixed item rows). New134JS/CSS and authorized manager API purchase opt-in, worker PO redaction on response copy. Existing read-only/retired auto-receipt scope preserved. Tests pending; branch134 source checkpoint. Uploaded business screenshots must not enter public repository.
+
+134 approved final design now applied in source: adjacent item/part/qty/vendor/due columns, part reads actual h.ITM_CD (same existing machining Part source), no inferred example values. Fixed-header search by item/part/vendor/robot, plus PO only in admin. Local debounced/submit filtering with original vs filtered count and no-results distinction, preserves query across refresh; horizontally/vertically scrollable body with clear horizontal hint and sticky item-name column. Data remains read-only and no helper reintroduced. Source checkpoint before tests; no public deployment until verification.
+
+# PC1.4.134 recovery
+
+Branch work-pc-v1.4.134; public PC133 remains until release verification.
+Implemented worker PO redaction (including owner viewing worker route), manager-only explicit PO opt-in with response-copy redaction; admin groups PO per robot without quantity aggregation. Five columns include actual h.ITM_CD part source, unknown explicit. Fixed header/search/count; horizontal+vertical body scrolling, sticky item name. Search includes PO only for manager and preserves query on refresh. No ERP writes/helper or operating state changes.
+
+Files: order_outstanding_cards.go, order_outstanding.go, order_outstanding_customers.go, erp-db-probe.ps1, production.go, extras134 JS/CSS, role tests, outstanding_dialog134_test.go, audit/browser-outstanding-v1.4.134.cjs, release scripts/docs.
+
+Tests: full Go68.703s and related race11.204s passed, Linux/Windows vet logs empty. Browser16-case suite in progress with synthetic data only; test mode changes must clear synthetic cache. Earlier fixture stale-zero-cache issue fixed. Search phrase matches each field as full substring to avoid accidental robot-character matches. No company files included.
+
+Next: finish browser screenshots/mobile verification, final WindowsGUI build, source checkpoint push, package134 immutable new archives, exact source rebuild, publish updater and verify public full downloads before reporting release.
+
+
+Visual QA found differing intrinsic table widths left shorter robot tables out of view at the shared horizontal end. Fixed uniform900px table layout (minimum100% container), long part wraps inside its column without truncation; new browser assertion verifies final robot due column remains reachable. Re-running16 cases before packaging.
+
+Final validation passed: Chromium16 cases76.404s (worker/admin ×320/390/430/1100 ×light/dark), synthetic-only real screenshots,60-row XY scrolling/fixed header, search/error/zero/PO authorization and operating-state preservation. FullGo68.703s, race11.204s, Linux/Windows vet, PowerShell AST, final WindowsGUI build passed. Next immutable134 packaging and exact source rebuild, then public updater/download verification.
+
+PC134 immutable packages created; WindowsZIP737d18c8cec21024524ceea2e7ee51e5a60d2550f9c81d7aa860d24afa7ed420; sourceZIPb033b2540b6e4fd42be64577884a1dc365a89c9a7f25f004a1db9616f32e918f. All archived-source checksums pass; exact WindowsGUI EXE and existing read-only ERP bridge rebuild identical. APK1.0.11 unchanged. Source checkpoint16a895d. Next publish134 artifacts/updater then verify full public downloads.
+
+PUBLIC VERIFIED2026-11-30 09:02 KST: release7b8f66d on recovery-v2.39.1. Public pc-update.json equals checked134 manifest; both fullZIP downloads, SHA sidecars, ZIP integrity, update bytes/EXEhash and archived-source rebuild proof verified. PUBLIC-PC-v1.4.134.json saved. Implementation/tests/GitHub save/deployment complete. Actual screens are synthetic fixtures only. Next user step: existing PC 업데이트 확인 installs134; refresh worker/admin pages. Company-local real ERP result reconciliation not claimed; no ERP writes or auto-receipt runtime. Original operating data/accounts/settings/APK and prior releases preserved.
+
+# PC135 update button recovery
+
+Latest user: PC update-check has no reaction while other buttons work. Work branch work-pc-v1.4.135, base public73d3c78 (PC134). Original workspace untouched.
+
+Confirmed source: checking during Busy returns silently; one click only starts query, requires second click after available; same label 0% for check and download; 5minute automatic polling. Not proven as exact company-PC failure cause. Changed manual click to immediate UI label/status and completion via native UI message: install confirmation if update found, explicit latest/error dialog otherwise; join in-flight automatic check rather than silently return. Duplicate manual requests prevented, download/restart not duplicated. Automatic interval30s, metadata deadline8s, existing fresh-query/no-cache/checksums/backup protection preserved.
+
+Files: pc_update.go, pc_update_windows.go, desktop_windows.go, production.go, pc_update_responsiveness135_test.go. Targeted old tests passed0.309s before interactive addition; final tests pending. Native Windows runtime screenshot unavailable in Linux environment; do not label a preview or browser screen as real native UI. No worker/admin web layout changes in135; verified134 mobile images remain valid previous UI proof.
+
+Next: focused/race/full/vet, final WindowsGUI build, checkpoint push; new immutable135 packages and exact-source rebuild, publish and full public download/updater verification. User can install through existing PC update check; if old version's button remains unresponsive, tray menu update or full restart provides existing alternative without reinstall. No external company DB access/data change.
+
+PC135 final tests passed: focused updater0.464s, race4.314s, full Go (audit log), Linux/Windows vet and final WindowsGUI build. Covered immediate request, cache bypass/deadline, canceled/offline state release, automatic retry/recovery/shutdown, joining in-flight manual click, download non-overlap, status text distinction. Worker/admin browser UI unchanged; use134 16-case regression proof, not claim new native runtime screenshots. Next source/test/docs checkpoint then immutable package and exact source rebuild.
+
+User clarification:134 eventually appeared and installed; delay is publication-to-discovery even after manual click, not a broken button. Added manual GitHub ref resolution (public API,3s budget) and immutable commit manifest fetch under overall bounded check; raw-branch stale CDN response no longer authoritative for manual discovery. API unavailable/rate-limited falls back to valid existing manifest; if no newer release found, explicit freshness-delay message instead of claiming latest. No token/credentials. Automatic polling remains30s on raw; API lookup only on manual requests. Stale branch/current-version fixture followed by fresh commit/next-version fixture, malformed SHA, API403 fallback and in-flight joins tested. Public API direct access is blocked by this cloud proxy (403 tunnel); actual company-PC API path is not claimed verified. Raw immutable download will be publicly checked. First135 package candidate was LOCAL ONLY and moved to /workspace/work/unpublished-pc135-first-candidate, never committed/published. Rebuild final135 before publication.
+
+Final cache-bypass validation: focused updater0.395s, fullGo59.389s, race4.677s, Linux/Windows vet and WindowsGUI build pass. Tests reproduce stale branch manifest then discover newer version through immutable SHA; API403/offline fallback and no false latest claim, invalid SHA rejection, concurrent check/manual join and download exclusion pass. User screenshot confirms134 installed; native runtime/corporate publication timing not measured. Next final135 immutable package/rebuild/public verification.
+
+Final135 packages built from37eb42b; WindowsZIPaf5e41614c5fd028cd20e4c99c3360a6224d936b46b6232859f734d04f392c80; sourceZIP231011bf56ee9aae6c00b33183d70cd2bf3f8fd5eb110025501c9587604a80f4. Full archived checksum validation, WindowsGUI exact-source EXE and read-only bridge rebuild identical; APK1.0.11 unchanged. No135 artifacts had previously been published. Next public135 commit/updater and full download/immutable manifest proof.
+
+PUBLIC VERIFIED2026-11-30 09:14 KST: release278a5a7 on recovery-v2.39.1. Public updater and immutable commit manifest equal135 expected; full Windows/sourceZIP downloads, SHA sidecars, ZIP integrity, EXEhash and exact-source rebuild proof verified. PUBLIC-PC-v1.4.135.json records evidence. Source/tests/GitHub save/deployment complete, clean checkout after memo. Corporate PC GitHub API reachability and actual publication-to-discovery latency remain unmeasured; no claim of instant update or real Windows runtime screenshot.135 discovery itself still runs134 old client until135 installed. No operating data/accounts/settings/APK or prior releases changed.
+
+# PC136 recovery
+
+User: fixed item-name column overlaps when horizontally scrolling; part column has excessive unused width. Branch work-pc-v1.4.136; public base PC135 cb713cd. Preserve original workspace/old release artifacts/data/rights/settings/APK and PC135 update discovery improvements.
+
+Implemented new136 JS/CSS: remove all sticky table columns/PO labels, keep only popup top header fixed. Measure intrinsic item/part/qty/vendor/due widths from actual rendered content, then align all robot tables to same compact measured widths to keep shared horizontal scroll consistent. No900px/min100% table or auto-fill blank part space. Long full values remain visible via horizontal scroll; no truncation. Search recalculates widths for visible rows. Existing worker PO suppression/admin grouping unchanged.
+
+Files: extras/order-outstanding-cards-v1.4.136.js, extras/order-outstanding-v1.4.136.css, order_outstanding_cards.go, production.go, outstanding_dialog136_test.go and audit/browser-outstanding-v1.4.136.cjs. Browser16-case regression running on synthetic rows: compact part width vs measured text, name+part equal scroll displacement/no overlap, header fixed, long data/PO authorization/search/error/zero preservation. Native/ERP operations unchanged. No uploaded company screenshot/data saved.
+
+Next: inspect actual synthetic screenshots, full/race/vet/WindowsGUI, source/test checkpoint push, immutable136 packages and exact source rebuild, public updater/download verification. Do not claim deployment until checked.
+
+Visual QA additionally found legacy four-column percentage TH widths wrapping the short quantity header after compact sizing. Added explicit width:auto/nowrap override for headers; new browser check covers intact quantity heading. Initial content-fit/scroll tests passed through earlier cases; final16-case run pending this header fix.
+
+Final validation passed: Chromium16 cases105.252s on136 assets (worker/admin×320/390/430/1100×light/dark), actual synthetic screenshots reviewed. Compact part cell width minus measured longest text <28px; no forced900px, intact one-line quantity header, item+part both move by identical horizontal scroll amount with no overlap; fixed popup header and per-robot aligned columns, long60 rows/search/error/zero/PO authorization/state preservation pass. FullGo92.638s; related race7.657s; Linux/Windows vet logs empty; final WindowsGUI build pass. Next commit proof then immutable136 package/source rebuild/public verification.
+
+PC136 immutable packages built from774ad13: WindowsZIP162926541b7ee489b996cd3909360691ba574fa88e1c2b7bb415294f4d7e0eff; sourceZIP2f053c221731a49b000a19f09b6042a60e581a4d06567a827b0b2da18cd1ab82. Full archive checksums, exact archived-source WindowsGUI EXE and existing read-only ERP bridge rebuild identical; original57web assets/APK1.0.11 unchanged. Next publish updater136 and verify full public downloads/immutable manifest. No previous release files overwritten.
+
+PUBLIC VERIFIED2026-11-30 09:30 KST: release4b256ac on recovery-v2.39.1. Public136 updater and immutable commit manifest equal checked manifest; both fullZIP downloads/SHA sidecars/ZIP integrity/EXEhash and exact-source rebuild proof verified. PUBLIC-PC-v1.4.136.json saved. Implementation/tests/GitHub save/deployment complete; native136 updater maintains135 freshness improvements. Actual compact/scroll/screens are synthetic only, no uploaded private screenshot. Existing records/accounts/permissions/settings/APK/prior releases preserved. Next: PC 업데이트 확인136, then refresh phone/PC web page. Corporate update-discovery timing and live ERP result reconciliation not claimed measured.
+
+# PC137 recovery
+
+Approved by user: enhance robot code heading in outstanding popup for dark and light themes, matching preview but OMIT the small Korean robot-code label; actual code only. Work branch work-pc-v1.4.137, base public136 afe16e1. Preserve compact content-fit/nonsticky table, fixed header/search, role-specific PO visibility, read-only ERP and135 updater improvements; all saved data/accounts/settings/APK/prior releases preserved.
+
+Implemented CSS137 heading block with theme-aware pale blue/deep teal backgrounds, strong blue/light cyan code, thin outline and4px left accent, bold17-20px type and full mobile wrapping. DOM unchanged (existing h3 contains code only); no extra label or button. Explicit app light/dark takes precedence over OS system setting. New asset URL in order_outstanding_cards.go, release137.
+
+Files: extras/order-outstanding-v1.4.137.css, order_outstanding_cards.go, production.go, outstanding_dialog137_test.go, audit/browser-outstanding-v1.4.137.cjs; release scripts/docs. Browser tests running with synthetic data:16 role/width/theme cases, computed contrast>=4.5, no label children, full wrap/no overflow, explicit OS-vs-app theme override at390 and existing compact-table/search/PO/state-preservation regression. Uploaded screenshot/generated design preview are private and excluded from repo.
+
+Next: inspect actual synthetic light/dark screenshots; fullGo/race/vet/WindowsGUI; checkpoint source/test evidence; immutable137 package and exact archived source rebuild; public updater/download validation before deployment completion claim. No live ERP access or corporate update latency claim.
+
+Final validation passed:16 browser cases106.726s (worker/admin×320/390/430/1100×light/dark), plus explicit app-vs-OS light/dark overrides at390. Actual code-only DOM, no extra label, full wrapping, border/accent, contrast light7.8:1/dark9.78:1, compact nonsticky table/search/PO permission/state preservation verified; actual synthetic screenshots reviewed. FullGo70.662s, related race7.577s, Linux/Windows vet empty, WindowsGUI build pass. Next source/test proof checkpoint, immutable137 packaging and exact-source rebuild, public updater/download verification.
+
+PC137 immutable packages built fromdd7d6a4: WindowsZIP2a5fd25dc7c346404f9e605dcab17f76c8e43302fdc048fce98cda4347fdf5fe; sourceZIPc09e529b255da24b8e9b5f5cf0dead823390c62faea793119319773cd15cdd4a. All archived checksums valid, exact archived-source WindowsGUI EXE and read-only bridge rebuild identical, original57web assets/APK1.0.11 unchanged. Next public137 updater commit/download and immutable-manifest verification. Prior releases not overwritten; no user screenshot/company data uploaded.
+
+PUBLIC VERIFIED2026-11-30 09:41 KST: release32d0f08 on recovery-v2.39.1. Public137 updater/immutable commit manifest, full Windows/sourceZIP downloads, SHA sidecars, ZIP integrity, EXEhash and exact source rebuild proof verified. PUBLIC-PC-v1.4.137.json saved. Implementation/tests/GitHub save/deployment complete; actual screenshots use synthetic data only. Robot heading contains actual code only, no added label; light/dark contrast7.8/9.78, long wrap and explicit theme selection validated. Records/accounts/rights/settings/APK/prior releases unchanged,135 update discovery retained. Next PC 업데이트 확인137 then web/phone refresh. Corporate API availability/update-discovery timing and live ERP reconciliation not claimed tested.
+
+# PC138 recovery
+
+User screenshot: admin popup table labels stick at top and overlap during vertical scroll; move purchase number ABOVE labels. Worker screen accepted. Work branch work-pc-v1.4.138, base public1371669099. Root cause confirmed original web/style.css .admin-page th{position:sticky;top:0;z-index:1}; previous horizontal-only tests missed vertical pinning. Original57web files remain unchanged; scoped popup override only.
+
+Implemented138 JS/CSS: each admin PO within a robot gets its own table with semantic caption ABOVE thead, then exact item rows. Explicit static/inset/z-index override for popup table head/caption only. Fixed popup search/status header stays, compact shared measured columns and full robot highlight/wrapping retained. Worker render still one table per robot without PO caption. No DB/operating-state mutation, no input/helper, accounts/settings/APK preserved;135 updater improvements retained.
+
+Files: extras/order-outstanding-cards-v1.4.138.js, extras/order-outstanding-v1.4.138.css, order_outstanding_cards.go, production.go, outstanding_dialog138_test.go, audit/browser-outstanding-v1.4.138.cjs and release docs/scripts. Browser tests running:16 role/width/theme cases plus explicit theme overrides, per-PO caption/header/data order, computed static TH, equal actual vertical displacement of thead/TH/data after120px scroll, overlap-free midscroll screenshots, compact horizontal movement/search/permissions/data-state preservation.
+
+Next inspect actual admin light/dark compact/midscroll screenshots and show user; fullGo/race/vet/WindowsGUI; source/test checkpoint; immutable138 artifacts/exact source rebuild/public updater and complete-download verification. Only synthetic fixtures in public repo; uploaded screenshot is private. Do not claim company ERP query results or update latency measured.
+
+Final validation passed:16 browser cases110.979s plus explicit OS/app theme overrides. Admin caption→column labels→items order and per-PO tables validated; every popup TH computed position static; thead/TH/data move equally after120px body scroll, header remains fixed, no state changes; actual admin dark/light compact and midscroll screenshots reviewed. Worker two-table/no-PO structure preserved, compact widths/contrast/search/permissions and horizontal movement pass. FullGo72.659s, related race7.519s, Linux/Windows vet logs empty, WindowsGUI build pass. Next checkpoint evidence then immutable138 package/exact source rebuild/public update/download verification.
+
+PC138 immutable packages built from844cc52: WindowsZIPf022a14a48e52d7a95bbeaceec030bae8c367566ce52a1dc24159a5053c76159; sourceZIP19fa4033283e0d644eec50d538356e4990c8f4787562c8afad56c8bfd11e302b. Full archived-source checksum validation, exact WindowsGUI EXE and readonly ERP bridge rebuild match; original57web assets and APK1.0.11 unchanged. Next public updater138 and complete public-download/immutable-manifest checks; no older release files overwritten.
+
+PUBLIC VERIFIED2026-11-30 09:51 KST: release724643d on recovery-v2.39.1. Public138 updater and immutable manifest match, full Windows/sourceZIP downloads/SHA sidecars/ZIP integrity/EXEhash/exact source rebuild proof verified. PUBLIC-PC-v1.4.138.json saved. Implementation/tests/GitHub save/deployment complete. Admin robot→PO caption→column labels→items, no popup sticky TH, equal vertical scroll proven; worker/heading themes/header fixed/read-only source/data/accounts/settings/APK/old releases preserved. Actual screenshots synthetic only. Next PC 업데이트 확인138 and browser/phone refresh. Corporate update timing/live ERP data and native Windows runtime not claimed directly tested.
+
+# PC139 recovery
+
+User requests: (1) admin bottom navigation Talk matching worker board; final owner directly edit/delete posts without menu detour; (2) outstanding button on BOTH admin/worker shipping-calendar cards, not only main cards.
+Branch work-pc-v1.4.139, base public13802f8513. Original workspace untouched; operating records/accounts/rights/settings/APK/prior releases preserved. Source checkpoint before further UI verification.
+
+Implemented: admin-only additive nav enhancement (5 items, native existing Talk link reused), authenticated community board same categories/new posts/comments/likes; owner-only editing of others and quick edit/delete on list/detail with admin CSRF, existing ordinary-admin delete permissions preserved. Original author/created/owner/photos/likes/comments retained, revision checked, admin-author input readonly. New139 talk templates loaded in main init; normal existing styles/scripts retained for compatibility.
+Calendar: outstanding JS139 includes calendar card selector and existing rendered event, installs button beside inspection in same card footer; query calendar=1 only for calendar requests permits visible completed orders read-only, main-card completed restriction and hidden rejection stay. Same worker PO redaction/admin PO captions/theme/compact nonsticky UI reused. No DB writes or ERP input.
+Files community.go/main.go/mobile_design.go/production.go/order_outstanding_cards.go, extras139 nav/style/talk/edit/outstanding, talk_admin139_test.go. Initial community/talk regression1.309s passed. Owner/CSRF/revision/metadata preservation/calendar visibility tests running. Remaining: manual-board owner title/text editing if included, real Chromium owner/member/worker + mobile/theme + calendar flow tests/screenshots, fullGo/race/vet/WindowsGUI, source checkpoint, immutable139 packaging/exact source rebuild/public updater+download verification. Real screenshots/DB data/passwords must never enter repo.
+
+Manual-board extension implemented: owner-only title/text edit with revision conflict checks and preserved author/created/files, quick controls on list/detail and delete confirmation. New edit route checks auth/CSRF; ordinary admin and worker cannot edit others. Core targeted talk/community/manual/calendar tests1.982s passed. Real browser found duplicate old talk edit-template override (author readonly missing); final edit template explicitly parsed after board definitions. Manual label/input association fixed after browser accessibility selector caught it.24-case owner/member/worker×320/390/430/1100×light/dark suite running, including direct moderation/cancel+actual synthetic delete, real multipart edits and calendar button/date re-render. No operating data involved.
+
+Final validation:24 Chromium cases93.388s (owner/member/worker×320/390/430/1100×light/dark). Admin five-tab Talk and active state, same five board categories, owner real multipart edits with readonly original author, direct cancel/actual synthetic delete, manual title/text update retaining files; calendar buttons beside inspection with pointer-hit visibility, date re-render no duplicate, zero rows hide, worker PO redaction/admin captions all pass. Original author/owner/created/photos/likes/comments, manual files and operating orders/accounts preserved in final state. Initial screenshot positioning corrected to center calendar card so fixed bottom nav does not cover capture; actual pointer test confirms button clickable. FullGo88.855s, related race39.076s, Linux/Windows vet empty and WindowsGUI build pass. Next source/docs/test checkpoint, immutable139 packages/exact archived-source rebuild, public updater and complete-download verification.
+
+PC139 immutable packages built from594e5ce: WindowsZIP9144d89f5d8019cffe6d82519c474f861b2ccdb42eeb2ff21b63f2644b934cdc; sourceZIP2d679be2786d462dd590fde8754623ceae46236bcec842e3426eb9316cfe784d. Full archived checksum verification, exact-source WindowsGUI EXE and readonly ERP bridge rebuild identical; original57web assets and APK1.0.11 unchanged. Next publish139 updater/artifacts and verify full public downloads/immutable commit manifest. Previous releases preserved; no real company data/screenshots/files uploaded.
+
+PUBLIC VERIFIED2026-11-30 10:11 KST: releasec07b4b5 on recovery-v2.39.1. Public139 updater and immutable commit manifest match; full Windows/sourceZIP downloads, SHA sidecars/ZIP integrity/EXEhash and exact archived-source rebuild proof verified. PUBLIC-PC-v1.4.139.json saved. Implementation/tests/GitHub save/deployment complete. Admin bottom Talk and final-owner direct moderation (including manual metadata edits), both worker/admin calendar outstanding buttons/date re-render/zero/PO roles verified in synthetic real browser; no live company ERP/corporate update-timing/native Windows runtime claims. Original records/accounts/settings/rights/APK/prior releases unchanged; post edits preserve authors/created/photos/comments/likes, manual edits preserve files. Next PC 업데이트 확인139 and refresh web/phone views.
+
+# PC140 recovery
+
+Active requests: likes must stay on current talk detail, not return to list; mobile outstanding should show all columns with smaller readable fit option; device/browser Back must close outstanding popup before navigating background. User explicitly said continue after environment restart. Branch work-pc-v1.4.140, base public139aca339d. Original workspace untouched.
+
+Implemented source pending browser verification:
+- Fixed admin reaction redirect (old admin branch skipped post ID). JSON Accept for like returns committed own liked/count/revision. New detail-only JS toggles in-place with disabled/busy guard, no navigation/scroll, status/error, no automatic retry, refreshes hidden deletion revision. No-JS fallback returns same post+safe filter context and likes/comments anchor. Worker/admin CSRF/auth existing protections preserved.
+- New140 outstanding JS/CSS defaults mobile<=600 to fit table:12.5px text, wrapping all actual values, percentage columns/no clipping, compact fixed header, large-font/wide toggle. Desktop old content-measured widths retained. No label on robot title; theme highlighting preserved.
+- Opening popup pushes one same-URL history entry. Capture-phase popstate closes only popup and prevents background handlers, restores original scroll. Close/Escape consumes overlay entry; existing APK1.0.11 native Back calls WebView goBack, so no APK source/binary changes. Native pinch minimum zoom is not claimed changed; fit view avoids requiring pinch-out.
+
+Files community.go/main.go/order_outstanding_cards.go/production.go; extras140 talk board/like JS/CSS/outstanding JS/CSS; talk_like140_test.go. Initial like auth/JSON/fallback tests1.434s passed. Remaining browser tests for owner/member/worker likes incl failed fetch/duplicates/no-JS; fit/wide all columns and history Back/close from main/calendar; actual synthetic screenshots; fullGo/race/vet/WindowsGUI; checkpoints, immutable140 packaging/exact source rebuild/public updater/download proof. No real company data or uploaded screenshot in repo. No operating records/accounts/settings/roles/APK/old releases changed.
+
+First24-case real-browser run112.384s plus3 JS-disabled fallbacks passed: unchanged URL/scroll/no document navigation on like, single request under duplicate submits, error leaves post; fit/wide and full cells; browser Back closes overlay from main/calendar, Close consumes history entry. Final minor hardening restores history.scrollRestoration synchronously before async scroll so navigation during next frame cannot leave it manual; add explicit restoration assertion. Synthetic fixture uses normal short first-group code and an extreme long second-group part to test both readable display and full-wrap stress. Final run/tests/build pending.
+
+Final validation passed:24 Chromium screen/role cases135.086s plus3 JS-disabled form fallbacks. Mobile<=430 fit displays every fully wrapped cell inside viewport (>=12px), long-code stress, wide-font toggle; main/calendar browser Back closes only overlay, calendar/date preserved, Close consumes entry, history scroll-restoration restored. Like/cancel preserves exact URL/scroll and sends no document navigation; duplicate submit sends once;503 leaves old button/post; fallback retains filter/query/page/post anchor. Original post content/author/created/owner/photos/comments/likes (after toggle-back), operating orders/accounts preserved. FullGo93.630s, related race56.289s, Linux/Windows vet empty, WindowsGUI build pass. Actual Android hardware Back/pinch not directly measured, APK1.0.11 unchanged. Next source/test/screens checkpoint, immutable140 packages/exact source rebuild/public updater/full-download proof.
+
+PC140 immutable packages built from7131574: WindowsZIP506d4bfc90860345191d55ca9c70b105bf4bb525e3a2a63f7f977322da7a5c26; sourceZIP67f273c861191d7db1eba4e0d8282dfefd0862e5813b54bf271e02efbca59864. All archived-source checksums valid; exact WindowsGUI EXE and readonly ERP bridge rebuild identical; original57web assets/APK1.0.11 unchanged. Next publish140 updater/artifacts and validate complete public downloads and immutable manifest. No previous release overwritten or company data uploaded.
+
+PUBLIC VERIFIED2026-11-30 14:07 KST: release87144f0 on recovery-v2.39.1. Public140 updater/immutable manifest match, full Windows/sourceZIP downloads/SHA sidecars/ZIP integrity/EXEhash/exact archived-source rebuild proof verified. PUBLIC-PC-v1.4.140.json saved. Implementation/tests/GitHub save/deployment complete.24 browser cases+3 JS-disabled fallback, fullGo/race/vet/build pass; same-post same-scroll likes, mobile fit/wide and popup-first Back from main/calendar verified in Chromium. Actual Android hardware Back/pinch and corporate update-discovery timing not measured; existing APK1.0.11/native goBack API unchanged. No company data uploaded or records/accounts/settings/rights/prior releases changed. Next PC 업데이트 확인140 and phone/web refresh; fit view avoids relying on pinch-out, large-font option retained.
+
+# PC141 recovery
+
+User approved preview: outstanding due dates 2026-11-24 ->26.11.24 on one line; preserve existing styling (no preview highlight rectangles). Branch work-pc-v1.4.141, base public140710b280. Original workspace/prior releases/data/accounts/rights/settings/APK preserved.
+
+Implemented:141 outstanding JS/CSS, short display for YYYYMMDD and YYYY-MM-DD, semantic time datetime/title retains full ISO year/date; missing/unknown text unchanged. Mobile fit reserves actual rendered short-date width plus cell padding, other columns share remainder; nowrap/tabular numerals prevent date wrapping without shrinking font. Desktop/large-font mode formats same dates; query timestamp unchanged. No ERP query/storage changes. Shared internal overlay history marker140 intentionally retained because Back behavior is unchanged.
+
+Files: extras/order-outstanding-cards-v1.4.141.js, extras/order-outstanding-v1.4.141.css, order_outstanding_cards.go, production.go, talk_mobile141_browser_test.go, audit/browser-talk-mobile-v1.4.141.cjs.24 role/width/theme browser cases running with both raw date formats, year rollover/unknown values, exact one-line/cell-boundary/ISO attributes, plus existing fit/wide/Back/like and3 no-JS fallback regression. Only synthetic data/screens in repo; user screenshot/generated preview private.
+
+Next inspect actual date screenshots; fullGo/race/vet/WindowsGUI; source/test checkpoint; immutable141 packaging/exact source rebuild; public updater and complete-download verification before deployment claim. Use existing PC update, APK1.0.11 unchanged. Actual Android gestures/corporate discovery speed not claimed measured.
+
+Initial date browser suite141.144s passed all24 roles/sizes/themes plus3 fallback checks, and fullGo84.506s passed. Added width-only ResizeObserver reflow: date uses measured pixels, so viewport changes within the mobile breakpoint must recompute remaining columns rather than retain old widths. New390→320→390 assertion checks dates still fit without overflow; no data/server calls. Final browser rerun and WindowsGUI rebuild pending this responsive-only fix; backend Go unchanged.
+
+Final validation passed:24 Chromium cases119.582s plus3 no-JS fallbacks. YY.MM.DD matches full ISO attributes, each known date has exactly one text line inside its own cell, both raw input formats/year rollover/unknown values tested.320/390/430/1100, light/dark, owner/member/worker and390→320→390 responsive sizing pass. Existing fit/wide, popup-first Back/close, calendar and likes URL/scroll/duplicate/error regression pass; no operating state changes. FullGo84.506s, related race16.514s, Linux/Windows vet empty; final WindowsGUI rebuild passed after resize fix. Actual synthetic dark/light screenshots reviewed. Next source/test checkpoint, immutable141 packages/exact archived-source rebuild/public updater+complete downloads.
+
+PC141 immutable packages built from783944f: WindowsZIPf5e3d9e2cc238c3c14c473557ad35d8ec3cdb371f088295283c006bd158f5175; sourceZIP9fca4794522a193b1bfc97594788f91a9cc5f55271fc28a4cf50b9390ce7ee2c. Full archived checksum verification, exact-source WindowsGUI EXE and readonly ERP bridge rebuild identical. Original57web assets/APK1.0.11 unchanged. Next public141 updater/artifacts and complete-download/immutable-manifest validation. Prior releases and real company data untouched.
+
+PUBLIC VERIFIED2026-11-30 14:30 KST: release458ce8e on recovery-v2.39.1. Public141 updater/immutable manifest and full Windows/sourceZIP downloads, SHA sidecars/ZIP integrity/EXEhash/exact source rebuild proof verified. PUBLIC-PC-v1.4.141.json saved. Implementation/tests/GitHub save/deployment complete. Known outstanding due dates display YY.MM.DD one line; full ISO year retained, unknown date text and query timestamp unchanged; mobile resizing/fit/wide/back/likes regression pass. No data/account/permission/settings/APK/prior release changes or real company data uploaded. Next PC 업데이트 확인141 then web/phone refresh. Corporate discovery/native gestures remain unmeasured, no new claims.
+
+## 진행 중 PC1.4.142
+대표관리자 화면 꾸미기(문구·글씨·색상 직접 변경) 및 미입고 날짜 제목 `입고예정`. 별도 work-pc-v1.4.142에서 구현/검증 중이며 정식 업데이트는 아직141. 복구: recovery/server-v2.39.1/audit/RECOVERY-V1.4.142.md. 기존 자동입고 제거/ERP 조회 전용 유지.
+
+## PC1.4.142 구현/검증 완료, 배포 직전
+PC 전용 최종관리자 화면 꾸미기를 전체 메뉴 고정 문구782개/화면 분류·검색/개별 글씨·밝은/다크 글자색으로 확장했습니다. 업무 값/계정/권한/ERP 수정 없음. 모바일은 편집 메뉴 숨김, PC 저장 설정만 반영. 전체Go/race/vet/24조합 브라우저/최종 편집기와 Windows 빌드 검증 완료. 공개배포/소스ZIP 일치 및 공개다운로드 검증은 아직 다음 단계이며 audit/RECOVERY-V1.4.142.md를 확인하세요.
+
+## PC1.4.142 공개 배포 검증 완료
+2026-11-30 15:17:36 KST 확인. 공개 PC1.4.142 / APK1.0.11 유지. 배포 커밋 a99ebbd6acab2ac23ed994bd11af3abe6be31dfc; 구현/검증 소스 기준1f3a08a. pc-update.json 및 고정 커밋 매니페스트 일치, Windows ZIP38,769,671바이트와 소스 ZIP39,877,571바이트 전체 공개 다운로드/해시/ZIP 검증, 소스 재빌드 EXE 동일, 실제 합성 화면 PNG 공개 확인. 증빙 PUBLIC-PC-v1.4.142.json. 다음 채팅은 이 최신 문단을 이전 배포 직전 문단보다 우선합니다. 남은 업무: 회사 PC의 업데이트 발견 소요 시간·실제 Windows 실행·실제 휴대폰 기기 동작은 현장 확인이며 확인 완료로 보고하지 않습니다. 새 UI설정은 PC 최종관리자 전체 → 화면 꾸미기;782고정문구/분류/검색/개별글씨·색상. 원본 /workspace/Tool 변경은 보존했고 운영 자료/계정/권한/ERP 쓰기 변경 없음.
+
+## 검사 완료 시각 조사 중
+work-inspection-time-investigation 브랜치에서 조사. 승인 시각 처리 코드는 실제 완료 시각을 저장하고 합성2시간 지연/재시작/보관/엑셀 통합 테스트 통과했으나 사용자 운영 사례는 아직 미재현. 완료 버튼 화면을 사용자에게 질문해 답변 대기 중. 기능/운영 기록/배포 변경 없음. audit/RECOVERY-INSPECTION-TIME.md 확인. 공개 PC142 유지.
+
+## PC1.4.143 작업 중
+사용자가 완료 버튼은 ‘관리자 검사 화면의 검사 완료’라고 확인. 실제 운영 시각은 아직 미재현이므로 기존 기록을 고치지 않고 관리자 읽기 전용 시각 비교/복사와 초단위 표시를 추가. 동시에 분류/검색과 선택 항목·미리보기가 어긋나는 문제 수정(하단메뉴는 하단메뉴 예시만). work-pc-v1.4.143 및 audit/RECOVERY-V1.4.143.md. 공개는 아직142. 운영 사례 근본 원인이 해결됐다고 보고하지 않기.
+
+## PC1.4.143 구현·검증 완료 / 배포 전
+미리보기 선택 분류와 불일치 수정 및 실제 관리자PC/작업자웹/APK 메뉴 구성 반영. 관리자 신청/완료 초단위 표시, 정확한 검사 주기의 읽기 전용 시각 증거·복사. 전체Go/race/vet/24조합+최종편집·APK 브라우저/Windows 빌드 통과. 기존 시각 미수정, 운영 사례 근본 원인 미확정. 소스와 합성 실제 이미지 저장 후 패키징/소스 일치/공개검증 예정. audit/RECOVERY-V1.4.143.md 우선.
+
+## PC1.4.143 공개 배포 검증 완료
+2026-11-30 19:39:33 KST 확인. 공개PC1.4.143/APK1.0.11 유지. 배포 커밋 ab66a451f8025005d064f8994d058700fa25c240; 검증 소스 기준4eefb58. pc-update.json 및 고정 커밋 정보 일치, Windows ZIP38,792,215바이트/소스 ZIP40,097,610바이트 전체 공개 다운로드·해시·ZIP 정상, 소스 재빌드 EXE 동일. 실제 합성 화면PNG3개 공개 확인. 증빙 PUBLIC-PC-v1.4.143.json. 미리보기 분류/검색/선택 동기화와 PC·웹작업자·APK 실제 메뉴 예시 수정 배포 완료.
+
+미해결은 운영 검사 시각 현상의 근본 원인. 사용자는 관리자 검사 화면의 검사 완료 버튼이라고 이미 확인했음. 합성2시간 지연·재시작·보관·엑셀 검증은 정상.143은 관리자 초단위 신청/완료 및 읽기 전용 원본/정확한 주기의 자동이력 비교·복사를 추가한 버전이며 잘못된 운영 시각을 고친 버전이라고 말하면 안 됨. 다음: 사용자가 문제의 관리자 출하 기록에서 ‘신청·검사 완료 시각 확인 → 시각 확인 결과 복사’ 텍스트를 보내면 원본 근거로 원인 분석. 그 실제 텍스트/운영 자료는 공개 저장소에 저장하지 않음. 과거 시각 임의 수정/초기화 금지. 회사PC 실제 업데이트 발견시간/Windows 실행/실제 휴대폰 동작은 현장 확인 미완료.
+
+## PC1.4.144 주변 식당 글 만들기 진행 중
+work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연결/명시적 검색/검토 후 일상생활 게시 구현. 실제 회사 주소/API 키는 로컬 설정에만 저장, 공개 자료는 가상 응답/사진/지도. 검증·배포 남음. 상세 audit/RECOVERY-V1.4.144.md.143 검사 시각 운영 원인 미확정 유지.
+
+## PC1.4.144 공개 배포 검증 완료
+2026-12-01 12:10:54 KST 확인. 정식 recovery-v2.39.1 배포 커밋 7a1704abd3624e8783889b945e84e28f1dcb3664; 소스·테스트 기준81dc97f, 작업 브랜치work-pc-v1.4.144. 공개 updater/고정커밋 정보, Windows ZIP38,837,866바이트 및 소스 ZIP40,942,762바이트 전체 다운로드·SHA·ZIP 검증, 아카이브 소스 EXE/읽기전용 ERP브리지 재빌드 일치, 실제 가상 화면PNG 공개 확인. PUBLIC-PC-v1.4.144.json. 전체 코드·복구 메모·테스트·빌드와 소스ZIP GitHub 저장 완료. APK1.0.11/기존 운영 자료/계정/권한/ERP/원본web57개 유지.
+
+대표관리자 토크 → 주변 맛집 글 만들기. 기준 주소와 희망 반경0.5~20km를 회사PC 설정에 직접 저장; 실제 회사 주소와 API 키는 공개 소스에 없음. API 키는 로컬 DPAPI로 보호하며 프로그램 입력칸에만 입력. 명시적 조사 버튼에서만 Gemini 검색/정리 최대2회, 월 실행 횟수는 달러상한 아님. 검토 후 일상생활 게시; 원본 사진/메뉴판/지도 링크·출처 포함. 같은 조사로 다른 식당 글 만들기는 AI 재호출 없음. 가상 provider/사진/지도 검증이며 실제 Gemini API 연결·Google 결제/크레딧·회사 네트워크·실제 식당 정확성은 키 입력 후 현장 첫 조사에서 확인해야 함. 지도 반경은 희망 검색조건, 정확한 지점/거리는 지도 확인. 회사PC 실제 업데이트 발견시간/Windows 실행/Android기기 확인은 미측정.143 관리자 검사 시각 운영 현상의 근본원인도 미확정, 기존 시각 변경 없음. 다음 채팅은 이 최신 공개 완료 문단 우선.
+
+## PC1.4.145 검색 출처 오류 보완 진행
+사용자 실제 출처 없음 오류. 스크린샷만으로 근본 원인 미확정. 출처 링크 HTTP/긴 Google redirect와 사진 검증 분리, 검색 누락/출처 누락/주소 제외 구분 진단(민감내용 없음), 실패횟수 UI 갱신. 자동 추가 호출 없음. work-pc-v1.4.145, audit/RECOVERY-V1.4.145.md. 검증/배포 대기.
+
+## PC1.4.145 공개 배포 검증 완료 / 실제 검색 오류 원인 확인 대기
+2026-12-01 13:55:23 KST. 공개 PC145/APK1.0.11 유지. 배포 커밋 827d67c2629202848c17b38fb407dc6fe15354f9, 검증소스382f584, work-pc-v1.4.145. 공개 updater/고정커밋 정보·Windows ZIP38,838,573바이트/소스 ZIP37,327,035바이트 전체다운로드·SHA·ZIP 검증, 아카이브 소스 Windows EXE/읽기전용 ERP브리지 재빌드 일치, 가상 실패화면PNG 공개 확인. PUBLIC-PC-v1.4.145.json. 전체Go66.927s/race5.955s/브라우저16.566s/양쪽vet/Windows빌드 통과. 원본web57개·계정·권한·주소/API키·운영자료·APK 보존. 소스/복구메모 중간푸시 후 배포 완료.
+
+145는 공개 HTTP/긴Google리다이렉트 출처 링크 호환과 민감정보 없는 누락 진단, 실패한 분석횟수 표시 보완. 사진 다운로드 HTTPS·내부주소 차단은 유지. 최대2회 호출 유지/자동재시도 없음/출처없는 초안 저장·게시 없음. 사용자144 실제 오류가 Google 출처 누락인지 앱 주소 거절인지 아직 미확정. 회사PC145 업데이트 후 조사 한 번만 실행, 계속 실패하면 화면의 [진단 SEARCH_... · 검색어 n · 출처 n · 채택 n] 문구만 확인. 키/원문/회사자료 업로드 요청하지 않기. 실제 원인 해결·Gemini 성공 검증으로 보고하지 않기. 이전 검사 완료 시각 운영 원인 미확정도 유지.
+
+## PC1.4.146 실제 장소 API 기반으로 변경 중
+사용자가 Google 검색 미실행 진단을 제공하고, 실제 장소 API→Gemini 가공→좌표 지도→관리자 미리보기 후 게시를 요청. 카카오 주소/음식점 FD6 조회와 gemini-3.5-flash-lite 소개글 분리 구현. 추가 카카오 REST API 키는 로컬 DPAPI 입력, 채팅/공개소스에 받지 않음. 메뉴/가격/사진은 장소 API 미제공이므로 추정 금지. work-pc-v1.4.146/audit/RECOVERY-V1.4.146.md. 새 통합검증/배포 남음, 실제 API 현장 검증 미완료.
+
+## PC1.4.146 공개 배포 검증 완료 — 실제 장소 API 기반
+2026-12-01 14:36:48 KST. 공개 PC146/APK1.0.11 유지. 배포 커밋 34bc912d03250e618f69164539f2baf2aefdb688, 검증소스ba09c2b, work-pc-v1.4.146. 공개 updater/고정커밋 정보·Windows ZIP38,852,546바이트/소스 ZIP37,390,866바이트 전체공개 다운로드·SHA·ZIP 검증, 아카이브 소스 Windows EXE/읽기전용 ERP 브리지 재빌드 일치, 가상 설정/모바일 게시화면PNG 공개 확인. PUBLIC-PC-v1.4.146.json. 전체Go86.999s/race5.874s/최종브라우저11.303s/양쪽vet/Windows빌드 통과. 전체 소스/복구메모 중간푸시 후 공개검증까지 완료. 운영 자료·계정·권한·ERP·원본web57개·APK/기존 Gemini 키/주소 설정 보존.
+
+사용자 최신 구조 요청 적용: Kakao Local 주소→좌표→반경 FD6 실제 식당 목록(거리순 첫페이지·후보 한도/직선거리 표시) → Gemini3.5 Flash-Lite가 소개 문장만 작성 → 원본 장소ID/이름/주소/좌표/링크 고정 → 관리자 후보별 미리보기/내용 확인/등록 버튼 → 새 글 하단 좌표 지도 자동 표시. 메뉴·가격·사진·영업시간은 이 API에 없으므로 미제공으로 두고 직접 확인해 추가. AI 임의 추가ID/좌표변조/범위밖/중복/불명확주소 차단, 장소 수집 실패시 Gemini 호출 안함. Kakao최대2회/Gemini1회/자동재시도없음. 월 횟수는 시도 제한이며 요금상한 아님.
+
+현장 다음 단계: 기존 PC 업데이트 확인146 후 대표관리자 토크→주변 맛집 글 만들기→위치·반경·API 연결 설정에서 **카카오 REST API 키만 추가 저장**. 기존 Gemini 키·주소는 유지하며 빈칸으로 저장해도 유지. 실제 키는 채팅/공개저장소로 받지 않음. 카카오 앱의 맵 사용/로컬API 권한 및 Gemini3.5 모델 권한을 확인해야 함. 실 Kakao/Gemini/API요금·회사 네트워크 외부지도 로딩은 아직 미검증, 공개 화면은 모두 가상 응답. 이전 Google Search 생산 경로 제거,145 진단 반복을 재개하지 않음. 기존 검색 파서 helper는 과거 테스트 전용. 이전 Gemini 검색 메타데이터 누락의 서비스측 근본원인을 고쳤다고 말하지 않기.143 검사 완료 시각 운영 현상 원인 미확정/기존 시각 변경 없음도 유지.
+
+## PC1.4.147 Hydrogen/Google만 사용하도록 변경 중
+사용자 최신 5항목 명시:gemini-4-hydrogen, REST google_search, 1차텍스트검색/2차JSON분리, camel·snake메타파싱, 검색어OR출처성공, 누락시원본metadata/model/tools출력.146 Kakao 생산경로·키요구를 제거하고 기존Gemini키로 호출하도록 교체. 운영 원본 진단은 로컬 관리자/콘솔 전용이며 공개저장금지. work-pc-v1.4.147, audit/RECOVERY-V1.4.147.md. 검증/배포 대기, 실제Hydrogen키권한/검색성공 미검증.
+
+## PC1.4.147 공개 배포 검증 완료 — Hydrogen REST Google검색/JSON 분리
+2026-12-01 15:44:12 KST. 공개PC147/APK1.0.11. 배포커밋 b3d03278f1550d62b4e9e9f506f133488d2403b4, 검증소스3010db0, work-pc-v1.4.147. 공개 updater/고정커밋 정보·WindowsZIP38,847,729바이트/소스ZIP37,432,806바이트 전체다운로드·SHA·ZIP 확인, 아카이브 소스 Windows EXE/읽기전용 ERP브리지 재빌드 일치. 가상 raw진단/설정PNG 공개확인. PUBLIC-PC-v1.4.147.json. 전체Go77.886s/race6.238s/브라우저15.273s/양쪽vet/Windows빌드 통과. 전체소스/복구메모 중간푸시 후 공개검증완료. 원본web57개·운영자료·계정·권한·기존Gemini키·주소·기존Kakao저장키/좌표글·APK 유지.
+
+최신 사용자5항목: gemini-4-hydrogen; 1차REST tools=[{"google_search":{}}] 일반텍스트(responseMimeType/schema 없음); 2차 1차텍스트+원본groundingChunks+실제URL 입력, tools없이JSON MIME/schema. candidate metadata와queries/chunks의camel/snake 모두파싱. 검색어ORchunks면검색성공으로2차 진행, 최종검증URL없으면 검색실패 아닌 출처부족으로 저장보류. 검색어0 또는출처0일때modelID/tools/원본metadata JSON을로컬콘솔, 실패시관리자화면에도출력. API키/인증헤더/전체요청·모델답변은출력안함. 운영원본metadata에는실제검색어·링크가포함될수있으므로 공개저장소업로드금지. 공개검증파일은합성자료만.
+
+카카오키요구/UI/생산경로제거,기존Gemini키로만호출. Next:회사PC의PC업데이트확인147→웹화면새로고침→실제Hydrogen 모델/검색권한·성공확인. 실제API는이환경에서미호출,실제계정성공/검색미실행서비스원인해결로보고하지않음. 키추가입력요구하지않음. 수정핵심:nearby_food_gemini.go(16모델/47파서/89candidate alias/119OR/120진단/192검색payload/221원본chunks입력/225JSONpayload),nearby_food.go(336실행경로),extras/nearby-food.html+147JS(UI),nearby_food147_test.go와147브라우저테스트.143 검사시각운영원인미확정/기존시각변경없음도유지.146 Kakao요구/생산파이프라인으로되돌리지말기.
 
 ## PC1.4.148 타임아웃·연결/HTTP 원인 진단 보완 중
 사용자 지정값으로 Gemini client120초/context180초/serverWrite180초, client.Do 원인로그+사용자원인표시, 비200본문최대500바이트로그/400404Google상세표시. 키포함시가림, 화면안내3분. work-pc-v1.4.148, audit/RECOVERY-V1.4.148.md. 검증/배포 진행 전, 실제연결원인은미확정. 별도 review-food-code-v1.4.147 MD브랜치 보존.
