@@ -1,0 +1,42 @@
+{
+  "version": "1.4.144",
+  "release_commit": "7a1704abd3624e8783889b945e84e28f1dcb3664",
+  "verified_at_utc": "2026-12-01T03:10:54.706876+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.144.zip",
+      "bytes": 38837866,
+      "sha256": "459ca12e3095d717bd77c93fdb6e0bcd0e4c90e9766322acbfac6d29e8f89fcd",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.144-App-v1.0.11.zip",
+      "bytes": 40942762,
+      "sha256": "e77582ca6f4f6edc85f493ef1d2c571031fd0ee2f971b2076244fede27bcde38",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "food_validation": "synthetic provider/photo/map only; live API key, billing, real venue accuracy and corporate network await first local analysis",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "food-settings-desktop-v1.4.144.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-post-worker-390-dark-v1.4.144.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
