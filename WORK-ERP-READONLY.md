@@ -236,3 +236,6 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 사용자요청:nearby_food_gemini.go HTTPclient120초/context180초,client.Do에러원본(log.Printf request error)과사용자(원인:...)표시. 비200모든HTTP상태본문최대500바이트read/log,400/404는Google error.message 또는본문앞부분표시. API키포함시가림. main.go541 WriteTimeout180초. 화면대기안내3분. gemini-4-hydrogen/Google Search1차텍스트·2차JSON/기존Gemini키만호출/자동재시도없음유지. 실제계정연결성공·실제오류원인(타임아웃/TLS/프록시등)은아직미확정. 이환경실API호출없음/공개검증전부합성. 회사PC PC업데이트확인148 후웹화면새로고침,실패시새상세원인으로분류. 운영오류본문/로그/키/회사주소공개저장소업로드금지.143검사완료시각운영원인미확정도유지.
 
 이전사용자요청의코드전용MD는 review-food-code-v1.4.147의audit/ALPHA-GEMINI-FOOD-CODE-v1.4.147.md에보존돼있으며147시점코드입니다.148수정은별도브랜치/현재코드에서확인. 정식업데이트파일만변경,이미공개된기존버전파일덮어쓰기없음.
+
+## PC1.4.149 LOW/16384 및중단진단보완중
+사용자명시16384/LOW 양단계설정,실제FinishReason/추론·출력토큰/후보0promptFeedback유무표시. 자동재시도없음/미완료저장금지유지. work-pc-v1.4.149/audit/RECOVERY-V1.4.149.md. 검증·배포진행전,실제중단원인/실API성공미확정.
