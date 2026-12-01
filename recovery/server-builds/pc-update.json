@@ -1,8 +1,8 @@
 {
-  "version": "1.4.144",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.144.zip",
-  "sha256": "459ca12e3095d717bd77c93fdb6e0bcd0e4c90e9766322acbfac6d29e8f89fcd",
-  "exe_sha256": "890ba58712307fa8958a5b1857d1515550b04bd1b482061d4d1603ac69d7fc47",
-  "bytes": 38837866,
-  "notes": "주변 맛집 글 만들기 · 주소·반경 직접 설정 · 메뉴·가격·사진·지도 검토 후 일상생활 게시 · APK1.0.11 유지"
+  "version": "1.4.145",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.145.zip",
+  "sha256": "927e86e4473ca4740f45cd46a6f2951614849b4d982b0070e573133fb4e32a56",
+  "exe_sha256": "b1c66b10133e85a28e5235646811ebcd60f61eb27704cdc59ade3f8580a62c91",
+  "bytes": 38838573,
+  "notes": "주변 식당 검색 출처 주소 호환성·누락 원인 구분 · 실패한 분석 횟수 표시 수정 · 자동 추가 호출 없음 · APK1.0.11 유지"
 }
