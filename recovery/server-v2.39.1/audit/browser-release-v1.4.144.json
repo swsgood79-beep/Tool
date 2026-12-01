@@ -1,0 +1,214 @@
+{
+  "results": [
+    {
+      "role": "owner",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 320,
+      "height": 600,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "owner",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 320,
+      "height": 600,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "member",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 320,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 320,
+      "height": 600,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 430,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "height": 1000,
+      "theme": "light",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "height": 1000,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "YY.MM.DD dates on one line, full ISO attributes preserved, unknown dates unchanged; mobile fit/full-cell wrap and wide toggle; Back closes only overlay from main/calendar; close consumes entry; likes update in place with fixed URL/scroll/no document navigation and duplicate/failure guards"
+    }
+  ],
+  "fallback": [
+    {
+      "role": "owner",
+      "result": "pass",
+      "scope": "JavaScript-disabled form stays on same post with filter context and like anchor"
+    },
+    {
+      "role": "member",
+      "result": "pass",
+      "scope": "JavaScript-disabled form stays on same post with filter context and like anchor"
+    },
+    {
+      "role": "worker",
+      "result": "pass",
+      "scope": "JavaScript-disabled form stays on same post with filter context and like anchor"
+    }
+  ],
+  "regression_harness": "TestDisplay143Browser on PC144 current sources; identical outcome report"
+}
