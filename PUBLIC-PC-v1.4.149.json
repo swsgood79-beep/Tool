@@ -1,0 +1,47 @@
+{
+  "version": "1.4.149",
+  "release_commit": "e37b6fd406002e2e5804f07aad1591da1ad4ab80",
+  "verified_at_utc": "2026-12-01T08:05:02.069343+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.149.zip",
+      "bytes": 38854365,
+      "sha256": "d79481dc366f00f0d9ee824f64aab2517b9895ea25ab5bd9dda366ef45d52baf",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.149-App-v1.0.11.zip",
+      "bytes": 37485527,
+      "sha256": "80d6608dbf63fb865d65c381b39de1bc0ba322f60e94ae9aae6784f3b45d51f2",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": true,
+  "kakao_required": false,
+  "food_validation": "Synthetic16384/LOW configs in both phases without thinkingBudget, finish reason/thoughts/output details, zero-candidate feedback presence, stage and no retry/save on truncated responses plus existing mobile/publishing flow verified. Actual user finishReason and company-PC Hydrogen success remain unverified; no live paid requests from Cloud. Previous timeout/error detail behavior retained.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "food-truncated-response-v1.4.149.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-settings-desktop-v1.4.149.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}

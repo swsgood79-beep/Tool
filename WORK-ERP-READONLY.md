@@ -239,3 +239,8 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 
 ## PC1.4.149 LOW/16384 및중단진단보완중
 사용자명시16384/LOW 양단계설정,실제FinishReason/추론·출력토큰/후보0promptFeedback유무표시. 자동재시도없음/미완료저장금지유지. work-pc-v1.4.149/audit/RECOVERY-V1.4.149.md. 검증·배포진행전,실제중단원인/실API성공미확정.
+
+## PC1.4.149 공개 배포 검증 완료 —16384/LOW 및중단사유
+2026-12-01 17:05:02 KST. 공개PC149/APK1.0.11 유지. 배포커밋 e37b6fd406002e2e5804f07aad1591da1ad4ab80, 검증소스fb29fce/복구문구855fe34, work-pc-v1.4.149. 공개updater/고정커밋정보·WindowsZIP38,854,365바이트/소스ZIP37,485,527바이트 전체다운로드·SHA·ZIP확인. 전체소스해시/아카이브WindowsEXE·읽기전용ERP브리지재빌드동일. 가상중단사유/설정PNG공개확인. PUBLIC-PC-v1.4.149.json. 단위1.127s/전체Go101.429s/race14.107s/브라우저14.897s/양쪽vet/Windows빌드통과. 전체소스/복구메모중간푸시후공개검증완료. 기존원본57web/키·주소/계정·권한·운영자료/ERP조회전용/과거검사시각/APK유지.
+
+사용자명시요청대로nearby_food_gemini.go의1차검색·2차JSON generationConfig모두maxOutputTokens16384/thinkingConfig.thinkingLevel LOW, thinkingBudget사용안함. 중단시실제FinishReason/추론·출력토큰표시,후보0개는promptFeedback유무(null없음)/토큰표시,후보여러개는수표시. 모델·진단콘솔로그,1차/2차실패구분. 자동재시도/불완전자료저장·게시없음. 기존120/180초timeout·서버Write180/HTTP500바이트로그·400404상세·키가림유지. 다음회사PC PC업데이트확인149/웹새로고침후실제API성공확인. 이전실제중단원인은finishReason원본이아직없어미확정이며실제계정성공도미검증,이환경실API호출없음. 공개화면/로그모두합성. 운영자료/원본응답/실키/회사주소공개금지.143검사시각운영원인미확정유지.
