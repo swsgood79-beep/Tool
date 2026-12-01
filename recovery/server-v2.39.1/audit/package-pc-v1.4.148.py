@@ -8,6 +8,7 @@ import zipfile
 
 root = Path(__file__).resolve().parent.parent
 out = root.parent / 'server-builds'
+out.mkdir(parents=True, exist_ok=True)
 version = '1.4.148'
 stem = 'AlphaWorkComplete-Recovered'
 
