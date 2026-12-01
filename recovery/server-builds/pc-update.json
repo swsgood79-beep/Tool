@@ -1,8 +1,8 @@
 {
-  "version": "1.4.148",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.148.zip",
-  "sha256": "0a3f93df2918814914f954b7ec7fabc11ad50b7abe50d50c77174e289f539687",
-  "exe_sha256": "833b62939748c3a662ba6b1b5f4b0eca17411afe610aa84a9778bf9e6adfdae2",
-  "bytes": 38851654,
-  "notes": "Gemini 요청120초·전체/서버180초 · 연결원인·Google400/404상세 표시·HTTP오류본문500바이트 로그 · 기존설정/APK유지"
+  "version": "1.4.149",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.149.zip",
+  "sha256": "d79481dc366f00f0d9ee824f64aab2517b9895ea25ab5bd9dda366ef45d52baf",
+  "exe_sha256": "a5772ab5276efffb37b95d44ea084cad2a0e7220d078091bf73693baaf6908d4",
+  "bytes": 38854365,
+  "notes": "Hydrogen 양단계16384·LOW추론 · 중단사유·추론/출력토큰·후보0피드백·실패단계표시 · 자동재시도없음 · 기존자료/APK유지"
 }
