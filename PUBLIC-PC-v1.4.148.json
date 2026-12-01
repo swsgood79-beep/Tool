@@ -1,0 +1,46 @@
+{
+  "version": "1.4.148",
+  "release_commit": "bb91821f15e9ef8f1cf72880a1480b6e3dd3c3df",
+  "verified_at_utc": "2026-12-01T07:40:42.225263+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.148.zip",
+      "bytes": 38851654,
+      "sha256": "0a3f93df2918814914f954b7ec7fabc11ad50b7abe50d50c77174e289f539687",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.148-App-v1.0.11.zip",
+      "bytes": 37465370,
+      "sha256": "2e93b07ec1a8c592d1812ee0cb90d681bcabaec07c4fdfb7d43e5efff5e2cc75",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "google_search_runtime_enabled": true,
+  "kakao_required": false,
+  "food_validation": "Synthetic request errors and all HTTP error statuses, 500-byte body read budget, key masking,120/180 request deadlines without waiting, browser transport-cause display and existing two-stage publishing/mobile flow verified. Server WriteTimeout is180s. Actual company-PC Gemini connectivity/root cause and live success remain unverified; no live paid requests from Cloud.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "food-request-error-v1.4.148.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-settings-desktop-v1.4.148.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}

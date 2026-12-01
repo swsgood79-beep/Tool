@@ -229,3 +229,10 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 
 ## PC1.4.148 타임아웃·연결/HTTP 원인 진단 보완 중
 사용자 지정값으로 Gemini client120초/context180초/serverWrite180초, client.Do 원인로그+사용자원인표시, 비200본문최대500바이트로그/400404Google상세표시. 키포함시가림, 화면안내3분. work-pc-v1.4.148, audit/RECOVERY-V1.4.148.md. 검증/배포 진행 전, 실제연결원인은미확정. 별도 review-food-code-v1.4.147 MD브랜치 보존.
+
+## PC1.4.148 공개 배포 검증 완료 —120/180초 및 연결/HTTP 원인
+2026-12-01 16:40:42 KST. 공개PC148/APK1.0.11. 배포커밋 bb91821f15e9ef8f1cf72880a1480b6e3dd3c3df, 검증소스8e98368/패키징보완a0822d9, work-pc-v1.4.148. 공개updater/고정커밋정보·WindowsZIP38,851,654바이트/소스ZIP37,465,370바이트 전체다운로드·SHA·ZIP 확인. 아카이브 전체소스/Windows EXE·읽기전용ERP브리지 재빌드동일, 가상연결오류/설정PNG 공개확인. PUBLIC-PC-v1.4.148.json. 단위1.109s/전체Go79.458s/race10.927s/브라우저22.190s/양쪽vet/Windows빌드통과. 전체소스/복구메모중간푸시후공개확인완료. 원본web57개/기존키·주소/계정·권한·운영자료/기존검사시각/ERP조회전용/APK유지. 이전복구이력전체보존도확인.
+
+사용자요청:nearby_food_gemini.go HTTPclient120초/context180초,client.Do에러원본(log.Printf request error)과사용자(원인:...)표시. 비200모든HTTP상태본문최대500바이트read/log,400/404는Google error.message 또는본문앞부분표시. API키포함시가림. main.go541 WriteTimeout180초. 화면대기안내3분. gemini-4-hydrogen/Google Search1차텍스트·2차JSON/기존Gemini키만호출/자동재시도없음유지. 실제계정연결성공·실제오류원인(타임아웃/TLS/프록시등)은아직미확정. 이환경실API호출없음/공개검증전부합성. 회사PC PC업데이트확인148 후웹화면새로고침,실패시새상세원인으로분류. 운영오류본문/로그/키/회사주소공개저장소업로드금지.143검사완료시각운영원인미확정도유지.
+
+이전사용자요청의코드전용MD는 review-food-code-v1.4.147의audit/ALPHA-GEMINI-FOOD-CODE-v1.4.147.md에보존돼있으며147시점코드입니다.148수정은별도브랜치/현재코드에서확인. 정식업데이트파일만변경,이미공개된기존버전파일덮어쓰기없음.
