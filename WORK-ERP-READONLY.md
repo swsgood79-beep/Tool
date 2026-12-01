@@ -219,3 +219,10 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 
 ## PC1.4.147 Hydrogen/Google만 사용하도록 변경 중
 사용자 최신 5항목 명시:gemini-4-hydrogen, REST google_search, 1차텍스트검색/2차JSON분리, camel·snake메타파싱, 검색어OR출처성공, 누락시원본metadata/model/tools출력.146 Kakao 생산경로·키요구를 제거하고 기존Gemini키로 호출하도록 교체. 운영 원본 진단은 로컬 관리자/콘솔 전용이며 공개저장금지. work-pc-v1.4.147, audit/RECOVERY-V1.4.147.md. 검증/배포 대기, 실제Hydrogen키권한/검색성공 미검증.
+
+## PC1.4.147 공개 배포 검증 완료 — Hydrogen REST Google검색/JSON 분리
+2026-12-01 15:44:12 KST. 공개PC147/APK1.0.11. 배포커밋 b3d03278f1550d62b4e9e9f506f133488d2403b4, 검증소스3010db0, work-pc-v1.4.147. 공개 updater/고정커밋 정보·WindowsZIP38,847,729바이트/소스ZIP37,432,806바이트 전체다운로드·SHA·ZIP 확인, 아카이브 소스 Windows EXE/읽기전용 ERP브리지 재빌드 일치. 가상 raw진단/설정PNG 공개확인. PUBLIC-PC-v1.4.147.json. 전체Go77.886s/race6.238s/브라우저15.273s/양쪽vet/Windows빌드 통과. 전체소스/복구메모 중간푸시 후 공개검증완료. 원본web57개·운영자료·계정·권한·기존Gemini키·주소·기존Kakao저장키/좌표글·APK 유지.
+
+최신 사용자5항목: gemini-4-hydrogen; 1차REST tools=[{"google_search":{}}] 일반텍스트(responseMimeType/schema 없음); 2차 1차텍스트+원본groundingChunks+실제URL 입력, tools없이JSON MIME/schema. candidate metadata와queries/chunks의camel/snake 모두파싱. 검색어ORchunks면검색성공으로2차 진행, 최종검증URL없으면 검색실패 아닌 출처부족으로 저장보류. 검색어0 또는출처0일때modelID/tools/원본metadata JSON을로컬콘솔, 실패시관리자화면에도출력. API키/인증헤더/전체요청·모델답변은출력안함. 운영원본metadata에는실제검색어·링크가포함될수있으므로 공개저장소업로드금지. 공개검증파일은합성자료만.
+
+카카오키요구/UI/생산경로제거,기존Gemini키로만호출. Next:회사PC의PC업데이트확인147→웹화면새로고침→실제Hydrogen 모델/검색권한·성공확인. 실제API는이환경에서미호출,실제계정성공/검색미실행서비스원인해결로보고하지않음. 키추가입력요구하지않음. 수정핵심:nearby_food_gemini.go(16모델/47파서/89candidate alias/119OR/120진단/192검색payload/221원본chunks입력/225JSONpayload),nearby_food.go(336실행경로),extras/nearby-food.html+147JS(UI),nearby_food147_test.go와147브라우저테스트.143 검사시각운영원인미확정/기존시각변경없음도유지.146 Kakao요구/생산파이프라인으로되돌리지말기.

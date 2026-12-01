@@ -1,0 +1,45 @@
+{
+  "version": "1.4.147",
+  "release_commit": "b3d03278f1550d62b4e9e9f506f133488d2403b4",
+  "verified_at_utc": "2026-12-01T06:44:12.809727+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.147.zip",
+      "bytes": 38847729,
+      "sha256": "ddd8f152403fbfadec9d72245a01cdfd4791f7647e945783d6a20b48643b1b31",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.147-App-v1.0.11.zip",
+      "bytes": 37432806,
+      "sha256": "8b9cd98be64d56734f35f35f00940657e5c887fcfb6aede632ed9ee94a4412ce",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "google_search_runtime_enabled": true,
+  "kakao_required": false,
+  "food_validation": "Hydrogen REST first-search text/tools and second-JSON/no-tools separation, raw metadata and chunks preservation, camel/snake aliases, queries OR chunks evidence, raw local diagnostics and Gemini-key-only production route verified using synthetic responses. Actual Hydrogen model/search access and live success remain unverified. No live paid requests from Cloud.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "food-search-failure-v1.4.147.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-settings-desktop-v1.4.147.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
