@@ -1,8 +1,8 @@
 {
-  "version": "1.4.145",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.145.zip",
-  "sha256": "927e86e4473ca4740f45cd46a6f2951614849b4d982b0070e573133fb4e32a56",
-  "exe_sha256": "b1c66b10133e85a28e5235646811ebcd60f61eb27704cdc59ade3f8580a62c91",
-  "bytes": 38838573,
-  "notes": "주변 식당 검색 출처 주소 호환성·누락 원인 구분 · 실패한 분석 횟수 표시 수정 · 자동 추가 호출 없음 · APK1.0.11 유지"
+  "version": "1.4.146",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.146.zip",
+  "sha256": "ac27cfdf1237bed623131d1397054ec8e89385a44efac16ed10e2d357fe361a4",
+  "exe_sha256": "6ab6718d44bc16a04a2b92d0646304c8c941ba467491edc8c448e1687626d35d",
+  "bytes": 38852546,
+  "notes": "카카오 실제 식당 조회 → Gemini3.5 소개글 → 좌표 지도 → 관리자 미리보기 후 게시 · 카카오 REST API 키 로컬 설정 추가 · APK1.0.11 유지"
 }
