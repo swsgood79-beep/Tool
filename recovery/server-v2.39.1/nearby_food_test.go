@@ -274,3 +274,32 @@ func TestFoodURLAndPhotoNetworkBoundaries(t *testing.T) {
 		t.Fatal("photo metadata", photo)
 	}
 }
+
+func TestFoodPhotoPageImageAndRejectsInvalid(t *testing.T) {
+	var paths []string
+	client := &http.Client{Transport: foodRoundTrip(func(r *http.Request) (*http.Response, error) {
+		paths = append(paths, r.URL.Path)
+		if r.Header.Get("x-goog-api-key") != "" || r.Header.Get("Cookie") != "" {
+			t.Fatal("photo request carries credentials")
+		}
+		data, content := string(noticePNG(t)), "image/png"
+		if r.URL.Path == "/page" {
+			data, content = `<meta property="og:image" content="/actual.png">`, "text/html"
+		}
+		if r.URL.Path == "/bad" {
+			data = "invalid image"
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {content}}, Body: io.NopCloser(strings.NewReader(data)), Request: r}, nil
+	})}
+	data, mime, e := fetchFoodImageWithClient(context.Background(), "https://example.com/page", client, 0)
+	if e != nil || mime != "image/png" || string(data) != string(noticePNG(t)) || len(paths) != 2 || paths[1] != "/actual.png" {
+		t.Fatal("original image import failed", paths, e)
+	}
+	if _, _, e = fetchFoodImageWithClient(context.Background(), "https://example.com/bad", client, 0); e == nil {
+		t.Fatal("invalid image accepted")
+	}
+	before := len(paths)
+	if _, _, e = fetchFoodImageWithClient(context.Background(), "https://127.0.0.1/private", client, 0); e == nil || len(paths) != before {
+		t.Fatal("internal request escaped validation")
+	}
+}
