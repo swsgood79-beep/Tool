@@ -102,6 +102,25 @@ func foodDraft(s *State, id string) *FoodDraft {
 func foodPlain(s string, max int) bool {
 	return utf8.ValidString(s) && utf8.RuneCountInString(s) <= max && strings.IndexFunc(s, func(c rune) bool { return unicode.IsControl(c) && c != '\n' && c != '\t' }) < 0
 }
+
+// Source links are displayed, never fetched by the photo importer. Google may
+// return long redirect URLs or an original public HTTP source.
+func foodSourceURL(raw string) bool {
+	if len(raw) > 16384 {
+		return false
+	}
+	u, e := url.Parse(raw)
+	if e != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return false
+	}
+	u.Scheme = "https"
+	// Reuse host/credentials/port restrictions without the photo URL length cap.
+	u.RawQuery = ""
+	u.Fragment = ""
+	u.Path = "/"
+	u.RawPath = ""
+	return foodPublicURL(u.String())
+}
 func foodPublicURL(raw string) bool {
 	u, e := url.Parse(raw)
 	if e != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Port() != "" || len(raw) > 2048 {
@@ -176,7 +195,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 	fail := func(msg string, status int) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(status)
-		jsonReply(w, map[string]any{"ok": false, "error": msg})
+		jsonReply(w, map[string]any{"ok": false, "error": msg, "used": foodSettings(&a.state).Analyses})
 	}
 	cfg := foodSettings(&a.state)
 	if r.URL.Path == "/nearby-food" && r.Method == "GET" {
@@ -303,7 +322,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		for _, source := range result.Sources {
-			if !foodPublicURL(source.URL) || !foodPlain(source.Title, 250) {
+			if !foodSourceURL(source.URL) || !foodPlain(source.Title, 250) {
 				fail("조사 출처를 확인하지 못했습니다", 502)
 				return true
 			}
