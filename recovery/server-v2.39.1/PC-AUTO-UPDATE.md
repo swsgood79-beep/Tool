@@ -38,3 +38,6 @@ PC1.4.145: 공개 HTTP/긴 Google 리다이렉트 출처와 사진 URL 검증을
 
 
 PC1.4.146: 실제 카카오 로컬 API 주소→좌표→반경 음식점 목록을 먼저 조회하고 Gemini3.5 Flash-Lite가 소개 문장만 작성합니다. 장소 ID/이름/주소/좌표는 원본 유지, 좌표 지도 자동 표시, 관리자 후보 미리보기/확인 후 게시. 메뉴·가격·사진·시간은 장소 API 미제공으로 표시하고 직접 확인해 추가합니다. 기존 Gemini 키 유지, 카카오 REST API 키를 로컬 설정에 추가해야 합니다. 상세 NEARBY-FOOD.md. 공개 검증은 합성 API 응답이며 실제 현장 연결은 미검증.
+
+
+PC1.4.147: 기본 gemini-4-hydrogen, 카카오 요구 제거. 1차 Google Search 일반텍스트/2차 도구 없는 JSON 완전 분리. groundingMetadata 및 내부필드 camel/snake 지원, 검색어OR출처 성공. 누락시 로컬 관리자·콘솔에 모델/tools/원본 metadata 진단. 기존 Gemini키·주소·초안·운영자료/APK 유지. 실제 API 권한·성공은 현장 확인 필요. 상세 NEARBY-FOOD.md.

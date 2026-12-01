@@ -14,3 +14,5 @@
 수정:nearby_food_gemini.go,nearby_food.go,extras/nearby-food.html,extras/nearby-food-v1.4.147.js,production.go,nearby_food147_test.go. 이전145/146 합성테스트는 새모델/사용자원본진단 정책에 맞게 갱신.
 검증:진행 중. payload 분리/두표기/한쪽필드성공/raw로그/기존키만으로 실제production라우트2회호출 단위테스트 추가. 실 API 키 없음으로 현장 Hydrogen 모델권한/Google검색 성공 미확인.
 다음:단위/브라우저/전체Go/race/vet/Windows빌드→소스/메모 중간푸시→147 패키징/아카이브재빌드/공개다운로드. 최종답변에 수정경로와1차payload/파싱코드 직접 제시. 운영자료/권한/ERP/기존검사시각/APK1.0.11 유지.143 검사시각 운영원인 미확정도 유지.
+
+초기 구현d7f492b GitHub 푸시 확인. 단위3.162s/전체Go77.886s/race6.238s/브라우저15.273s 통과. Camel/snake·혼합필드·소스만/검색어만·0/0,1차MIME/schema없음·2차tools없음·rawmetadata입력/진단/키비노출·기존키만production2회호출·미리보기/등록/수정/복제/모바일6조합 확인. 공개로그/화면은 모두합성. 실계정 Hydrogen/Google검색성공 미검증. 다음소스저장/WindowsZIP·소스재빌드·공개다운로드 검증.
