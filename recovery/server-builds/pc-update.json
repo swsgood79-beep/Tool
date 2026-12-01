@@ -1,8 +1,8 @@
 {
-  "version": "1.4.146",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.146.zip",
-  "sha256": "ac27cfdf1237bed623131d1397054ec8e89385a44efac16ed10e2d357fe361a4",
-  "exe_sha256": "6ab6718d44bc16a04a2b92d0646304c8c941ba467491edc8c448e1687626d35d",
-  "bytes": 38852546,
-  "notes": "카카오 실제 식당 조회 → Gemini3.5 소개글 → 좌표 지도 → 관리자 미리보기 후 게시 · 카카오 REST API 키 로컬 설정 추가 · APK1.0.11 유지"
+  "version": "1.4.147",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.147.zip",
+  "sha256": "ddd8f152403fbfadec9d72245a01cdfd4791f7647e945783d6a20b48643b1b31",
+  "exe_sha256": "c6d7248977decb03839da312333b955d7a27e4bd79d4cf24a32579f0905cbdbe",
+  "bytes": 38847729,
+  "notes": "Hydrogen Google 검색·JSON 2단계 분리 · 카카오키 요구 제거 · 메타데이터 camel/snake 파싱·원본 진단 · APK1.0.11 유지"
 }

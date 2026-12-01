@@ -16,3 +16,5 @@
 다음:단위/브라우저/전체Go/race/vet/Windows빌드→소스/메모 중간푸시→147 패키징/아카이브재빌드/공개다운로드. 최종답변에 수정경로와1차payload/파싱코드 직접 제시. 운영자료/권한/ERP/기존검사시각/APK1.0.11 유지.143 검사시각 운영원인 미확정도 유지.
 
 초기 구현d7f492b GitHub 푸시 확인. 단위3.162s/전체Go77.886s/race6.238s/브라우저15.273s 통과. Camel/snake·혼합필드·소스만/검색어만·0/0,1차MIME/schema없음·2차tools없음·rawmetadata입력/진단/키비노출·기존키만production2회호출·미리보기/등록/수정/복제/모바일6조합 확인. 공개로그/화면은 모두합성. 실계정 Hydrogen/Google검색성공 미검증. 다음소스저장/WindowsZIP·소스재빌드·공개다운로드 검증.
+
+검증소스3010db0 GitHub 저장. WindowsGUI빌드/양쪽vet 통과. 새147 WindowsZIP·전체소스ZIP 생성, 전체해시·아카이브 Windows EXE/읽기전용 ERP 브리지 재빌드 일치. 원본57web/APK1.0.11 유지. 다음정식업데이터·공개전체다운로드 확인. 실 계정 Hydrogen/검색성공은 미확인.
