@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -18,6 +19,7 @@ type FoodSettings struct {
 	RadiusKM                 float64
 	Candidates, MonthlyLimit int
 	KeyCipher                []byte `json:",omitempty"`
+	PlaceKeyCipher           []byte `json:",omitempty"`
 	Revision                 int64
 	Month                    string
 	Analyses                 int
@@ -31,6 +33,7 @@ type FoodMenu struct {
 	Price string `json:"price"`
 }
 type FoodVenue struct {
+	Place         *FoodPlace `json:"place,omitempty"`
 	Name          string     `json:"name"`
 	Address       string     `json:"address"`
 	Summary       string     `json:"summary"`
@@ -42,12 +45,14 @@ type FoodVenue struct {
 }
 type FoodUsage struct{ Input, Output, Thoughts, SearchQueries int }
 type FoodResearch struct {
-	SearchEntry string
-	Venues      []FoodVenue
-	Sources     []FoodSource
-	Usage       FoodUsage
+	DataNote, Model string
+	SearchEntry     string
+	Venues          []FoodVenue
+	Sources         []FoodSource
+	Usage           FoodUsage
 }
 type FoodDraft struct {
+	DataNote, Model         string
 	Title, Intro            string
 	Selected                int
 	SearchEntry             string
@@ -71,18 +76,19 @@ type FoodArticle struct {
 	CheckedAt    time.Time
 }
 type FoodDraftView struct {
-	Title, Intro string
-	Selected     int
-	SearchEntry  string
-	Address      string
-	RadiusKM     float64
-	ID           string
-	Revision     int64
-	Created      string
-	Venues       []FoodVenue
-	Sources      []FoodSource
-	Usage        FoodUsage
-	PostID       string
+	DataNote, Model string
+	Title, Intro    string
+	Selected        int
+	SearchEntry     string
+	Address         string
+	RadiusKM        float64
+	ID              string
+	Revision        int64
+	Created         string
+	Venues          []FoodVenue
+	Sources         []FoodSource
+	Usage           FoodUsage
+	PostID          string
 }
 
 func foodSettings(s *State) FoodSettings {
@@ -149,6 +155,9 @@ func validateFoodVenue(v FoodVenue, sources int) error {
 			return errors.New("메뉴·가격을 확인해 주세요")
 		}
 	}
+	if v.Place != nil && !foodPlaceValid(v.Place) {
+		return errors.New("장소 API의 좌표·식별자를 확인하지 못했습니다")
+	}
 	if v.PhotoURL != "" && !foodPublicURL(v.PhotoURL) {
 		return errors.New("사진은 공개 HTTPS 주소를 사용해 주세요")
 	}
@@ -158,7 +167,7 @@ func foodFingerprint(p CommunityPost) string {
 	return digest(jsonRaw([]any{p.Author, p.Title, p.Text, p.Food, p.Photos}))
 }
 func foodView(d FoodDraft) FoodDraftView {
-	return FoodDraftView{Title: d.Title, Intro: d.Intro, Selected: d.Selected, SearchEntry: d.SearchEntry, Address: d.Address, RadiusKM: d.RadiusKM, ID: d.ID, Revision: d.Revision, Created: d.CreatedAt.In(kst).Format("2006.01.02 15:04"), Venues: d.Venues, Sources: d.Sources, Usage: d.Usage, PostID: d.PostID}
+	return FoodDraftView{DataNote: d.DataNote, Model: d.Model, Title: d.Title, Intro: d.Intro, Selected: d.Selected, SearchEntry: d.SearchEntry, Address: d.Address, RadiusKM: d.RadiusKM, ID: d.ID, Revision: d.Revision, Created: d.CreatedAt.In(kst).Format("2006.01.02 15:04"), Venues: d.Venues, Sources: d.Sources, Usage: d.Usage, PostID: d.PostID}
 }
 
 func foodSources(d FoodDraft, v FoodVenue) []FoodSource {
@@ -171,9 +180,15 @@ func foodSources(d FoodDraft, v FoodVenue) []FoodSource {
 	return out
 }
 func foodMapURL(v FoodVenue) string {
+	if foodPlaceValid(v.Place) {
+		return "https://maps.google.com/maps?" + url.Values{"q": {fmt.Sprintf("%.7f,%.7f", v.Place.Lat, v.Place.Lng)}, "output": {"embed"}, "hl": {"ko"}, "z": {"16"}}.Encode()
+	}
 	return "https://maps.google.com/maps?" + url.Values{"q": {v.Name + " " + v.Address}, "output": {"embed"}, "hl": {"ko"}, "z": {"16"}}.Encode()
 }
 func foodMapLink(v FoodVenue) string {
+	if foodPlaceValid(v.Place) {
+		return v.Place.URL
+	}
 	return "https://www.google.com/maps/search/?" + url.Values{"api": {"1"}, "query": {v.Name + " " + v.Address}}.Encode()
 }
 
@@ -213,7 +228,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			drafts = append(drafts, foodView(a.state.FoodDrafts[i]))
 		}
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1)+"; frame-src 'self' https://maps.google.com https://www.google.com")
-		a.render(w, "nearby-food.html", map[string]any{"CSRF": session.CSRF, "WorkerURL": "/work/" + a.state.Board, "Settings": cfg, "HasKey": len(cfg.KeyCipher) > 0, "Used": count, "DraftsJSON": string(jsonRaw(drafts))})
+		a.render(w, "nearby-food.html", map[string]any{"CSRF": session.CSRF, "WorkerURL": "/work/" + a.state.Board, "Settings": cfg, "HasKey": len(cfg.KeyCipher) > 0, "HasPlaceKey": len(cfg.PlaceKeyCipher) > 0, "Used": count, "DraftsJSON": string(jsonRaw(drafts))})
 		return true
 	}
 	if r.Method != "POST" {
@@ -251,15 +266,35 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if r.FormValue("remove_key") == "1" {
 			cfg.KeyCipher = nil
 		}
+		placeKey := strings.TrimSpace(r.FormValue("place_api_key"))
+		if placeKey != "" {
+			if len(placeKey) < 16 || len(placeKey) > 256 || strings.ContainsAny(placeKey, "\r\n\t ") {
+				fail("카카오 REST API 키 형식을 확인해 주세요", 400)
+				return true
+			}
+			encrypted, e := protect([]byte(placeKey))
+			if e != nil {
+				fail("카카오 키를 보호해 저장하지 못했습니다", 500)
+				return true
+			}
+			cfg.PlaceKeyCipher = encrypted
+		}
+		if r.FormValue("remove_place_key") == "1" {
+			cfg.PlaceKeyCipher = nil
+		}
 		cfg.Address, cfg.RadiusKM, cfg.Candidates, cfg.MonthlyLimit = address, radius, int(count), int(limit)
 		cfg.Revision++
 		if err := a.commitAnnouncement(func(s *State) error { s.Food = &cfg; return nil }); err != nil {
 			fail("설정을 저장하지 못했습니다. 기존 설정을 유지합니다", 500)
 			return true
 		}
-		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0})
+		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0, "has_place_key": len(cfg.PlaceKeyCipher) > 0})
 		return true
 	case "/nearby-food/analyse":
+		if len(cfg.PlaceKeyCipher) == 0 && a.foodResearch == nil {
+			fail("먼저 카카오 REST API 키를 설정에 저장해 주세요. 장소 데이터 없이 AI를 호출하지 않습니다", 400)
+			return true
+		}
 		if a.foodBusy {
 			fail("다른 조사가 진행 중입니다. 중복 실행하지 않았습니다", 409)
 			return true
@@ -302,7 +337,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		probe := a.foodResearch
 		if probe == nil {
-			probe = researchNearbyFood
+			probe = foodPlacesResearch
 		}
 		a.foodBusy = true
 		a.mu.Unlock()
@@ -338,7 +373,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 				return true
 			}
 		}
-		d := FoodDraft{SearchEntry: result.SearchEntry, Address: cfg.Address, RadiusKM: cfg.RadiusKM, ID: token(), Revision: 1, CreatedAt: time.Now(), Venues: result.Venues, Sources: result.Sources, Usage: result.Usage}
+		d := FoodDraft{DataNote: result.DataNote, Model: result.Model, SearchEntry: result.SearchEntry, Address: cfg.Address, RadiusKM: cfg.RadiusKM, ID: token(), Revision: 1, CreatedAt: time.Now(), Venues: result.Venues, Sources: result.Sources, Usage: result.Usage}
 		if err := a.commitAnnouncement(func(s *State) error { s.FoodDrafts = append(s.FoodDrafts, d); return nil }); err != nil {
 			fail("초안을 저장하지 못했습니다. 게시글은 등록하지 않았습니다", 500)
 			return true
@@ -419,6 +454,17 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if index < 0 || index >= len(d.Venues) {
 			fail("선택한 식당을 확인해 주세요", 400)
 			return true
+		}
+		original := d.Venues[index]
+		if original.Place != nil {
+			if venue.Name != original.Name || venue.Address != original.Address || string(jsonRaw(venue.Place)) != string(jsonRaw(original.Place)) {
+				fail("장소 API의 식당 이름·주소·좌표는 바꿀 수 없습니다. 원본 후보를 다시 선택해 주세요", 409)
+				return true
+			}
+			venue.Distance = original.Distance
+			venue.SourceIndices = append([]int(nil), original.SourceIndices...)
+		} else {
+			venue.Place = nil
 		}
 		title, intro := strings.TrimSpace(r.FormValue("title")), strings.TrimSpace(r.FormValue("intro"))
 		if title == "" || !foodPlain(title, 120) || !foodPlain(intro, 5000) {

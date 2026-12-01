@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const foodGeminiModel = "gemini-3.1-flash-lite"
+const foodGeminiModel = "gemini-3.5-flash-lite"
 const foodGeminiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + foodGeminiModel + ":generateContent"
 
 type foodGeminiResponse struct {
@@ -87,10 +87,9 @@ func foodResponseText(response foodGeminiResponse) string {
 	}
 	return strings.TrimSpace(out.String())
 }
-func researchNearbyFood(ctx context.Context, key string, cfg FoodSettings) (FoodResearch, error) {
-	client := &http.Client{Timeout: 55 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	return researchFoodWithClient(ctx, key, cfg, client)
-}
+
+// Legacy grounded response parser is kept for existing regression fixtures only.
+// Production uses the real-place pipeline and never invokes Google Search.
 func researchFoodWithClient(parent context.Context, key string, cfg FoodSettings, client *http.Client) (FoodResearch, error) {
 	ctx, cancel := context.WithTimeout(parent, 110*time.Second)
 	defer cancel()
