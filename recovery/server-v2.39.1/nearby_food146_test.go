@@ -60,7 +60,7 @@ func food146Clients(t *testing.T, mode string, calls *[]string) (*http.Client, *
 	})}
 	gemini := &http.Client{Transport: foodRoundTrip(func(r *http.Request) (*http.Response, error) {
 		*calls = append(*calls, "gemini")
-		if r.URL.String() != foodGeminiEndpoint || !strings.Contains(r.URL.Path, "gemini-3.5-flash-lite") || r.Header.Get("x-goog-api-key") != syntheticFoodKey || r.Header.Get("Authorization") != "" {
+		if r.URL.String() != foodGeminiEndpoint || !strings.Contains(r.URL.Path, foodGeminiModel) || r.Header.Get("x-goog-api-key") != syntheticFoodKey || r.Header.Get("Authorization") != "" {
 			t.Fatal("wrong model/credential boundary")
 		}
 		body, _ := io.ReadAll(r.Body)
@@ -101,7 +101,7 @@ func TestFood146ActualPlacesThenAIAndBoundaries(t *testing.T) {
 				}
 				return
 			}
-			if len(calls) != 3 || calls[2] != "gemini" || len(result.Venues) != 2 || len(result.Sources) != 2 || result.Model != "gemini-3.5-flash-lite" || !strings.Contains(result.DataNote, "전체 목록은 아닙니다") {
+			if len(calls) != 3 || calls[2] != "gemini" || len(result.Venues) != 2 || len(result.Sources) != 2 || result.Model != foodGeminiModel || !strings.Contains(result.DataNote, "전체 목록은 아닙니다") {
 				t.Fatal("pipeline mismatch", calls, result)
 			}
 			for i, v := range result.Venues {

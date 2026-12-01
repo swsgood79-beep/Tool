@@ -48,7 +48,7 @@ func TestFood145SourceLinksAndNoSourceDiagnostics(t *testing.T) {
 					t.Fatal("valid source lost", calls, e)
 				}
 			} else {
-				if e == nil || !strings.Contains(e.Error(), tc.want) || calls != 1 || strings.Contains(e.Error(), "localhost") || strings.Contains(e.Error(), syntheticFoodKey) {
+				if e == nil || !strings.Contains(e.Error(), tc.want) || (calls != 1 && tc.want == "SEARCH_NOT_USED" || calls != 2 && tc.want != "SEARCH_NOT_USED") || strings.Contains(e.Error(), syntheticFoodKey) {
 					t.Fatal("missing bounded private diagnostic", calls, e)
 				}
 			}

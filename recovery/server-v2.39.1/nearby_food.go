@@ -291,10 +291,6 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0, "has_place_key": len(cfg.PlaceKeyCipher) > 0})
 		return true
 	case "/nearby-food/analyse":
-		if len(cfg.PlaceKeyCipher) == 0 && a.foodResearch == nil {
-			fail("먼저 카카오 REST API 키를 설정에 저장해 주세요. 장소 데이터 없이 AI를 호출하지 않습니다", 400)
-			return true
-		}
 		if a.foodBusy {
 			fail("다른 조사가 진행 중입니다. 중복 실행하지 않았습니다", 409)
 			return true
@@ -337,7 +333,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		probe := a.foodResearch
 		if probe == nil {
-			probe = foodPlacesResearch
+			probe = researchNearbyFood
 		}
 		a.foodBusy = true
 		a.mu.Unlock()
