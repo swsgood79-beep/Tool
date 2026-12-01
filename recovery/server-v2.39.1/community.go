@@ -17,6 +17,7 @@ type CommunityComment struct {
 	CreatedAt               time.Time
 }
 type CommunityPost struct {
+	Food                                     *FoodArticle `json:",omitempty"`
 	ID, Author, Category, Title, Text, Owner string
 	Revision                                 int64
 	CreatedAt, UpdatedAt                     time.Time
@@ -337,6 +338,10 @@ func (a *App) communityHTTP(w http.ResponseWriter, r *http.Request) bool {
 				}
 				break
 			}
+		}
+		if n.Food != nil {
+			w.Header().Set("Content-Security-Policy", w.Header().Get("Content-Security-Policy")+"; frame-src 'self' https://maps.google.com https://www.google.com")
+			v["FoodArticle"] = n.Food
 		}
 		a.render(w, "community-detail.html", v)
 		return true

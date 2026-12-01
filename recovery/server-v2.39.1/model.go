@@ -74,6 +74,8 @@ type Event struct {
 	RequestedAt, Completed                                   *time.Time
 }
 type State struct {
+	Food                      *FoodSettings                `json:",omitempty"`
+	FoodDrafts                []FoodDraft                  `json:",omitempty"`
 	Display                   *DisplayPreferences          `json:",omitempty"`
 	DisplayUndo               *DisplayPreferences          `json:",omitempty"`
 	DisplayRevision           int64                        `json:",omitempty"`
@@ -126,6 +128,9 @@ type Ticket struct {
 	Next    string
 }
 type App struct {
+	foodImageFetch      func(context.Context, string) ([]byte, string, error)
+	foodBusy            bool
+	foodResearch        func(context.Context, string, FoodSettings) (FoodResearch, error)
 	erpCertificates     *erpCertificateJob
 	erpCertificateProbe func(context.Context, string) ERPDBReport
 

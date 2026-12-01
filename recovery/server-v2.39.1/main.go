@@ -29,7 +29,13 @@ var extras embed.FS
 var templates *template.Template
 
 func init() {
-	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"inspectionTimeShort": inspectionTimeShort, "inspectionBrief": inspectionBrief, "inspectorName": inspectionName, "inspectorSource": inspectionSource, "noticeBroadcastView": func(n Announcement, csrf string) map[string]any { return map[string]any{"Notice": n, "CSRF": csrf} }, "kst": func(v any) string {
+	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodRadii": func() []float64 {
+		values := []float64{}
+		for n := 1; n <= 40; n++ {
+			values = append(values, float64(n)/2)
+		}
+		return values
+	}, "foodMapURL": func(v FoodVenue) template.URL { return template.URL(foodMapURL(v)) }, "foodMapLink": func(v FoodVenue) template.URL { return template.URL(foodMapLink(v)) }, "inspectionTimeShort": inspectionTimeShort, "inspectionBrief": inspectionBrief, "inspectorName": inspectionName, "inspectorSource": inspectionSource, "noticeBroadcastView": func(n Announcement, csrf string) map[string]any { return map[string]any{"Notice": n, "CSRF": csrf} }, "kst": func(v any) string {
 		switch t := v.(type) {
 		case *time.Time:
 			if t != nil {
@@ -43,6 +49,8 @@ func init() {
 	templates = template.Must(templates.ParseFS(extras, "extras/*.html"))
 	talk, _ := extras.ReadFile("extras/talk-board-v1.4.140.html")
 	talkMarkup := strings.Replace(string(talk), "</nav>", `<a href="{{if .CommunityAdmin}}/manuals-admin{{else}}/manuals/{{.Board}}{{end}}" {{if eq .Category "manual"}}aria-current="page"{{end}}>매뉴얼 게시판</a></nav>`, 1)
+	talkMarkup = strings.Replace(talkMarkup, `<div class="talk-board-heading">`, `<div class="talk-board-heading">{{if .CommunityOwner}}<a class="button quiet food-create-link" href="/nearby-food">주변 맛집 글 만들기</a>{{end}}`, 1)
+	talkMarkup = strings.Replace(talkMarkup, `<div class="community-photos talk-detail-photos">`, `{{if .Post.Food}}{{template "food-article144" .}}{{end}}<div class="community-photos talk-detail-photos">`, 1)
 	templates = template.Must(templates.Parse(talkMarkup))
 	talkEdit, errTalkEdit := extras.ReadFile("extras/talk-edit-v1.4.139.html")
 	if errTalkEdit != nil {
@@ -276,6 +284,11 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.orderOutstandingCardsMarkup(s, name, v)
 	s = a.accountMarkup(s, name, v)
 	s = a.displayMarkup(s, name, v)
+	if name == "community-detail.html" {
+		if data, ok := v.(map[string]any); ok && data["FoodArticle"] != nil {
+			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.144.css"><script defer src="/food-article-v1.4.144.js"></script></head>`, 1)
+		}
+	}
 	if name == "admin.html" {
 		s = strings.Replace(s, "</body>", `</body>`, 1)
 	}
@@ -739,6 +752,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.beltHTTP(w, r) {
+		return
+	}
+	if a.foodHTTP(w, r) {
 		return
 	}
 	if a.communityHTTP(w, r) {
