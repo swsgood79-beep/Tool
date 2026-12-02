@@ -260,6 +260,13 @@ func TestFoodNaverHubFailureDetailsBoundedAndCredentialsHidden(t *testing.T) {
 				t.Fatal("failure accepted")
 			}
 			message := err.Error()
+			wantDetail := body[:300]
+			for _, credential := range []string{syntheticNaverID, syntheticNaverSecret} {
+				wantDetail = strings.ReplaceAll(wantDetail, credential, "[API 키 숨김]")
+			}
+			if !strings.HasSuffix(message, ": "+wantDetail+")") {
+				t.Fatal("response body must be limited to exactly300bytes before masking")
+			}
 			for _, value := range []string{fmt.Sprintf("HTTP %d:", status), "synthetic HUB permission error", "[API 키 숨김]"} {
 				if !strings.Contains(message, value) {
 					t.Fatalf("missing diagnostic: %s", message)
