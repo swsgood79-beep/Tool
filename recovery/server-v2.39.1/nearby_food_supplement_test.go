@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -82,5 +83,43 @@ func TestFoodPhotoTimeoutFallsBackToStoredThumbnail(t *testing.T) {
 	_, _, _, e = fetchFoodImageWithFallback(context.Background(), "https://example.com/original.jpg", "http://127.0.0.1/private", fetch)
 	if e == nil || len(calls) != 1 {
 		t.Fatal("unsafe fallback fetched")
+	}
+}
+
+func TestFoodGoogleSupplementFeedsJSONAndKeepsDefaultPhoto(t *testing.T) {
+	a := fixture(t)
+	owner := adminCookie(a)
+	call(a, "POST", "/nearby-food/settings", foodTestSettings(a, "0"), owner)
+	cfg := foodSettings(&a.state)
+	cfg.Candidates = 1
+	var calls []string
+	var queries []url.Values
+	n, _ := foodNaverFakeClients("normal", &calls, &queries)
+	phase := 0
+	g := &http.Client{Transport: foodRoundTrip(func(r *http.Request) (*http.Response, error) {
+		phase++
+		var body map[string]any
+		json.NewDecoder(r.Body).Decode(&body)
+		var raw map[string]any
+		if phase == 1 {
+			snippet := "제육덮밥 12,000원 영업시간 09:00~18:00"
+			raw = map[string]any{"candidates": []any{map[string]any{"finishReason": "STOP", "content": map[string]any{"parts": []any{map[string]string{"text": "[식당ID=0]\n가상 국수집 & 식당 가상시 테스트동 식당로 100\n" + snippet}}}, "groundingMetadata": map[string]any{"groundingChunks": []any{map[string]any{"web": map[string]string{"uri": "https://example.com/venue-menu", "title": "가상 메뉴 원문"}}}, "groundingSupports": []any{map[string]any{"segment": map[string]string{"text": snippet}, "groundingChunkIndices": []int{0}}}}}}}
+		} else {
+			if body["tools"] != nil || !strings.Contains(string(jsonRaw(body)), "제육덮밥") {
+				t.Fatal("supplement not passed into no-tools JSON")
+			}
+			answer := map[string]any{"venues": []any{map[string]any{"id": 0, "summary": "가상 소개", "hours": "09:00~18:00", "photo_url": "", "menus": []any{map[string]string{"name": "제육덮밥", "price": "12,000원", "evidence": "제육덮밥 12,000원"}}}}}
+			raw = map[string]any{"candidates": []any{map[string]any{"finishReason": "STOP", "content": map[string]any{"parts": []any{map[string]string{"text": string(jsonRaw(answer))}}}}}}
+		}
+		raw["usageMetadata"] = map[string]int{"promptTokenCount": 10, "candidatesTokenCount": 20, "thoughtsTokenCount": 5}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(jsonRaw(raw)))), Request: r}, nil
+	})}
+	result, err := researchNaverFoodWithClients(context.Background(), syntheticFoodKey, cfg, n, g)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := result.Venues[0]
+	if phase != 2 || len(result.Venues) != 1 || len(v.Menus) != 1 || v.Menus[0].Price != "12,000원" || v.Hours != "09:00~18:00" || v.PhotoURL != "https://example.com/original.jpg" || v.PhotoThumbnail != "https://search.pstatic.net/synthetic-thumb.png" || result.Usage.Input != 20 || result.Usage.Output != 40 {
+		t.Fatalf("supplement/empty photo/usage lost: %+v", result)
 	}
 }

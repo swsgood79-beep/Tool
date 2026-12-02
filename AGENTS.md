@@ -61,3 +61,5 @@
 - PC151 사용자 API HUB 키에는 Developers OpenAPI 주소/헤더 금지. https://naverapihub.apigw.ntruss.com/search/v1/{local,blog,image}, format=json, X-NCP-APIGW-API-KEY-ID/API-KEY 사용. 비200 원문최대300바이트/HTTP표시, 키가림. 기존키 재입력 요구하지말고 현장성공 미검증구분.
 
 - PC152 RadiusKM검색지역조합<=3읍면동/<=10시군구/>10상위지역. 실제km필터아님. 명시지역criteria원문우선(접미사·정관/일광/해운대·기준주소이름),기타는동읍면구표기안내. 블로그식당명메뉴가격15건,총출처80지원. radius설정UI저장/기존값보존. 가격추출률실계정미측정.
+
+- PC153 최신요청: 네이버확정식당만 Google보충검색1차 tools google_search(일반text/무JSON), 2차무도구JSON(8192/LOW). 블로그메뉴가격15건+영업시간5건(식당명따옴표),목록·주소고정. 이름+전체주소구획/groundingSupports·chunks의 실제URL인용만 추가자료채택. 실패/근거없음시 네이버자료로정리·안내,새식당·미확인가격생성금지. 사진AI공백이면수집첫후보,원본403/timeout후저장thumb fallback,기존UA/Referer·SSRF보호유지. 성공보장금지/게시전실물확인.153JS/CSS캐시버전사용.
