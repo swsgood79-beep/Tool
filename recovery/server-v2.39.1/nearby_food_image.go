@@ -103,7 +103,8 @@ func fetchFoodImageWithClient(ctx context.Context, raw string, client *http.Clie
 	if err != nil {
 		return nil, "", err
 	}
-	request.Header.Set("User-Agent", "Alpha-Restaurant-Photo/1.4.144")
+	request.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+	request.Header.Set("Referer", "https://search.naver.com/")
 	response, err := client.Do(request)
 	if err != nil {
 		return nil, "", err

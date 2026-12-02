@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -19,7 +18,11 @@ type FoodSettings struct {
 	RadiusKM                 float64
 	Candidates, MonthlyLimit int
 	KeyCipher                []byte `json:",omitempty"`
-	PlaceKeyCipher           []byte `json:",omitempty"`
+	NaverClientIDCipher      []byte `json:",omitempty"`
+	NaverClientSecretCipher  []byte `json:",omitempty"`
+	Keywords                 string
+	Criteria                 string `json:"-"`
+	TargetNames              string `json:"-"`
 	Revision                 int64
 	Month                    string
 	Analyses                 int
@@ -33,29 +36,33 @@ type FoodMenu struct {
 	Price string `json:"price"`
 }
 type FoodVenue struct {
-	Place         *FoodPlace `json:"place,omitempty"`
-	Name          string     `json:"name"`
-	Address       string     `json:"address"`
-	Summary       string     `json:"summary"`
-	Hours         string     `json:"hours"`
-	Distance      string     `json:"distance"`
-	Menus         []FoodMenu `json:"menus"`
-	PhotoURL      string     `json:"photo_url"`
-	SourceIndices []int      `json:"source_indices"`
+	NaverLink       string      `json:"naver_link,omitempty"`
+	Category        string      `json:"category,omitempty"`
+	Blogs           []FoodBlog  `json:"blogs,omitempty"`
+	PhotoCandidates []FoodImage `json:"photo_candidates,omitempty"`
+	PhotoThumbnail  string      `json:"photo_thumbnail,omitempty"`
+	Name            string      `json:"name"`
+	Address         string      `json:"address"`
+	Summary         string      `json:"summary"`
+	Hours           string      `json:"hours"`
+	Distance        string      `json:"distance"`
+	Menus           []FoodMenu  `json:"menus"`
+	PhotoURL        string      `json:"photo_url"`
+	SourceIndices   []int       `json:"source_indices"`
 }
-type FoodUsage struct{ Input, Output, Thoughts, SearchQueries int }
+type FoodUsage struct{ Input, Output, Thoughts int }
 type FoodResearch struct {
 	DataNote, Model string
-	SearchEntry     string
-	Venues          []FoodVenue
-	Sources         []FoodSource
-	Usage           FoodUsage
+
+	Venues  []FoodVenue
+	Sources []FoodSource
+	Usage   FoodUsage
 }
 type FoodDraft struct {
-	DataNote, Model         string
-	Title, Intro            string
-	Selected                int
-	SearchEntry             string
+	DataNote, Model string
+	Title, Intro    string
+	Selected        int
+
 	Address                 string
 	RadiusKM                float64
 	ID                      string
@@ -68,7 +75,7 @@ type FoodDraft struct {
 }
 type FoodArticle struct {
 	PhotoSources []string
-	SearchEntry  string
+
 	DraftID      string
 	ResearchedAt time.Time
 	Venue        FoodVenue
@@ -79,23 +86,30 @@ type FoodDraftView struct {
 	DataNote, Model string
 	Title, Intro    string
 	Selected        int
-	SearchEntry     string
-	Address         string
-	RadiusKM        float64
-	ID              string
-	Revision        int64
-	Created         string
-	Venues          []FoodVenue
-	Sources         []FoodSource
-	Usage           FoodUsage
-	PostID          string
+
+	Address  string
+	RadiusKM float64
+	ID       string
+	Revision int64
+	Created  string
+	Venues   []FoodVenue
+	Sources  []FoodSource
+	Usage    FoodUsage
+	PostID   string
 }
 
 func foodSettings(s *State) FoodSettings {
 	if s.Food != nil {
-		return *s.Food
+		c := *s.Food
+		if c.Keywords == "" {
+			c.Keywords = "점심 맛집"
+		}
+		if c.Candidates < 1 || c.Candidates > 5 {
+			c.Candidates = 5
+		}
+		return c
 	}
-	return FoodSettings{RadiusKM: 1, Candidates: 5, MonthlyLimit: 30}
+	return FoodSettings{RadiusKM: 1, Keywords: "점심 맛집", Candidates: 5, MonthlyLimit: 30}
 }
 func foodDraft(s *State, id string) *FoodDraft {
 	for i := range s.FoodDrafts {
@@ -109,8 +123,7 @@ func foodPlain(s string, max int) bool {
 	return utf8.ValidString(s) && utf8.RuneCountInString(s) <= max && strings.IndexFunc(s, func(c rune) bool { return unicode.IsControl(c) && c != '\n' && c != '\t' }) < 0
 }
 
-// Source links are displayed, never fetched by the photo importer. Google may
-// return long redirect URLs or an original public HTTP source.
+// Source links are displayed; image fetching uses stricter HTTPS validation.
 func foodSourceURL(raw string) bool {
 	if len(raw) > 16384 {
 		return false
@@ -155,9 +168,6 @@ func validateFoodVenue(v FoodVenue, sources int) error {
 			return errors.New("메뉴·가격을 확인해 주세요")
 		}
 	}
-	if v.Place != nil && !foodPlaceValid(v.Place) {
-		return errors.New("장소 API의 좌표·식별자를 확인하지 못했습니다")
-	}
 	if v.PhotoURL != "" && !foodPublicURL(v.PhotoURL) {
 		return errors.New("사진은 공개 HTTPS 주소를 사용해 주세요")
 	}
@@ -167,7 +177,7 @@ func foodFingerprint(p CommunityPost) string {
 	return digest(jsonRaw([]any{p.Author, p.Title, p.Text, p.Food, p.Photos}))
 }
 func foodView(d FoodDraft) FoodDraftView {
-	return FoodDraftView{DataNote: d.DataNote, Model: d.Model, Title: d.Title, Intro: d.Intro, Selected: d.Selected, SearchEntry: d.SearchEntry, Address: d.Address, RadiusKM: d.RadiusKM, ID: d.ID, Revision: d.Revision, Created: d.CreatedAt.In(kst).Format("2006.01.02 15:04"), Venues: d.Venues, Sources: d.Sources, Usage: d.Usage, PostID: d.PostID}
+	return FoodDraftView{DataNote: d.DataNote, Model: d.Model, Title: d.Title, Intro: d.Intro, Selected: d.Selected, Address: d.Address, RadiusKM: d.RadiusKM, ID: d.ID, Revision: d.Revision, Created: d.CreatedAt.In(kst).Format("2006.01.02 15:04"), Venues: d.Venues, Sources: d.Sources, Usage: d.Usage, PostID: d.PostID}
 }
 
 func foodSources(d FoodDraft, v FoodVenue) []FoodSource {
@@ -180,15 +190,9 @@ func foodSources(d FoodDraft, v FoodVenue) []FoodSource {
 	return out
 }
 func foodMapURL(v FoodVenue) string {
-	if foodPlaceValid(v.Place) {
-		return "https://maps.google.com/maps?" + url.Values{"q": {fmt.Sprintf("%.7f,%.7f", v.Place.Lat, v.Place.Lng)}, "output": {"embed"}, "hl": {"ko"}, "z": {"16"}}.Encode()
-	}
 	return "https://maps.google.com/maps?" + url.Values{"q": {v.Name + " " + v.Address}, "output": {"embed"}, "hl": {"ko"}, "z": {"16"}}.Encode()
 }
 func foodMapLink(v FoodVenue) string {
-	if foodPlaceValid(v.Place) {
-		return v.Place.URL
-	}
 	return "https://www.google.com/maps/search/?" + url.Values{"api": {"1"}, "query": {v.Name + " " + v.Address}}.Encode()
 }
 
@@ -228,7 +232,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			drafts = append(drafts, foodView(a.state.FoodDrafts[i]))
 		}
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1)+"; frame-src 'self' https://maps.google.com https://www.google.com")
-		a.render(w, "nearby-food.html", map[string]any{"CSRF": session.CSRF, "WorkerURL": "/work/" + a.state.Board, "Settings": cfg, "HasKey": len(cfg.KeyCipher) > 0, "HasPlaceKey": len(cfg.PlaceKeyCipher) > 0, "Used": count, "DraftsJSON": string(jsonRaw(drafts))})
+		a.render(w, "nearby-food.html", map[string]any{"CSRF": session.CSRF, "WorkerURL": "/work/" + a.state.Board, "Settings": cfg, "HasKey": len(cfg.KeyCipher) > 0, "HasNaverKeys": len(cfg.NaverClientIDCipher) > 0 && len(cfg.NaverClientSecretCipher) > 0, "Used": count, "DraftsJSON": string(jsonRaw(drafts))})
 		return true
 	}
 	if r.Method != "POST" {
@@ -242,12 +246,15 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			fail("다른 화면에서 설정이 바뀌었습니다. 새로고침 후 확인해 주세요", 409)
 			return true
 		}
-		radius, e := strconv.ParseFloat(r.FormValue("radius"), 64)
+		keywords := strings.TrimSpace(r.FormValue("keywords"))
+		if keywords == "" {
+			keywords = "점심 맛집"
+		}
 		limit := number(r.FormValue("monthly_limit"))
 		count := number(r.FormValue("candidates"))
 		address := strings.TrimSpace(r.FormValue("address"))
-		if e != nil || radius < 0.5 || radius > 20 || radius*2 != float64(int(radius*2)) || limit < 1 || limit > 500 || count < 1 || count > 10 || address == "" || !foodPlain(address, 250) {
-			fail("주소·반경(0.5~20km)·후보 수(1~10)·월 분석 한도(1~500)를 확인해 주세요", 400)
+		if limit < 1 || limit > 500 || count < 1 || count > 5 || address == "" || !foodPlain(address, 250) || !foodPlain(keywords, 200) {
+			fail("주소·기본 키워드·후보 수(1~5)·월 분석 한도(1~500)를 확인해 주세요", 400)
 			return true
 		}
 		key := strings.TrimSpace(r.FormValue("api_key"))
@@ -266,41 +273,58 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if r.FormValue("remove_key") == "1" {
 			cfg.KeyCipher = nil
 		}
-		placeKey := strings.TrimSpace(r.FormValue("place_api_key"))
-		if placeKey != "" {
-			if len(placeKey) < 16 || len(placeKey) > 256 || strings.ContainsAny(placeKey, "\r\n\t ") {
-				fail("카카오 REST API 키 형식을 확인해 주세요", 400)
+		for _, credential := range []struct {
+			name string
+			dest *[]byte
+		}{{"naver_client_id", &cfg.NaverClientIDCipher}, {"naver_client_secret", &cfg.NaverClientSecretCipher}} {
+			value := strings.TrimSpace(r.FormValue(credential.name))
+			if value == "" {
+				continue
+			}
+			if len(value) > 256 || strings.ContainsAny(value, "\r\n\t ") {
+				fail("네이버 키 형식을 확인해 주세요", 400)
 				return true
 			}
-			encrypted, e := protect([]byte(placeKey))
+			encrypted, e := protect([]byte(value))
 			if e != nil {
-				fail("카카오 키를 보호해 저장하지 못했습니다", 500)
+				fail("네이버 키를 보호해 저장하지 못했습니다", 500)
 				return true
 			}
-			cfg.PlaceKeyCipher = encrypted
+			*credential.dest = encrypted
 		}
-		if r.FormValue("remove_place_key") == "1" {
-			cfg.PlaceKeyCipher = nil
+		if r.FormValue("remove_naver_keys") == "1" {
+			cfg.NaverClientIDCipher = nil
+			cfg.NaverClientSecretCipher = nil
 		}
-		cfg.Address, cfg.RadiusKM, cfg.Candidates, cfg.MonthlyLimit = address, radius, int(count), int(limit)
+		cfg.Address, cfg.Keywords, cfg.Candidates, cfg.MonthlyLimit = address, keywords, int(count), int(limit)
+
 		cfg.Revision++
 		if err := a.commitAnnouncement(func(s *State) error { s.Food = &cfg; return nil }); err != nil {
 			fail("설정을 저장하지 못했습니다. 기존 설정을 유지합니다", 500)
 			return true
 		}
-		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0, "has_place_key": len(cfg.PlaceKeyCipher) > 0})
+		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0, "has_naver_keys": len(cfg.NaverClientIDCipher) > 0 && len(cfg.NaverClientSecretCipher) > 0})
 		return true
 	case "/nearby-food/analyse":
 		if a.foodBusy {
 			fail("다른 조사가 진행 중입니다. 중복 실행하지 않았습니다", 409)
 			return true
 		}
-		if cfg.Address == "" || len(cfg.KeyCipher) == 0 {
-			fail("먼저 기준 주소와 Gemini API 키를 저장해 주세요", 400)
+		if cfg.Address == "" || len(cfg.KeyCipher) == 0 || len(cfg.NaverClientIDCipher) == 0 || len(cfg.NaverClientSecretCipher) == 0 {
+			fail("먼저 기준 주소·네이버 Client ID/Secret·Gemini API 키를 저장해 주세요", 400)
 			return true
 		}
 		if number(r.FormValue("revision")) != cfg.Revision {
 			fail("검색 설정이 바뀌었습니다. 저장한 설정을 다시 확인해 주세요", 409)
+			return true
+		}
+		criteria, targets := strings.TrimSpace(r.FormValue("criteria")), strings.TrimSpace(r.FormValue("target_names"))
+		if !foodPlain(criteria, 300) || !foodPlain(targets, 600) {
+			fail("이번 조사 조건·식당명 길이를 확인해 주세요", 400)
+			return true
+		}
+		if _, e := foodTargetNames(targets); e != nil {
+			fail(e.Error(), 400)
 			return true
 		}
 		activeDrafts := 0
@@ -337,7 +361,9 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		a.foodBusy = true
 		a.mu.Unlock()
-		result, probeErr := probe(r.Context(), string(key), cfg)
+		callCfg := cfg
+		callCfg.Criteria, callCfg.TargetNames = criteria, targets
+		result, probeErr := probe(r.Context(), string(key), callCfg)
 		a.mu.Lock()
 		a.foodBusy = false
 		current, valid := a.session(r)
@@ -369,7 +395,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 				return true
 			}
 		}
-		d := FoodDraft{DataNote: result.DataNote, Model: result.Model, SearchEntry: result.SearchEntry, Address: cfg.Address, RadiusKM: cfg.RadiusKM, ID: token(), Revision: 1, CreatedAt: time.Now(), Venues: result.Venues, Sources: result.Sources, Usage: result.Usage}
+		d := FoodDraft{DataNote: result.DataNote, Model: result.Model, Address: cfg.Address, RadiusKM: cfg.RadiusKM, ID: token(), Revision: 1, CreatedAt: time.Now(), Venues: result.Venues, Sources: result.Sources, Usage: result.Usage}
 		if err := a.commitAnnouncement(func(s *State) error { s.FoodDrafts = append(s.FoodDrafts, d); return nil }); err != nil {
 			fail("초안을 저장하지 못했습니다. 게시글은 등록하지 않았습니다", 500)
 			return true
@@ -400,7 +426,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		jsonReply(w, map[string]any{"ok": true, "draft": foodView(copy)})
 		return true
 	case "/nearby-food/photo":
-		if r.FormValue("confirm") != "1" {
+		if r.FormValue("confirm") != "1" && r.FormValue("auto") != "1" {
 			fail("사용 가능한 사진인지 확인해 주세요", 400)
 			return true
 		}
@@ -408,8 +434,31 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if imageFetch == nil {
 			imageFetch = fetchFoodImage
 		}
+		photoURL, fallback := r.FormValue("url"), ""
+		if d := foodDraft(&a.state, r.FormValue("draft")); d != nil {
+			index := int(number(r.FormValue("selected")))
+			if index >= 0 && index < len(d.Venues) {
+				v := d.Venues[index]
+				if photoURL == v.PhotoURL {
+					fallback = v.PhotoThumbnail
+				}
+			}
+		}
+		if r.FormValue("auto") == "1" {
+			d := foodDraft(&a.state, r.FormValue("draft"))
+			index := int(number(r.FormValue("selected")))
+			if d == nil || index < 0 || index >= len(d.Venues) || photoURL == "" || photoURL != d.Venues[index].PhotoURL {
+				fail("자동 사진의 초안·후보를 확인해 주세요", 400)
+				return true
+			}
+		}
 		a.mu.Unlock()
-		data, mime, err := imageFetch(r.Context(), r.FormValue("url"))
+		usedURL := photoURL
+		data, mime, err := imageFetch(r.Context(), photoURL)
+		if err != nil && fallback != "" && fallback != photoURL && foodPublicURL(fallback) {
+			data, mime, err = imageFetch(r.Context(), fallback)
+			usedURL = fallback
+		}
 		a.mu.Lock()
 		current, valid := a.session(r)
 		if !valid || current.AccountID != "" || !equal(current.CSRF, session.CSRF) {
@@ -420,7 +469,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			fail("사진을 가져오지 못했습니다. 원문을 확인하거나 직접 업로드해 주세요", 400)
 			return true
 		}
-		jsonReply(w, map[string]any{"ok": true, "data": data, "mime": mime})
+		jsonReply(w, map[string]any{"ok": true, "data": data, "mime": mime, "source_url": usedURL})
 		return true
 	case "/nearby-food/publish":
 		d := foodDraft(&a.state, r.FormValue("draft"))
@@ -452,16 +501,18 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		original := d.Venues[index]
-		if original.Place != nil {
-			if venue.Name != original.Name || venue.Address != original.Address || string(jsonRaw(venue.Place)) != string(jsonRaw(original.Place)) {
-				fail("장소 API의 식당 이름·주소·좌표는 바꿀 수 없습니다. 원본 후보를 다시 선택해 주세요", 409)
+		if original.NaverLink != "" {
+			if venue.Name != original.Name || venue.Address != original.Address || venue.NaverLink != original.NaverLink {
+				fail("네이버 원본의 상호·주소·링크는 바꿀 수 없습니다", 409)
 				return true
 			}
-			venue.Distance = original.Distance
 			venue.SourceIndices = append([]int(nil), original.SourceIndices...)
-		} else {
-			venue.Place = nil
+			venue.Category = original.Category
+			venue.Blogs = original.Blogs
+			venue.PhotoCandidates = original.PhotoCandidates
+			venue.PhotoThumbnail = original.PhotoThumbnail
 		}
+
 		title, intro := strings.TrimSpace(r.FormValue("title")), strings.TrimSpace(r.FormValue("intro"))
 		if title == "" || !foodPlain(title, 120) || !foodPlain(intro, 5000) {
 			fail("제목·소개 글 길이를 확인해 주세요", 400)
@@ -521,7 +572,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			credits = append(old.Food.PhotoSources, credits...)
 		}
 		venue.PhotoURL = ""
-		post.Food = &FoodArticle{PhotoSources: credits, SearchEntry: d.SearchEntry, DraftID: d.ID, ResearchedAt: d.CreatedAt, Venue: venue, Sources: foodSources(*d, venue), CheckedAt: now}
+		post.Food = &FoodArticle{PhotoSources: credits, DraftID: d.ID, ResearchedAt: d.CreatedAt, Venue: venue, Sources: foodSources(*d, venue), CheckedAt: now}
 		post.Revision++
 		draftID := d.ID
 		if err = a.commitAnnouncement(func(s *State) error {

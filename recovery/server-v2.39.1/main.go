@@ -286,7 +286,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.displayMarkup(s, name, v)
 	if name == "community-detail.html" {
 		if data, ok := v.(map[string]any); ok && data["FoodArticle"] != nil {
-			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.144.css"><script defer src="/food-article-v1.4.144.js"></script></head>`, 1)
+			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.150.css"></head>`, 1)
 		}
 	}
 	if name == "admin.html" {
