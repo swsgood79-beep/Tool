@@ -247,3 +247,6 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 
 ## PC1.4.150 네이버검색+Gemini단일JSON 전면교체중
 사용자최신지역/블로그/이미지Naver OpenAPI→Hydrogen JSON1회(LOW/8192)。카카오파일/필드및Google검색도구/SearchEntry제거。네이버키DPAPI·기본키워드/이번조건/직접식당명·후보5·지도항상펼침·사진자동/fallback/경쟁응답방지구현。첫go build통과,새통합검증/배포남음。work-pc-v1.4.150/audit/RECOVERY-V1.4.150.md。실키/회사주소/운영원문업로드금지。기존수주/계정/권한/검사기록보존。
+
+## PC1.4.150 Naver 전환 검증 체크포인트
+작업 브랜치 work-pc-v1.4.150. 구현/합성 API·브라우저·전체 Go/race/Linux build 통과. 상세 수정/다음 단계는 recovery/server-v2.39.1/audit/RECOVERY-V1.4.150.md. 정식 공개는 아직149. Windows/vet/소스일치/패키징/공개검증 남음. 실제 네이버/Hydrogen 권한과 현장 API 성공 미검증. 운영 자료/키 공개 금지.

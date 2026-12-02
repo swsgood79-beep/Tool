@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "result": "pass",
+      "scope": "Naver keys protected, default5/max5, criteria and target-name controls, provider pipeline one AI call per explicit analysis, automatic original403 thumbnail fallback, late response cannot replace manual photo, per-venue cache, reviewed post/edit retains photos/likes, clone without AI, target-only research, operating data unchanged"
+    }
+  ],
+  "live_services": "not_called; synthetic Naver/Gemini/photo/map fixtures only"
+}
