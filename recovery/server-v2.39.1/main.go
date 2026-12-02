@@ -286,7 +286,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.displayMarkup(s, name, v)
 	if name == "community-detail.html" {
 		if data, ok := v.(map[string]any); ok && data["FoodArticle"] != nil {
-			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.153.css"></head>`, 1)
+			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.154.css"></head>`, 1)
 		}
 	}
 	if name == "admin.html" {
@@ -538,7 +538,7 @@ func run() error {
 	url := "http://" + ln.Addr().String()
 	a.localURL = url
 	fmt.Printf("%s\n관리자: %s\n저장 폴더: %s\n", productTitle(a.testMode), url, *dir)
-	srv := &http.Server{Handler: a, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 180 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 1 << 20}
+	srv := &http.Server{Handler: a, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 60 * time.Second, WriteTimeout: 240 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 1 << 20}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	desktopStarted := false

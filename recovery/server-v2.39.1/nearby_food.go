@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"image"
+	"io"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -36,6 +39,9 @@ type FoodMenu struct {
 	Price string `json:"price"`
 }
 type FoodVenue struct {
+	PlaceText       string      `json:"place_text,omitempty"`
+	PlaceURL        string      `json:"place_url,omitempty"`
+	PlacePhotos     []string    `json:"place_photos,omitempty"`
 	NaverLink       string      `json:"naver_link,omitempty"`
 	Category        string      `json:"category,omitempty"`
 	Blogs           []FoodBlog  `json:"blogs,omitempty"`
@@ -413,6 +419,128 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		jsonReply(w, map[string]any{"ok": true, "draft": foodView(d), "used": cfg.Analyses})
 		return true
+	case "/nearby-food/parse-paste":
+		if a.foodBusy {
+			fail("다른 분석이 진행 중입니다. 중복 호출하지 않았습니다", 409)
+			return true
+		}
+		if len(cfg.KeyCipher) == 0 {
+			fail("Gemini API 키를 설정에 저장해 주세요", 400)
+			return true
+		}
+		if number(r.FormValue("revision")) != cfg.Revision {
+			fail("설정이 바뀌었습니다. 새로고침 후 확인해 주세요", 409)
+			return true
+		}
+		draft := foodDraft(&a.state, r.FormValue("draft"))
+		index, idxErr := strconv.Atoi(r.FormValue("selected"))
+		if draft == nil || idxErr != nil || index < 0 || index >= len(draft.Venues) {
+			fail("현재 편집할 초안·식당을 선택해 주세요", 400)
+			return true
+		}
+		if number(r.FormValue("draft_revision")) != draft.Revision {
+			fail("다른 화면에서 초안이 바뀌었습니다", 409)
+			return true
+		}
+		draftID, draftRevision := draft.ID, draft.Revision
+		text := strings.TrimSpace(r.FormValue("text"))
+		if !foodPlain(text, 20000) {
+			fail("붙여넣은 텍스트는2만자 이내로 입력해 주세요", 400)
+			return true
+		}
+		var picture []byte
+		mime := ""
+		if r.MultipartForm != nil {
+			files := r.MultipartForm.File["image"]
+			if len(files) > 1 {
+				fail("캡처 이미지는 한 번에1장입니다", 400)
+				return true
+			}
+			if len(files) == 1 {
+				if files[0].Size > 8<<20 {
+					fail("캡처 이미지는8MB 이내로 넣어 주세요", 400)
+					return true
+				}
+				file, e := files[0].Open()
+				if e != nil {
+					fail("캡처 파일을 읽지 못했습니다", 400)
+					return true
+				}
+				picture, e = io.ReadAll(io.LimitReader(file, (8<<20)+1))
+				file.Close()
+				if e != nil || len(picture) > 8<<20 {
+					fail("캡처 이미지를 읽지 못했거나8MB를 초과했습니다", 400)
+					return true
+				}
+				config, format, e := image.DecodeConfig(bytes.NewReader(picture))
+				if e != nil || config.Width < 1 || config.Height < 1 || int64(config.Width)*int64(config.Height) > 32000000 {
+					fail("유효한 캡처 이미지(최대3200만 화소)를 넣어 주세요", 400)
+					return true
+				}
+				switch format {
+				case "png":
+					mime = "image/png"
+				case "jpeg":
+					mime = "image/jpeg"
+				case "webp":
+					mime = "image/webp"
+				default:
+					fail("PNG·JPG·WebP 캡처를 넣어 주세요", 400)
+					return true
+				}
+				if _, _, e = image.Decode(bytes.NewReader(picture)); e != nil {
+					fail("손상된 캡처 이미지는 분석하지 않습니다", 400)
+					return true
+				}
+			}
+		}
+		if text == "" && len(picture) == 0 {
+			fail("텍스트나 메뉴판 캡처를 먼저 붙여넣어 주세요", 400)
+			return true
+		}
+		month := time.Now().In(kst).Format("2006-01")
+		if cfg.Month != month {
+			cfg.Month, cfg.Analyses = month, 0
+		}
+		if cfg.Analyses >= cfg.MonthlyLimit {
+			fail("설정한 이달 분석 횟수 한도에 도달했습니다", 429)
+			return true
+		}
+		key, e := unprotect(cfg.KeyCipher)
+		if e != nil || len(key) == 0 {
+			fail("이 PC에서 Gemini 키를 읽지 못했습니다", 400)
+			return true
+		}
+		cfg.Analyses++
+		if e = a.commitAnnouncement(func(s *State) error { s.Food = &cfg; return nil }); e != nil {
+			fail("분석 횟수를 저장하지 못해 외부 호출하지 않았습니다", 500)
+			return true
+		}
+		parse := a.foodPaste
+		if parse == nil {
+			parse = parseFoodPaste
+		}
+		a.foodBusy = true
+		a.mu.Unlock()
+		result, parseErr := parse(r.Context(), string(key), text, picture, mime)
+		a.mu.Lock()
+		a.foodBusy = false
+		current, valid := a.session(r)
+		if !valid || current.AccountID != "" || !equal(current.CSRF, session.CSRF) {
+			fail("로그인 상태가 바뀌어 결과를 반영하지 않았습니다", 403)
+			return true
+		}
+		latest := foodDraft(&a.state, draftID)
+		if foodSettings(&a.state).Revision != cfg.Revision || latest == nil || latest.Revision != draftRevision {
+			fail("설정이나 초안이 바뀌어 결과를 반영하지 않았습니다", 409)
+			return true
+		}
+		if parseErr != nil {
+			fail(strings.ReplaceAll(parseErr.Error(), string(key), "[숨김]"), 502)
+			return true
+		}
+		jsonReply(w, map[string]any{"ok": true, "hours": result.Hours, "summary": result.Summary, "menus": result.Menus, "used": foodSettings(&a.state).Analyses, "usage": result.Usage})
+		return true
 	case "/nearby-food/duplicate":
 		d := foodDraft(&a.state, r.FormValue("draft"))
 		if d == nil {
@@ -517,6 +645,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			venue.Blogs = original.Blogs
 			venue.PhotoCandidates = original.PhotoCandidates
 			venue.PhotoThumbnail = original.PhotoThumbnail
+			venue.PlaceText, venue.PlaceURL, venue.PlacePhotos = original.PlaceText, original.PlaceURL, original.PlacePhotos
 		}
 
 		title, intro := strings.TrimSpace(r.FormValue("title")), strings.TrimSpace(r.FormValue("intro"))

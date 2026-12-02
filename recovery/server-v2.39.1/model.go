@@ -129,6 +129,7 @@ type Ticket struct {
 }
 type App struct {
 	foodImageFetch      func(context.Context, string) ([]byte, string, error)
+	foodPaste           func(context.Context, string, string, []byte, string) (FoodPasteResult, error)
 	foodBusy            bool
 	foodResearch        func(context.Context, string, FoodSettings) (FoodResearch, error)
 	erpCertificates     *erpCertificateJob

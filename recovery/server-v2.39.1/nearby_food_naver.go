@@ -362,9 +362,9 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 	return out, nil
 }
 func researchNearbyFood(ctx context.Context, key string, cfg FoodSettings) (FoodResearch, error) {
-	ctx, cancel := context.WithTimeout(ctx, 180*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 240*time.Second)
 	defer cancel()
 	naver := &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	gemini := &http.Client{Timeout: 120 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	return researchNaverFoodWithClients(ctx, key, cfg, naver, gemini)
+	return researchNaverFoodWithScrape(ctx, key, cfg, naver, gemini, scrapeNaverPlace, 2200*time.Millisecond)
 }

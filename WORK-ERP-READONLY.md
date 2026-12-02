@@ -280,3 +280,8 @@ PC153 배포전검증: 소스b708141,Go93.705/race9.467/browser13.018/양OSvet·
 
 ## PC153 공개검증완료
 배포e9c25eb. 공개Windows/소스ZIP전체다운로드·SHA·압축·EXE·소스재빌드일치. updater head API 및커밋고정manifest153확인,브랜치캐시관측1.4.153. 상세PUBLIC-PC-v1.4.153.json. 전체소스/복구메모두브랜치저장,기존PC업데이트확인으로153적용. 실제네이버/Google지원·사진서버·가격시간추출률은현장미검증. 새조사실행필요,기존글자료·키·권한/APK유지. Google확정식당인용근거검증/사진자동선택·썸네일fallback합성검증완료,사진성공보장금지. 기존143검사시각운영원인미확정유지.
+
+## PC154 자동 플레이스 수집 + 붙여넣기 자동채우기 진행
+기준4a833b9, work-pc-v1.4.154. 사용자추가요청둘다진행. chromedp v0.24.2 go get/tidy. 신규nearby_food_scrape.go Chrome/Edge자동탐지/격리임시프로필/headless/ko-KR/430x900/20초/검색→ID→home+menu각2초/식당간2.2초/이름전체주소검증/CAPTCHA·실패시API보존. 플레이스원문·사진·출처우선+기존Google보충,context/WriteTimeout240.
+parse-paste POST:대표관리자/CSRF/월횟수예약·실패도1회/동시분석차단/설정·초안·로그인재검증. 텍스트2만자/이미지8MB PNG·JPEG·WebP32MP,JSON/LOW멀티모달1회. 결과는편집칸만반환,자동게시금지. JS147요청파일수정+154캐시버전실제로딩,CtrlV캡처미리보기/선택적사진첨부/후보별붙여넣기캐시/늦은결과수정덮어쓰기차단.
+남음:Linuxbuild결과/새기능합성단위·실제Chromium로컬fixture·모바일/권한·CSRF·동시변경·저장실패/전체Go·race/vet·Windowsbuild/소스재빌드/공개배포. 실제Naver크롤링·Gemini OCR정확도미검증. 실제주소·키·클립보드·캡처·업무자료공개금지.
