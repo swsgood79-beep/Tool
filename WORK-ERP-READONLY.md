@@ -277,3 +277,6 @@ PC152 배포전검증: 소스97fe823,전체Go99.945/race13.532/browser17.463/양
 work-pc-v1.4.153 기준7cc81dd. 네이버확정목록보존. 식당명인용부호 메뉴가격15건+영업시간5건. Google일반텍스트검색1차/JSON2차,동일이름·주소구획+인용support실제URL인경우만보충근거추가. 근거없음/검색오류면네이버자료로JSON정리하며안내. photo_url비면실제수집첫후보사용,원본실패시저장thumbnail로독립timeout대체/헤더·SSRF유지. 단일JSON151~152지시보다이번2단계최신요청우선. 관련테스트1.304초통과. 추가보충근거/timeout테스트및전체build·배포남음.
 
 PC153 배포전검증: 소스b708141,Go93.705/race9.467/browser13.018/양OSvet·build통과. source ZIP의SHA검증/EXE재빌드byte-identical/ERP읽기전용helper재빌드/APK1.0.11유지. 다음:153공개 updater/head API/pinnedmanifest/전체ZIP·SHA검증. 실제식당목록/가격/시간·사진성공/Google권한현장미검증. 업데이트후새조사에새수집/보충로직적용,기존글·초안보존.
+
+## PC153 공개검증완료
+배포e9c25eb. 공개Windows/소스ZIP전체다운로드·SHA·압축·EXE·소스재빌드일치. updater head API 및커밋고정manifest153확인,브랜치캐시관측1.4.153. 상세PUBLIC-PC-v1.4.153.json. 전체소스/복구메모두브랜치저장,기존PC업데이트확인으로153적용. 실제네이버/Google지원·사진서버·가격시간추출률은현장미검증. 새조사실행필요,기존글자료·키·권한/APK유지. Google확정식당인용근거검증/사진자동선택·썸네일fallback합성검증완료,사진성공보장금지. 기존143검사시각운영원인미확정유지.

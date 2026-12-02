@@ -1,0 +1,57 @@
+{
+  "version": "1.4.153",
+  "release_commit": "e9c25eba2e78a0a5e16d66b1c6dafdf7c9792fe8",
+  "verified_at_utc": "2026-12-02T11:03:30.998789+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.153.zip",
+      "bytes": 38879214,
+      "sha256": "7238675e362db95fcfe3207e172491356c99c0e5fc7c03f27a81705eb03824a3",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.153-App-v1.0.11.zip",
+      "bytes": 37718845,
+      "sha256": "67ec543b5d030e129e6999a701b8df4bd51f2406fc5b8616d5b260520d922ed0",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": true,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Synthetic quoted menu15 and hours5 Naver queries, fixed-venue Google grounded text then JSON, identity/citation admission and rejected ungrounded facts, combined usage, default photo and original-timeout thumbnail fallback; API HUB contract and radius search preserved; Naver local/blog/image, protected credentials and criteria/target queries, one Gemini JSON8192/LOW without tools, source price evidence, fixed identity, thumbnail fallback, manual-photo race, reviewed publishing/edit/clone and mobile themes verified. No live API or map requests. Actual Naver permissions and Hydrogen model support remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "canonical_branch_manifest_observed_version": "1.4.153",
+  "cache_bypassed_branch_manifest_verified": true,
+  "updater_head_api_and_pinned_manifest_verified": true,
+  "screenshots": [
+    {
+      "file": "food-settings-desktop-v1.4.153.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-draft-desktop-v1.4.153.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-post-worker-390-dark-v1.4.153.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
