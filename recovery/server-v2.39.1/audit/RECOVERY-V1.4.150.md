@@ -13,3 +13,6 @@ Gemini 단1회 JSON/LOW/8192,목록ID고정·누락/중복/추가거절,메뉴�
 
 ## 배포 전 최종 검사
 Windows amd64 GUI cross-build 및 Linux/Windows go vet 통과. 소스·브라우저 테스트 체크포인트 be3dbbe GitHub 저장 완료. package-pc-v1.4.150.py/verify-source-pc-v1.4.150.py로 새 파일만 패키징하고 ZIP 소스 재빌드와 embedded ERP 조회 helper/APK 해시를 확인합니다. 실제 Windows 실행/API 접속 검증은 현장 미확인. 다음 단계는 source archive와 Windows ZIP 게시·pc-update.json 갱신·공개 다운로드 해시 검증입니다.
+
+## 패키징/소스 일치 검증
+새150 Windows ZIP/전체소스 ZIP 및 SHA sidecar 생성. source ZIP의 SHA256SUMS 전부 일치, 압축소스 Windows 재빌드 EXE가 배포 EXE와 byte-identical. embedded ERP readonly helper 재빌드도 일치. APK1.0.11 원본해시 유지. 정식 공개 직전이며 updater와 ZIP 공개 확인 후만 완료 보고.

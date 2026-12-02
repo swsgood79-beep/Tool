@@ -1,8 +1,8 @@
 {
-  "version": "1.4.149",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.149.zip",
-  "sha256": "d79481dc366f00f0d9ee824f64aab2517b9895ea25ab5bd9dda366ef45d52baf",
-  "exe_sha256": "a5772ab5276efffb37b95d44ea084cad2a0e7220d078091bf73693baaf6908d4",
-  "bytes": 38854365,
-  "notes": "Hydrogen 양단계16384·LOW추론 · 중단사유·추론/출력토큰·후보0피드백·실패단계표시 · 자동재시도없음 · 기존자료/APK유지"
+  "version": "1.4.150",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.150.zip",
+  "sha256": "35e706e4a7f62055b37317d3568db65efeaeed4db5c75e01bcf37f6f5af8edd4",
+  "exe_sha256": "ae71c931be84325cc7dc242d12502cce3af0f0e13ea2ff4c7fb27c76f2f2f8b6",
+  "bytes": 38858762,
+  "notes": "네이버 지역·블로그·이미지 + Gemini 단일 JSON · 검색조건/식당직접지정 · 사진자동첨부 · 지도기본표시 · 기존자료/APK유지"
 }

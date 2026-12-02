@@ -250,3 +250,5 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 
 ## PC1.4.150 Naver 전환 검증 체크포인트
 작업 브랜치 work-pc-v1.4.150. 구현/합성 API·브라우저·전체 Go/race/Linux build 통과. 상세 수정/다음 단계는 recovery/server-v2.39.1/audit/RECOVERY-V1.4.150.md. 정식 공개는 아직149. Windows/vet/소스일치/패키징/공개검증 남음. 실제 네이버/Hydrogen 권한과 현장 API 성공 미검증. 운영 자료/키 공개 금지.
+
+PC150 패키징: 소스/문서 체크포인트 ad94fb8, 전체Go/race/Linux·Windows vet/build/소스ZIP재빌드/ERP helper재빌드/APK유지 확인. 미공개150 ZIP과 updater 생성. 다음: 작업브랜치 및 recovery-v2.39.1 푸시, 공개 updater/ZIP/SHA/소스검증기록 확인. 실제네이버키권한/Hydrogen호출 미검증.
