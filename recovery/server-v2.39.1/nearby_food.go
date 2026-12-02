@@ -101,6 +101,9 @@ type FoodDraftView struct {
 func foodSettings(s *State) FoodSettings {
 	if s.Food != nil {
 		c := *s.Food
+		if !(c.RadiusKM >= 0.5 && c.RadiusKM <= 20) {
+			c.RadiusKM = 1
+		}
 		if c.Keywords == "" {
 			c.Keywords = "점심 맛집"
 		}
@@ -257,6 +260,14 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			fail("주소·기본 키워드·후보 수(1~5)·월 분석 한도(1~500)를 확인해 주세요", 400)
 			return true
 		}
+		if raw := strings.TrimSpace(r.FormValue("radius")); raw != "" {
+			radius, err := strconv.ParseFloat(raw, 64)
+			if err != nil || !(radius >= 0.5 && radius <= 20) {
+				fail("검색 범위는0.5~20km로 입력해 주세요", 400)
+				return true
+			}
+			cfg.RadiusKM = radius
+		}
 		key := strings.TrimSpace(r.FormValue("api_key"))
 		if key != "" {
 			if len(key) < 16 || len(key) > 256 || strings.ContainsAny(key, "\r\n\t ") {
@@ -379,7 +390,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			fail(strings.ReplaceAll(probeErr.Error(), string(key), "[숨김]"), 502)
 			return true
 		}
-		if len(result.Venues) < 1 || len(result.Venues) > cfg.Candidates || len(result.Sources) < 1 || len(result.Sources) > 40 {
+		if len(result.Venues) < 1 || len(result.Venues) > cfg.Candidates || len(result.Sources) < 1 || len(result.Sources) > 80 {
 			fail("조사 결과가 없거나 출처를 확인할 수 없습니다. 미확인 정보를 게시하지 않았습니다", 502)
 			return true
 		}

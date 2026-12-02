@@ -34,8 +34,21 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 					items = append(items, map[string]string{"title": "가상 반점", "address": "가상시 테스트동 200", "category": "음식점>중식", "link": "https://map.naver.com/p/entry/place/10002"})
 				}
 			}
+			if mode == "full15" {
+				for len(items) < 5 {
+					items = append(items, map[string]string{"title": fmt.Sprintf("가상식당%d", len(items)), "address": "가상시 테스트동 100", "link": "https://map.naver.com/test"})
+				}
+			}
 		case "/search/v1/blog":
+			if r.URL.Query().Get("display") != "15" || !strings.HasSuffix(r.URL.Query().Get("query"), " 메뉴 가격") {
+				return nil, fmt.Errorf("incorrect menu price search")
+			}
 			items = []any{map[string]string{"title": "<b>가상 메뉴 후기</b>", "description": "국수 8,000원 · 영업시간 11:00~20:00. 방문 정보는 가상 자료입니다.", "link": "https://blog.naver.com/synthetic/100"}}
+			if mode == "full15" {
+				for len(items) < 15 {
+					items = append(items, map[string]string{"title": "가상 메뉴 후기", "description": fmt.Sprintf("원문후기%d 국수 8,000원", len(items)), "link": fmt.Sprintf("https://blog.naver.com/synthetic/%d", len(items))})
+				}
+			}
 		case "/search/v1/image":
 			items = []any{map[string]string{"title": "가상 음식사진", "link": "https://example.com/original.jpg", "thumbnail": "https://search.pstatic.net/synthetic-thumb.png"}}
 		default:
@@ -281,5 +294,78 @@ func TestFoodNaverHubFailureDetailsBoundedAndCredentialsHidden(t *testing.T) {
 				t.Fatal("caller query changed")
 			}
 		})
+	}
+}
+
+func TestFoodRadiusScopeAndExplicitCriteria(t *testing.T) {
+	address := "가상도 예시군 샘플읍 도로명100"
+	for _, tc := range []struct {
+		radius float64
+		want   string
+	}{{0.5, "예시군 샘플읍"}, {3, "예시군 샘플읍"}, {3.5, "예시군"}, {10, "예시군"}, {10.5, "가상도 예시군"}, {20, "가상도 예시군"}} {
+		if got := foodSearchRegion(address, tc.radius); got != tc.want {
+			t.Fatalf("%v got %q want %q", tc.radius, got, tc.want)
+		}
+	}
+	for _, tc := range []struct {
+		criteria string
+		override bool
+	}{{"정관 국밥", true}, {"일광 한식", true}, {"해운대 중식", true}, {"다른동 맛집", true}, {"점심 국밥", false}, {"주차 가능 한식", false}} {
+		if got := foodCriteriaHasLocation(tc.criteria, address); got != tc.override {
+			t.Fatalf("location recognition: %s", tc.criteria)
+		}
+		a := fixture(t)
+		owner := adminCookie(a)
+		call(a, "POST", "/nearby-food/settings", foodTestSettings(a, "0"), owner)
+		cfg := foodSettings(&a.state)
+		cfg.Address = address
+		cfg.Criteria = tc.criteria
+		cfg.RadiusKM = 5
+		var calls []string
+		var queries []url.Values
+		n, g := foodNaverFakeClients("normal", &calls, &queries)
+		if _, err := researchNaverFoodWithClients(context.Background(), syntheticFoodKey, cfg, n, g); err != nil {
+			t.Fatal(err)
+		}
+		want := "예시군 " + tc.criteria
+		if tc.override {
+			want = tc.criteria
+		}
+		if queries[0].Get("query") != want {
+			t.Fatalf("query %q want %q", queries[0].Get("query"), want)
+		}
+	}
+}
+func TestFoodFifteenBlogsAllCandidatesAndRadiusSaved(t *testing.T) {
+	a := fixture(t)
+	owner := adminCookie(a)
+	form := foodTestSettings(a, "0")
+	form.Set("radius", "12")
+	form.Set("candidates", "5")
+	if w := call(a, "POST", "/nearby-food/settings", form, owner); w.Code != 200 {
+		t.Fatal(w.Body.String())
+	}
+	if foodSettings(&a.state).RadiusKM != 12 {
+		t.Fatal("radius not saved")
+	}
+	a.foodResearch = func(ctx context.Context, key string, cfg FoodSettings) (FoodResearch, error) {
+		var calls []string
+		var queries []url.Values
+		n, g := foodNaverFakeClients("full15", &calls, &queries)
+		return researchNaverFoodWithClients(ctx, key, cfg, n, g)
+	}
+	w := call(a, "POST", "/nearby-food/analyse", url.Values{"csrf": {"admin-csrf"}, "revision": {"1"}}, owner)
+	if w.Code != 200 {
+		t.Fatal(w.Body.String())
+	}
+	if len(a.state.FoodDrafts) != 1 || len(a.state.FoodDrafts[0].Sources) != 80 || len(a.state.FoodDrafts[0].Venues[4].Blogs) != 15 {
+		t.Fatal("all75 blog results must survive saving")
+	}
+	for _, v := range []string{"NaN", "Inf", "0", "21"} {
+		form.Set("revision", "1")
+		form.Set("radius", v)
+		if w := call(a, "POST", "/nearby-food/settings", form, owner); w.Code != 400 {
+			t.Fatalf("invalid radius %s accepted: %d", v, w.Code)
+		}
 	}
 }

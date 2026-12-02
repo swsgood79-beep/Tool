@@ -52,16 +52,66 @@ func foodRegion(address string) string {
 	}
 	return strings.Join(region, " ")
 }
-func foodNeighborhood(address string) string {
-	region := strings.Fields(foodRegion(address))
-	for i := len(region) - 1; i >= 0; i-- {
-		for _, s := range []string{"동", "읍", "면"} {
-			if strings.HasSuffix(region[i], s) {
-				return region[i]
-			}
+
+// Search scope expands administrative names; it is not a kilometre distance filter.
+func foodSearchRegion(address string, radius float64) string {
+	parts := strings.Fields(foodRegion(address))
+	if len(parts) == 0 {
+		return ""
+	}
+	var parents, neighborhoods []string
+	for i, part := range parts {
+		local := strings.HasSuffix(part, "동") || strings.HasSuffix(part, "읍") || strings.HasSuffix(part, "면") || strings.HasSuffix(part, "가")
+		if local {
+			neighborhoods = append(neighborhoods, part)
+			continue
+		}
+		province := i == 0 && (strings.HasSuffix(part, "도") || strings.HasSuffix(part, "광역시") || strings.HasSuffix(part, "특별시") || strings.HasSuffix(part, "특별자치시") || len([]rune(part)) == 2)
+		if !province {
+			parents = append(parents, part)
 		}
 	}
-	return strings.Join(region, " ")
+	if radius > 10 {
+		var upper []string
+		for _, part := range parts {
+			if strings.HasSuffix(part, "동") || strings.HasSuffix(part, "읍") || strings.HasSuffix(part, "면") || strings.HasSuffix(part, "가") {
+				break
+			}
+			upper = append(upper, part)
+		}
+		return strings.Join(upper, " ")
+	}
+	if len(parents) == 0 {
+		parents = parts[:1]
+	}
+	if radius <= 3 {
+		parents = append(parents, neighborhoods...)
+	}
+	return strings.Join(parents, " ")
+}
+
+var foodExplicitLocality = regexp.MustCompile(`[가-힣]{2,}(?:특별자치시|광역시|특별시|읍|면|동|구|군|시|도|역)(?:에서|의|근처|주변|맛집|\s|$)`)
+
+func foodCriteriaHasLocation(criteria, address string) bool {
+	if strings.TrimSpace(criteria) == "" {
+		return false
+	}
+	// Common suffixless locality names; other places can be written with 동/읍/면/구.
+	for _, name := range []string{"정관", "일광", "해운대"} {
+		if strings.Contains(criteria, name) {
+			return true
+		}
+	}
+	if foodExplicitLocality.MatchString(criteria) {
+		return true
+	}
+	for _, part := range strings.Fields(foodRegion(address)) {
+		name := strings.TrimRight(part, "동읍면구군시도")
+		if len([]rune(name)) >= 2 && strings.Contains(criteria, name) {
+			return true
+		}
+	}
+	return false
 }
 func foodTargetNames(raw string) ([]string, error) {
 	var result []string
@@ -147,7 +197,7 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 	if e != nil || len(secret) == 0 {
 		return out, errors.New("네이버 Client Secret을 설정에 저장해 주세요")
 	}
-	region := foodRegion(cfg.Address)
+	region := foodSearchRegion(cfg.Address, cfg.RadiusKM)
 	if region == "" {
 		return out, errors.New("기준 주소에 시·군·구 및 읍·면·동을 입력해 주세요")
 	}
@@ -162,11 +212,19 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 	if e != nil {
 		return out, e
 	}
-	queries := []string{region + " " + keywords}
+	query := region + " " + keywords
+	if foodCriteriaHasLocation(cfg.Criteria, cfg.Address) {
+		query = strings.TrimSpace(cfg.Criteria)
+	}
+	queries := []string{query}
 	if len(targets) > 0 {
 		queries = nil
 		for _, name := range targets {
-			queries = append(queries, region+" "+name)
+			targetRegion := region
+			if foodCriteriaHasLocation(cfg.Criteria, cfg.Address) {
+				targetRegion = strings.TrimSpace(cfg.Criteria)
+			}
+			queries = append(queries, targetRegion+" "+name)
 		}
 	}
 	seen := map[string]bool{}
@@ -231,17 +289,13 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 	}
 	for i := range out.Venues {
 		v := &out.Venues[i]
-		neighborhood := foodNeighborhood(v.Address)
-		if neighborhood == "" {
-			neighborhood = foodNeighborhood(cfg.Address)
-		}
 		var blogs struct {
 			Items []struct{ Title, Description, Link string }
 		}
-		if e := foodNaverRequest(ctx, client, string(id), string(secret), "blog", url.Values{"query": {v.Name + " " + neighborhood}, "display": {"5"}, "sort": {"sim"}}, &blogs); e != nil {
+		if e := foodNaverRequest(ctx, client, string(id), string(secret), "blog", url.Values{"query": {v.Name + " 메뉴 가격"}, "display": {"15"}, "sort": {"sim"}}, &blogs); e != nil {
 			return out, e
 		}
-		if len(blogs.Items) > 5 {
+		if len(blogs.Items) > 15 {
 			return out, errors.New("네이버 블로그 결과 수를 확인하지 못했습니다")
 		}
 		for _, b := range blogs.Items {
@@ -281,7 +335,7 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 			v.PhotoCandidates = append(v.PhotoCandidates, FoodImage{URL: link, Thumbnail: thumb, Title: title})
 		}
 	}
-	out.DataNote = fmt.Sprintf("네이버 지역·블로그·이미지 검색 · %s · 조건: %s · %d곳. 검색 결과이며 실제 거리·영업·가격·사진은 원문과 미리보기에서 확인하세요.", region, keywords, len(out.Venues))
+	out.DataNote = fmt.Sprintf("네이버 지역·블로그·이미지 검색 · %s · 조건: %s · %d곳. 검색 결과이며 실제 거리·영업·가격·사진은 원문과 미리보기에서 확인하세요.", strings.Join(queries, " / "), keywords, len(out.Venues))
 	if len(targets) > 0 {
 		out.DataNote += fmt.Sprintf(" 직접 지정 식당만 조회 · 미확인 %d곳.", missing)
 	}
