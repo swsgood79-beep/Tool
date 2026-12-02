@@ -1,8 +1,8 @@
 {
-  "version": "1.4.150",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.150.zip",
-  "sha256": "35e706e4a7f62055b37317d3568db65efeaeed4db5c75e01bcf37f6f5af8edd4",
-  "exe_sha256": "ae71c931be84325cc7dc242d12502cce3af0f0e13ea2ff4c7fb27c76f2f2f8b6",
-  "bytes": 38858762,
-  "notes": "네이버 지역·블로그·이미지 + Gemini 단일 JSON · 검색조건/식당직접지정 · 사진자동첨부 · 지도기본표시 · 기존자료/APK유지"
+  "version": "1.4.151",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.151.zip",
+  "sha256": "271d1f66cd9265570a36655e64601550b79017a38d84e960b61c9170bb24e282",
+  "exe_sha256": "46216587f649a7e93b2f915588d4482da7e18af79044b4ef704b4c9fdb39fc15",
+  "bytes": 38860434,
+  "notes": "NAVER API HUB 주소·인증헤더 교정 · 실제 HTTP 오류 상세 표시 · 기존키/자료/APK유지"
 }

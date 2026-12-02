@@ -259,3 +259,5 @@ PC150 패키징: 소스/문서 체크포인트 ad94fb8, 전체Go/race/Linux·Win
 
 ## PC151 API HUB 교정 진행
 작업브랜치 work-pc-v1.4.151, 기준1b94111. 사용자 API HUB 키와 기존 Developers OpenAPI 주소/헤더 불일치 확인. nearby_food_naver.go를 naverapihub.apigw.ntruss.com/search/v1/{local,blog,image}?format=json 및 NCP APIGW 헤더로 변경. 비200 본문 최대300바이트/HTTP상태 표시, 키반사 가림. 설정키는 재저장 없이 재사용. 합성요청/오류테스트·빌드·배포검증 남음. 실제HUB성공은미확인.
+
+PC151 배포전검증: 소스7e7be9e. 전체Go/race/Chromium320~430밝은·다크/양OSvet·빌드통과. 소스ZIP재빌드EXE 및 embedded ERP조회helper일치,APK1.0.11해시동일. 네이버HUB경로/헤더/format/6상태본문최대300byte/키가림합성검증. 다음:151updater공개/ZIP·SHA·커밋고정manifest확인. 실제HUB권한/성공은현장미확인,키재입력불필요.
