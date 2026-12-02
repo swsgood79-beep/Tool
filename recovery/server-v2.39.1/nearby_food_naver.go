@@ -86,26 +86,43 @@ func foodNameKey(s string) string {
 	return strings.ToLower(strings.Join(strings.Fields(foodNaverText(s)), ""))
 }
 func foodNaverRequest(ctx context.Context, client *http.Client, id, secret, path string, q url.Values, out any) error {
-	req, e := http.NewRequestWithContext(ctx, "GET", "https://openapi.naver.com/v1/search/"+path+"?"+q.Encode(), nil)
+	params := make(url.Values, len(q)+1)
+	for key, values := range q {
+		params[key] = append([]string(nil), values...)
+	}
+	q = params
+	q.Set("format", "json")
+	req, e := http.NewRequestWithContext(ctx, "GET", "https://naverapihub.apigw.ntruss.com/search/v1/"+path+"?"+q.Encode(), nil)
 	if e != nil {
 		return errors.New("네이버 검색 요청을 구성하지 못했습니다")
 	}
-	req.Header.Set("X-Naver-Client-Id", id)
-	req.Header.Set("X-Naver-Client-Secret", secret)
+	req.Header.Set("X-NCP-APIGW-API-KEY-ID", id)
+	req.Header.Set("X-NCP-APIGW-API-KEY", secret)
 	resp, e := client.Do(req)
 	if e != nil {
 		return errors.New("네이버 검색 연결에 실패했습니다. 인터넷 연결을 확인해 주세요")
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
+	if resp.StatusCode != http.StatusOK {
+		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, 300))
+		detail := strings.ToValidUTF8(string(snippet), "�")
+		for _, credential := range []string{id, secret} {
+			if credential != "" {
+				detail = strings.ReplaceAll(detail, credential, "[API 키 숨김]")
+			}
+		}
+		detail = strings.TrimSpace(detail)
+		if detail == "" {
+			detail = "응답 본문 없음"
+		}
+		message := fmt.Sprintf("네이버 %s 조회에 실패했습니다", path)
 		switch resp.StatusCode {
 		case 401, 403:
-			return errors.New("네이버 Client ID·Secret 및 지역·블로그·이미지 검색 API 사용 설정을 확인해 주세요")
+			message = "네이버 API HUB Client ID·Secret 및 지역·블로그·이미지 검색 API 사용 설정을 확인해 주세요"
 		case 429:
-			return errors.New("네이버 검색 API 사용 한도에 도달했습니다")
-		default:
-			return fmt.Errorf("네이버 %s 조회에 실패했습니다 (HTTP %d)", path, resp.StatusCode)
+			message = "네이버 검색 API 사용 한도에 도달했습니다"
 		}
+		return fmt.Errorf("%s (HTTP %d: %s)", message, resp.StatusCode, detail)
 	}
 	data, e := io.ReadAll(io.LimitReader(resp.Body, 2*1024*1024+1))
 	if e != nil || len(data) > 2*1024*1024 {
@@ -162,7 +179,7 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 		var result struct {
 			Items []struct{ Title, Link, Category, Address, RoadAddress string }
 		}
-		if e := foodNaverRequest(ctx, client, string(id), string(secret), "local.json", url.Values{"query": {query}, "display": {display}, "sort": {"comment"}}, &result); e != nil {
+		if e := foodNaverRequest(ctx, client, string(id), string(secret), "local", url.Values{"query": {query}, "display": {display}, "sort": {"comment"}}, &result); e != nil {
 			return out, e
 		}
 		maxItems := 5
@@ -221,7 +238,7 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 		var blogs struct {
 			Items []struct{ Title, Description, Link string }
 		}
-		if e := foodNaverRequest(ctx, client, string(id), string(secret), "blog.json", url.Values{"query": {v.Name + " " + neighborhood}, "display": {"5"}, "sort": {"sim"}}, &blogs); e != nil {
+		if e := foodNaverRequest(ctx, client, string(id), string(secret), "blog", url.Values{"query": {v.Name + " " + neighborhood}, "display": {"5"}, "sort": {"sim"}}, &blogs); e != nil {
 			return out, e
 		}
 		if len(blogs.Items) > 5 {

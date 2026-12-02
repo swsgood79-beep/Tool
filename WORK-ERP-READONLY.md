@@ -256,3 +256,6 @@ PC150 패키징: 소스/문서 체크포인트 ad94fb8, 전체Go/race/Linux·Win
 ## PC1.4.150 공개 검증 완료
 정식 배포 커밋566aa18, recovery-v2.39.1 및 work-pc-v1.4.150에 소스/복구 메모/Windows·소스 ZIP/updater 저장. 공개 브랜치 및 커밋고정pc-update.json 일치, 공개두ZIP 전체다운로드/SHA/압축무결성/EXE해시/소스재빌드확인, 가상스크린샷공개확인. 검증시각 2026-12-02T08:28:45.706692+00:00(UTC). 상세 PUBLIC-PC-v1.4.150.json. 기존PC업데이트확인으로150설치.
 남음: 회사PC설정에서네이버ClientID/Secret저장(지역·블로그·이미지권한),기존Gemini키유지, 실제계정Hydrogen모델지원/API한도/외부지도·사진확인. 실제키/회사주소/운영자료미업로드. 운영검사시각원인143미확정 및 현장업데이트발견시간미측정은계속보존. APK1.0.11유지.
+
+## PC151 API HUB 교정 진행
+작업브랜치 work-pc-v1.4.151, 기준1b94111. 사용자 API HUB 키와 기존 Developers OpenAPI 주소/헤더 불일치 확인. nearby_food_naver.go를 naverapihub.apigw.ntruss.com/search/v1/{local,blog,image}?format=json 및 NCP APIGW 헤더로 변경. 비200 본문 최대300바이트/HTTP상태 표시, 키반사 가림. 설정키는 재저장 없이 재사용. 합성요청/오류테스트·빌드·배포검증 남음. 실제HUB성공은미확인.

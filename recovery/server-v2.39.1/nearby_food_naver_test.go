@@ -18,12 +18,12 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 	naver := &http.Client{Transport: foodRoundTrip(func(r *http.Request) (*http.Response, error) {
 		*calls = append(*calls, r.URL.Path)
 		*queries = append(*queries, r.URL.Query())
-		if r.URL.Host != "openapi.naver.com" || r.Header.Get("X-Naver-Client-Id") != syntheticNaverID || r.Header.Get("X-Naver-Client-Secret") != syntheticNaverSecret || strings.Contains(r.URL.RawQuery, syntheticNaverSecret) || r.Header.Get("x-goog-api-key") != "" {
+		if r.URL.Host != "naverapihub.apigw.ntruss.com" || r.URL.Query().Get("format") != "json" || r.Header.Get("X-Naver-Client-Id") != "" || r.Header.Get("X-Naver-Client-Secret") != "" || r.Header.Get("X-NCP-APIGW-API-KEY-ID") != syntheticNaverID || r.Header.Get("X-NCP-APIGW-API-KEY") != syntheticNaverSecret || strings.Contains(r.URL.RawQuery, syntheticNaverSecret) || r.Header.Get("x-goog-api-key") != "" {
 			return nil, fmt.Errorf("synthetic credential boundary failure")
 		}
 		var items []any
 		switch r.URL.Path {
-		case "/v1/search/local.json":
+		case "/search/v1/local":
 			if mode != "empty" {
 				name := "가상 국수집"
 				if strings.Contains(r.URL.Query().Get("query"), "가상 반점") {
@@ -34,9 +34,9 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 					items = append(items, map[string]string{"title": "가상 반점", "address": "가상시 테스트동 200", "category": "음식점>중식", "link": "https://map.naver.com/p/entry/place/10002"})
 				}
 			}
-		case "/v1/search/blog.json":
+		case "/search/v1/blog":
 			items = []any{map[string]string{"title": "<b>가상 메뉴 후기</b>", "description": "국수 8,000원 · 영업시간 11:00~20:00. 방문 정보는 가상 자료입니다.", "link": "https://blog.naver.com/synthetic/100"}}
-		case "/v1/search/image":
+		case "/search/v1/image":
 			items = []any{map[string]string{"title": "가상 음식사진", "link": "https://example.com/original.jpg", "thumbnail": "https://search.pstatic.net/synthetic-thumb.png"}}
 		default:
 			return nil, fmt.Errorf("unexpected endpoint")
@@ -56,7 +56,7 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 		*calls = append(*calls, "gemini")
 		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
-		if r.URL.String() != foodGeminiEndpoint || r.Header.Get("x-goog-api-key") != syntheticFoodKey || body["tools"] != nil || r.Header.Get("X-Naver-Client-Secret") != "" {
+		if r.URL.String() != foodGeminiEndpoint || r.Header.Get("x-goog-api-key") != syntheticFoodKey || body["tools"] != nil || r.Header.Get("X-NCP-APIGW-API-KEY") != "" {
 			return nil, fmt.Errorf("synthetic Gemini boundary failure")
 		}
 		config, _ := body["generationConfig"].(map[string]any)
@@ -70,7 +70,7 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 		}
 		count := 0
 		for _, c := range *calls {
-			if c == "/v1/search/blog.json" {
+			if c == "/search/v1/blog" {
 				count++
 			}
 		}
@@ -126,7 +126,7 @@ func TestFoodNaverSingleAIQuerySelectionAndEvidence(t *testing.T) {
 				if c == "gemini" {
 					ai++
 				}
-				if c == "/v1/search/local.json" {
+				if c == "/search/v1/local" {
 					local++
 				}
 			}
@@ -240,5 +240,39 @@ func TestFoodImageNaverHeaders(t *testing.T) {
 	})}
 	if _, _, e := fetchFoodImageWithClient(context.Background(), "https://example.com/test.png", client, 0); e != nil {
 		t.Fatal(e)
+	}
+}
+
+func TestFoodNaverHubFailureDetailsBoundedAndCredentialsHidden(t *testing.T) {
+	for _, status := range []int{400, 401, 403, 404, 429, 500} {
+		t.Run(fmt.Sprint(status), func(t *testing.T) {
+			body := `{"error":{"message":"synthetic HUB permission error"}} ` + syntheticNaverID + " " + syntheticNaverSecret + " " + strings.Repeat("x", 400) + "MUST_NOT_READ"
+			client := &http.Client{Transport: foodRoundTrip(func(r *http.Request) (*http.Response, error) {
+				if r.URL.String() != "https://naverapihub.apigw.ntruss.com/search/v1/local?format=json&query=test" {
+					t.Fatalf("unexpected HUB URL: %s", r.URL)
+				}
+				return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+			})}
+			params := url.Values{"query": {"test"}}
+			var out any
+			err := foodNaverRequest(context.Background(), client, syntheticNaverID, syntheticNaverSecret, "local", params, &out)
+			if err == nil {
+				t.Fatal("failure accepted")
+			}
+			message := err.Error()
+			for _, value := range []string{fmt.Sprintf("HTTP %d:", status), "synthetic HUB permission error", "[API 키 숨김]"} {
+				if !strings.Contains(message, value) {
+					t.Fatalf("missing diagnostic: %s", message)
+				}
+			}
+			for _, value := range []string{syntheticNaverID, syntheticNaverSecret, "MUST_NOT_READ"} {
+				if strings.Contains(message, value) {
+					t.Fatal("credential or oversized body exposed")
+				}
+			}
+			if params.Get("format") != "" {
+				t.Fatal("caller query changed")
+			}
+		})
 	}
 }
