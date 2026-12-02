@@ -88,6 +88,31 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 				return nil, fmt.Errorf("wrong search payload")
 			}
 			raw := map[string]any{"candidates": []any{map[string]any{"finishReason": "STOP", "content": map[string]any{"parts": []any{map[string]string{"text": "보충 정보 없음"}}}}}}
+			if mode == "browser" {
+				count := 0
+				for _, call := range *calls {
+					if call == "/search/v1/image" {
+						count++
+					}
+				}
+				var text strings.Builder
+				var chunks, supports []any
+				for i := 0; i < count; i++ {
+					name, address := "가상 국수집 & 식당", "가상시 테스트동 식당로 100"
+					if i == 1 {
+						name, address = "가상 반점", "가상시 테스트동 200"
+					}
+					if count == 1 && strings.Contains((*queries)[0].Get("query"), "가상 반점") {
+						name = "가상 반점 & 식당"
+					}
+					snippet := name + " 국수 8,000원 영업시간 11:00~20:00"
+					fmt.Fprintf(&text, "[식당ID=%d]\n%s %s\n%s\n", i, name, address, snippet)
+					chunks = append(chunks, map[string]any{"web": map[string]string{"uri": fmt.Sprintf("https://example.com/grounded/%d", i), "title": "가상 Google 인용"}})
+					supports = append(supports, map[string]any{"segment": map[string]string{"text": snippet}, "groundingChunkIndices": []int{i}})
+				}
+				raw = map[string]any{"candidates": []any{map[string]any{"finishReason": "STOP", "content": map[string]any{"parts": []any{map[string]string{"text": text.String()}}}, "groundingMetadata": map[string]any{"groundingChunks": chunks, "groundingSupports": supports}}}}
+			}
+
 			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(jsonRaw(raw)))), Request: r}, nil
 		}
 		config, _ := body["generationConfig"].(map[string]any)

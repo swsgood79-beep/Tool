@@ -27,7 +27,7 @@ func TestFood153Browser(t *testing.T) {
 		research.Add(1)
 		var calls []string
 		var queries []url.Values
-		n, g := foodNaverFakeClients("normal", &calls, &queries)
+		n, g := foodNaverFakeClients("browser", &calls, &queries)
 		result, e := researchNaverFoodWithClients(ctx, key, c, n, g)
 		for _, call := range calls {
 			if call == "gemini" {

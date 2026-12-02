@@ -4,3 +4,5 @@
 완료관련Go1.304초. 남음:보충검색인용/이름주소/목록추가거절·시간메뉴증거·timeoutfallback/브라우저/Go/race/build/vet/소스재빌드/공개검증. 실제키·계정지원/현장추출률미검증. 운영자료·키공개금지.
 
 관련Go최종1.367초통과. Google실제인용→2차JSON입력→원화가격/시간보존/토큰합산/사진공백자동후보 end-to-end검증. camel/snake metadata/주소불일치/미인용/잘못된인덱스/중복ID/목록밖ID/검색실패근거제외검증. 원본timeout→저장thumb대체/위험URL차단검증.153JS/CSS실제로딩,2단계비용·대기안내수정. 전체Go/race/browser/build/vet진행중.
+
+최종검증: 전체Go93.705초,race9.467초,실제Chromium13.018초320/390/430밝은·다크통과. 브라우저fixtureGoogle유효동일식당인용2건이초안표시/출처저장/게시됨확인,2회조사Google+JSON총4회,Naver11회검증. 원본403→thumb자동첨부/직접사진경쟁보존. Linux·Windowsbuild/양OSvet통과. 스크린샷API·사진·지도는전부가상. 소스ZIP재빌드/공개검증남음.
