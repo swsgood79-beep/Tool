@@ -1,8 +1,8 @@
 {
-  "version": "1.4.152",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.152.zip",
-  "sha256": "5fa5a844d495c7c6b5aa67bcefbc02933e43f484f3059a9e6930fea61b72c15b",
-  "exe_sha256": "8568583599e2f159880247f1d8ac87d06575c39f455bbaeac3ba3d1ede89cee0",
-  "bytes": 38869334,
-  "notes": "검색반경별 지역확장 · 동네조건 우선 · 메뉴가격 블로그15건 · 기존키/자료/APK유지"
+  "version": "1.4.153",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.153.zip",
+  "sha256": "7238675e362db95fcfe3207e172491356c99c0e5fc7c03f27a81705eb03824a3",
+  "exe_sha256": "ba7f128018feecffbf91b385b65229a25fd0ae66a5065b40dbe7161c025beed4",
+  "bytes": 38879214,
+  "notes": "확정식당 Google 보충검색 · 메뉴가격/영업시간 분리조회 · 사진자동선택·썸네일대체 · 기존자료/APK유지"
 }
