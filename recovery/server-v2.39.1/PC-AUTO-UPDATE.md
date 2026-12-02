@@ -1,3 +1,5 @@
+PC1.4.151: NAVER API HUB 키용 검색 주소/인증 헤더 교정. 지역·블로그·이미지는 naverapihub.apigw.ntruss.com/search/v1/과 format=json, X-NCP-APIGW-API-KEY-ID/API-KEY를 사용합니다. 비200은 응답본문 최대300바이트와 HTTP상태를 표시하고 반사된 키는 가립니다. 저장된 키는 재사용합니다. 실제 HUB 성공은 현장 확인 필요.
+
 PC1.4.150: 네이버 검색 OpenAPI 지역·블로그·이미지로 실제 후보를 수집하고 Gemini(gemini-4-hydrogen)가 도구 없이 단 한 번 JSON으로 정리합니다. 대표관리자가 네이버 Client ID/Secret을 프로그램에 저장하고 조사 조건/특정 식당을 지정합니다. 지도 기본 펼침, 후보 사진 자동 첨부 및 원본 실패 시 저장된 썸네일 대체. 실제 가격 근거가 없으면 가격 확인 필요. 기존 Gemini 키/운영 자료/권한/ERP 읽기 전용/APK1.0.11 유지. 실제 네이버/Hydrogen 호출 성공은 현장 확인 필요.
 
 # PC 프로그램 자동 업데이트 · v1.4.86부터

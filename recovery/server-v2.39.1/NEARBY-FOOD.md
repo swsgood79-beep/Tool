@@ -1,3 +1,5 @@
+PC1.4.151: NAVER API HUB 키용 검색 주소/인증 헤더 교정. 지역·블로그·이미지는 naverapihub.apigw.ntruss.com/search/v1/과 format=json, X-NCP-APIGW-API-KEY-ID/API-KEY를 사용합니다. 비200은 응답본문 최대300바이트와 HTTP상태를 표시하고 반사된 키는 가립니다. 저장된 키는 재사용합니다. 실제 HUB 성공은 현장 확인 필요.
+
 # 주변 맛집 글 만들기 — PC1.4.150
 
 대표관리자 토크 → 주변 맛집 글 만들기에서 기준 주소, 기본 검색 키워드(점심 맛집), 후보 수(기본5/최대5), 월 시도 한도를 설정합니다. 네이버 API HUB 앱에서 지역·블로그·이미지 검색을 활성화한 Client ID와 Client Secret을 프로그램 설정에 입력합니다. 기존 Gemini 키는 빈칸 저장 시 유지됩니다. 네이버 키 두 개와 Gemini 키는 기존 protect/unprotect로 보호하며 Windows에서는 DPAPI를 사용합니다. 화면에는 키를 다시 출력하지 않습니다. 키 삭제 체크는 네이버와 Gemini 각각 독립입니다. 채팅/공개 저장소에 실제 키나 회사 주소를 올리지 않습니다.

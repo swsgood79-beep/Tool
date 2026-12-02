@@ -57,3 +57,5 @@
 - PC149 사용자 지정: Hydrogen 1차검색·2차JSON generationConfig 모두 maxOutputTokens16384,thinkingConfig.thinkingLevel LOW. thinkingBudget 금지.중단시실제finishReason·추론/출력토큰·실패단계,후보0은promptFeedback유무표시.잘린응답저장/게시/자동재시도금지유지.실제중단원인/성공은현장확인전미확정.
 
 - PC150 최신 요청이144~149 공급자 지시보다 우선: Naver Search OpenAPI local/blog/image + Gemini 단1회 JSON(LOW/8192/무도구). PlaceKeyCipher/카카오/Google검색/SearchEntry 런타임 제거, 알수없는 기존JSON필드 무시. Naver ID/Secret DPAPI 보호·비출력·독립삭제, 기본키워드/이번조건/직접식당최대5개. 실제목록ID고정/가격원문근거/사진후보제한. 지도는 이름+주소 Google iframe 항상펼침, 사진자동첨부/저장썸네일대체/직접사진덮어쓰기금지. 네이버검색은실제반경필터아님. 실제네이버/Hydrogen권한·성공은현장확인전미검증.
+
+- PC151 사용자 API HUB 키에는 Developers OpenAPI 주소/헤더 금지. https://naverapihub.apigw.ntruss.com/search/v1/{local,blog,image}, format=json, X-NCP-APIGW-API-KEY-ID/API-KEY 사용. 비200 원문최대300바이트/HTTP표시, 키가림. 기존키 재입력 요구하지말고 현장성공 미검증구분.
