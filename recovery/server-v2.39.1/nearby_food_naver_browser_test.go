@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-func TestFood151Browser(t *testing.T) {
-	if os.Getenv("ALPHA151_BROWSER") != "1" {
+func TestFood152Browser(t *testing.T) {
+	if os.Getenv("ALPHA152_BROWSER") != "1" {
 		t.Skip("optional synthetic Naver browser workflow")
 	}
 	a := fixture(t)
@@ -58,7 +58,7 @@ func TestFood151Browser(t *testing.T) {
 	server := httptest.NewServer(a)
 	defer server.Close()
 	info := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "member": map[string]string{"name": member.Name, "value": member.Value}, "board": a.state.Board, "key": syntheticFoodKey, "naver_id": syntheticNaverID, "naver_secret": syntheticNaverSecret, "photo": png}
-	cmd := exec.Command("node", "audit/browser-food-v1.4.151.cjs", server.URL, string(jsonRaw(info)))
+	cmd := exec.Command("node", "audit/browser-food-v1.4.152.cjs", server.URL, string(jsonRaw(info)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {

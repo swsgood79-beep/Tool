@@ -59,3 +59,5 @@
 - PC150 최신 요청이144~149 공급자 지시보다 우선: Naver Search OpenAPI local/blog/image + Gemini 단1회 JSON(LOW/8192/무도구). PlaceKeyCipher/카카오/Google검색/SearchEntry 런타임 제거, 알수없는 기존JSON필드 무시. Naver ID/Secret DPAPI 보호·비출력·독립삭제, 기본키워드/이번조건/직접식당최대5개. 실제목록ID고정/가격원문근거/사진후보제한. 지도는 이름+주소 Google iframe 항상펼침, 사진자동첨부/저장썸네일대체/직접사진덮어쓰기금지. 네이버검색은실제반경필터아님. 실제네이버/Hydrogen권한·성공은현장확인전미검증.
 
 - PC151 사용자 API HUB 키에는 Developers OpenAPI 주소/헤더 금지. https://naverapihub.apigw.ntruss.com/search/v1/{local,blog,image}, format=json, X-NCP-APIGW-API-KEY-ID/API-KEY 사용. 비200 원문최대300바이트/HTTP표시, 키가림. 기존키 재입력 요구하지말고 현장성공 미검증구분.
+
+- PC152 RadiusKM검색지역조합<=3읍면동/<=10시군구/>10상위지역. 실제km필터아님. 명시지역criteria원문우선(접미사·정관/일광/해운대·기준주소이름),기타는동읍면구표기안내. 블로그식당명메뉴가격15건,총출처80지원. radius설정UI저장/기존값보존. 가격추출률실계정미측정.
