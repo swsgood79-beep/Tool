@@ -10,3 +10,6 @@ Gemini 단1회 JSON/LOW/8192,목록ID고정·누락/중복/추가거절,메뉴�
 
 ## 검증 체크포인트
 전체 Go 테스트95.789초, 관련 race17.614초, Linux go build 통과. 합성 Naver 지역/블로그/이미지 헤더·검색어·지정식당·실패/빈결과·기존JSON호환·암호키유지/삭제·원문가격근거·추가식당거절·사진대체 단위검증 통과. 실제 Chromium 320/390/430 밝은/다크7개 시나리오 통과, 수동사진과 늦은 자동응답 경쟁/후보별사진캐시/게시·수정·좋아요·복제 보존 확인. PNG는 전부 가상 자료이며 지도/사진/외부API도 합성 응답. 실제 네이버/Google API 호출 없음. 남은 작업: Windows build/vet, 소스ZIP 재빌드, 정식 updater 공개검증.
+
+## 배포 전 최종 검사
+Windows amd64 GUI cross-build 및 Linux/Windows go vet 통과. 소스·브라우저 테스트 체크포인트 be3dbbe GitHub 저장 완료. package-pc-v1.4.150.py/verify-source-pc-v1.4.150.py로 새 파일만 패키징하고 ZIP 소스 재빌드와 embedded ERP 조회 helper/APK 해시를 확인합니다. 실제 Windows 실행/API 접속 검증은 현장 미확인. 다음 단계는 source archive와 Windows ZIP 게시·pc-update.json 갱신·공개 다운로드 해시 검증입니다.
