@@ -1,0 +1,57 @@
+{
+  "version": "1.4.152",
+  "release_commit": "02fc61ab2a3c2d2fb7f90db526ff5d77ed5ab64c",
+  "verified_at_utc": "2026-12-02T10:47:06.726104+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.152.zip",
+      "bytes": 38869334,
+      "sha256": "5fa5a844d495c7c6b5aa67bcefbc02933e43f484f3059a9e6930fea61b72c15b",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.152-App-v1.0.11.zip",
+      "bytes": 37622153,
+      "sha256": "a952a6bdb8637351f05a999fdea6b8a0280dbb0f3ca3397a4216ccedfa43b721",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": false,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Synthetic radius3/10 boundary search scopes, criteria locality override, fifteen menu-price blog snippets per venue, eighty-source saving, saved radius UI; API HUB contract preserved; Naver local/blog/image, protected credentials and criteria/target queries, one Gemini JSON8192/LOW without tools, source price evidence, fixed identity, thumbnail fallback, manual-photo race, reviewed publishing/edit/clone and mobile themes verified. No live API or map requests. Actual Naver permissions and Hydrogen model support remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "canonical_branch_manifest_observed_version": "1.4.152",
+  "cache_bypassed_branch_manifest_verified": true,
+  "updater_head_api_and_pinned_manifest_verified": true,
+  "screenshots": [
+    {
+      "file": "food-settings-desktop-v1.4.152.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-draft-desktop-v1.4.152.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-post-worker-390-dark-v1.4.152.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
