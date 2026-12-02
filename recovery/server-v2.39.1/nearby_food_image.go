@@ -138,3 +138,17 @@ func fetchFoodImageWithClient(ctx context.Context, raw string, client *http.Clie
 	}
 	return data, mime, nil
 }
+
+// Each fetch gets its own child timeout in fetchFoodImage, so an original
+// timeout does not consume the fallback's timeout while the parent is alive.
+func fetchFoodImageWithFallback(ctx context.Context, primary, thumbnail string, fetch func(context.Context, string) ([]byte, string, error)) ([]byte, string, string, error) {
+	data, mime, err := fetch(ctx, primary)
+	if err == nil {
+		return data, mime, primary, nil
+	}
+	if ctx.Err() != nil || thumbnail == "" || thumbnail == primary || !foodPublicURL(thumbnail) {
+		return nil, "", primary, err
+	}
+	data, mime, err = fetch(ctx, thumbnail)
+	return data, mime, thumbnail, err
+}

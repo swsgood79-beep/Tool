@@ -158,7 +158,7 @@ func validateFoodVenue(v FoodVenue, sources int) error {
 	if strings.TrimSpace(v.Name) == "" || !foodPlain(v.Name, 120) || !foodPlain(v.Address, 250) || !foodPlain(v.Summary, 1600) || !foodPlain(v.Hours, 300) || !foodPlain(v.Distance, 100) || len(v.Menus) > 20 {
 		return errors.New("식당 이름·주소·소개·메뉴 길이를 확인해 주세요")
 	}
-	if len(v.SourceIndices) == 0 || len(v.SourceIndices) > 20 {
+	if len(v.SourceIndices) == 0 || len(v.SourceIndices) > 40 {
 		return errors.New("식당별 참고 출처가 필요합니다")
 	}
 	for _, n := range v.SourceIndices {
@@ -390,7 +390,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			fail(strings.ReplaceAll(probeErr.Error(), string(key), "[숨김]"), 502)
 			return true
 		}
-		if len(result.Venues) < 1 || len(result.Venues) > cfg.Candidates || len(result.Sources) < 1 || len(result.Sources) > 80 {
+		if len(result.Venues) < 1 || len(result.Venues) > cfg.Candidates || len(result.Sources) < 1 || len(result.Sources) > 160 {
 			fail("조사 결과가 없거나 출처를 확인할 수 없습니다. 미확인 정보를 게시하지 않았습니다", 502)
 			return true
 		}
@@ -464,12 +464,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			}
 		}
 		a.mu.Unlock()
-		usedURL := photoURL
-		data, mime, err := imageFetch(r.Context(), photoURL)
-		if err != nil && fallback != "" && fallback != photoURL && foodPublicURL(fallback) {
-			data, mime, err = imageFetch(r.Context(), fallback)
-			usedURL = fallback
-		}
+		data, mime, usedURL, err := fetchFoodImageWithFallback(r.Context(), photoURL, fallback, imageFetch)
 		a.mu.Lock()
 		current, valid := a.session(r)
 		if !valid || current.AccountID != "" || !equal(current.CSRF, session.CSRF) {

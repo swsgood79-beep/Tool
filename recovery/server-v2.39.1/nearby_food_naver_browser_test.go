@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-func TestFood152Browser(t *testing.T) {
-	if os.Getenv("ALPHA152_BROWSER") != "1" {
+func TestFood153Browser(t *testing.T) {
+	if os.Getenv("ALPHA153_BROWSER") != "1" {
 		t.Skip("optional synthetic Naver browser workflow")
 	}
 	a := fixture(t)
@@ -58,7 +58,7 @@ func TestFood152Browser(t *testing.T) {
 	server := httptest.NewServer(a)
 	defer server.Close()
 	info := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "member": map[string]string{"name": member.Name, "value": member.Value}, "board": a.state.Board, "key": syntheticFoodKey, "naver_id": syntheticNaverID, "naver_secret": syntheticNaverSecret, "photo": png}
-	cmd := exec.Command("node", "audit/browser-food-v1.4.152.cjs", server.URL, string(jsonRaw(info)))
+	cmd := exec.Command("node", "audit/browser-food-v1.4.153.cjs", server.URL, string(jsonRaw(info)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
@@ -66,10 +66,10 @@ func TestFood152Browser(t *testing.T) {
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if research.Load() != 2 || gemini.Load() != 2 || a.state.Food.Analyses != 2 || len(a.state.Community) != 2 {
+	if research.Load() != 2 || gemini.Load() != 4 || a.state.Food.Analyses != 2 || len(a.state.Community) != 2 {
 		t.Fatal("incorrect explicit research/post counts", research.Load(), gemini.Load(), len(a.state.Community))
 	}
-	if naver.Load() != 8 || !strings.HasSuffix(lastQuery, "가상 반점") {
+	if naver.Load() != 11 || !strings.HasSuffix(lastQuery, "가상 반점") {
 		t.Fatal("per-run target query not applied", naver.Load(), lastQuery)
 	}
 	if len(a.state.Community[0].Likes) != 1 || len(a.state.Community[0].Photos) != 1 {

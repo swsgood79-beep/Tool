@@ -289,24 +289,40 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 	}
 	for i := range out.Venues {
 		v := &out.Venues[i]
-		var blogs struct {
-			Items []struct{ Title, Description, Link string }
-		}
-		if e := foodNaverRequest(ctx, client, string(id), string(secret), "blog", url.Values{"query": {v.Name + " 메뉴 가격"}, "display": {"15"}, "sort": {"sim"}}, &blogs); e != nil {
-			return out, e
-		}
-		if len(blogs.Items) > 15 {
-			return out, errors.New("네이버 블로그 결과 수를 확인하지 못했습니다")
-		}
-		for _, b := range blogs.Items {
-			link := html.UnescapeString(b.Link)
-			title, desc := foodNaverText(b.Title), foodNaverText(b.Description)
-			if !foodSourceURL(link) || !foodPlain(title, 250) || !foodPlain(desc, 3000) {
-				continue
+		for _, search := range []struct {
+			suffix, count string
+			max           int
+		}{{" 메뉴 가격", "15", 15}, {" 영업시간", "5", 5}} {
+			var blogs struct {
+				Items []struct{ Title, Description, Link string }
 			}
-			v.Blogs = append(v.Blogs, FoodBlog{Title: title, Description: desc, URL: link})
-			v.SourceIndices = append(v.SourceIndices, len(out.Sources))
-			out.Sources = append(out.Sources, FoodSource{Title: title, URL: link})
+			query := `"` + strings.ReplaceAll(v.Name, `"`, "") + `"` + search.suffix
+			if e := foodNaverRequest(ctx, client, string(id), string(secret), "blog", url.Values{"query": {query}, "display": {search.count}, "sort": {"sim"}}, &blogs); e != nil {
+				return out, e
+			}
+			if len(blogs.Items) > search.max {
+				return out, errors.New("네이버 블로그 결과 수를 확인하지 못했습니다")
+			}
+			for _, b := range blogs.Items {
+				link := html.UnescapeString(b.Link)
+				title, desc := foodNaverText(b.Title), foodNaverText(b.Description)
+				if !foodSourceURL(link) || !foodPlain(title, 250) || !foodPlain(desc, 3000) {
+					continue
+				}
+				duplicate := false
+				for _, old := range v.Blogs {
+					if old.URL == link && old.Description == desc {
+						duplicate = true
+						break
+					}
+				}
+				if duplicate {
+					continue
+				}
+				v.Blogs = append(v.Blogs, FoodBlog{Title: title, Description: desc, URL: link})
+				v.SourceIndices = append(v.SourceIndices, len(out.Sources))
+				out.Sources = append(out.Sources, FoodSource{Title: title, URL: link})
+			}
 		}
 		var images struct {
 			Items []struct{ Title, Link, Thumbnail string }
@@ -333,6 +349,10 @@ func collectNaverFood(ctx context.Context, cfg FoodSettings, client *http.Client
 				title = "사진 후보"
 			}
 			v.PhotoCandidates = append(v.PhotoCandidates, FoodImage{URL: link, Thumbnail: thumb, Title: title})
+		}
+		if len(v.PhotoCandidates) > 0 {
+			v.PhotoURL = v.PhotoCandidates[0].URL
+			v.PhotoThumbnail = v.PhotoCandidates[0].Thumbnail
 		}
 	}
 	out.DataNote = fmt.Sprintf("네이버 지역·블로그·이미지 검색 · %s · 조건: %s · %d곳. 검색 결과이며 실제 거리·영업·가격·사진은 원문과 미리보기에서 확인하세요.", strings.Join(queries, " / "), keywords, len(out.Venues))

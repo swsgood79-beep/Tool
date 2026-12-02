@@ -272,3 +272,6 @@ PC152 배포전검증: 소스97fe823,전체Go99.945/race13.532/browser17.463/양
 
 ## PC152 공개검증완료
 배포커밋02fc61a. 공개Windows/전체소스ZIP다운로드·SHA·압축무결성·EXE·source재빌드확인. updater최신head API/커밋고정manifest152검증. 일반branch manifest 관측버전1.4.152;CDN즉시반영보장금지. 상세PUBLIC-PC-v1.4.152.json. 기존PC업데이트확인으로152적용. 소스/복구메모 work-pc-v1.4.152 및 recovery-v2.39.1 저장. 키재입력없음. 실제API결과/메뉴가격추출률미검증,운영검사시각원인143미확정유지,APK1.0.11유지.
+
+## PC153 Google 보충 검색/사진공백 개선 진행
+work-pc-v1.4.153 기준7cc81dd. 네이버확정목록보존. 식당명인용부호 메뉴가격15건+영업시간5건. Google일반텍스트검색1차/JSON2차,동일이름·주소구획+인용support실제URL인경우만보충근거추가. 근거없음/검색오류면네이버자료로JSON정리하며안내. photo_url비면실제수집첫후보사용,원본실패시저장thumbnail로독립timeout대체/헤더·SSRF유지. 단일JSON151~152지시보다이번2단계최신요청우선. 관련테스트1.304초통과. 추가보충근거/timeout테스트및전체build·배포남음.

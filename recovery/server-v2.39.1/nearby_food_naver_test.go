@@ -40,13 +40,23 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 				}
 			}
 		case "/search/v1/blog":
-			if r.URL.Query().Get("display") != "15" || !strings.HasSuffix(r.URL.Query().Get("query"), " 메뉴 가격") {
+			hoursQuery := strings.HasSuffix(r.URL.Query().Get("query"), `" 영업시간`)
+			wantDisplay := "15"
+			if hoursQuery {
+				wantDisplay = "5"
+			}
+			if !strings.HasPrefix(r.URL.Query().Get("query"), `"`) || r.URL.Query().Get("display") != wantDisplay || (!hoursQuery && !strings.HasSuffix(r.URL.Query().Get("query"), `" 메뉴 가격`)) {
 				return nil, fmt.Errorf("incorrect menu price search")
 			}
 			items = []any{map[string]string{"title": "<b>가상 메뉴 후기</b>", "description": "국수 8,000원 · 영업시간 11:00~20:00. 방문 정보는 가상 자료입니다.", "link": "https://blog.naver.com/synthetic/100"}}
 			if mode == "full15" {
-				for len(items) < 15 {
-					items = append(items, map[string]string{"title": "가상 메뉴 후기", "description": fmt.Sprintf("원문후기%d 국수 8,000원", len(items)), "link": fmt.Sprintf("https://blog.naver.com/synthetic/%d", len(items))})
+				blogCount := 15
+				if hoursQuery {
+					blogCount = 5
+					items = nil
+				}
+				for len(items) < blogCount {
+					items = append(items, map[string]string{"title": "가상 메뉴 후기", "description": fmt.Sprintf("원문후기%d 국수 8,000원", len(items)), "link": fmt.Sprintf("https://blog.naver.com/synthetic/%s/%d", wantDisplay, len(items))})
 				}
 			}
 		case "/search/v1/image":
@@ -69,8 +79,16 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 		*calls = append(*calls, "gemini")
 		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
-		if r.URL.String() != foodGeminiEndpoint || r.Header.Get("x-goog-api-key") != syntheticFoodKey || body["tools"] != nil || r.Header.Get("X-NCP-APIGW-API-KEY") != "" {
+		if r.URL.String() != foodGeminiEndpoint || r.Header.Get("x-goog-api-key") != syntheticFoodKey || r.Header.Get("X-NCP-APIGW-API-KEY") != "" {
 			return nil, fmt.Errorf("synthetic Gemini boundary failure")
+		}
+		if body["tools"] != nil {
+			config, _ := body["generationConfig"].(map[string]any)
+			if config["responseMimeType"] != nil || config["responseSchema"] != nil || string(jsonRaw(body["tools"])) != `[{"google_search":{}}]` {
+				return nil, fmt.Errorf("wrong search payload")
+			}
+			raw := map[string]any{"candidates": []any{map[string]any{"finishReason": "STOP", "content": map[string]any{"parts": []any{map[string]string{"text": "보충 정보 없음"}}}}}}
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(jsonRaw(raw)))), Request: r}, nil
 		}
 		config, _ := body["generationConfig"].(map[string]any)
 		thinking, _ := config["thinkingConfig"].(map[string]any)
@@ -88,7 +106,7 @@ func foodNaverFakeClients(mode string, calls *[]string, queries *[]url.Values) (
 			}
 		}
 		var venues []any
-		for i := 0; i < count; i++ {
+		for i := 0; i < count/2; i++ {
 			photo := "https://example.com/original.jpg"
 			if mode == "invented-photo" {
 				photo = "https://example.com/not-a-candidate.jpg"
@@ -143,7 +161,7 @@ func TestFoodNaverSingleAIQuerySelectionAndEvidence(t *testing.T) {
 					local++
 				}
 			}
-			if ai != 1 || local != 1 && mode != "target" || local != 2 && mode == "target" {
+			if ai != 2 || local != 1 && mode != "target" || local != 2 && mode == "target" {
 				t.Fatal("wrong API call count", calls)
 			}
 			if queries[0].Get("sort") != "comment" || !strings.Contains(queries[0].Get("query"), "가상시 테스트동") {
@@ -156,7 +174,7 @@ func TestFoodNaverSingleAIQuerySelectionAndEvidence(t *testing.T) {
 				if strings.Contains(v.Name, "<b>") || strings.Contains(v.Name, "&amp;") || v.NaverLink == "" || len(v.Blogs) != 1 || len(v.PhotoCandidates) != 1 || len(v.Menus) != 2 || v.Menus[0].Price != "8,000원" || v.Menus[1].Price != "가격 확인 필요" || v.Hours != "11:00~20:00" {
 					t.Fatal("source/evidence processing wrong", v)
 				}
-				if mode == "invented-photo" && v.PhotoURL != "" {
+				if mode == "invented-photo" && v.PhotoURL != "https://example.com/original.jpg" {
 					t.Fatal("invented image accepted")
 				}
 			}
@@ -358,8 +376,8 @@ func TestFoodFifteenBlogsAllCandidatesAndRadiusSaved(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatal(w.Body.String())
 	}
-	if len(a.state.FoodDrafts) != 1 || len(a.state.FoodDrafts[0].Sources) != 80 || len(a.state.FoodDrafts[0].Venues[4].Blogs) != 15 {
-		t.Fatal("all75 blog results must survive saving")
+	if len(a.state.FoodDrafts) != 1 || len(a.state.FoodDrafts[0].Sources) != 105 || len(a.state.FoodDrafts[0].Venues[4].Blogs) != 20 {
+		t.Fatal("all100 blog results must survive saving")
 	}
 	for _, v := range []string{"NaN", "Inf", "0", "21"} {
 		form.Set("revision", "1")
