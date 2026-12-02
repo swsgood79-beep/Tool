@@ -252,3 +252,7 @@ work-pc-v1.4.144. 주소와 조절 가능한 반경, 최종관리자 Gemini 연�
 작업 브랜치 work-pc-v1.4.150. 구현/합성 API·브라우저·전체 Go/race/Linux build 통과. 상세 수정/다음 단계는 recovery/server-v2.39.1/audit/RECOVERY-V1.4.150.md. 정식 공개는 아직149. Windows/vet/소스일치/패키징/공개검증 남음. 실제 네이버/Hydrogen 권한과 현장 API 성공 미검증. 운영 자료/키 공개 금지.
 
 PC150 패키징: 소스/문서 체크포인트 ad94fb8, 전체Go/race/Linux·Windows vet/build/소스ZIP재빌드/ERP helper재빌드/APK유지 확인. 미공개150 ZIP과 updater 생성. 다음: 작업브랜치 및 recovery-v2.39.1 푸시, 공개 updater/ZIP/SHA/소스검증기록 확인. 실제네이버키권한/Hydrogen호출 미검증.
+
+## PC1.4.150 공개 검증 완료
+정식 배포 커밋566aa18, recovery-v2.39.1 및 work-pc-v1.4.150에 소스/복구 메모/Windows·소스 ZIP/updater 저장. 공개 브랜치 및 커밋고정pc-update.json 일치, 공개두ZIP 전체다운로드/SHA/압축무결성/EXE해시/소스재빌드확인, 가상스크린샷공개확인. 검증시각 2026-12-02T08:28:45.706692+00:00(UTC). 상세 PUBLIC-PC-v1.4.150.json. 기존PC업데이트확인으로150설치.
+남음: 회사PC설정에서네이버ClientID/Secret저장(지역·블로그·이미지권한),기존Gemini키유지, 실제계정Hydrogen모델지원/API한도/외부지도·사진확인. 실제키/회사주소/운영자료미업로드. 운영검사시각원인143미확정 및 현장업데이트발견시간미측정은계속보존. APK1.0.11유지.

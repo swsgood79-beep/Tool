@@ -1,0 +1,54 @@
+{
+  "version": "1.4.150",
+  "release_commit": "566aa184b47f1a3b5505961de1f3c6a1036c7d61",
+  "verified_at_utc": "2026-12-02T08:28:45.706692+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.150.zip",
+      "bytes": 38858762,
+      "sha256": "35e706e4a7f62055b37317d3568db65efeaeed4db5c75e01bcf37f6f5af8edd4",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.150-App-v1.0.11.zip",
+      "bytes": 37495229,
+      "sha256": "f00fdd1cec8f8c13f124d9bb7bee81fdb5f586acdfbe79402bf228f86f0c6eef",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": false,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Synthetic Naver local/blog/image, protected credentials and criteria/target queries, one Gemini JSON8192/LOW without tools, source price evidence, fixed identity, thumbnail fallback, manual-photo race, reviewed publishing/edit/clone and mobile themes verified. No live API or map requests. Actual Naver permissions and Hydrogen model support remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "screenshots": [
+    {
+      "file": "food-settings-desktop-v1.4.150.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-draft-desktop-v1.4.150.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "food-post-worker-390-dark-v1.4.150.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
