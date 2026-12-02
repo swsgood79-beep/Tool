@@ -1,8 +1,8 @@
 {
-  "version": "1.4.151",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.151.zip",
-  "sha256": "271d1f66cd9265570a36655e64601550b79017a38d84e960b61c9170bb24e282",
-  "exe_sha256": "46216587f649a7e93b2f915588d4482da7e18af79044b4ef704b4c9fdb39fc15",
-  "bytes": 38860434,
-  "notes": "NAVER API HUB 주소·인증헤더 교정 · 실제 HTTP 오류 상세 표시 · 기존키/자료/APK유지"
+  "version": "1.4.152",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.152.zip",
+  "sha256": "5fa5a844d495c7c6b5aa67bcefbc02933e43f484f3059a9e6930fea61b72c15b",
+  "exe_sha256": "8568583599e2f159880247f1d8ac87d06575c39f455bbaeac3ba3d1ede89cee0",
+  "bytes": 38869334,
+  "notes": "검색반경별 지역확장 · 동네조건 우선 · 메뉴가격 블로그15건 · 기존키/자료/APK유지"
 }

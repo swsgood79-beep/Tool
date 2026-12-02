@@ -267,3 +267,5 @@ PC151 배포전검증: 소스7e7be9e. 전체Go/race/Chromium320~430밝은·다�
 
 ## PC152 검색범위·메뉴가격 개선 진행
 work-pc-v1.4.152 기준bae3d1d. RadiusKM<=3읍면동/<=10시군구/>10상위행정구역 검색. 설정UIradius복원/0.5~20저장/빈폼기존유지. criteria지역접미사·정관/일광/해운대·기준주소지역명인식시주소대신criteria원문조회,다른동네는접미사붙이도록안내. 블로그식당명+메뉴가격/display15,출처상한80으로75블로그5식당저장지원. 기존NCP HUB/단일AI/가격근거/사진/지도/APK유지. 테스트·빌드진행중,정식151.
+
+PC152 배포전검증: 소스97fe823,전체Go99.945/race13.532/browser17.463/양OSvet·build통과. sourceZIP재빌드EXE byte-identical/embedded ERP조회helper일치/APK1.0.11유지. 다음:공개152업데이터head API/커밋고정manifest·ZIP·SHA확인. 실제거리필터/실계정가격추출률확인과구분.
