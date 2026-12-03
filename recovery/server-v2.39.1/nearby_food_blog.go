@@ -54,12 +54,20 @@ func foodBlogView(d FoodBlogDraft) map[string]any {
 			images = append(images, raw)
 		}
 	}
-	return map[string]any{"id": d.ID, "revision": d.Revision, "topic": d.Topic, "created": d.CreatedAt.In(kst).Format("2006.01.02 15:04"), "content": d.Content, "image_urls": images, "post_id": d.PostID, "usage": d.Usage}
+	menuURLs := []string{}
+	for i, m := range d.Content.MenuPhotos {
+		raw := ""
+		if m.Photo != nil {
+			raw = fmt.Sprintf("/nearby-food/blog/image/%s/%d/%s", d.ID, 5+i, m.Photo.ID)
+		}
+		menuURLs = append(menuURLs, raw)
+	}
+	return map[string]any{"menu_photo_urls": menuURLs, "id": d.ID, "revision": d.Revision, "topic": d.Topic, "created": d.CreatedAt.In(kst).Format("2006.01.02 15:04"), "content": d.Content, "image_urls": images, "post_id": d.PostID, "usage": d.Usage}
 }
 func foodBlogAllPhotos(content FoodBlogContent) []Photo {
 	var photos []Photo
 	if content.Version == 2 {
-		for _, m := range content.Media {
+		for _, m := range append(append([]FoodBlogMedia{}, content.Media...), content.MenuPhotos...) {
 			if m.Photo != nil {
 				photos = append(photos, *m.Photo)
 			}
@@ -108,6 +116,8 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			if d.Content.Version == 2 {
 				if index < len(d.Content.Media) {
 					photo = d.Content.Media[index].Photo
+				} else if index >= 5 && index-5 < len(d.Content.MenuPhotos) {
+					photo = d.Content.MenuPhotos[index-5].Photo
 				}
 			} else if index < len(d.Content.Sections) {
 				photo = d.Content.Sections[index].Photo

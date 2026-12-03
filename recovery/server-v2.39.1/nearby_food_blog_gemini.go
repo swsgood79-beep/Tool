@@ -23,16 +23,19 @@ type FoodBlogSection struct {
 	ImageNote     string   `json:"image_note,omitempty"`
 }
 type FoodBlogContent struct {
-	Version    int                 `json:"version,omitempty"`
-	Restaurant *FoodRestaurantInfo `json:"restaurant,omitempty"`
-	Media      []FoodBlogMedia     `json:"media,omitempty"`
-	Sources    []FoodSource        `json:"sources,omitempty"`
-	Title      string              `json:"title"`
-	Intro      string              `json:"intro"`
-	Sections   []FoodBlogSection   `json:"sections"`
-	Closing    string              `json:"closing"`
-	Tips       []string            `json:"tips"`
-	Hashtags   []string            `json:"hashtags"`
+	MenuPhotos  []FoodBlogMedia     `json:"menu_photos,omitempty"`
+	MenuSection int                 `json:"menu_section,omitempty"`
+	MenuNote    string              `json:"menu_note,omitempty"`
+	Version     int                 `json:"version,omitempty"`
+	Restaurant  *FoodRestaurantInfo `json:"restaurant,omitempty"`
+	Media       []FoodBlogMedia     `json:"media,omitempty"`
+	Sources     []FoodSource        `json:"sources,omitempty"`
+	Title       string              `json:"title"`
+	Intro       string              `json:"intro"`
+	Sections    []FoodBlogSection   `json:"sections"`
+	Closing     string              `json:"closing"`
+	Tips        []string            `json:"tips"`
+	Hashtags    []string            `json:"hashtags"`
 }
 type FoodBlogDraft struct {
 	Research                *FoodRestaurantEvidence `json:",omitempty"`

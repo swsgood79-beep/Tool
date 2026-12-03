@@ -13,8 +13,8 @@ import (
 	"testing"
 )
 
-func TestRestaurant160Browser(t *testing.T) {
-	if os.Getenv("RESTAURANT160_BROWSER") != "1" {
+func TestRestaurant161Browser(t *testing.T) {
+	if os.Getenv("RESTAURANT161_BROWSER") != "1" {
 		t.Skip("optional restaurant pipeline and clipboard browser")
 	}
 	t.Setenv("NAVER_CLIENT_ID", "synthetic-id")
@@ -43,10 +43,13 @@ func TestRestaurant160Browser(t *testing.T) {
 		for i := range images {
 			images[i].Origin = "place-visitor"
 		}
-		return FoodPlacePhotoResult{PlaceID: "123", Images: images}, nil
+		return FoodPlacePhotoResult{PlaceID: "123", Images: images, MenuPhotos: images[5:7]}, nil
 	}
 	a.foodBlogPhotoCollect = func(context.Context, FoodRestaurantEvidence) ([]FoodRestaurantImage, error) {
 		return nil, fmt.Errorf("unexpected fallback")
+	}
+	a.foodMenuAnalyze = func(context.Context, string, []foodMenuPicture, bool) (foodMenuAnalysis, FoodUsage, error) {
+		return foodMenuAnalysis{Indices: []int{0, 1}, Menus: []FoodMenu{{Name: "가상국밥", Price: "7,000원"}}}, FoodUsage{Input: 10}, nil
 	}
 	restaurantImageFixture(t, a, &generation)
 	fetch := a.foodImageFetch
@@ -93,13 +96,13 @@ func TestRestaurant160Browser(t *testing.T) {
 	}))
 	defer server.Close()
 	cfg := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "member": map[string]string{"name": member.Name, "value": member.Value}, "board": a.state.Board}
-	cmd := exec.Command("node", "audit/browser-restaurant-v1.4.160.cjs", server.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-restaurant-v1.4.161.cjs", server.URL, string(jsonRaw(cfg)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
 	}
-	if calls.Load() != 1 || collectCalls.Load() != 1 || a.state.Food.Analyses != 1 || len(a.state.FoodBlogDrafts) != 2 || len(a.state.Community) != 1 || len(a.state.Community[0].Photos) != 5 {
+	if calls.Load() != 1 || collectCalls.Load() != 1 || a.state.Food.Analyses != 1 || len(a.state.FoodBlogDrafts) != 2 || len(a.state.Community) != 1 || len(a.state.Community[0].Photos) != 7 {
 		t.Fatal("wrong pipeline counts", calls.Load(), collectCalls.Load())
 	}
 	if business != string(jsonRaw([]any{a.state.Projects, a.state.Events, a.state.AdminAccounts, a.state.ShippingRecords})) {

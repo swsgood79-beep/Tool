@@ -106,19 +106,58 @@ func (a *App) runRestaurantBlog(ctx context.Context, cfg FoodSettings, key, quer
 		return FoodBlogContent{}, FoodUsage{}, nil, nil, e
 	}
 	progress(2)
-	media, photos := a.restaurantPreferredPhotos(ctx, cfg, research, nil)
+	media, photos := a.restaurantPreferredPhotosWithMenu(ctx, cfg, &research, nil)
+	menuPhotos, menuUsage, menuNote := a.prepareRestaurantMenu(ctx, key, &research)
+	if len(menuPhotos) > 0 {
+		excluded := map[string]bool{}
+		for _, m := range research.MenuPhotos {
+			excluded[m.SourceURL] = true
+		}
+		duplicate := false
+		for _, m := range media {
+			if excluded[m.SourceURL] {
+				duplicate = true
+			}
+		}
+		if duplicate {
+			filtered := []FoodRestaurantImage{}
+			for _, im := range research.PhotoCandidates {
+				if !excluded[im.URL] && !excluded[im.Thumbnail] {
+					filtered = append(filtered, im)
+				}
+			}
+			a.removeUncommittedBlogPhotos(photos)
+			media, photos = a.selectRestaurantPhotos(ctx, filtered, nil)
+		}
+	}
+	photos = append(photos, menuPhotos...)
 	progress(3)
 	write := a.foodRestaurantWrite
 	if write == nil {
 		write = writeRestaurantBlog
 	}
 	c, usage, e := write(ctx, key, research, media, notes)
+	usage.Input += menuUsage.Input
+	usage.Output += menuUsage.Output
+	usage.Thoughts += menuUsage.Thoughts
+	if e == nil {
+		c.MenuPhotos = research.MenuPhotos
+		c.MenuNote = menuNote
+		c.MenuSection = foodMenuSection(c.Sections)
+		if len(c.MenuPhotos) > 0 && len(c.Sections) > c.MenuSection {
+			c.Sections[c.MenuSection].Heading = "메뉴 및 가격"
+		}
+	}
+	research.MenuPictures = nil
 	return c, usage, &research, photos, e
 }
 
 // Keep the existing five-photo post format. Collect up to ten Place candidates,
 // prefer visitor photos, and fall back without making browser failures fatal.
 func (a *App) restaurantPreferredPhotos(parent context.Context, cfg FoodSettings, evidence FoodRestaurantEvidence, previous []FoodBlogMedia) ([]FoodBlogMedia, []Photo) {
+	return a.restaurantPreferredPhotosWithMenu(parent, cfg, &evidence, previous)
+}
+func (a *App) restaurantPreferredPhotosWithMenu(parent context.Context, cfg FoodSettings, evidence *FoodRestaurantEvidence, previous []FoodBlogMedia) ([]FoodBlogMedia, []Photo) {
 	if a.testMode && a.foodPlacePhotoCollect == nil {
 		return a.selectRestaurantPhotos(parent, evidence.Images, previous)
 	}
@@ -133,10 +172,11 @@ func (a *App) restaurantPreferredPhotos(parent context.Context, cfg FoodSettings
 	if blogCollect == nil {
 		blogCollect = collectRestaurantBlogPhotos
 	}
+	evidence.MenuCandidates = result.MenuPhotos
 	candidates := append([]FoodRestaurantImage(nil), result.Images...)
 	blogTried := false
 	if len(result.Images) < 3 {
-		extra, _ := blogCollect(ctx, evidence)
+		extra, _ := blogCollect(ctx, *evidence)
 		candidates = append(candidates, extra...)
 		blogTried = true
 	}
@@ -151,7 +191,7 @@ func (a *App) restaurantPreferredPhotos(parent context.Context, cfg FoodSettings
 	// Some DOM URLs can still fail during download. Retry the blog-body fallback
 	// in the remaining phase budget, keeping the original saved draft untouched.
 	if placeCount < 3 && !blogTried && ctx.Err() == nil {
-		extra, _ := blogCollect(ctx, evidence)
+		extra, _ := blogCollect(ctx, *evidence)
 		if len(extra) > 0 {
 			candidates = append(append(append([]FoodRestaurantImage{}, result.Images...), extra...), evidence.Images...)
 			replacement, newPhotos := a.selectRestaurantPhotos(ctx, candidates, previous)
@@ -198,5 +238,6 @@ func (a *App) restaurantPreferredPhotos(parent context.Context, cfg FoodSettings
 			a.removeUncommittedBlogPhotos([]Photo{p})
 		}
 	}
+	evidence.PhotoCandidates = append([]FoodRestaurantImage(nil), candidates...)
 	return media, kept
 }

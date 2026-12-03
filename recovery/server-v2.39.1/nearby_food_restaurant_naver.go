@@ -29,11 +29,16 @@ type FoodRestaurantImage struct {
 	Width     int    `json:"width"`
 }
 type FoodRestaurantEvidence struct {
-	Query    string                `json:"query"`
-	Venue    FoodRestaurantInfo    `json:"venue"`
-	Reviews  []FoodBlog            `json:"reviews"`
-	Images   []FoodRestaurantImage `json:"images"`
-	Warnings []string              `json:"warnings,omitempty"`
+	MenuPhotos      []FoodBlogMedia       `json:"menu_photos,omitempty"`
+	MenuFacts       []FoodMenu            `json:"menu_facts,omitempty"`
+	MenuCandidates  []FoodRestaurantImage `json:"-"`
+	PhotoCandidates []FoodRestaurantImage `json:"-"`
+	MenuPictures    []foodMenuPicture     `json:"-"`
+	Query           string                `json:"query"`
+	Venue           FoodRestaurantInfo    `json:"venue"`
+	Reviews         []FoodBlog            `json:"reviews"`
+	Images          []FoodRestaurantImage `json:"images"`
+	Warnings        []string              `json:"warnings,omitempty"`
 }
 
 func restaurantNaverClient() *http.Client {
