@@ -23,14 +23,19 @@ type FoodBlogSection struct {
 	ImageNote     string   `json:"image_note,omitempty"`
 }
 type FoodBlogContent struct {
-	Title    string            `json:"title"`
-	Intro    string            `json:"intro"`
-	Sections []FoodBlogSection `json:"sections"`
-	Closing  string            `json:"closing"`
-	Tips     []string          `json:"tips"`
-	Hashtags []string          `json:"hashtags"`
+	Version    int                 `json:"version,omitempty"`
+	Restaurant *FoodRestaurantInfo `json:"restaurant,omitempty"`
+	Media      []FoodBlogMedia     `json:"media,omitempty"`
+	Sources    []FoodSource        `json:"sources,omitempty"`
+	Title      string              `json:"title"`
+	Intro      string              `json:"intro"`
+	Sections   []FoodBlogSection   `json:"sections"`
+	Closing    string              `json:"closing"`
+	Tips       []string            `json:"tips"`
+	Hashtags   []string            `json:"hashtags"`
 }
 type FoodBlogDraft struct {
+	Research                *FoodRestaurantEvidence `json:",omitempty"`
 	ID                      string
 	Revision                int64
 	Topic                   string
@@ -58,6 +63,9 @@ var foodBlogAnyMarker = regexp.MustCompile(`\{\{IMG_[0-9]+\}\}`)
 var foodBlogSentence = regexp.MustCompile(`[.!?。](?:\s|$)`)
 
 func validateFoodBlog(c FoodBlogContent) error {
+	if c.Version == 2 {
+		return validateRestaurantBlog(c)
+	}
 	if strings.TrimSpace(c.Title) == "" || !foodPlain(c.Title, 120) || strings.TrimSpace(c.Intro) == "" || !foodPlain(c.Intro, 2000) || strings.TrimSpace(c.Closing) == "" || !foodPlain(c.Closing, 2000) || len(c.Sections) != 4 || len(c.Hashtags) != 8 || (len(c.Tips) < 1 || len(c.Tips) > 8) {
 		return errors.New("블로그 제목·도입부·소제목4개·해시태그8개의 구성을 확인하지 못했습니다")
 	}

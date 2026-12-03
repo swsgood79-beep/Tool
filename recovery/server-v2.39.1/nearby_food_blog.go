@@ -37,17 +37,35 @@ func foodBlogDraft(s *State, id string) *FoodBlogDraft {
 }
 func foodBlogView(d FoodBlogDraft) map[string]any {
 	images := []string{}
-	for i, section := range d.Content.Sections {
-		raw := ""
-		if section.Photo != nil {
-			raw = fmt.Sprintf("/nearby-food/blog/image/%s/%d/%s", d.ID, i, section.Photo.ID)
+	if d.Content.Version == 2 {
+		for i, m := range d.Content.Media {
+			raw := ""
+			if m.Photo != nil {
+				raw = fmt.Sprintf("/nearby-food/blog/image/%s/%d/%s", d.ID, i, m.Photo.ID)
+			}
+			images = append(images, raw)
 		}
-		images = append(images, raw)
+	} else {
+		for i, section := range d.Content.Sections {
+			raw := ""
+			if section.Photo != nil {
+				raw = fmt.Sprintf("/nearby-food/blog/image/%s/%d/%s", d.ID, i, section.Photo.ID)
+			}
+			images = append(images, raw)
+		}
 	}
 	return map[string]any{"id": d.ID, "revision": d.Revision, "topic": d.Topic, "created": d.CreatedAt.In(kst).Format("2006.01.02 15:04"), "content": d.Content, "image_urls": images, "post_id": d.PostID, "usage": d.Usage}
 }
 func foodBlogAllPhotos(content FoodBlogContent) []Photo {
 	var photos []Photo
+	if content.Version == 2 {
+		for _, m := range content.Media {
+			if m.Photo != nil {
+				photos = append(photos, *m.Photo)
+			}
+		}
+		return photos
+	}
 	for _, section := range content.Sections {
 		if section.Photo != nil {
 			photos = append(photos, *section.Photo)
@@ -68,6 +86,15 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 		}
 		jsonReply(w, map[string]any{"ok": false, "error": message, "used": used})
 	}
+	if r.URL.Path == "/nearby-food/blog/progress" && r.Method == "GET" {
+		p := a.foodBlogProgress
+		if !equal(p.Run, r.URL.Query().Get("run")) || !equal(p.Session, hashToken(session.CSRF)) || time.Since(p.At) > 10*time.Minute {
+			http.NotFound(w, r)
+			return true
+		}
+		jsonReply(w, map[string]any{"stage": p.Stage, "done": !a.foodBusy})
+		return true
+	}
 	if strings.HasPrefix(r.URL.Path, "/nearby-food/blog/image/") && r.Method == "GET" {
 		fields := strings.Split(strings.TrimPrefix(r.URL.Path, "/nearby-food/blog/image/"), "/")
 		if len(fields) != 3 {
@@ -75,12 +102,22 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			return true
 		}
 		d := foodBlogDraft(&a.state, fields[0])
-		index, e := foodBlogIndex(fields[1])
-		if d == nil || e != nil || index >= len(d.Content.Sections) || d.Content.Sections[index].Photo == nil || d.Content.Sections[index].Photo.ID != fields[2] {
+		index, e := strconv.Atoi(fields[1])
+		var photo *Photo
+		if d != nil && e == nil && index >= 0 {
+			if d.Content.Version == 2 {
+				if index < len(d.Content.Media) {
+					photo = d.Content.Media[index].Photo
+				}
+			} else if index < len(d.Content.Sections) {
+				photo = d.Content.Sections[index].Photo
+			}
+		}
+		if photo == nil || photo.ID != fields[2] {
 			http.NotFound(w, r)
 			return true
 		}
-		a.photo(w, r, []Photo{*d.Content.Sections[index].Photo}, fields[2])
+		a.photo(w, r, []Photo{*photo}, fields[2])
 		return true
 	}
 	if r.Method != "POST" {
@@ -130,6 +167,20 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			fail(e.Error(), 400)
 			return true
 		}
+		if a.foodBlogGenerate == nil {
+			if _, _, _, e := foodBlogNaverKeys(cfg); e != nil {
+				fail(e.Error(), 400)
+				return true
+			}
+		}
+		run := r.FormValue("run")
+		if run == "" {
+			run = token()
+		}
+		if !validPhotoID.MatchString(run) {
+			fail("요청 정보를 다시 확인해 주세요", 400)
+			return true
+		}
 		month := time.Now().In(kst).Format("2006-01")
 		if cfg.Month != month {
 			cfg.Month, cfg.Analyses = month, 0
@@ -143,20 +194,36 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			fail("분석 횟수를 저장하지 못해 외부 요청하지 않았습니다", 500)
 			return true
 		}
-		generate := a.foodBlogGenerate
-		if generate == nil {
-			generate = generateFoodBlog
-		}
 		a.foodBusy = true
+		a.foodBlogProgress = FoodBlogProgress{Run: run, Session: hashToken(session.CSRF), Stage: 1, At: time.Now()}
 		a.mu.Unlock()
 		ctx, cancel := context.WithTimeout(r.Context(), 230*time.Second)
-		content, usage, generateErr := generate(ctx, key, topic, notes)
+		var content FoodBlogContent
+		var usage FoodUsage
+		var generateErr error
+		var research *FoodRestaurantEvidence
 		var newPhotos []Photo
-		if generateErr == nil {
-			if e := validateFoodBlog(content); e != nil {
-				generateErr = e
-			} else {
-				content, newPhotos = a.populateFoodBlogImages(ctx, cfg, content)
+		if a.foodBlogGenerate != nil {
+			content, usage, generateErr = a.foodBlogGenerate(ctx, key, topic, notes)
+			if generateErr == nil {
+				if e := validateFoodBlog(content); e != nil {
+					generateErr = e
+				} else {
+					content, newPhotos = a.populateFoodBlogImages(ctx, cfg, content)
+				}
+			}
+		} else {
+			progress := func(stage int) {
+				a.mu.Lock()
+				if a.foodBlogProgress.Run == run {
+					a.foodBlogProgress.Stage = stage
+					a.foodBlogProgress.At = time.Now()
+				}
+				a.mu.Unlock()
+			}
+			content, usage, research, newPhotos, generateErr = a.runRestaurantBlog(ctx, cfg, key, topic, notes, progress)
+			if generateErr == nil {
+				generateErr = validateFoodBlog(content)
 			}
 		}
 		cancel()
@@ -178,7 +245,7 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			fail(strings.ReplaceAll(generateErr.Error(), key, "[키 숨김]"), 502)
 			return true
 		}
-		draft := FoodBlogDraft{ID: token(), Revision: 1, Topic: topic, Notes: originalNotes, CreatedAt: time.Now(), Content: content, Usage: usage}
+		draft := FoodBlogDraft{Research: research, ID: token(), Revision: 1, Topic: topic, Notes: originalNotes, CreatedAt: time.Now(), Content: content, Usage: usage}
 		if e = a.commitAnnouncement(func(s *State) error { s.FoodBlogDrafts = append(s.FoodBlogDrafts, draft); return nil }); e != nil {
 			a.pruneCommunityPhotos(newPhotos)
 			fail("블로그 초안을 저장하지 못했습니다", 500)
@@ -207,7 +274,21 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 		a.foodBusy = true
 		a.mu.Unlock()
 		ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
-		content, newPhotos := a.populateFoodBlogImages(ctx, cfg, content)
+		var newPhotos []Photo
+		var refreshErr error
+		if content.Version == 2 {
+			search := a.foodRestaurantImages
+			if search == nil {
+				search = restaurantImages
+			}
+			var candidates []FoodRestaurantImage
+			candidates, refreshErr = search(ctx, cfg, draft.Topic)
+			if refreshErr == nil {
+				content.Media, newPhotos = a.selectRestaurantPhotos(ctx, candidates, content.Media)
+			}
+		} else {
+			content, newPhotos = a.populateFoodBlogImages(ctx, cfg, content)
+		}
 		cancel()
 		a.mu.Lock()
 		a.foodBusy = false
@@ -221,6 +302,11 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 		if latest == nil || latest.Revision != rev || foodSettings(&a.state).Revision != cfg.Revision {
 			a.pruneCommunityPhotos(newPhotos)
 			fail("설정이나 초안이 바뀌어 새 사진을 반영하지 않았습니다", 409)
+			return true
+		}
+		if refreshErr != nil {
+			a.pruneCommunityPhotos(newPhotos)
+			fail(refreshErr.Error(), 502)
 			return true
 		}
 		if e := a.commitAnnouncement(func(s *State) error { d := foodBlogDraft(s, id); d.Content = content; d.Revision++; return nil }); e != nil {

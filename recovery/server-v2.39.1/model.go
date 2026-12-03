@@ -130,14 +130,18 @@ type Ticket struct {
 	Next    string
 }
 type App struct {
-	foodImageFetch      func(context.Context, string) ([]byte, string, error)
-	foodPaste           func(context.Context, string, string, []byte, string) (FoodPasteResult, error)
-	foodBlogGenerate    func(context.Context, string, string, string) (FoodBlogContent, FoodUsage, error)
-	foodBlogImageSearch func(context.Context, FoodSettings, string) ([]foodBlogImageCandidate, error)
-	foodBusy            bool
-	foodResearch        func(context.Context, string, FoodSettings) (FoodResearch, error)
-	erpCertificates     *erpCertificateJob
-	erpCertificateProbe func(context.Context, string) ERPDBReport
+	foodRestaurantCollect func(context.Context, FoodSettings, string) (FoodRestaurantEvidence, error)
+	foodRestaurantWrite   func(context.Context, string, FoodRestaurantEvidence, []FoodBlogMedia, string) (FoodBlogContent, FoodUsage, error)
+	foodRestaurantImages  func(context.Context, FoodSettings, string) ([]FoodRestaurantImage, error)
+	foodBlogProgress      FoodBlogProgress
+	foodImageFetch        func(context.Context, string) ([]byte, string, error)
+	foodPaste             func(context.Context, string, string, []byte, string) (FoodPasteResult, error)
+	foodBlogGenerate      func(context.Context, string, string, string) (FoodBlogContent, FoodUsage, error)
+	foodBlogImageSearch   func(context.Context, FoodSettings, string) ([]foodBlogImageCandidate, error)
+	foodBusy              bool
+	foodResearch          func(context.Context, string, FoodSettings) (FoodResearch, error)
+	erpCertificates       *erpCertificateJob
+	erpCertificateProbe   func(context.Context, string) ERPDBReport
 
 	outstandingCards           map[string]orderOutstandingEntry
 	outstandingBusy            bool

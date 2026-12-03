@@ -1,0 +1,1 @@
+(()=>{function install(){for(const img of document.querySelectorAll('img[data-food-blog-image]')){img.referrerPolicy='no-referrer';img.onerror=()=>{img.hidden=true};if(img.complete&&!img.naturalWidth)img.hidden=true}}install();new MutationObserver(install).observe(document.body,{childList:true,subtree:true})})();
