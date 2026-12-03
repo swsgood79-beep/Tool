@@ -1,0 +1,66 @@
+{
+  "version": "1.4.157",
+  "release_commit": "dc7b9999427f197ec9fa30a27b4ca12f2fa353d5",
+  "verified_at_utc": "2026-12-03T07:50:50.266094+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.157.zip",
+      "bytes": 39234864,
+      "sha256": "5b50f988c7766dc13bf81ff3786324021edad3d8f5a7ac9ff080d6437f7f3407",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.157-App-v1.0.11.zip",
+      "bytes": 41542429,
+      "sha256": "370eecc720ae5022ec4e2b02aa9d8626b35a677f0183dea5918362f137bb3f57",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": true,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Two Gemini JSON stages, four substantial sections and inline photos/captions, eight tags, actual400px image validation/dedupe/fallback, protected saved drafts, image-only refresh preserving text/quota, reviewed publishing and actual Chromium HTML/embedded-photo clipboard passed with synthetic services. Existing restaurant API/menu/paste/photo flows and original assets preserved. Live Naver/Gemini permissions/model and external Naver editor paste remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "canonical_branch_manifest_observed_version": "1.4.157",
+  "cache_bypassed_branch_manifest_verified": true,
+  "updater_head_api_and_pinned_manifest_verified": true,
+  "actual_chromium_rich_clipboard_verified": "unchanged156 proof; not repeated157",
+  "theme_validation": "37 main pages at390/1100 light/dark148 cases plus16 shipment system/manual role combinations; synthetic data. Storage/import use existing templates via test routes. No severe non-gradient text contrast findings; gradients visually reviewed. No business state changes. Custom user colors and all transient states are not exhaustively tested.",
+  "new_partial_shipping_implemented": false,
+  "external_naver_blog_paste_verified": false,
+  "screenshots": [
+    {
+      "file": "theme-note-1100-dark-v1.4.157.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "theme-complete-390-dark-v1.4.157.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "shipment-materials-1100-dark-v1.4.157.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "theme-note-1100-light-v1.4.157.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
