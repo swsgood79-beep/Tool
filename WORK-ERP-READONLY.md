@@ -379,3 +379,5 @@ PC160 사용자 업데이트 요청으로 정식 배포: 기존 전체/race/Chro
 PC160 공개 검증 완료: release9dda45f, updater HEAD API+커밋고정 manifest, Windows/전체source ZIP 공개 다운로드·SHA/내부EXE·source 재빌드 proof·합성UI캡처 동일 확인. PUBLIC-PC-v1.4.160.json 기록. 실제 Naver 수집/현장 Windows 성공은 미검증(Cloud 프록시 연결 실패).
 
 PC161 작업브랜치 work-pc-v1.4.161: 메뉴판 직접수집/후보최대10분류OCR/본문멀티모달/menu_photos최대2 별도저장및메뉴섹션상단배치. 단위통과,브라우저·전체·Windows검증후배포예정. 실제외부서비스미검증. audit/RECOVERY-V1.4.161.md 참조.
+
+PC161 전체Go/race/Chrome메뉴수집·메뉴2사진상단게시·복사·refresh보존/WindowsGUI 통과. 실제API미호출. 패키징·source재빌드동일·공개검증 진행. audit/RECOVERY-V1.4.161.md 참조.

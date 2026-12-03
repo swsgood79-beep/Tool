@@ -96,7 +96,7 @@ type foodPlacePhotoPage struct {
 	} `json:"images"`
 }
 
-const foodPlacePhotoPageJS = `(()=>{const images=[];for(const img of document.querySelectorAll('img')){const raw=[img.currentSrc,img.getAttribute('data-src'),img.getAttribute('data-lazy-src'),img.src].find(u=>/^https:/.test(u||''));if(!raw)continue;const label=((img.alt||'')+' '+img.className).toLowerCase();if(/profile|avatar|icon|logo|sprite|favicon|로고|프로필|지도|아이콘/.test(label)||img.closest('[class*=avatar],[class*=profile],[class*=mapThumbnail],[class*=map_thumb]'))continue;images.push({URL:raw,Alt:img.alt||'',Width:img.naturalWidth||img.width||0,Menu:/메뉴판|가격표|menu\s*board|price\s*list/i.test((img.alt||'')+' '+(img.closest('a')?.getAttribute('aria-label')||''))||!!img.closest('[data-menu-board],[class*=menu_board],[class*=menuBoard]')})}return {text:(document.body?.innerText||'').slice(0,16000),links:Array.from(document.querySelectorAll('a[href]'),a=>a.href).slice(0,300),images:images.slice(0,150)}})()`
+const foodPlacePhotoPageJS = `(()=>{const images=[];for(const img of document.querySelectorAll('img')){const raw=[img.currentSrc,img.getAttribute('data-src'),img.getAttribute('data-lazy-src'),img.src].find(u=>/^https:/.test(u||''));if(!raw)continue;const label=((img.alt||'')+' '+img.className).toLowerCase();if(/profile|avatar|icon|logo|sprite|favicon|로고|프로필|지도|아이콘/.test(label)||img.closest('[class*=avatar],[class*=profile],[class*=mapThumbnail],[class*=map_thumb]'))continue;images.push({URL:raw,Alt:img.alt||'',Width:img.naturalWidth||img.width||0,Menu:/메뉴판|가격표|menu\s*board|price\s*list/i.test((img.alt||'')+' '+(img.closest('a')?.getAttribute('aria-label')||''))||!!img.closest('[data-menu-board],[class*=menu_board],[class*=menuBoard]')||Array.from((img.closest('section,[role=tabpanel]')||img.parentElement)?.querySelectorAll('h2,h3,h4,[role=heading]')||[]).some(h=>/^(메뉴판|가격표)$/.test(h.textContent.trim()))})}return {text:(document.body?.innerText||'').slice(0,16000),links:Array.from(document.querySelectorAll('a[href]'),a=>a.href).slice(0,300),images:images.slice(0,150)}})()`
 
 type FoodPlacePhotoResult struct {
 	PlaceID, PlaceURL string
@@ -252,6 +252,9 @@ func collectNaverPlacePhotosBrowser(parent context.Context, v FoodRestaurantInfo
 					_, _ = chromedp.Run(browser, chromedp.Sleep(cfg.Wait))
 					p, err := chromedp.Run(browser, chromedp.Evaluate[foodPlacePhotoPage](foodPlacePhotoPageJS))
 					if err == nil && !foodPlaceCaptcha(p.Text) {
+						for i := range p.Images {
+							p.Images[i].Menu = true
+						}
 						result.MenuPhotos = foodMergeMenuCandidates(result.MenuPhotos, foodMenuPageCandidates(p, v.Name))
 					}
 				}

@@ -132,3 +132,36 @@ func TestMenu161PipelinePersistenceAndRefresh(t *testing.T) {
 		})
 	}
 }
+
+func TestMenu161WriterReceivesImagesAndGuardsPrice(t *testing.T) {
+	for _, bad := range []bool{false, true} {
+		t.Run(fmt.Sprint(bad), func(t *testing.T) {
+			e := restaurantSyntheticEvidence()
+			e.MenuPictures = []foodMenuPicture{{Data: []byte("synthetic-menu-image")}}
+			e.MenuFacts = []FoodMenu{{Name: "가상국밥", Price: "7,000원"}}
+			client := &http.Client{Transport: foodRoundTrip(func(r *http.Request) (*http.Response, error) {
+				b, _ := io.ReadAll(r.Body)
+				if !strings.Contains(string(b), "inlineData") || !strings.Contains(string(b), "menu_board_readback") {
+					t.Fatal("menu image not sent to writer")
+				}
+				c := restaurantSyntheticContent(e, make([]FoodBlogMedia, 5))
+				price := "7,000원"
+				if bad {
+					price = "99,000원"
+				}
+				c.Sections[1].Body += " 가상국밥은 " + price + "으로 적혀 있어요."
+				captions := []string{}
+				for _, m := range c.Media {
+					captions = append(captions, m.Caption)
+				}
+				answer := map[string]any{"title": c.Title, "intro": c.Intro, "sections": c.Sections, "closing": c.Closing, "tips": c.Tips, "hashtags": c.Hashtags, "captions": captions}
+				result := map[string]any{"candidates": []any{map[string]any{"finishReason": "STOP", "content": map[string]any{"parts": []any{map[string]string{"text": string(jsonRaw(answer))}}}}}}
+				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(jsonRaw(result)))), Request: r}, nil
+			})}
+			_, _, err := writeRestaurantBlogWithClient(context.Background(), syntheticFoodKey, e, make([]FoodBlogMedia, 5), "", client)
+			if bad && err == nil || !bad && err != nil {
+				t.Fatal("price guard", err)
+			}
+		})
+	}
+}

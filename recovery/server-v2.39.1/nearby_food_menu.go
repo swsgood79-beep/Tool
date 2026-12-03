@@ -186,6 +186,10 @@ func (a *App) prepareRestaurantMenu(parent context.Context, key string, evidence
 		total += len(data)
 		pictures = append(pictures, foodMenuPicture{c, data})
 	}
+	if len(pictures) == 0 && direct {
+		evidence.MenuCandidates = nil
+		return a.prepareRestaurantMenu(ctx, key, evidence)
+	}
 	if len(pictures) == 0 {
 		return nil, FoodUsage{}, "메뉴판 사진을 찾지 못해 기존 자료로 작성했습니다."
 	}
@@ -222,7 +226,9 @@ func (a *App) prepareRestaurantMenu(parent context.Context, key string, evidence
 		added = append(added, photo)
 	}
 	if len(added) > 0 {
-		evidence.MenuFacts = result.Menus
+		if len(added) == len(result.Indices) {
+			evidence.MenuFacts = result.Menus
+		}
 		return added, usage, "메뉴판에서 읽은 메뉴·가격입니다. 최신 가격과 글씨 인식 결과를 게시 전 확인해 주세요."
 	}
 	return nil, usage, "수집한 사진에서 메뉴판을 확인하지 못했습니다. 미확인 가격은 추가하지 않았습니다."

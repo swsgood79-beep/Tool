@@ -27,7 +27,7 @@ type FoodBlogProgress struct {
 }
 
 func validateRestaurantBlog(c FoodBlogContent) error {
-	if c.Version != 2 || c.Restaurant == nil || c.Restaurant.Name == "" || c.Restaurant.Address == "" && c.Restaurant.RoadAddress == "" || !foodPlain(c.Title, 120) || strings.TrimSpace(c.Title) == "" || !foodPlain(c.Intro, 2500) || len(foodBlogSentence.FindAllString(c.Intro, -1)) < 3 || len(foodBlogSentence.FindAllString(c.Intro, -1)) > 4 || !foodPlain(c.Closing, 2500) || strings.TrimSpace(c.Closing) == "" || len(c.Sections) < 3 || len(c.Sections) > 4 || len(c.Media) != 5 || len(c.Hashtags) != 10 || len(c.Tips) > 8 || foodBlogAnyMarker.MatchString(c.Title+c.Intro+c.Closing) {
+	if len(c.MenuPhotos) > 2 || c.Version != 2 || c.Restaurant == nil || c.Restaurant.Name == "" || c.Restaurant.Address == "" && c.Restaurant.RoadAddress == "" || !foodPlain(c.Title, 120) || strings.TrimSpace(c.Title) == "" || !foodPlain(c.Intro, 2500) || len(foodBlogSentence.FindAllString(c.Intro, -1)) < 3 || len(foodBlogSentence.FindAllString(c.Intro, -1)) > 4 || !foodPlain(c.Closing, 2500) || strings.TrimSpace(c.Closing) == "" || len(c.Sections) < 3 || len(c.Sections) > 4 || len(c.Media) != 5 || len(c.Hashtags) != 10 || len(c.Tips) > 8 || foodBlogAnyMarker.MatchString(c.Title+c.Intro+c.Closing) {
 		return errors.New("식당 정보·도입부3~4문장·소제목3~4개·사진5곳·해시태그10개 구성을 확인하지 못했습니다")
 	}
 	tags := map[string]bool{}
