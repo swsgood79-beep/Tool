@@ -1,0 +1,64 @@
+{
+  "version": "1.4.156",
+  "release_commit": "0df1a6c209e7a790d009ecd6151b6ff8635c87a8",
+  "verified_at_utc": "2026-12-03T06:29:23.765738+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.156.zip",
+      "bytes": 39230580,
+      "sha256": "6ae6d374e2edc3e81d8d81c6fc139ad74e2ce037471318b6b3f2db0809dee84c",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.156-App-v1.0.11.zip",
+      "bytes": 39657674,
+      "sha256": "73025e3736bc526214248d806fbd8b085c7870a135b8bf5ea0f4e2d7b30185d7",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": true,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Two Gemini JSON stages, four substantial sections and inline photos/captions, eight tags, actual400px image validation/dedupe/fallback, protected saved drafts, image-only refresh preserving text/quota, reviewed publishing and actual Chromium HTML/embedded-photo clipboard passed with synthetic services. Existing restaurant API/menu/paste/photo flows and original assets preserved. Live Naver/Gemini permissions/model and external Naver editor paste remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "canonical_branch_manifest_observed_version": "1.4.156",
+  "cache_bypassed_branch_manifest_verified": true,
+  "updater_head_api_and_pinned_manifest_verified": true,
+  "actual_chromium_rich_clipboard_verified": true,
+  "external_naver_blog_paste_verified": false,
+  "screenshots": [
+    {
+      "file": "blog-result-top-v1.4.156.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "blog-result-desktop-v1.4.156.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "blog-post-390-dark-v1.4.156.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "blog-image-fallback-v1.4.156.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}

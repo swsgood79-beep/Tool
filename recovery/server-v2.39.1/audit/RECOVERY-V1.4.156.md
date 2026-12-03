@@ -7,3 +7,6 @@ PC156 중간검증: 새두단계/마커·8태그·4검색어/400px실측·원본
 PC156 최종소스검증: 전체Go72.330초, 관련race21.285초, 기존식당UI23.451초, 새블로그UI11.327초 통과. 양OSvet무오류/WindowsGUI빌드완료. 실제Chromium HTML클립보드사진4장·캡션·인용·inline서식검증,모바일320/390/430밝음·다크와기존식당조사/사진메뉴순서유지. 공개캡처가상자료·합성그림이며실API비호출. 실제Naver/Gemini키·모델지원/외부블로그편집기붙여넣기는현장미확인. source체크포인트후immutableZIP·Windows소스재빌드·공개updater/download검증대기.
 
 PC156 배포전검증완료: 소스8847fb8 기준immutable Windows/source ZIP 생성, 전체소스SHA검증 및 WindowsGUI 재빌드실행파일byte-identical(64bf4299f81b...). ERP조회helper재빌드동일/APK1.0.11동일. 테스트전체Go/race/양OSvet/기존UI·새블로그UI·실Chromium클립보드통과. 다음공개branch/커밋고정updater·ZIPfull다운로드·SHA/EXE/이미지확인. 실제외부API/네이버편집기붙여넣기미검증유지.
+
+## PC156 공개검증완료
+배포0df1a6c. 공개Windows/전체소스ZIPfull다운로드·SHA/압축·실행파일검증,source재빌드byte-identical. 일반branch/query/커밋고정updater전부1.4.156확인,headAPI확인. 공개실화면PNG4개일치. PUBLIC-PC-v1.4.156.json참고. 기존PC업데이트확인으로156적용,블로그화면상단새studio에서주제입력후생성/사진만갱신/서식복사/확인게시. 전체소스·리커버리두브랜치저장. 실제API비호출/외부네이버편집기붙여넣기·실키모델성공현장미확인. 기존계정권한/운영자료/ERP조회전용/APK1.0.11동일. 기존143검사완료시각운영증거미확정유지.
