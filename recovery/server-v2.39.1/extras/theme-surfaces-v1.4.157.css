@@ -6,3 +6,26 @@ html[data-alpha-design=modern] :is(.note-full,.note-panel){background:var(--ui-p
 html[data-alpha-design=modern] :is(.edit-panel,.note-full,.note-panel) :is(h1,h2,h3,p,label){color:inherit}
 html[data-alpha-design=modern] .edit-panel .small{color:var(--ui-secondary)}
 html[data-alpha-design=modern] .backup-panel #restore-restart{background:var(--ui-amber-soft);color:var(--ui-amber-ink);border-color:var(--ui-amber-line)}
+html[data-alpha-design=modern] .designer-create{background:var(--ui-subtle);color:var(--ui-ink);border-color:var(--ui-line)}
+html[data-alpha-design=modern] :is(.designer-fields,.client-picker-tools) legend{color:var(--ui-ink)}
+html[data-alpha-design=modern] .admin-settings-links,html[data-alpha-design=modern] .admin-settings-links a{background:var(--ui-subtle);color:var(--ui-ink);border-color:var(--ui-line)}
+html[data-alpha-design=modern] main summary:not(.button){color:var(--ui-secondary)}
+html[data-alpha-design=modern] main .error{color:var(--ui-red-ink)}
+html[data-alpha-design=modern] #market-admin-status{color:var(--ui-text)}
+html[data-alpha-design=modern] .inspector-table tr:nth-child(odd)>td{background:var(--ui-surface);color:var(--ui-text)}
+html[data-alpha-design=modern] .inspector-table tr:nth-child(even)>td{background:var(--ui-subtle);color:var(--ui-text)}
+html[data-alpha-design=modern] .manual-list th{background:var(--ui-subtle);color:var(--ui-ink)}
+html[data-alpha-design=modern] .filter-count{background:var(--ui-subtle);color:var(--ui-ink)}
+html[data-alpha-design=modern] .project-info .order-number{background:var(--ui-blue-soft);color:var(--ui-link)}
+/* Studio controls intentionally retain their fixed readable editing palette; sample colors stay independent. */
+html[data-alpha-design=modern] main.display-studio{background:#f3f6fa;color:#203047}
+html[data-alpha-design=modern] .display-studio small{color:#536780}
+html[data-alpha-design=modern] .admin-page .import-link{background:var(--ui-blue-soft);color:var(--ui-link);border-color:var(--ui-line)}
+html[data-alpha-design=modern] .admin-page #event-items .event-row td{background:var(--ui-surface);color:var(--ui-text);border-color:var(--ui-line)}
+html[data-alpha-design=modern] .admin-page #event-items .event-row:nth-child(even) td{background:var(--ui-subtle)}
+html[data-alpha-design=modern] .admin-page #event-items .event-row[data-type=note] td{background:var(--ui-amber-soft);color:var(--ui-amber-ink);border-color:var(--ui-amber-line)}
+html[data-alpha-design=modern] .admin-page #event-items .event-row .muted{color:inherit}
+html[data-alpha-design=modern] .schedule-status #market-admin-status{color:var(--ui-text)}
+html[data-alpha-design=modern] .schedule-status #market-admin-status[data-state=ok]{color:var(--ui-green-ink)}
+html[data-alpha-design=modern] .schedule-status #market-admin-status[data-state=warning]{color:var(--ui-amber-ink)}
+html[data-alpha-design=modern] .schedule-status #market-admin-status[data-state=error]{color:var(--ui-red-ink)}

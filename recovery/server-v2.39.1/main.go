@@ -204,7 +204,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	} else {
 		s = strings.ReplaceAll(s, `/due-view.js`, `/due-view-v1.4.105.js`)
 	}
-	s = strings.ReplaceAll(s, `/market-settings.js`, `/market-settings-v1.4.8.js`)
+	s = strings.ReplaceAll(s, `/market-settings.js`, `/market-settings-v1.4.157.js`)
 	s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/inspection-reject-v1.4.12.css"></head>`, 1)
 	s = strings.ReplaceAll(s, `/schedule.js`, `/schedule-v1.4.11.js`)
 	speechRoot, _ := v.(map[string]any)

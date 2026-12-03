@@ -322,3 +322,5 @@ PC156 배포전검증완료: 소스8847fb8 기준immutable Windows/source ZIP �
 
 ## PC157 출하기록 사급품 다크 표 수정 진행
 기준b08768e,work-pc-v1.4.157. 공통web/style.css의tr:nth-child(even) td=#fafcff가사급품표에남아다크글자와대비소실. 원본web57개불변,새shipment-materials-v1.4.157.css를출하관련화면에연결하고표thead/odd/even셀의배경·글자·테두리를테마변수로함께지정. 수동light/dark시스템우선순위유지. 자료/계정/ERP/사진/엑셀/APK변경없음. 남음:실서버Chromium작업자·관리자/PC·모바일/시스템·수동테마대비/스크린샷,관련테스트/Windowsbuild/sourceZIP재빌드/공개다운로드검증.
+
+PC157 범위확대중간: 사급품16조합통과. 37주요GET페이지양테마스캔으로legacy편집패널·h1·legend·설계담당자추가폼·관리자설정링크·알림표짝수행·검사자보완표·매뉴얼표제목·시장설정JS고정글자색·꾸미기보조안내확인/수정. 그래디언트배경은자동색계산제외하고화면수동확인대상으로분리. 가공전용화면본문링크도별도theme CSS. 주요37화면모바일·PC양테마확대검증중. 운영GET403/POST전용import404는검증누락으로명시/대체템플릿검증검토. 정식156유지. 새전체테스트/Windows최종재빌드·릴리스대기.
