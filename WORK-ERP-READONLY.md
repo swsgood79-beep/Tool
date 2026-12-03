@@ -381,3 +381,5 @@ PC160 공개 검증 완료: release9dda45f, updater HEAD API+커밋고정 manife
 PC161 작업브랜치 work-pc-v1.4.161: 메뉴판 직접수집/후보최대10분류OCR/본문멀티모달/menu_photos최대2 별도저장및메뉴섹션상단배치. 단위통과,브라우저·전체·Windows검증후배포예정. 실제외부서비스미검증. audit/RECOVERY-V1.4.161.md 참조.
 
 PC161 전체Go/race/Chrome메뉴수집·메뉴2사진상단게시·복사·refresh보존/WindowsGUI 통과. 실제API미호출. 패키징·source재빌드동일·공개검증 진행. audit/RECOVERY-V1.4.161.md 참조.
+
+PC161 정식공개검증완료 release85f1d56: pc-update HEADAPI/커밋고정·Windows/전체소스 ZIP 공개다운로드SHA·내부EXE·재빌드동일증거·합성UI스크린샷 동일 확인. PUBLIC-PC-v1.4.161.json. 기존 PC업데이트확인으로 적용. 실제Naver/Gemini OCR정확도 현장미검증, 자동게시없음.
