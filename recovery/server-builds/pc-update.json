@@ -1,8 +1,8 @@
 {
-  "version": "1.4.159",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.159.zip",
-  "sha256": "a580c6d5ce17581160293cd0ed0ef895abaebe0098255099f5e28668585b5b20",
-  "exe_sha256": "92ce3449f54fea26ae30c56a138aa7804dc9c773e72ddfca6652d48316b643f3",
-  "bytes": 39271370,
-  "notes": "식당명 기반 네이버3종수집·사진5장·Gemini1회 글작성 · 진행표시·전체복사·사진재선택"
+  "version": "1.4.160",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.160.zip",
+  "sha256": "2c550d4a0b6e18297abe95c697fc12a4e50ecb6831541c21480af1856885524d",
+  "exe_sha256": "0a6801dff3e952325a7dbf9b1c8e528932fbb9fa424f7b486062a89388304f99",
+  "bytes": 39296096,
+  "notes": "네이버 플레이스 방문자·업체 사진 우선 수집 · 부족하면 블로그 사진 자동 대체"
 }
