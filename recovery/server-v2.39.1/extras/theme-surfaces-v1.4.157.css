@@ -29,3 +29,4 @@ html[data-alpha-design=modern] .schedule-status #market-admin-status{color:var(-
 html[data-alpha-design=modern] .schedule-status #market-admin-status[data-state=ok]{color:var(--ui-green-ink)}
 html[data-alpha-design=modern] .schedule-status #market-admin-status[data-state=warning]{color:var(--ui-amber-ink)}
 html[data-alpha-design=modern] .schedule-status #market-admin-status[data-state=error]{color:var(--ui-red-ink)}
+html[data-alpha-design=modern] .admin-page .delete-order{background:var(--ui-red-soft);color:var(--ui-red-ink);border-color:var(--ui-red-line)}
