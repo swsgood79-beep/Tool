@@ -1,0 +1,7 @@
+{
+  "live_place_verified": false,
+  "live_photo_render_verified": false,
+  "gemini_called": false,
+  "error": "Cloud connection blocked: net::ERR_TUNNEL_CONNECTION_FAILED",
+  "real_photos_committed": false
+}
