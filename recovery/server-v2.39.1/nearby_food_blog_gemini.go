@@ -19,6 +19,7 @@ type FoodBlogSection struct {
 	Caption       string   `json:"caption"`
 	Photo         *Photo   `json:"photo,omitempty"`
 	SourceURL     string   `json:"source_url,omitempty"`
+	ImageHash     string   `json:"image_hash,omitempty"`
 	ImageNote     string   `json:"image_note,omitempty"`
 }
 type FoodBlogContent struct {

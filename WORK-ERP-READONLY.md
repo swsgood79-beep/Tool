@@ -310,3 +310,5 @@ PC155 배포전검증: 소스fce36dd,전체Go84.539/race20.158/최종관련4.344
 ## PC156 블로그형 글·사진 업그레이드 진행
 기준a3d7eba work-pc-v1.4.156. 새블로그studio주제/선택식당자료입력→Gemini JSON기획(title/intro/4headings/각4검색어/closing/tips/8tags)→JSON본문(각3문장이상/IMG_1~4각1)→실이미지수집. 실제방문주장·미확인가격시간금지. 이미지는기존Hub보호키재사용,명시NAVER_CLIENT_ID/SECRET환경변수쌍은새Blog검색에한해DevelopersOpenAPI주소/헤더사용(기존ERP/음식검색Hub미변경). 실제다운로드400px검증·실패/중복다음후보·4개병렬45초/없으면안내·기존사진유지. 이미지기존보호photos저장/새State.FoodBlogDrafts참조/rollback정리. 원본문장불변사진만갱신/멀티MIMEHTML복사(사진data URI/inline style)/게시전확인.
 모듈nearby_food_blog*.go, extras/food-blog.html+156CSS/JS,nearby156JSbridge/main/model/community갱신. 전체소스중간저장,정식155유지. 다음:단위/권한·CSRF·키보호/반경·모든기존기능/사진기준/원본문장불변/clipboardHTML/모바일320~430/실화면캡처/Go·race·vet·Windows·source재빌드/공개검증. 실제API/외부Naver편집기붙여넣기는현장미확인.
+
+PC156 중간검증: 새두단계/마커·8태그·4검색어/400px실측·원본실패대체·키provider/초안재시작복구·대표권한·CSRF·게시전확인·사진만변경무AI·무횟수차감단위통과. 실제Chromium HTML/이미지dataURI복사·320/390/430양테마통과중선택식당연결에서브라우저multipart CRLF발견,notes를LF정규화수정. 사진SHA도초안보존하여다른URL의같은이미지중복제거. 현재실API미호출,가상서비스/합성사진만사용. 남음:최종브라우저/전체·race·vet/Windows·패키지·공개검증.

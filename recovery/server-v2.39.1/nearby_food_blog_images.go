@@ -164,9 +164,12 @@ func (a *App) populateFoodBlogImages(parent context.Context, cfg FoodSettings, o
 	}
 	var mu sync.Mutex
 	seen := map[string]bool{}
-	hashes := map[[32]byte]bool{}
+	hashes := map[string]bool{}
 	newPhotos := []Photo{}
 	for _, section := range content.Sections {
+		if section.ImageHash != "" {
+			hashes[section.ImageHash] = true
+		}
 		if section.SourceURL != "" {
 			seen[section.SourceURL] = true
 		}
@@ -210,7 +213,7 @@ func (a *App) populateFoodBlogImages(parent context.Context, cfg FoodSettings, o
 						if e != nil || config.Width < 400 {
 							continue
 						}
-						digest := sha256.Sum256(data)
+						digest := fmt.Sprintf("%x", sha256.Sum256(data))
 						mu.Lock()
 						duplicate = hashes[digest]
 						if !duplicate {
@@ -226,6 +229,7 @@ func (a *App) populateFoodBlogImages(parent context.Context, cfg FoodSettings, o
 						}
 						section.Photo = &photo
 						section.SourceURL = raw
+						section.ImageHash = digest
 						section.ImageNote = ""
 						mu.Lock()
 						newPhotos = append(newPhotos, photo)

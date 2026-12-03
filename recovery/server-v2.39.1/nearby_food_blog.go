@@ -97,7 +97,7 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			fail("다른 분석이 진행 중입니다", 409)
 			return true
 		}
-		topic, notes := strings.TrimSpace(r.FormValue("topic")), strings.TrimSpace(r.FormValue("notes"))
+		topic, notes := strings.TrimSpace(r.FormValue("topic")), strings.TrimSpace(strings.ReplaceAll(r.FormValue("notes"), "\r\n", "\n"))
 		originalNotes := notes
 		if topic == "" || !foodPlain(topic, 300) || !foodPlain(notes, 12000) {
 			fail("주제300자·확인 자료1만2천자 이내로 입력해 주세요", 400)
