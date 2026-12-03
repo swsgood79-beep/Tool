@@ -33,6 +33,9 @@ assert blog['live_services'].startswith('not_called')
 assert 'ok  ' in (root / 'audit/browser-blog-v1.4.156.txt').read_text()
 materials = json.loads((root / 'audit/browser-shipping-materials-v1.4.157.json').read_text())
 assert len(materials['results']) == 16 and all(r['result']=='pass' and r['minimum_contrast']>=4.5 for r in materials['results'])
+themes = json.loads((root / 'audit/browser-theme-audit-v1.4.157.json').read_text())
+assert len(themes['results'])==148 and all(r['status']==200 and not r['issues'] for r in themes['results'])
+assert 'ok  ' in (root / 'audit/browser-theme-audit-v1.4.157.txt').read_text()
 assert 'const releaseVersion = "1.4.157"' in (root / 'production.go').read_text()
 apk = Path('/workspace/Tool/recovery/server-builds/AlphaAdmin-Android-v1.0.11.apk')
 apk_hash = sha(apk.read_bytes())
@@ -50,7 +53,7 @@ manifest = {
     'apk_changed': False,
     'apk_sha256': apk_hash,
     'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
-    'change': 'Fix shipment supplied-materials receipt table dark-mode even-row white background. Scope row/header text, backgrounds and borders to shipment table, preserving manual/system theme priority and all records, photos, exports, permissions and existing features.',
+    'change': 'Fix dark-mode light backgrounds and low-contrast text across shipment receipt rows, completion/note editing, order forms and legends, backup/schedule panels, admin settings links and events table, inspector/manual headers, market status, display-editor controls and machining links. Preserve all business data, permissions, user styling and manual/system priority.',
     'go_test_all': 'pass',
     'go_race_related': 'pass',
     'go_vet_linux': 'pass',
@@ -58,6 +61,8 @@ manifest = {
     'food_browser': food,
     'blog_browser': blog,
     'shipment_materials_browser': materials,
+    'theme_audit': themes,
+    'theme_audit_limit': '37 main pages at390/1100px and light/dark; storage and import use existing templates with synthetic data; gradient-backed text visually checked; no claim all user-customized colors or every transient state were exhaustively tested',
     'unchanged_food_browser_proof_version': '1.4.156',
     'original_assets_verified': 57,
     'windows_gui_exe_sha256': sha(binary),
@@ -116,6 +121,6 @@ current = {
     'sha256': sha(windows.read_bytes()),
     'exe_sha256': sha(binary),
     'bytes': windows.stat().st_size,
-    'notes': '출하기록 사급품 표 다크모드 가독성 수정 · 작업자/관리자 공통 · 기존자료/APK유지',
+    'notes': '다크모드 가독성 종합 수정 · 사급품/완료기록수정/수주·설정·표 점검 · 기존자료/APK유지',
 }
 (out / 'pc-update.json').write_text(json.dumps(current, ensure_ascii=False, indent=2) + '\n')

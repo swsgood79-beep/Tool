@@ -1,645 +1,1036 @@
 {
   "results": [
     {
+      "width": 390,
       "theme": "dark",
       "path": "/",
       "status": 200,
-      "issues": [
-        {
-          "tag": "A",
-          "classes": "button import-link full",
-          "text": "엑셀 일괄등록",
-          "background": [
-            234,
-            242,
-            255,
-            1
-          ],
-          "foreground": [
-            157,
-            195,
-            255,
-            1
-          ],
-          "contrast": 1.5956757983027106
-        },
-        {
-          "tag": "SPAN",
-          "classes": "small muted",
-          "text": "T-001",
-          "background": [
-            255,
-            248,
-            217,
-            1
-          ],
-          "foreground": [
-            177,
-            191,
-            210,
-            1
-          ],
-          "contrast": 1.7490456329994486
-        },
-        {
-          "tag": "TD",
-          "classes": "",
-          "text": "출하 작업자",
-          "background": [
-            250,
-            252,
-            255,
-            1
-          ],
-          "foreground": [
-            241,
-            245,
-            252,
-            1
-          ],
-          "contrast": 1.0638414175402344
-        },
-        {
-          "tag": "B",
-          "classes": "",
-          "text": "가상 점검 수주",
-          "background": [
-            250,
-            252,
-            255,
-            1
-          ],
-          "foreground": [
-            241,
-            245,
-            252,
-            1
-          ],
-          "contrast": 1.0638414175402344
-        },
-        {
-          "tag": "SPAN",
-          "classes": "small muted",
-          "text": "T-001",
-          "background": [
-            250,
-            252,
-            255,
-            1
-          ],
-          "foreground": [
-            177,
-            191,
-            210,
-            1
-          ],
-          "contrast": 1.8158803121732343
-        },
-        {
-          "tag": "TD",
-          "classes": "",
-          "text": "2026.12.03 16:37",
-          "background": [
-            250,
-            252,
-            255,
-            1
-          ],
-          "foreground": [
-            241,
-            245,
-            252,
-            1
-          ],
-          "contrast": 1.0638414175402344
-        },
-        {
-          "tag": "TD",
-          "classes": "",
-          "text": "세팅검사",
-          "background": [
-            250,
-            252,
-            255,
-            1
-          ],
-          "foreground": [
-            241,
-            245,
-            252,
-            1
-          ],
-          "contrast": 1.0638414175402344
-        }
-      ]
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/projects/new",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/inspection-requests",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/designers",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/client-notes",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/client-notes/theme-client/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/unread",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/records/9101/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/records/9102/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/backup",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/phone",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/mobile-access",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/market-settings",
       "status": 200,
-      "issues": [
-        {
-          "tag": "P",
-          "classes": "",
-          "text": "시장 정보 표시가 꺼져 있습니다.",
-          "background": [
-            37,
-            47,
-            63,
-            1
-          ],
-          "foreground": [
-            96,
-            117,
-            141,
-            1
-          ],
-          "contrast": 2.8428798530866444
-        }
-      ]
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/schedule",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/report-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/tts-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/admin-accounts",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/inspection-inspectors",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
-      "path": "/data-storage",
-      "status": 403,
-      "redirect": "/data-storage"
+      "path": "/__theme/storage",
+      "status": 200,
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/announcements",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/nearby-food",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/ui-display-settings",
       "status": 200,
-      "issues": [
-        {
-          "tag": "SMALL",
-          "classes": "",
-          "text": "전체 메뉴의 등록된 고정 문구·버튼·제목·안내를 화면별로 찾아 편집합니다. 개별 문구의 글씨 크기·색상도 변경할 수 있습니다. 수주명·품번·계정",
-          "background": [
-            243,
-            246,
-            250,
-            1
-          ],
-          "foreground": [
-            177,
-            191,
-            210,
-            1
-          ],
-          "contrast": 1.721741007087346
-        },
-        {
-          "tag": "SMALL",
-          "classes": "",
-          "text": "빈칸은 기존 화면의 기본 크기입니다. 단위 px.",
-          "background": [
-            255,
-            255,
-            255,
-            1
-          ],
-          "foreground": [
-            177,
-            191,
-            210,
-            1
-          ],
-          "contrast": 1.8662732325381834
-        },
-        {
-          "tag": "SMALL",
-          "classes": "",
-          "text": "선택한 분류의 가상 예시입니다. 글자를 누르면 해당 문구를 편집할 수 있습니다.",
-          "background": [
-            243,
-            246,
-            250,
-            1
-          ],
-          "foreground": [
-            177,
-            191,
-            210,
-            1
-          ],
-          "contrast": 1.721741007087346
-        }
-      ]
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/purchasing-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/machining-admin",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/machining?preview=1",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
-      "path": "/machining-admin/import",
-      "status": 404,
-      "redirect": "/machining-admin/import"
+      "path": "/__theme/machining-import",
+      "status": 200,
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/machining-admin/certificates",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/shipping-archive-admin",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
-      "path": "/shipping-archive-admin/md8mEWVqDIwtzm_V6AYjy1NIE2L4QwS63DaH5MnCyxY",
+      "path": "/shipping-archive-admin/6TcSPb_M_H2TVLaEVIwj52d2hQjBwdFJ9F_PKuzALnc",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
-      "path": "/work/ijDn7acOw4WW9ZsbyRTzqtz5HefFntEFTDjF-w2fDi4",
+      "path": "/work/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
-      "path": "/community/ijDn7acOw4WW9ZsbyRTzqtz5HefFntEFTDjF-w2fDi4",
+      "path": "/community/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
-      "path": "/manuals/ijDn7acOw4WW9ZsbyRTzqtz5HefFntEFTDjF-w2fDi4",
+      "path": "/manuals/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/projects/1/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/projects/1/info",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/projects/1/inspection",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "dark",
       "path": "/projects/1/delete",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/projects/new",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/inspection-requests",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/designers",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/client-notes",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/client-notes/theme-client/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/unread",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/records/9101/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/records/9102/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/backup",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/phone",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/mobile-access",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/market-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/schedule",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/report-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/tts-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/admin-accounts",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/inspection-inspectors",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
-      "path": "/data-storage",
-      "status": 403,
-      "redirect": "/data-storage"
+      "path": "/__theme/storage",
+      "status": 200,
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/announcements",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/nearby-food",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/ui-display-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/purchasing-settings",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/machining-admin",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/machining?preview=1",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
-      "path": "/machining-admin/import",
-      "status": 404,
-      "redirect": "/machining-admin/import"
+      "path": "/__theme/machining-import",
+      "status": 200,
+      "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/machining-admin/certificates",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/shipping-archive-admin",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
-      "path": "/shipping-archive-admin/md8mEWVqDIwtzm_V6AYjy1NIE2L4QwS63DaH5MnCyxY",
+      "path": "/shipping-archive-admin/6TcSPb_M_H2TVLaEVIwj52d2hQjBwdFJ9F_PKuzALnc",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
-      "path": "/work/ijDn7acOw4WW9ZsbyRTzqtz5HefFntEFTDjF-w2fDi4",
+      "path": "/work/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
-      "path": "/community/ijDn7acOw4WW9ZsbyRTzqtz5HefFntEFTDjF-w2fDi4",
+      "path": "/community/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
-      "path": "/manuals/ijDn7acOw4WW9ZsbyRTzqtz5HefFntEFTDjF-w2fDi4",
+      "path": "/manuals/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/projects/1/edit",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/projects/1/info",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
       "theme": "light",
       "path": "/projects/1/inspection",
       "status": 200,
       "issues": []
     },
     {
+      "width": 390,
+      "theme": "light",
+      "path": "/projects/1/delete",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/projects/new",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/inspection-requests",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/designers",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/client-notes",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/client-notes/theme-client/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/unread",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/records/9101/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/records/9102/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/backup",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/phone",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/mobile-access",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/market-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/schedule",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/report-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/tts-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/admin-accounts",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/inspection-inspectors",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/__theme/storage",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/announcements",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/nearby-food",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/ui-display-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/purchasing-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/machining-admin",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/machining?preview=1",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/__theme/machining-import",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/machining-admin/certificates",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/shipping-archive-admin",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/shipping-archive-admin/6TcSPb_M_H2TVLaEVIwj52d2hQjBwdFJ9F_PKuzALnc",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/work/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/community/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/manuals/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/projects/1/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/projects/1/info",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/projects/1/inspection",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "path": "/projects/1/delete",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/projects/new",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/inspection-requests",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/designers",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/client-notes",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/client-notes/theme-client/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/unread",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/records/9101/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/records/9102/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/backup",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/phone",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/mobile-access",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/market-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/schedule",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/report-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/tts-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/admin-accounts",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/inspection-inspectors",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/__theme/storage",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/announcements",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/nearby-food",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/ui-display-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/purchasing-settings",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/machining-admin",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/machining?preview=1",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/__theme/machining-import",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/machining-admin/certificates",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/shipping-archive-admin",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/shipping-archive-admin/6TcSPb_M_H2TVLaEVIwj52d2hQjBwdFJ9F_PKuzALnc",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/work/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/community/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/manuals/OtHT1LlmE5ggZ10ZT9Sw0-JSJhrZAkS82icjePXCb8A",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/projects/1/edit",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/projects/1/info",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "path": "/projects/1/inspection",
+      "status": 200,
+      "issues": []
+    },
+    {
+      "width": 1100,
       "theme": "light",
       "path": "/projects/1/delete",
       "status": 200,
