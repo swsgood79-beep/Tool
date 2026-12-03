@@ -289,3 +289,5 @@ parse-paste POST:대표관리자/CSRF/월횟수예약·실패도1회/동시분�
 PC154 중간: 코드c012b9d체크포인트뒤 actual chromedp로컬fixture및클립보드UI/권한단위통과. 실제크롤링/키/OCR검증아님. 상세audit/RECOVERY-V1.4.154.md. 전체Go/Windows/rebuild/공개updater남음.
 
 PC154 최종구현/검증: 전체Go111.430/race8.779/Chrome로컬19.445/UI모바일20.227/마지막관련2.913초/양OSbuild·vet통과. main/하단nav패딩으로인한모바일넘침을편집페이지에만고침. 출처ID없으면검색화면으로정확히표기. 실제수집/OCR성공은현장미확정. 소스·복구메모/가상스크린샷저장후 immutable패키징/소스재빌드/공개updater검증남음.
+
+PC154 배포전: 소스2c3f5ea,전체Go/race/실Chrome로컬/편집·게시·모바일/양OSvet·build통과. 새소스ZIP전체SHA확인/WindowsEXE재빌드byte-identical/embedded ERP조회helper재빌드/APK1.0.11보존확인. 새154ZIP생성,이전버전덮어쓰기없음. 다음정식브랜치업로더/updater및공개ZIP·SHA/head API·immutablemanifest확인. 실제회사PC Chrome/Edge/Naver/OCR정확도미확정.
