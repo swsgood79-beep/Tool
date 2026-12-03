@@ -1,0 +1,8 @@
+/* Legacy forms share the modern theme palette; never change saved data or user style settings. */
+html[data-alpha-design=modern] :is(h1,h2,h3){color:var(--ui-ink)}
+html[data-alpha-design=modern] :is(.edit-panel,.import-help,.backup-status,.client-create,.designer-fields,.project-info,.phone-pair,.schedule-status,.client-picker-tools,.designer-entry){background:var(--ui-subtle);color:var(--ui-ink);border-color:var(--ui-line)}
+html[data-alpha-design=modern] .edit-panel.danger-panel{background:var(--ui-red-soft);color:var(--ui-ink);border-color:var(--ui-red-line)}
+html[data-alpha-design=modern] :is(.note-full,.note-panel){background:var(--ui-purple-soft);color:var(--ui-ink);border-color:var(--ui-purple-ink)}
+html[data-alpha-design=modern] :is(.edit-panel,.note-full,.note-panel) :is(h1,h2,h3,p,label){color:inherit}
+html[data-alpha-design=modern] .edit-panel .small{color:var(--ui-secondary)}
+html[data-alpha-design=modern] .backup-panel #restore-restart{background:var(--ui-amber-soft);color:var(--ui-amber-ink);border-color:var(--ui-amber-line)}

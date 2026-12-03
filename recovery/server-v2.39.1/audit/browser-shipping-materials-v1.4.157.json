@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "role": "worker",
+      "system": "dark",
+      "manual": "system",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "system": "dark",
+      "manual": "system",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "worker",
+      "system": "light",
+      "manual": "dark",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "system": "light",
+      "manual": "dark",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "worker",
+      "system": "dark",
+      "manual": "light",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "system": "dark",
+      "manual": "light",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "worker",
+      "system": "light",
+      "manual": "system",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 390,
+      "role": "admin",
+      "system": "light",
+      "manual": "system",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "worker",
+      "system": "dark",
+      "manual": "system",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "admin",
+      "system": "dark",
+      "manual": "system",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "worker",
+      "system": "light",
+      "manual": "dark",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "admin",
+      "system": "light",
+      "manual": "dark",
+      "effective": "dark",
+      "minimum_contrast": 9.73502979702807,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "worker",
+      "system": "dark",
+      "manual": "light",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "admin",
+      "system": "dark",
+      "manual": "light",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "worker",
+      "system": "light",
+      "manual": "system",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    },
+    {
+      "width": 1100,
+      "role": "admin",
+      "system": "light",
+      "manual": "system",
+      "effective": "light",
+      "minimum_contrast": 11.134993841333577,
+      "result": "pass"
+    }
+  ],
+  "fixtures": "Synthetic rows and existing local Go server; no ERP/network data used"
+}
