@@ -50,7 +50,13 @@ func init() {
 	talk, _ := extras.ReadFile("extras/talk-board-v1.4.140.html")
 	talkMarkup := strings.Replace(string(talk), "</nav>", `<a href="{{if .CommunityAdmin}}/manuals-admin{{else}}/manuals/{{.Board}}{{end}}" {{if eq .Category "manual"}}aria-current="page"{{end}}>매뉴얼 게시판</a></nav>`, 1)
 	talkMarkup = strings.Replace(talkMarkup, `<div class="talk-board-heading">`, `<div class="talk-board-heading">{{if .CommunityOwner}}<a class="button quiet food-create-link" href="/nearby-food">주변 맛집 글 만들기</a>{{end}}`, 1)
-	talkMarkup = strings.Replace(talkMarkup, `<div class="community-photos talk-detail-photos">`, `{{if .Post.Food}}{{template "food-article144" .}}{{end}}<div class="community-photos talk-detail-photos">`, 1)
+	photoStart := strings.Index(talkMarkup, `<div class="community-photos talk-detail-photos">`)
+	if photoStart < 0 {
+		panic("talk photo template missing")
+	}
+	photoEnd := strings.Index(talkMarkup[photoStart:], `</div>`) + photoStart + len(`</div>`)
+	photoMarkup := talkMarkup[photoStart:photoEnd]
+	talkMarkup = strings.Replace(talkMarkup, photoMarkup, `{{if .Post.Food}}{{template "food-article144" .}}{{else}}`+photoMarkup+`{{end}}`, 1)
 	templates = template.Must(templates.Parse(talkMarkup))
 	talkEdit, errTalkEdit := extras.ReadFile("extras/talk-edit-v1.4.139.html")
 	if errTalkEdit != nil {
@@ -286,7 +292,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.displayMarkup(s, name, v)
 	if name == "community-detail.html" {
 		if data, ok := v.(map[string]any); ok && data["FoodArticle"] != nil {
-			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.154.css"></head>`, 1)
+			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.155.css"></head>`, 1)
 		}
 	}
 	if name == "admin.html" {

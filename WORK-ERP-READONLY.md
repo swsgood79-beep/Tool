@@ -295,3 +295,6 @@ PC154 배포전: 소스2c3f5ea,전체Go/race/실Chrome로컬/편집·게시·모
 ## PC154 공개검증완료
 배포커밋f985ab1. 공개Windows/전체소스ZIP전체다운로드·SHA sidecar·압축무결성·EXE해시·소스재빌드확인. 실제updater의GitHub head API/커밋고정pc-update154검증. 일반branch cache 관측버전1.4.154;모든CDN즉시반영보장금지. 상세PUBLIC-PC-v1.4.154.json. 소스·복구메모 work-pc-v1.4.154/recovery-v2.39.1 저장,기존PC업데이트확인으로154적용.
 최신완료상태는이항목우선(audit의패키징진행중문구는공개전기록). Chrome/Edge격리headless20초/2.2초/한국어430x900,플레이스우선·CAPTCHA/APIfallback,붙여넣기POST parse-paste/멀티모달/명시1회/후보변경·편집보존/선택적사진첨부,240초전체기한구현·합성검증완료. 실제회사PC Naver자동수집·Chrome/Edge실행·Gemini OCR정확도는현장미검증. 키재입력없음/자동설치없음/기존사진·글·운영자료·계정·권한·ERP읽기전용/APK1.0.11유지. 143검사시각운영원인미확정유지.
+
+## PC155 게시글 사진/참조표시 변경 진행
+기준6aa7f99 work-pc-v1.4.155. 맛집게시글사진을영업시간아래·메뉴표위에서한번만렌더. 일반토크사진원래배치보존. 본문AI정리시각/확인안내/거리검색출처/사진출처/조사참고출처/지도부연안내제거,메뉴·사진·지도유지. 운영원본·출처데이터삭제없음. 새AI요약은식당소개만생성지시. HTML/main155CSS/production/Gemini수정. 테스트·배포남음.
