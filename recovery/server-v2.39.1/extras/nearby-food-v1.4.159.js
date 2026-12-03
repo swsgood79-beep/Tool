@@ -39,7 +39,7 @@
  };
  try{drafts=JSON.parse(root.dataset.drafts||'[]')}catch{}
  const status=(id,message,error=false)=>{$(id).textContent=message;$(id).dataset.error=String(error)};
- async function request(path,body){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body});let data;try{data=await r.json()}catch{throw Error('로그인과 연결 상태를 확인해 주세요. 입력 내용은 유지됩니다.')}if(typeof data.used==='number')$('food-used').textContent=String(data.used);if(!r.ok||!data.ok)throw Error(data.error||'처리하지 못했습니다');return data}
+ async function request(path,body){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body});let data;try{data=await r.json()}catch{throw Error('로그인과 연결 상태를 확인해 주세요. 입력 내용은 유지됩니다.')}if(typeof data.used==='number'){$('food-used').textContent=String(data.used);if($('food-blog-used'))$('food-blog-used').textContent=String(data.used)}if(!r.ok||!data.ok)throw Error(data.error||'처리하지 못했습니다');return data}
  function publishBusy(value){publishing=value;$('food-publish-button').disabled=value||photoLoading||pasteBusy;$('food-duplicate').disabled=value;$('food-drafts').disabled=value;for(const b of $('food-candidates').children)b.disabled=value;$('food-parse-paste').disabled=value||pasteBusy||!hasKey}
  function fields(){const data=new FormData();data.set('csrf',csrf);return data}
  function node(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}

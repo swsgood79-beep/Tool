@@ -1,1 +1,1 @@
-ok  	wanryotalk-reconstructed-server	12.321s
+ok  	wanryotalk-reconstructed-server	12.504s
