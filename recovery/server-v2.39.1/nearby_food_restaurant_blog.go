@@ -12,6 +12,7 @@ import (
 )
 
 type FoodBlogMedia struct {
+	Origin    string `json:"origin,omitempty"`
 	Title     string `json:"title"`
 	Caption   string `json:"caption"`
 	Photo     *Photo `json:"photo,omitempty"`

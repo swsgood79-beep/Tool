@@ -22,6 +22,7 @@ type FoodRestaurantInfo struct {
 	Link        string `json:"link,omitempty"`
 }
 type FoodRestaurantImage struct {
+	Origin    string `json:"origin,omitempty"`
 	URL       string `json:"url"`
 	Thumbnail string `json:"thumbnail,omitempty"`
 	Title     string `json:"title"`

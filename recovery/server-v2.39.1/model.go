@@ -130,6 +130,8 @@ type Ticket struct {
 	Next    string
 }
 type App struct {
+	foodPlacePhotoCollect func(context.Context, FoodRestaurantInfo) (FoodPlacePhotoResult, error)
+	foodBlogPhotoCollect  func(context.Context, FoodRestaurantEvidence) ([]FoodRestaurantImage, error)
 	foodRestaurantCollect func(context.Context, FoodSettings, string) (FoodRestaurantEvidence, error)
 	foodRestaurantWrite   func(context.Context, string, FoodRestaurantEvidence, []FoodBlogMedia, string) (FoodBlogContent, FoodUsage, error)
 	foodRestaurantImages  func(context.Context, FoodSettings, string) ([]FoodRestaurantImage, error)

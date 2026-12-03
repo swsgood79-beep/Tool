@@ -79,7 +79,7 @@ func (a *App) selectRestaurantPhotos(parent context.Context, images []FoodRestau
 					caption = "식당 관련 사진"
 				}
 			}
-			media[position] = FoodBlogMedia{Title: candidate.Title, Caption: caption, Photo: &photo, SourceURL: raw, ImageHash: hash}
+			media[position] = FoodBlogMedia{Origin: candidate.Origin, Title: candidate.Title, Caption: caption, Photo: &photo, SourceURL: raw, ImageHash: hash}
 			added = append(added, photo)
 			position++
 			break
@@ -106,7 +106,7 @@ func (a *App) runRestaurantBlog(ctx context.Context, cfg FoodSettings, key, quer
 		return FoodBlogContent{}, FoodUsage{}, nil, nil, e
 	}
 	progress(2)
-	media, photos := a.selectRestaurantPhotos(ctx, research.Images, nil)
+	media, photos := a.restaurantPreferredPhotos(ctx, cfg, research, nil)
 	progress(3)
 	write := a.foodRestaurantWrite
 	if write == nil {
@@ -114,4 +114,89 @@ func (a *App) runRestaurantBlog(ctx context.Context, cfg FoodSettings, key, quer
 	}
 	c, usage, e := write(ctx, key, research, media, notes)
 	return c, usage, &research, photos, e
+}
+
+// Keep the existing five-photo post format. Collect up to ten Place candidates,
+// prefer visitor photos, and fall back without making browser failures fatal.
+func (a *App) restaurantPreferredPhotos(parent context.Context, cfg FoodSettings, evidence FoodRestaurantEvidence, previous []FoodBlogMedia) ([]FoodBlogMedia, []Photo) {
+	if a.testMode && a.foodPlacePhotoCollect == nil {
+		return a.selectRestaurantPhotos(parent, evidence.Images, previous)
+	}
+	ctx, cancel := context.WithTimeout(parent, 60*time.Second)
+	defer cancel()
+	collect := a.foodPlacePhotoCollect
+	if collect == nil {
+		collect = collectNaverPlacePhotos
+	}
+	result, _ := collect(ctx, evidence.Venue)
+	blogCollect := a.foodBlogPhotoCollect
+	if blogCollect == nil {
+		blogCollect = collectRestaurantBlogPhotos
+	}
+	candidates := append([]FoodRestaurantImage(nil), result.Images...)
+	blogTried := false
+	if len(result.Images) < 3 {
+		extra, _ := blogCollect(ctx, evidence)
+		candidates = append(candidates, extra...)
+		blogTried = true
+	}
+	candidates = append(candidates, evidence.Images...)
+	media, photos := a.selectRestaurantPhotos(ctx, candidates, previous)
+	placeCount := 0
+	for _, m := range media {
+		if m.Photo != nil && strings.HasPrefix(m.Origin, "place-") {
+			placeCount++
+		}
+	}
+	// Some DOM URLs can still fail during download. Retry the blog-body fallback
+	// in the remaining phase budget, keeping the original saved draft untouched.
+	if placeCount < 3 && !blogTried && ctx.Err() == nil {
+		extra, _ := blogCollect(ctx, evidence)
+		if len(extra) > 0 {
+			candidates = append(append(append([]FoodRestaurantImage{}, result.Images...), extra...), evidence.Images...)
+			replacement, newPhotos := a.selectRestaurantPhotos(ctx, candidates, previous)
+			good, blogGood := 0, 0
+			for _, m := range replacement {
+				if m.Photo != nil {
+					good++
+					if m.Origin == "blog-body" {
+						blogGood++
+					}
+				}
+			}
+			oldGood := 0
+			for _, m := range media {
+				if m.Photo != nil {
+					oldGood++
+				}
+			}
+			if good >= oldGood || good >= 3 && blogGood > 0 {
+				a.removeUncommittedBlogPhotos(photos)
+				media, photos = replacement, newPhotos
+			} else {
+				a.removeUncommittedBlogPhotos(newPhotos)
+			}
+		}
+	}
+	for i, old := range previous {
+		if i < len(media) && old.Photo != nil && strings.HasPrefix(old.Origin, "place-") && !strings.HasPrefix(media[i].Origin, "place-") {
+			media[i] = old
+			media[i].ImageNote = "새 플레이스 사진을 찾지 못해 기존 사진을 유지했습니다."
+		}
+	}
+	used := map[string]bool{}
+	for _, m := range media {
+		if m.Photo != nil {
+			used[m.Photo.ID] = true
+		}
+	}
+	kept := []Photo{}
+	for _, p := range photos {
+		if used[p.ID] {
+			kept = append(kept, p)
+		} else {
+			a.removeUncommittedBlogPhotos([]Photo{p})
+		}
+	}
+	return media, kept
 }

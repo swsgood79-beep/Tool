@@ -283,8 +283,14 @@ func (a *App) foodBlogHTTP(w http.ResponseWriter, r *http.Request, session Sessi
 			}
 			var candidates []FoodRestaurantImage
 			candidates, refreshErr = search(ctx, cfg, draft.Topic)
-			if refreshErr == nil {
-				content.Media, newPhotos = a.selectRestaurantPhotos(ctx, candidates, content.Media)
+			if refreshErr == nil || !a.testMode || a.foodPlacePhotoCollect != nil {
+				refreshErr = nil
+				research := FoodRestaurantEvidence{Query: draft.Topic, Images: candidates}
+				if draft.Research != nil {
+					research = *draft.Research
+					research.Images = candidates
+				}
+				content.Media, newPhotos = a.restaurantPreferredPhotos(ctx, cfg, research, content.Media)
 			}
 		} else {
 			content, newPhotos = a.populateFoodBlogImages(ctx, cfg, content)

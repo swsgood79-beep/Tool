@@ -105,6 +105,11 @@ func fetchFoodImageWithClient(ctx context.Context, raw string, client *http.Clie
 	}
 	request.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 	request.Header.Set("Referer", "https://search.naver.com/")
+	if foodPlacePhotoHost(raw) {
+		request.Header.Set("Referer", "https://m.place.naver.com/")
+	} else if foodBlogHighPhoto(raw) != "" {
+		request.Header.Set("Referer", "https://m.blog.naver.com/")
+	}
 	response, err := client.Do(request)
 	if err != nil {
 		return nil, "", err
