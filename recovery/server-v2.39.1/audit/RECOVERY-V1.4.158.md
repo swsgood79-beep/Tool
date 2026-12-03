@@ -4,3 +4,5 @@
 수정 shipping_early_photos.go/model/main/community/mobile_design/shipping_records/cancel,새earlyHTML158CSS/JS,기존사진JS158. 다음durable상태복구/중복/취소/저장실패/권한/병합/30장/사진만보관/실서버모바일테마/관리자카드·캘린더검증→Windows/sourceZIP재빌드→공개배포. ERP조회전용/운영기록권한/APK불변.
 
 PC158 검증: 단위0.898초(관리자2+작업자3=동일기록5장/재시작복구/검사불변/중복·CSRF·production권한/최대30장/기존사진만보관/취소복구/저장실패cleanup),전체Go93.475초/race44.981초/기존모바일업로드23.117초통과. 최종PC·390모바일양테마브라우저13.047초통과,관리자루트카드/캘린더진입및검사버튼과사진버튼같은행확인/worker최종5장(기존사진만확인2장포함)/사진blob미리보기/누가올렸는지표시없음. 새사진URL은관리자전용,승인후기존worker사진URL로연결. 원본57webassets불변. 테스트자료/가상사진만촬영. 남음최종Windows빌드/소스ZIP재빌드/공개updater/download검증.
+
+PC158 배포전검증완료: source8c9f9d0의immutable Windows/source ZIP생성,전체소스SHA확인/WindowsGUI소스재빌드실행파일byte-identical. ERP조회helper재빌드동일/APK1.0.11동일. 기존web57hash유지. 공개branch최신157/d645de2확인,정식158승격후공개full다운로드/updater검증예정.

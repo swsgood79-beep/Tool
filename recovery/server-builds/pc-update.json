@@ -1,8 +1,8 @@
 {
-  "version": "1.4.157",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.157.zip",
-  "sha256": "5b50f988c7766dc13bf81ff3786324021edad3d8f5a7ac9ff080d6437f7f3407",
-  "exe_sha256": "682eb377651f1554b7a6064e62158c3fd53ce0dbb4a87b907b5ff3d61175516f",
-  "bytes": 39234864,
-  "notes": "다크모드 가독성 종합 수정 · 사급품/완료기록수정/수주·설정·표 점검 · 기존자료/APK유지"
+  "version": "1.4.158",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.158.zip",
+  "sha256": "0681dc8f8165b3b4f3109d430a86173ebd3db05ebbf2038cd78e8bc0e2d5c5b3",
+  "exe_sha256": "02a0f6b8fcab7affce6f97d97b4516cda9bb094cf42350feb57e543e968fbcd1",
+  "bytes": 39240773,
+  "notes": "검사 전 관리자 출하사진 추가 · 작업자 사진과 같은 출하기록에 누적 · 기존자료/APK유지"
 }
