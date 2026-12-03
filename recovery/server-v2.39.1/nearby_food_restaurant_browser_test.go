@@ -13,8 +13,8 @@ import (
 	"testing"
 )
 
-func TestRestaurant159Browser(t *testing.T) {
-	if os.Getenv("RESTAURANT159_BROWSER") != "1" {
+func TestRestaurant160Browser(t *testing.T) {
+	if os.Getenv("RESTAURANT160_BROWSER") != "1" {
 		t.Skip("optional restaurant pipeline and clipboard browser")
 	}
 	t.Setenv("NAVER_CLIENT_ID", "synthetic-id")
@@ -36,6 +36,17 @@ func TestRestaurant159Browser(t *testing.T) {
 			return FoodRestaurantEvidence{}, ctx.Err()
 		}
 		return collectFoodRestaurantWithClient(ctx, cfg, query, restaurantFakeNaver(t, nil, nil))
+	}
+	a.foodPlacePhotoCollect = func(context.Context, FoodRestaurantInfo) (FoodPlacePhotoResult, error) {
+		e := restaurantSyntheticEvidence()
+		images := append([]FoodRestaurantImage(nil), e.Images...)
+		for i := range images {
+			images[i].Origin = "place-visitor"
+		}
+		return FoodPlacePhotoResult{PlaceID: "123", Images: images}, nil
+	}
+	a.foodBlogPhotoCollect = func(context.Context, FoodRestaurantEvidence) ([]FoodRestaurantImage, error) {
+		return nil, fmt.Errorf("unexpected fallback")
 	}
 	restaurantImageFixture(t, a, &generation)
 	fetch := a.foodImageFetch
@@ -82,7 +93,7 @@ func TestRestaurant159Browser(t *testing.T) {
 	}))
 	defer server.Close()
 	cfg := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "member": map[string]string{"name": member.Name, "value": member.Value}, "board": a.state.Board}
-	cmd := exec.Command("node", "audit/browser-restaurant-v1.4.159.cjs", server.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-restaurant-v1.4.160.cjs", server.URL, string(jsonRaw(cfg)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {

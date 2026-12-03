@@ -17,7 +17,7 @@ func (a *App) selectRestaurantPhotos(parent context.Context, images []FoodRestau
 	defer cancel()
 	fetch := a.foodImageFetch
 	if fetch == nil {
-		fetch = fetchFoodImage
+		fetch = fetchFoodRestaurantImage
 	}
 	seen := map[string]bool{}
 	hashes := map[string]bool{}
