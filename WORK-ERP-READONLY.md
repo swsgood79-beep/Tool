@@ -291,3 +291,7 @@ PC154 중간: 코드c012b9d체크포인트뒤 actual chromedp로컬fixture및클
 PC154 최종구현/검증: 전체Go111.430/race8.779/Chrome로컬19.445/UI모바일20.227/마지막관련2.913초/양OSbuild·vet통과. main/하단nav패딩으로인한모바일넘침을편집페이지에만고침. 출처ID없으면검색화면으로정확히표기. 실제수집/OCR성공은현장미확정. 소스·복구메모/가상스크린샷저장후 immutable패키징/소스재빌드/공개updater검증남음.
 
 PC154 배포전: 소스2c3f5ea,전체Go/race/실Chrome로컬/편집·게시·모바일/양OSvet·build통과. 새소스ZIP전체SHA확인/WindowsEXE재빌드byte-identical/embedded ERP조회helper재빌드/APK1.0.11보존확인. 새154ZIP생성,이전버전덮어쓰기없음. 다음정식브랜치업로더/updater및공개ZIP·SHA/head API·immutablemanifest확인. 실제회사PC Chrome/Edge/Naver/OCR정확도미확정.
+
+## PC154 공개검증완료
+배포커밋f985ab1. 공개Windows/전체소스ZIP전체다운로드·SHA sidecar·압축무결성·EXE해시·소스재빌드확인. 실제updater의GitHub head API/커밋고정pc-update154검증. 일반branch cache 관측버전1.4.154;모든CDN즉시반영보장금지. 상세PUBLIC-PC-v1.4.154.json. 소스·복구메모 work-pc-v1.4.154/recovery-v2.39.1 저장,기존PC업데이트확인으로154적용.
+최신완료상태는이항목우선(audit의패키징진행중문구는공개전기록). Chrome/Edge격리headless20초/2.2초/한국어430x900,플레이스우선·CAPTCHA/APIfallback,붙여넣기POST parse-paste/멀티모달/명시1회/후보변경·편집보존/선택적사진첨부,240초전체기한구현·합성검증완료. 실제회사PC Naver자동수집·Chrome/Edge실행·Gemini OCR정확도는현장미검증. 키재입력없음/자동설치없음/기존사진·글·운영자료·계정·권한·ERP읽기전용/APK1.0.11유지. 143검사시각운영원인미확정유지.
