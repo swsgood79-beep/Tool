@@ -360,3 +360,5 @@ PC158 배포전검증완료: source8c9f9d0의immutable Windows/source ZIP생성,
 PC159 중간검증: 실제3API병렬장벽·OpenAPI주소/header/query/display검증,동명후보중제목/지역일치선택,HTML제거,후기10개/이미지15개파싱. 실제500px/로고·광고·중복sha/실패원본thumbnail/없는사진기존보존테스트통과. Gemini1JSON/LOW/16384·자료10후기/5제목전달·없는가격/불완본문/마커/태그거부. 실제Chromium progress1→2→3,기본정보카드·5사진·10태그·500px·리치clipboard·게시·사진만교체(본문/횟수/AI불변),320/390/430양테마·이미지onerror/no-referrer·legacy8태그글호환통과(12.321초). UI구식주변조사/메뉴도구는보존하되접어서새식당명생성기만주요동선. 최신HTTP저장실패/설정변경/재시작/사진갱신추가검증중. 실제키/네이버/Gemini호출없음. 남음최종브라우저·전체/race/vet/Windows/source일치·공개검증.
 
 PC159 최종검증: 전체Go72.211초/관련Food+Restaurant race23.116초/상세단위1.256초/최종브라우저12.504초/양OSvet무오류. PC·320/390/430밝음·다크·보호사진500px5장/정보카드/본문3~4section·10tags/실진행단계/리치복사5dataURI/검토게시/본문불변사진만교체/레거시4사진8태그호환/운영상태불변검증. 기존도구접힘으로월횟수표시가숨는문제를새주요화면횟수표시로해결(양쪽카운터동기화). 최종WindowsGUI빌드완료. 다음:현재소스커밋기준immutable ZIP/source재빌드·공개업데이트full다운로드검증. 실제키/Naver/Gemini/외부블로그편집기성공은현장미확인. 공개사진은합성색상PNG/가상식당데이터.
+
+PC159 배포전검증완료: source8d88abf기준Windows/전체소스ZIP생성,전체SHA·sourceWindows재빌드실행파일byte-identical. ERP조회helper동일/APK1.0.11동일/기존web57동일. 공개branch158/3ae3595확인. 다음159승격후공개updater·소스/Windows전체다운로드·SHA/EXE검증. 실키API성공현장미확인유지.

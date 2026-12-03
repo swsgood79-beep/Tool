@@ -1,8 +1,8 @@
 {
-  "version": "1.4.158",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.158.zip",
-  "sha256": "0681dc8f8165b3b4f3109d430a86173ebd3db05ebbf2038cd78e8bc0e2d5c5b3",
-  "exe_sha256": "02a0f6b8fcab7affce6f97d97b4516cda9bb094cf42350feb57e543e968fbcd1",
-  "bytes": 39240773,
-  "notes": "검사 전 관리자 출하사진 추가 · 작업자 사진과 같은 출하기록에 누적 · 기존자료/APK유지"
+  "version": "1.4.159",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.159.zip",
+  "sha256": "a580c6d5ce17581160293cd0ed0ef895abaebe0098255099f5e28668585b5b20",
+  "exe_sha256": "92ce3449f54fea26ae30c56a138aa7804dc9c773e72ddfca6652d48316b643f3",
+  "bytes": 39271370,
+  "notes": "식당명 기반 네이버3종수집·사진5장·Gemini1회 글작성 · 진행표시·전체복사·사진재선택"
 }
