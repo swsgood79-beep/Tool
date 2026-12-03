@@ -1,8 +1,8 @@
 {
-  "version": "1.4.156",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.156.zip",
-  "sha256": "6ae6d374e2edc3e81d8d81c6fc139ad74e2ce037471318b6b3f2db0809dee84c",
-  "exe_sha256": "64bf4299f81bb634f418d21c21e7e7acace3aa422f6b31678dfe39443a7212a8",
-  "bytes": 39230580,
-  "notes": "블로그형 2단계 글·사진4곳 자동 배치 · 서식 포함 복사 · 사진만 다시 찾기 · 기존자료/APK유지"
+  "version": "1.4.157",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.157.zip",
+  "sha256": "5b50f988c7766dc13bf81ff3786324021edad3d8f5a7ac9ff080d6437f7f3407",
+  "exe_sha256": "682eb377651f1554b7a6064e62158c3fd53ce0dbb4a87b907b5ff3d61175516f",
+  "bytes": 39234864,
+  "notes": "다크모드 가독성 종합 수정 · 사급품/완료기록수정/수주·설정·표 점검 · 기존자료/APK유지"
 }
