@@ -29,7 +29,7 @@ var extras embed.FS
 var templates *template.Template
 
 func init() {
-	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodRadii": func() []float64 {
+	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodPublicText": foodPublicText, "foodRadii": func() []float64 {
 		values := []float64{}
 		for n := 1; n <= 40; n++ {
 			values = append(values, float64(n)/2)
@@ -57,6 +57,7 @@ func init() {
 	photoEnd := strings.Index(talkMarkup[photoStart:], `</div>`) + photoStart + len(`</div>`)
 	photoMarkup := talkMarkup[photoStart:photoEnd]
 	talkMarkup = strings.Replace(talkMarkup, photoMarkup, `{{if .Post.Food}}{{template "food-article144" .}}{{else}}`+photoMarkup+`{{end}}`, 1)
+	talkMarkup = strings.Replace(talkMarkup, `<div class="community-body talk-body">{{.Post.Text}}</div>`, `<div class="community-body talk-body">{{if .Post.Food}}{{foodPublicText .Post.Text}}{{else}}{{.Post.Text}}{{end}}</div>`, 1)
 	templates = template.Must(templates.Parse(talkMarkup))
 	talkEdit, errTalkEdit := extras.ReadFile("extras/talk-edit-v1.4.139.html")
 	if errTalkEdit != nil {

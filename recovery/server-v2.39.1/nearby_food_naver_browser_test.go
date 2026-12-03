@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-func TestFood154Browser(t *testing.T) {
-	if os.Getenv("ALPHA154_BROWSER") != "1" {
+func TestFood155Browser(t *testing.T) {
+	if os.Getenv("ALPHA155_BROWSER") != "1" {
 		t.Skip("optional synthetic Naver browser workflow")
 	}
 	a := fixture(t)
@@ -84,7 +84,7 @@ func TestFood154Browser(t *testing.T) {
 	server := httptest.NewServer(a)
 	defer server.Close()
 	info := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "member": map[string]string{"name": member.Name, "value": member.Value}, "board": a.state.Board, "key": syntheticFoodKey, "naver_id": syntheticNaverID, "naver_secret": syntheticNaverSecret, "photo": png}
-	cmd := exec.Command("node", "audit/browser-food-v1.4.154.cjs", server.URL, string(jsonRaw(info)))
+	cmd := exec.Command("node", "audit/browser-food-v1.4.155.cjs", server.URL, string(jsonRaw(info)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
@@ -100,6 +100,9 @@ func TestFood154Browser(t *testing.T) {
 	}
 	if naver.Load() != 11 || !strings.HasSuffix(lastQuery, "가상 반점") {
 		t.Fatal("per-run target query not applied", naver.Load(), lastQuery)
+	}
+	if len(a.state.Community[0].Food.Sources) == 0 || len(a.state.Community[0].Food.PhotoSources) == 0 {
+		t.Fatal("hidden source data deleted")
 	}
 	if len(a.state.Community[0].Likes) != 1 || len(a.state.Community[0].Photos) != 2 {
 		t.Fatal("likes/photos not retained")

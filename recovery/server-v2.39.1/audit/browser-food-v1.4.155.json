@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Food photos above menu, no repeated source notices or duplicate gallery; owner paste editor fits mobile width; Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Food photos above menu, no repeated source notices or duplicate gallery; owner paste editor fits mobile width; Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Food photos above menu, no repeated source notices or duplicate gallery; owner paste editor fits mobile width; Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Food photos above menu, no repeated source notices or duplicate gallery; owner paste editor fits mobile width; Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Food photos above menu, no repeated source notices or duplicate gallery; owner paste editor fits mobile width; Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Food photos above menu, no repeated source notices or duplicate gallery; owner paste editor fits mobile width; Naver-backed source/menu/image attachment; always-open name/address map with mocked content; no page overflow; worker cannot manage; like keeps current post"
+    },
+    {
+      "result": "pass",
+      "scope": "Naver keys protected, default5/max5, criteria and target-name controls, provider pipeline two AI phases per explicit analysis, automatic original403 thumbnail fallback, late response cannot replace manual photo, per-venue cache, pasted text/image JSON autofill and optional capture attachment, stale result does not overwrite edits, monthly accounting and failure preservation, reviewed post/edit retains photos/likes, clone without AI, target-only research, operating data unchanged"
+    }
+  ],
+  "live_services": "not_called; synthetic Naver/Gemini/photo/map fixtures only"
+}
