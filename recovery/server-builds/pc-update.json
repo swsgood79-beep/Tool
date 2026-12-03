@@ -1,8 +1,8 @@
 {
-  "version": "1.4.160",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.160.zip",
-  "sha256": "2c550d4a0b6e18297abe95c697fc12a4e50ecb6831541c21480af1856885524d",
-  "exe_sha256": "0a6801dff3e952325a7dbf9b1c8e528932fbb9fa424f7b486062a89388304f99",
-  "bytes": 39296096,
-  "notes": "네이버 플레이스 방문자·업체 사진 우선 수집 · 부족하면 블로그 사진 자동 대체"
+  "version": "1.4.161",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.161.zip",
+  "sha256": "f7200d29b51e4dc3e59cbd7cdf0a67432d6f3e39f64479982d4e6329591fb5ba",
+  "exe_sha256": "9ea44d858d405cad524885f9aa0323110fcac90d95b9c009b819de401f447947",
+  "bytes": 39320124,
+  "notes": "메뉴판 최대2장 자동 수집·AI 분류와 가격 분석 · 메뉴 섹션 상단 배치"
 }
