@@ -314,3 +314,5 @@ PC155 배포전검증: 소스fce36dd,전체Go84.539/race20.158/최종관련4.344
 PC156 중간검증: 새두단계/마커·8태그·4검색어/400px실측·원본실패대체·키provider/초안재시작복구·대표권한·CSRF·게시전확인·사진만변경무AI·무횟수차감단위통과. 실제Chromium HTML/이미지dataURI복사·320/390/430양테마통과중선택식당연결에서브라우저multipart CRLF발견,notes를LF정규화수정. 사진SHA도초안보존하여다른URL의같은이미지중복제거. 현재실API미호출,가상서비스/합성사진만사용. 남음:최종브라우저/전체·race·vet/Windows·패키지·공개검증.
 
 PC156 최종소스검증: 전체Go72.330초, 관련race21.285초, 기존식당UI23.451초, 새블로그UI11.327초 통과. 양OSvet무오류/WindowsGUI빌드완료. 실제Chromium HTML클립보드사진4장·캡션·인용·inline서식검증,모바일320/390/430밝음·다크와기존식당조사/사진메뉴순서유지. 공개캡처가상자료·합성그림이며실API비호출. 실제Naver/Gemini키·모델지원/외부블로그편집기붙여넣기는현장미확인. source체크포인트후immutableZIP·Windows소스재빌드·공개updater/download검증대기.
+
+PC156 배포전검증완료: 소스8847fb8 기준immutable Windows/source ZIP 생성, 전체소스SHA검증 및 WindowsGUI 재빌드실행파일byte-identical(64bf4299f81b...). ERP조회helper재빌드동일/APK1.0.11동일. 테스트전체Go/race/양OSvet/기존UI·새블로그UI·실Chromium클립보드통과. 다음공개branch/커밋고정updater·ZIPfull다운로드·SHA/EXE/이미지확인. 실제외부API/네이버편집기붙여넣기미검증유지.

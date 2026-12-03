@@ -1,8 +1,8 @@
 {
-  "version": "1.4.155",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.155.zip",
-  "sha256": "171b5262f031735debf5c7b17cace701d3be5a189a5ce6dc6eb7eb85452aed31",
-  "exe_sha256": "4883d3c795f885e2e3dfc08dd60bec3e40e507fd63041c32a6d9d1a67ec8f0e2",
-  "bytes": 39177553,
-  "notes": "맛집 사진을 메뉴표 위로 이동 · 반복 참조·출처 안내 정리 · 기존자료/APK유지"
+  "version": "1.4.156",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.156.zip",
+  "sha256": "6ae6d374e2edc3e81d8d81c6fc139ad74e2ce037471318b6b3f2db0809dee84c",
+  "exe_sha256": "64bf4299f81bb634f418d21c21e7e7acace3aa422f6b31678dfe39443a7212a8",
+  "bytes": 39230580,
+  "notes": "블로그형 2단계 글·사진4곳 자동 배치 · 서식 포함 복사 · 사진만 다시 찾기 · 기존자료/APK유지"
 }
