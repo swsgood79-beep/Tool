@@ -185,6 +185,7 @@ func (a *App) shippingEarlyPhotosHTTP(w http.ResponseWriter, r *http.Request) bo
 		http.NotFound(w, r)
 		return true
 	}
+	w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1))
 	a.render(w, "shipping-early.html", map[string]any{"Project": *p, "Photos": photos, "Target": target, "CSRF": session.CSRF, "Base": base, "Revision": earlyShippingRevision(&a.state, *p), "UploadKey": token(), "Saved": r.URL.Query().Get("saved") == "1", "CanAdd": len(photos) < shippingPhotoLimit, "WorkerURL": "/work/" + a.state.Board})
 	return true
 }

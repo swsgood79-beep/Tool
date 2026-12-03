@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "photos": 5,
+      "scope": "Admin card uploads two before approval without inspection state changes; worker sees saved photos and adds three or confirms existing-only; one archive, no uploader display, mobile fit, no JS exceptions"
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "photos": 5,
+      "scope": "Admin card uploads two before approval without inspection state changes; worker sees saved photos and adds three or confirms existing-only; one archive, no uploader display, mobile fit, no JS exceptions"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "photos": 5,
+      "scope": "Admin card uploads two before approval without inspection state changes; worker sees saved photos and adds three or confirms existing-only; one archive, no uploader display, mobile fit, no JS exceptions"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "photos": 2,
+      "scope": "Admin card uploads two before approval without inspection state changes; worker sees saved photos and adds three or confirms existing-only; one archive, no uploader display, mobile fit, no JS exceptions"
+    }
+  ],
+  "fixtures": "synthetic local server and image; no company data"
+}

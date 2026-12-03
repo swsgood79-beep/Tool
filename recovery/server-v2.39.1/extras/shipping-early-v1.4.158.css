@@ -1,1 +1,8 @@
 html .e-admin-footer{flex-wrap:wrap;gap:8px}html .shipping-photo-early-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;background:var(--ui-blue-soft,#e8f1ff);color:var(--ui-link,#1764cf);border:1px solid var(--ui-line,#c7d7ee);text-decoration:none;white-space:nowrap}html .shipping-early-page .card{margin-top:20px}html .shipping-early-page h1{margin-bottom:14px}.shipping-early-page .shipment-gallery img{height:180px}.early-photo-success{background:var(--ui-green-soft);color:var(--ui-green-ink);border-radius:10px;padding:12px}.shipping-early-page .shipment-upload-actions{margin:20px 0}.shipping-early-page .shipment-file{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}@media(max-width:540px){html .shipping-photo-early-button{font-size:12px;padding:8px 10px}.shipping-early-page .card{padding:18px}.shipping-early-page .shipment-gallery img{height:130px}}
+
+html :is(.e-admin-footer,.design-order-footer).shipping-photo-admin-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+html .shipping-photo-admin-footer>.order-outstanding-button{grid-column:1/-1;grid-row:1;justify-self:start}
+html .shipping-photo-admin-footer>.shipping-photo-early-button{grid-column:1;grid-row:2;justify-self:end}
+html .shipping-photo-admin-footer>:is(.e-action,.calendar-open-work){grid-column:2;grid-row:2;margin:0;justify-self:end}
+html .shipping-photo-admin-footer>.e-admin-workers{grid-column:1/-1;grid-row:3}
+html[data-alpha-design=modern] .admin-project.e-card .e-admin-footer.shipping-photo-admin-footer{display:grid!important;align-items:center;padding-left:0}
