@@ -1,8 +1,8 @@
 {
-  "version": "1.4.154",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.154.zip",
-  "sha256": "6f9d4aa3e0004d7631252a1bdc3cec7265a3fef179a3a603e88dd3b0bb305fad",
-  "exe_sha256": "42b302c3410311d6793b364b20079dc0f62e871321afab81d77e1aeb2419b8f0",
-  "bytes": 39166088,
-  "notes": "플레이스 자동수집·실패시API유지 · 네이버 텍스트/캡처 AI자동채우기 · 기존자료/APK유지"
+  "version": "1.4.155",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.155.zip",
+  "sha256": "171b5262f031735debf5c7b17cace701d3be5a189a5ce6dc6eb7eb85452aed31",
+  "exe_sha256": "4883d3c795f885e2e3dfc08dd60bec3e40e507fd63041c32a6d9d1a67ec8f0e2",
+  "bytes": 39177553,
+  "notes": "맛집 사진을 메뉴표 위로 이동 · 반복 참조·출처 안내 정리 · 기존자료/APK유지"
 }

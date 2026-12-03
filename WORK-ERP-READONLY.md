@@ -300,3 +300,5 @@ PC154 배포전: 소스2c3f5ea,전체Go/race/실Chrome로컬/편집·게시·모
 기준6aa7f99 work-pc-v1.4.155. 맛집게시글사진을영업시간아래·메뉴표위에서한번만렌더. 일반토크사진원래배치보존. 본문AI정리시각/확인안내/거리검색출처/사진출처/조사참고출처/지도부연안내제거,메뉴·사진·지도유지. 운영원본·출처데이터삭제없음. 새AI요약은식당소개만생성지시. HTML/main155CSS/production/Gemini수정. 테스트·배포남음.
 
 PC155 구현/테스트: 전체Go/race/브라우저·모바일/사진확대·출처원본보존/양OSbuild·vet통과. 작성미리보기도사진위·반복참조숨김(155JS). PhotoSource/Sources/본문원문은삭제안함. 최종로그/가상PNG저장뒤패키징/소스일치/공개확인남음.
+
+PC155 배포전검증: 소스fce36dd,전체Go84.539/race20.158/최종관련4.344/UI19.894/양OSvet·build통과. sourceZIP전체SHA·Windows재빌드byte-identical/ERP조회helper/APK1.0.11동일. 사진메뉴위/본문·미리보기참조안내숨김/원본보존확인. 다음공개155updater·ZIP/SHA·head API/immutablemanifest검증.
