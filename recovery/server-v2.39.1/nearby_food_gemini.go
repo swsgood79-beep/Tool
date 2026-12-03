@@ -246,6 +246,27 @@ func researchNaverFoodWithScrape(ctx context.Context, key string, cfg FoodSettin
 			if !allowed {
 				v.PhotoURL = v.PlacePhotos[0]
 			}
+			if v.PhotoThumbnail == "" {
+				for _, candidate := range v.PhotoCandidates {
+					isPlace := false
+					for _, raw := range v.PlacePhotos {
+						if candidate.URL == raw {
+							isPlace = true
+						}
+					}
+					if isPlace {
+						continue
+					}
+					fallback := candidate.Thumbnail
+					if fallback == "" {
+						fallback = candidate.URL
+					}
+					if foodPublicURL(fallback) && fallback != v.PhotoURL {
+						v.PhotoThumbnail = fallback
+						break
+					}
+				}
+			}
 		}
 	}
 	data.Model = foodGeminiModel

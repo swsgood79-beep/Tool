@@ -130,12 +130,15 @@ func scrapeNaverPlaceBrowser(parent context.Context, name, address string, confi
 	ctx, stop := context.WithTimeout(parent, 20*time.Second)
 	defer stop()
 	options := append([]chromedp.ExecAllocatorOption{}, chromedp.DefaultExecAllocatorOptions[:]...)
-	options = append(options, chromedp.Flag("headless", true), chromedp.UserAgent(foodBrowserAgent), chromedp.Flag("lang", "ko-KR"), chromedp.WindowSize(430, 900), chromedp.Flag("disable-extensions", true))
+	options = append(options, chromedp.Flag("headless", true), chromedp.UserAgent(foodBrowserAgent), chromedp.Flag("lang", "ko-KR"), chromedp.Flag("accept-lang", "ko-KR,ko"), chromedp.WindowSize(430, 900), chromedp.Flag("disable-extensions", true))
 	options = append(options, config.options...)
 	allocator, cancelAllocator := chromedp.NewExecAllocator(ctx, options...)
 	defer cancelAllocator()
 	browser, cancelBrowser := chromedp.NewContext(allocator)
 	defer cancelBrowser()
+	if _, err := chromedp.Run(browser, chromedp.EmulateViewport(430, 900, chromedp.EmulateMobile)); err != nil {
+		return "", nil, "", err
+	}
 	page := func(raw string) (foodPlacePage, error) {
 		var p foodPlacePage
 		_, err := chromedp.Run(browser, chromedp.Navigate(raw))
