@@ -130,6 +130,9 @@ func collectFoodRestaurantWithClient(ctx context.Context, cfg FoodSettings, quer
 				n += len([]rune(q))
 			}
 		}
+		if strings.Contains(foodEvidenceKey(query), name) {
+			n += 50
+		}
 		if foodEvidenceKey(query) == name {
 			n += 100
 		}

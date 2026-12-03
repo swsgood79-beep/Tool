@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Restaurant card, 4 rich sections, 5 loaded protected500px images/captions,10 tags,no marker or horizontal overflow, no-referrer and image error hiding"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Restaurant card, 4 rich sections, 5 loaded protected500px images/captions,10 tags,no marker or horizontal overflow, no-referrer and image error hiding"
+    },
+    {
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Restaurant card, 4 rich sections, 5 loaded protected500px images/captions,10 tags,no marker or horizontal overflow, no-referrer and image error hiding"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Restaurant card, 4 rich sections, 5 loaded protected500px images/captions,10 tags,no marker or horizontal overflow, no-referrer and image error hiding"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Restaurant card, 4 rich sections, 5 loaded protected500px images/captions,10 tags,no marker or horizontal overflow, no-referrer and image error hiding"
+    },
+    {
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Restaurant card, 4 rich sections, 5 loaded protected500px images/captions,10 tags,no marker or horizontal overflow, no-referrer and image error hiding"
+    },
+    {
+      "result": "pass",
+      "scope": "Real server progress1→2→3,one Gemini call,parallel Naver fixtures,5 images,full rich clipboard,reviewed publishing,image-only refresh with no text/quota/AI changes,old draft compatibility,owner permissions and state preservation"
+    }
+  ],
+  "live_services": "not_called; synthetic Naver/Gemini/image fixtures; actual Chromium clipboard and progress verified"
+}

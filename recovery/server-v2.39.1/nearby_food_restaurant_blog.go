@@ -26,7 +26,7 @@ type FoodBlogProgress struct {
 }
 
 func validateRestaurantBlog(c FoodBlogContent) error {
-	if c.Version != 2 || c.Restaurant == nil || c.Restaurant.Name == "" || c.Restaurant.Address == "" && c.Restaurant.RoadAddress == "" || !foodPlain(c.Title, 120) || strings.TrimSpace(c.Title) == "" || !foodPlain(c.Intro, 2500) || len(foodBlogSentence.FindAllString(c.Intro, -1)) < 3 || len(foodBlogSentence.FindAllString(c.Intro, -1)) > 4 || !foodPlain(c.Closing, 2500) || strings.TrimSpace(c.Closing) == "" || len(c.Sections) < 3 || len(c.Sections) > 4 || len(c.Media) != 5 || len(c.Hashtags) != 10 {
+	if c.Version != 2 || c.Restaurant == nil || c.Restaurant.Name == "" || c.Restaurant.Address == "" && c.Restaurant.RoadAddress == "" || !foodPlain(c.Title, 120) || strings.TrimSpace(c.Title) == "" || !foodPlain(c.Intro, 2500) || len(foodBlogSentence.FindAllString(c.Intro, -1)) < 3 || len(foodBlogSentence.FindAllString(c.Intro, -1)) > 4 || !foodPlain(c.Closing, 2500) || strings.TrimSpace(c.Closing) == "" || len(c.Sections) < 3 || len(c.Sections) > 4 || len(c.Media) != 5 || len(c.Hashtags) != 10 || len(c.Tips) > 8 || foodBlogAnyMarker.MatchString(c.Title+c.Intro+c.Closing) {
 		return errors.New("식당 정보·도입부3~4문장·소제목3~4개·사진5곳·해시태그10개 구성을 확인하지 못했습니다")
 	}
 	tags := map[string]bool{}
@@ -38,16 +38,17 @@ func validateRestaurantBlog(c FoodBlogContent) error {
 	}
 	bodies := ""
 	for _, s := range c.Sections {
-		if strings.TrimSpace(s.Heading) == "" || !foodPlain(s.Heading, 150) || !foodPlain(s.Body, 6500) || len(foodBlogSentence.FindAllString(foodBlogAnyMarker.ReplaceAllString(s.Body, ""), -1)) < 4 {
+		if strings.TrimSpace(s.Heading) == "" || foodBlogAnyMarker.MatchString(s.Heading) || !foodPlain(s.Heading, 150) || !foodPlain(s.Body, 6500) || len(foodBlogSentence.FindAllString(foodBlogAnyMarker.ReplaceAllString(s.Body, ""), -1)) < 4 {
 			return errors.New("각 소제목의 본문4문장 이상을 확인하지 못했습니다")
 		}
 		bodies += s.Body
 	}
-	if len(foodBlogAnyMarker.FindAllString(bodies, -1)) != 5 {
+	markers := foodBlogAnyMarker.FindAllString(bodies, -1)
+	if len(markers) != 5 {
 		return errors.New("사진 위치5개가 필요합니다")
 	}
 	for i, m := range c.Media {
-		if strings.Count(bodies, foodBlogMarker(i)) != 1 || strings.TrimSpace(m.Caption) == "" || !foodPlain(m.Caption, 200) {
+		if markers[i] != foodBlogMarker(i) || foodBlogAnyMarker.MatchString(m.Caption) || strings.Count(bodies, foodBlogMarker(i)) != 1 || strings.TrimSpace(m.Caption) == "" || !foodPlain(m.Caption, 200) {
 			return errors.New("사진 위치·캡션5개를 확인하지 못했습니다")
 		}
 	}
