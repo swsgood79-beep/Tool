@@ -375,3 +375,5 @@ PC158 출하사전사진누적기능은유지하고새수량입력/분할차수�
 PC160 구현·로컬검증·Windows빌드완료: 전체Go73.098초/race33.947초/실Chrome가상DOM및단위9.983초/포스팅UI·progress·500px5사진·클립보드·6모바일테마11.540초/양OSvet무오류. 내장collector모바일UA/PlaceID두경로/업체이름·주소대조/visitor우선·중복·소형·프로필제외/블로그fallback/사진새로뽑기에서도이전정확한Place사진보존검증. 임의외부URL프록시는추가하지않고기존저장형proxy를유지,허용된정확Naver이미지호스트만기존환경proxy사용(그외URL의DNS/내부IP차단그대로). 실제사진/캡처는공개GitHub에넣지않는opt-in TestPlacePhoto160Live추가(공개식당1곳,유료API호출없음). 남은필수실제테스트: Cloud정책에*.naver.com/*.pstatic.net허용(package_managers유지)승인후새연결로재검증→해운대밀양순대돼지국밥실DOM·사진실다운로드·실UI표시검증. 승인대기전실서비스성공주장금지/정식159유지.
 
 PC160 사용자 업데이트 요청으로 정식 배포: 기존 전체/race/Chrome UI/Windows 검증 및 source ZIP 재빌드 EXE 동일 통과. 실제 식당 재시도는 Cloud 프록시 net::ERR_TUNNEL_CONNECTION_FAILED로 실패, live_place/render=false 명시. 업체·방문자 우선 수집과 블로그/API fallback 기능을 배포하며 회사 PC 실접근은 미검증. 전체 소스/immutable ZIP/rebuild proof 함께 보존. 공개 다운로드 검증은 후속 PUBLIC-PC-v1.4.160.json 참조.
+
+PC160 공개 검증 완료: release9dda45f, updater HEAD API+커밋고정 manifest, Windows/전체source ZIP 공개 다운로드·SHA/내부EXE·source 재빌드 proof·합성UI캡처 동일 확인. PUBLIC-PC-v1.4.160.json 기록. 실제 Naver 수집/현장 Windows 성공은 미검증(Cloud 프록시 연결 실패).

@@ -1,0 +1,71 @@
+{
+  "version": "1.4.160",
+  "release_commit": "9dda45f9b68bab37877e921c63a49500c45b842c",
+  "verified_at_utc": "2026-12-03T10:10:59.606566+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.160.zip",
+      "bytes": 39296096,
+      "sha256": "2c550d4a0b6e18297abe95c697fc12a4e50ecb6831541c21480af1856885524d",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.160-App-v1.0.11.zip",
+      "bytes": 37979408,
+      "sha256": "f0f47478a3b951082b1624cc38bb644839fc2b52b6a68794f8f1b7aeb6a2af5f",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": false,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Parallel Naver local5/blog10/image15 with ENV OpenAPI headers and stored HUB fallback. Exact venue scoring, real500px downloads,logo/banner/dedupe/failure filtering5. One Gemini JSON/LOW call with collected reviews/image titles, structured3-4 rich sections,5markers/captions,10tags and basic info card. Actual server progress/owner permissions/restart/rollback/stale settings; rich copy and image-only no AI/quota/text changes; synthetic Chromium320/390/430 both themes, no-referrer/error hiding and legacy drafts passed. Live Naver/Gemini keys, model support, actual photo semantics and external Naver editor paste remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "canonical_branch_manifest_observed_version": "1.4.160",
+  "cache_bypassed_branch_manifest_verified": true,
+  "updater_head_api_and_pinned_manifest_verified": true,
+  "actual_chromium_rich_clipboard_verified": "PC160 synthetic restaurant Chromium test passed",
+  "theme_validation": "37 main pages at390/1100 light/dark148 cases plus16 shipment system/manual role combinations; synthetic data. Storage/import use existing templates via test routes. No severe non-gradient text contrast findings; gradients visually reviewed. No business state changes. Custom user colors and all transient states are not exhaustively tested.",
+  "new_partial_shipping_implemented": false,
+  "early_shipment_photos_implemented": true,
+  "restaurant_pipeline_implemented": true,
+  "restaurant_validation": "Parallel Naver local5/blog10/image15 with ENV OpenAPI headers and stored HUB fallback. Exact venue scoring, real500px downloads,logo/banner/dedupe/failure filtering5. One Gemini JSON/LOW call with collected reviews/image titles, structured3-4 rich sections,5markers/captions,10tags and basic info card. Actual server progress/owner permissions/restart/rollback/stale settings; rich copy and image-only no AI/quota/text changes; synthetic Chromium320/390/430 both themes, no-referrer/error hiding and legacy drafts passed. Live Naver/Gemini keys, model support, actual photo semantics and external Naver editor paste remain unverified.",
+  "early_shipment_photos_validation": "Protected staged order photos; approval transfers references; initial worker upload appends instead of replaces. Admin2+worker3=one record5; existing-only finalize; restart/dedup/CSRF/production permissions/30 total/cancel restore/storage rollback. Root and calendar entry; desktop/mobile light/dark; actual browser PNG previews. No uploader fields. Existing mobile/WebView simulation regression passed; physical company PC and phone are not field-tested.",
+  "external_naver_blog_paste_verified": false,
+  "place_photo_implemented": true,
+  "live_place_verified": false,
+  "live_place_failure": "Cloud proxy net::ERR_TUNNEL_CONNECTION_FAILED; no real photo rendering claim",
+  "place_photo_validation": "Native mobile Chrome/Edge, name/address identity, visitor-first owner photos, duplicates/profiles/tiny exclusion, fallback and preserved stored Place images verified with synthetic Chromium and local tests.",
+  "new_restaurant_google_search": false,
+  "restaurant_gemini_calls_per_generation": 1,
+  "screenshots": [
+    {
+      "file": "restaurant-result-top-v1.4.160.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "restaurant-result-desktop-v1.4.160.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "restaurant-post-390-dark-v1.4.160.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}
