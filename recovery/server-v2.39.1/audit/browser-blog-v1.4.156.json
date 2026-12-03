@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Four blog sections with interleaved stored real-image fixtures and captions; eight tags; no repeated gallery or marker leakage; no horizontal overflow"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Four blog sections with interleaved stored real-image fixtures and captions; eight tags; no repeated gallery or marker leakage; no horizontal overflow"
+    },
+    {
+      "width": 430,
+      "theme": "light",
+      "result": "pass",
+      "scope": "Four blog sections with interleaved stored real-image fixtures and captions; eight tags; no repeated gallery or marker leakage; no horizontal overflow"
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Four blog sections with interleaved stored real-image fixtures and captions; eight tags; no repeated gallery or marker leakage; no horizontal overflow"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Four blog sections with interleaved stored real-image fixtures and captions; eight tags; no repeated gallery or marker leakage; no horizontal overflow"
+    },
+    {
+      "width": 430,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "Four blog sections with interleaved stored real-image fixtures and captions; eight tags; no repeated gallery or marker leakage; no horizontal overflow"
+    },
+    {
+      "result": "pass",
+      "scope": "Two JSON stages, four keywords per section, loaded400px image candidates, protected persisted drafts, image-only refresh without text/AI/quota changes, failed refresh keeps existing images, rich clipboard HTML with embedded photos and inline formatting, reviewed publishing, restart/reload, selected restaurant context, image-search failure guidance and owner permissions"
+    }
+  ],
+  "live_services": "not_called; synthetic Gemini/Naver/image fixtures; actual Chromium rich clipboard verified"
+}

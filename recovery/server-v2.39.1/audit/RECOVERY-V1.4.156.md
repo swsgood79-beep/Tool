@@ -3,3 +3,5 @@ WIP156 기준a3d7eba. 두JSON단계기획/본문,4소제목3문장min/IMG마커1
 키/계정/권한/기존운영자료/기존글사진보존. source/초안버전재검증과기존파일참조를삭제하지않는prune연결. 실제키와비공개입력/이미지는공개금지,합성검증예정. 초기Linuxbuild통과(최종UI직후재빌드대기). 남음:새단위/브라우저·clipboard/실화면/전체Go/race/vet/Windows/rebuild/immutable패키지/updater/공개download. 실제Naver/Gemini/외부블로그편집기성공미검증.
 
 PC156 중간검증: 새두단계/마커·8태그·4검색어/400px실측·원본실패대체·키provider/초안재시작복구·대표권한·CSRF·게시전확인·사진만변경무AI·무횟수차감단위통과. 실제Chromium HTML/이미지dataURI복사·320/390/430양테마통과중선택식당연결에서브라우저multipart CRLF발견,notes를LF정규화수정. 사진SHA도초안보존하여다른URL의같은이미지중복제거. 현재실API미호출,가상서비스/합성사진만사용. 남음:최종브라우저/전체·race·vet/Windows·패키지·공개검증.
+
+PC156 최종소스검증: 전체Go72.330초, 관련race21.285초, 기존식당UI23.451초, 새블로그UI11.327초 통과. 양OSvet무오류/WindowsGUI빌드완료. 실제Chromium HTML클립보드사진4장·캡션·인용·inline서식검증,모바일320/390/430밝음·다크와기존식당조사/사진메뉴순서유지. 공개캡처가상자료·합성그림이며실API비호출. 실제Naver/Gemini키·모델지원/외부블로그편집기붙여넣기는현장미확인. source체크포인트후immutableZIP·Windows소스재빌드·공개updater/download검증대기.
