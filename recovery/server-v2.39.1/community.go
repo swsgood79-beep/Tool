@@ -455,6 +455,11 @@ func (a *App) pruneCommunityPhotos(candidates []Photo) {
 			used[id] = true
 		}
 	}
+	for _, d := range a.state.FoodBlogDrafts {
+		for _, p := range foodBlogAllPhotos(d.Content) {
+			used[p.ID] = true
+		}
+	}
 	for _, n := range a.state.Community {
 		for _, p := range n.Photos {
 			used[p.ID] = true

@@ -75,6 +75,7 @@ type Event struct {
 }
 type State struct {
 	Food                      *FoodSettings                `json:",omitempty"`
+	FoodBlogDrafts            []FoodBlogDraft              `json:",omitempty"`
 	FoodDrafts                []FoodDraft                  `json:",omitempty"`
 	Display                   *DisplayPreferences          `json:",omitempty"`
 	DisplayUndo               *DisplayPreferences          `json:",omitempty"`
@@ -130,6 +131,8 @@ type Ticket struct {
 type App struct {
 	foodImageFetch      func(context.Context, string) ([]byte, string, error)
 	foodPaste           func(context.Context, string, string, []byte, string) (FoodPasteResult, error)
+	foodBlogGenerate    func(context.Context, string, string, string) (FoodBlogContent, FoodUsage, error)
+	foodBlogImageSearch func(context.Context, FoodSettings, string) ([]foodBlogImageCandidate, error)
 	foodBusy            bool
 	foodResearch        func(context.Context, string, FoodSettings) (FoodResearch, error)
 	erpCertificates     *erpCertificateJob

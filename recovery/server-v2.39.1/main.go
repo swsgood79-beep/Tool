@@ -29,7 +29,7 @@ var extras embed.FS
 var templates *template.Template
 
 func init() {
-	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodPublicText": foodPublicText, "foodRadii": func() []float64 {
+	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodPublicText": foodPublicText, "foodBlogBefore": foodBlogBefore, "foodBlogAfter": foodBlogAfter, "foodRadii": func() []float64 {
 		values := []float64{}
 		for n := 1; n <= 40; n++ {
 			values = append(values, float64(n)/2)
@@ -293,7 +293,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.displayMarkup(s, name, v)
 	if name == "community-detail.html" {
 		if data, ok := v.(map[string]any); ok && data["FoodArticle"] != nil {
-			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.155.css"></head>`, 1)
+			s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/nearby-food-v1.4.156.css"><link rel="stylesheet" href="/food-blog-v1.4.156.css"></head>`, 1)
 		}
 	}
 	if name == "admin.html" {

@@ -306,3 +306,7 @@ PC155 배포전검증: 소스fce36dd,전체Go84.539/race20.158/최종관련4.344
 ## PC155 공개검증완료
 배포1906db4. 공개Windows/전체소스ZIP full다운로드·SHA·압축·EXE·소스재빌드일치. updater head API/커밋고정155manifest확인. 일반branch cache 관측1.4.155. 상세PUBLIC-PC-v1.4.155.json. 두브랜치 work-pc-v1.4.155/recovery-v2.39.1에전체소스·복구메모저장. 기존PC업데이트확인으로155적용,기존게시글도새로고침시사진위/참조숨김자동반영(재조사·다시게시불필요).
 저장원본본문·Source/PhotoSource·사진·댓글·좋아요/일반토크·운영자료·계정·권한·ERP조회전용/APK1.0.11유지. 가상사진으로검증. 기존154실Naver크롤링/OCR현장성공·143검사완료시각운영원인미확정유지.
+
+## PC156 블로그형 글·사진 업그레이드 진행
+기준a3d7eba work-pc-v1.4.156. 새블로그studio주제/선택식당자료입력→Gemini JSON기획(title/intro/4headings/각4검색어/closing/tips/8tags)→JSON본문(각3문장이상/IMG_1~4각1)→실이미지수집. 실제방문주장·미확인가격시간금지. 이미지는기존Hub보호키재사용,명시NAVER_CLIENT_ID/SECRET환경변수쌍은새Blog검색에한해DevelopersOpenAPI주소/헤더사용(기존ERP/음식검색Hub미변경). 실제다운로드400px검증·실패/중복다음후보·4개병렬45초/없으면안내·기존사진유지. 이미지기존보호photos저장/새State.FoodBlogDrafts참조/rollback정리. 원본문장불변사진만갱신/멀티MIMEHTML복사(사진data URI/inline style)/게시전확인.
+모듈nearby_food_blog*.go, extras/food-blog.html+156CSS/JS,nearby156JSbridge/main/model/community갱신. 전체소스중간저장,정식155유지. 다음:단위/권한·CSRF·키보호/반경·모든기존기능/사진기준/원본문장불변/clipboardHTML/모바일320~430/실화면캡처/Go·race·vet·Windows·source재빌드/공개검증. 실제API/외부Naver편집기붙여넣기는현장미확인.

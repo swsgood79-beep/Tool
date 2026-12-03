@@ -80,6 +80,8 @@ type FoodDraft struct {
 	PostID, PostFingerprint string
 }
 type FoodArticle struct {
+	Blog         *FoodBlogContent `json:",omitempty"`
+	BlogDraftID  string           `json:",omitempty"`
 	PhotoSources []string
 
 	DraftID      string
@@ -241,8 +243,16 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			drafts = append(drafts, foodView(a.state.FoodDrafts[i]))
 		}
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1)+"; frame-src 'self' https://maps.google.com https://www.google.com")
-		a.render(w, "nearby-food.html", map[string]any{"CSRF": session.CSRF, "WorkerURL": "/work/" + a.state.Board, "Settings": cfg, "HasKey": len(cfg.KeyCipher) > 0, "HasNaverKeys": len(cfg.NaverClientIDCipher) > 0 && len(cfg.NaverClientSecretCipher) > 0, "Used": count, "DraftsJSON": string(jsonRaw(drafts))})
+		blogs := []map[string]any{}
+		for i := len(a.state.FoodBlogDrafts) - 1; i >= 0; i-- {
+			blogs = append(blogs, foodBlogView(a.state.FoodBlogDrafts[i]))
+		}
+		_, blogKeyErr := foodBlogKey(cfg)
+		a.render(w, "nearby-food.html", map[string]any{"CSRF": session.CSRF, "WorkerURL": "/work/" + a.state.Board, "Settings": cfg, "HasKey": len(cfg.KeyCipher) > 0, "HasNaverKeys": len(cfg.NaverClientIDCipher) > 0 && len(cfg.NaverClientSecretCipher) > 0, "Used": count, "DraftsJSON": string(jsonRaw(drafts)), "BlogDraftsJSON": string(jsonRaw(blogs)), "BlogHasKey": blogKeyErr == nil})
 		return true
+	}
+	if strings.HasPrefix(r.URL.Path, "/nearby-food/blog/") {
+		return a.foodBlogHTTP(w, r, session, cfg)
 	}
 	if r.Method != "POST" {
 		http.Error(w, "POST 요청이 필요합니다", 405)
@@ -320,7 +330,7 @@ func (a *App) foodHTTP(w http.ResponseWriter, r *http.Request) bool {
 			fail("설정을 저장하지 못했습니다. 기존 설정을 유지합니다", 500)
 			return true
 		}
-		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0, "has_naver_keys": len(cfg.NaverClientIDCipher) > 0 && len(cfg.NaverClientSecretCipher) > 0})
+		jsonReply(w, map[string]any{"ok": true, "revision": cfg.Revision, "has_key": len(cfg.KeyCipher) > 0, "has_naver_keys": len(cfg.NaverClientIDCipher) > 0 && len(cfg.NaverClientSecretCipher) > 0, "blog_has_key": foodBlogHasKey(cfg)})
 		return true
 	case "/nearby-food/analyse":
 		if a.foodBusy {
