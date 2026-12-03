@@ -141,7 +141,10 @@ func scrapeNaverPlaceBrowser(parent context.Context, name, address string, confi
 	}
 	page := func(raw string) (foodPlacePage, error) {
 		var p foodPlacePage
-		_, err := chromedp.Run(browser, chromedp.Navigate(raw))
+		response, err := chromedp.Run(browser, chromedp.NavigateResponse(raw))
+		if err == nil && response != nil && response.Status >= 400 {
+			err = fmt.Errorf("네이버 화면 HTTP %d", response.Status)
+		}
 		if err == nil {
 			_, err = chromedp.Run(browser, chromedp.Sleep(config.wait))
 		}
@@ -223,7 +226,11 @@ func enrichFoodPlaces(ctx context.Context, data *FoodResearch, scrape func(conte
 		}
 		v.PlaceText, v.PlaceURL = text, source
 		index := len(data.Sources)
-		data.Sources = append(data.Sources, FoodSource{Title: "네이버 플레이스 · " + v.Name, URL: source})
+		title := "네이버 플레이스 · " + v.Name
+		if foodPlaceID(source) == "" {
+			title = "네이버 검색 화면 · " + v.Name
+		}
+		data.Sources = append(data.Sources, FoodSource{Title: title, URL: source})
 		v.SourceIndices = append([]int{index}, v.SourceIndices...)
 		var preferred []FoodImage
 		for _, raw := range photos {

@@ -81,10 +81,14 @@ func TestFood154ScrapeChromiumLocalFixtures(t *testing.T) {
 	}
 	image := base64.StdEncoding.EncodeToString(noticePNG(t))
 	photoHTML := `<img id="food" src="data:image/png;base64,` + image + `"><script>Object.defineProperty(document.getElementById('food'),'currentSrc',{value:'https://search.pstatic.net/synthetic-food.jpg'});Object.defineProperty(document.getElementById('food'),'naturalWidth',{value:240});Object.defineProperty(document.getElementById('food'),'naturalHeight',{value:160});</script>`
-	for _, mode := range []string{"place", "search-only", "captcha", "wrong-address", "timeout"} {
+	for _, mode := range []string{"place", "search-only", "captcha", "wrong-address", "menu-error", "timeout"} {
 		t.Run(mode, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				if mode == "menu-error" && r.URL.Path == "/menu" {
+					http.Error(w, "synthetic menu error", 500)
+					return
+				}
 				fmt.Fprint(w, `<meta name="viewport" content="width=device-width,initial-scale=1">`)
 				if !strings.Contains(r.UserAgent(), "Windows NT 10.0") {
 					t.Error("browser User-Agent missing")
@@ -121,7 +125,7 @@ func TestFood154ScrapeChromiumLocalFixtures(t *testing.T) {
 				defer cancel()
 			}
 			text, photos, source, e := scrapeNaverPlaceBrowser(ctx, "가상국수", "가상시 예시동 100", cfg)
-			if mode == "captcha" || mode == "wrong-address" || mode == "timeout" {
+			if mode == "captcha" || mode == "wrong-address" || mode == "menu-error" || mode == "timeout" {
 				if e == nil || text != "" || len(photos) > 0 || source != "" {
 					t.Fatal("blocked/mismatched source accepted")
 				}
