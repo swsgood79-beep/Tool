@@ -126,6 +126,7 @@ func (a *App) captureShippingRecord(s *State, p Project) ([]Photo, error) {
 	}
 	record := ShippingRecord{ClientSourceRevision: clientSourceRevision, ClientSourceID: clientSourceID, ClientSourcePhotoIDs: sourceIDs, ID: token(), ClientName: clientName, Project: p, Receipts: append([]MaterialReceipt{}, s.MaterialReceipts[p.Number]...), InspectedAt: *p.Shipping.Completed}
 	record.ClientName = shippingCustomerName(s, record)
+	takeEarlyShippingPhotos(s, &record)
 	s.ShippingRecords = append(s.ShippingRecords, record)
 	return copies, nil
 }
@@ -145,10 +146,10 @@ func (a *App) saveShippingRecord(id string, r *http.Request) error {
 	if r.MultipartForm != nil {
 		count = len(r.MultipartForm.File["photos"])
 	}
-	if count < 1 || count > shippingPhotoLimit {
+	if count < 0 || count+len(record.Photos) > shippingPhotoLimit || count == 0 && len(record.Photos) == 0 {
 		return errors.New("출하사진을 1장 이상, 최대 30장 등록해 주세요.")
 	}
-	photos, err := a.uploadReducedPhotos(r, shippingPhotoLimit)
+	photos, err := a.uploadReducedPhotos(r, shippingPhotoLimit-len(record.Photos))
 	if err != nil {
 		return err
 	}
@@ -162,7 +163,7 @@ func (a *App) saveShippingRecord(id string, r *http.Request) error {
 		record.Project.ShippingDueDate = metadata.Project.ShippingDueDate
 		record.Project.ShippingDueDates = append([]string(nil), metadata.Project.ShippingDueDates...)
 		now := time.Now()
-		record.Photos, record.Memo, record.ArchivedAt = photos, memo, &now
+		record.Photos, record.Memo, record.ArchivedAt = append(record.Photos, photos...), memo, &now
 		return nil
 	})
 	if err != nil {
@@ -430,7 +431,7 @@ func (a *App) shippingRecordMarkup(s, name string, value any) string {
 			link := `<a class="shipment-pending-link" href="` + base + `?pending=1">📷 출하사진 필요 <strong data-shipping-pending-count>` + fmt.Sprint(n) + `</strong><span>사진 등록 후 완료·보관 ›</span></a>`
 			s = strings.Replace(s, `<div class="search-meta">`, link+`<div class="search-meta">`, 1)
 		}
-		s = strings.Replace(s, "</head>", `<meta name="shipping-records-board" content="`+board+`"><script defer src="/shipping-records-v1.4.76.js"></script></head>`, 1)
+		s = strings.Replace(s, "</head>", `<meta name="shipping-records-board" content="`+board+`"><script defer src="/shipping-records-v1.4.158.js"></script></head>`, 1)
 	}
 	if name == "shipping-records.html" {
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipment-date-v1.4.96.css"><link rel="stylesheet" href="/shipment-workers-v1.4.94.css"><link rel="stylesheet" href="/shipping-export-v1.4.83.css"><script defer src="/shipping-export-v1.4.84.js"></script><link rel="stylesheet" href="/shipment-attachments-v1.4.82.css"><script defer src="/fix-webm-duration-v1.0.6.js"></script><script defer src="/shipment-video-v1.4.82.js"></script><script defer src="/shipment-attachments-v1.4.82.js"></script><link rel="stylesheet" href="/shipment-photo-delete-v1.4.77.css"><script defer src="/shipment-photo-delete-v1.4.77.js"></script><link rel="stylesheet" href="/shipment-photo-viewer-v1.4.62.css"><script defer src="/shipment-photo-viewer-v1.4.62.js"></script></head>`, 1)

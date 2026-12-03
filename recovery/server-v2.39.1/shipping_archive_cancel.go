@@ -16,8 +16,9 @@ func pruneCancelledShippingRecords(s *State) []Photo {
 			cancelled = r.ArchivedAt == nil && !splitRecordMatches(s, r)
 		}
 		if cancelled {
+			restoreEarlyShippingPhotos(s, r)
 			removed = append(removed, r.Project.Photos...)
-			removed = append(removed, r.Photos...)
+			// Pending shipment photos remain staged for this order after cancellation.
 			removed = append(removed, attachmentParts(r)...)
 		} else {
 			records = append(records, r)

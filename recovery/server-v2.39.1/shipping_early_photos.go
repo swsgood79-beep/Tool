@@ -1,0 +1,190 @@
+package main
+
+import (
+	"errors"
+	"net/http"
+	"strings"
+)
+
+// Photos staged against an existing order, with no uploader/actor fields.
+// Approval moves these references into its normal shipment snapshot atomically.
+type ShippingPhotoDraft struct {
+	ProjectID  int64
+	Photos     []Photo
+	UploadKeys []string
+}
+
+func earlyShippingDraft(s *State, id int64) *ShippingPhotoDraft {
+	for i := range s.ShippingPhotoDrafts {
+		if s.ShippingPhotoDrafts[i].ProjectID == id {
+			return &s.ShippingPhotoDrafts[i]
+		}
+	}
+	return nil
+}
+func takeEarlyShippingPhotos(s *State, record *ShippingRecord) {
+	for i, d := range s.ShippingPhotoDrafts {
+		if d.ProjectID == record.Project.ID {
+			record.Photos = append(record.Photos, d.Photos...)
+			record.PhotoUploadKeys = append(record.PhotoUploadKeys, d.UploadKeys...)
+			s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts[:i], s.ShippingPhotoDrafts[i+1:]...)
+			return
+		}
+	}
+}
+func restoreEarlyShippingPhotos(s *State, record ShippingRecord) {
+	if len(record.Photos) == 0 {
+		return
+	}
+	d := earlyShippingDraft(s, record.Project.ID)
+	if d == nil {
+		s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts, ShippingPhotoDraft{ProjectID: record.Project.ID})
+		d = &s.ShippingPhotoDrafts[len(s.ShippingPhotoDrafts)-1]
+	}
+	seen := map[string]bool{}
+	for _, p := range d.Photos {
+		seen[p.ID] = true
+	}
+	for _, p := range record.Photos {
+		if !seen[p.ID] {
+			d.Photos = append(d.Photos, p)
+			seen[p.ID] = true
+		}
+	}
+	d.UploadKeys = append(d.UploadKeys, record.PhotoUploadKeys...)
+}
+
+// Completed snapshots stay separate across existing split deliveries and later
+// inspection cycles. Prefer a pending shipment; otherwise stage for next approval.
+func earlyShippingTarget(s *State, p Project) *ShippingRecord {
+	for i := len(s.ShippingRecords) - 1; i >= 0; i-- {
+		r := &s.ShippingRecords[i]
+		if r.Project.ID == p.ID && r.ArchivedAt == nil {
+			return r
+		}
+	}
+	if p.Shipping.Completed != nil {
+		for i := len(s.ShippingRecords) - 1; i >= 0; i-- {
+			r := &s.ShippingRecords[i]
+			if r.Project.ID == p.ID && r.Project.Shipping.EventID == p.Shipping.EventID {
+				return r
+			}
+		}
+	}
+	return nil
+}
+func earlyShippingPhotos(s *State, p Project) ([]Photo, []string, string) {
+	if r := earlyShippingTarget(s, p); r != nil {
+		return r.Photos, r.PhotoUploadKeys, r.ID
+	}
+	if d := earlyShippingDraft(s, p.ID); d != nil {
+		return d.Photos, d.UploadKeys, ""
+	}
+	return nil, nil, ""
+}
+func earlyShippingRevision(s *State, p Project) string {
+	photos, _, target := earlyShippingPhotos(s, p)
+	return digest(jsonRaw([]any{target, photos}))
+}
+func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request) error {
+	current, keys, target := earlyShippingPhotos(&a.state, p)
+	key := r.FormValue("upload_key")
+	if !validPhotoID.MatchString(key) {
+		return errors.New("사진 추가 화면을 다시 열어 주세요")
+	}
+	for _, k := range keys {
+		if equal(k, key) {
+			return nil
+		}
+	}
+	if !equal(r.FormValue("photo_revision"), earlyShippingRevision(&a.state, p)) {
+		return errors.New("검사 상태나 사진이 변경되었습니다. 새로고침 후 다시 선택해 주세요")
+	}
+	count := 0
+	if r.MultipartForm != nil {
+		count = len(r.MultipartForm.File["photos"])
+	}
+	if count < 1 || count+len(current) > shippingPhotoLimit {
+		return errors.New("기존 사진을 포함해 최대 30장까지 추가할 수 있습니다")
+	}
+	photos, e := a.uploadReducedPhotos(r, shippingPhotoLimit-len(current))
+	if e != nil {
+		return e
+	}
+	e = a.commitAnnouncement(func(s *State) error {
+		project := s.project(p.ID)
+		if project == nil || !equal(r.FormValue("photo_revision"), earlyShippingRevision(s, *project)) {
+			return errors.New("수주나 검사 상태가 바뀌었습니다. 다시 열어 주세요")
+		}
+		if target != "" {
+			record := shippingRecord(s, target)
+			record.Photos = append(record.Photos, photos...)
+			record.PhotoUploadKeys = append(record.PhotoUploadKeys, key)
+		} else {
+			d := earlyShippingDraft(s, p.ID)
+			if d == nil {
+				s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts, ShippingPhotoDraft{ProjectID: p.ID})
+				d = &s.ShippingPhotoDrafts[len(s.ShippingPhotoDrafts)-1]
+			}
+			d.Photos = append(d.Photos, photos...)
+			d.UploadKeys = append(d.UploadKeys, key)
+		}
+		return nil
+	})
+	if e != nil {
+		a.pruneCommunityPhotos(photos)
+	}
+	return e
+}
+func (a *App) shippingEarlyPhotosHTTP(w http.ResponseWriter, r *http.Request) bool {
+	const prefix = "/shipping-photo-admin/"
+	if !strings.HasPrefix(r.URL.Path, prefix) {
+		return false
+	}
+	session, ok := a.admin(w, r)
+	if !ok {
+		return true
+	}
+	if !adminMenus(&a.state, session).Production {
+		http.Error(w, "수주 관리 권한이 필요합니다", 403)
+		return true
+	}
+	parts := strings.Split(strings.TrimPrefix(r.URL.Path, prefix), "/")
+	if len(parts) < 1 || len(parts) > 3 {
+		http.NotFound(w, r)
+		return true
+	}
+	p := a.state.project(number(parts[0]))
+	if p == nil {
+		http.NotFound(w, r)
+		return true
+	}
+	base := prefix + parts[0]
+	if r.Method == "POST" && len(parts) == 2 && parts[1] == "save" {
+		if !equal(r.FormValue("csrf"), session.CSRF) {
+			http.Error(w, "인증 정보가 올바르지 않습니다", 403)
+			return true
+		}
+		if e := a.saveEarlyShippingPhotos(*p, r); e != nil {
+			http.Error(w, e.Error(), 400)
+			return true
+		}
+		if strings.Contains(r.Header.Get("Accept"), "application/json") {
+			jsonReply(w, map[string]any{"ok": true, "next": base + "?saved=1"})
+		} else {
+			http.Redirect(w, r, base+"?saved=1", 303)
+		}
+		return true
+	}
+	photos, _, target := earlyShippingPhotos(&a.state, *p)
+	if r.Method == "GET" && len(parts) == 3 && parts[1] == "photo" {
+		a.photo(w, r, photos, parts[2])
+		return true
+	}
+	if r.Method != "GET" || len(parts) != 1 {
+		http.NotFound(w, r)
+		return true
+	}
+	a.render(w, "shipping-early.html", map[string]any{"Project": *p, "Photos": photos, "Target": target, "CSRF": session.CSRF, "Base": base, "Revision": earlyShippingRevision(&a.state, *p), "UploadKey": token(), "Saved": r.URL.Query().Get("saved") == "1", "CanAdd": len(photos) < shippingPhotoLimit, "WorkerURL": "/work/" + a.state.Board})
+	return true
+}

@@ -74,6 +74,7 @@ type Event struct {
 	RequestedAt, Completed                                   *time.Time
 }
 type State struct {
+	ShippingPhotoDrafts       []ShippingPhotoDraft         `json:",omitempty"`
 	Food                      *FoodSettings                `json:",omitempty"`
 	FoodBlogDrafts            []FoodBlogDraft              `json:",omitempty"`
 	FoodDrafts                []FoodDraft                  `json:",omitempty"`

@@ -483,6 +483,11 @@ func (a *App) pruneCommunityPhotos(candidates []Photo) {
 	for _, ph := range manualParts(a.state) {
 		used[ph.ID] = true
 	}
+	for _, draft := range a.state.ShippingPhotoDrafts {
+		for _, photo := range draft.Photos {
+			used[photo.ID] = true
+		}
+	}
 	for _, record := range a.state.ShippingRecords {
 		for _, p := range shippingStoredAssets(record) {
 			used[p.ID] = true

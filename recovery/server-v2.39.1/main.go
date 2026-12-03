@@ -283,6 +283,9 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/talk-like-v1.4.140.css"><script defer src="/talk-like-v1.4.140.js"></script></head>`, 1)
 	}
 	s = a.shippingRecordMarkup(s, name, v)
+	if name == "admin.html" {
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipping-early-v1.4.158.css"><script defer src="/shipping-early-v1.4.158.js"></script></head>`, 1)
+	}
 	s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/split-shipping-v1.4.105.css"></head>`, 1)
 	if name == "inspection-review.html" || name == "shipping-records.html" || name == "inspection-inspectors.html" || name == "admin-accounts.html" {
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/inspection-inspector-v1.4.90.css"></head>`, 1)
@@ -735,6 +738,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.purchasingHTTP(w, r) {
+		return
+	}
+	if a.shippingEarlyPhotosHTTP(w, r) {
 		return
 	}
 	if a.shippingRecordsHTTP(w, r) {
