@@ -1,0 +1,7 @@
+/* Scope zebra-cell backgrounds to the shipment receipt table, including legacy layouts. */
+html .shipment-receipts{--receipt-row:#fff;--receipt-alt:#f0f3f7;--receipt-ink:#293547;--receipt-head:#e6edf5;--receipt-line:#d5e0eb;border-color:var(--receipt-line)}
+html[data-alpha-theme=dark] .shipment-receipts{--receipt-row:#202831;--receipt-alt:#293747;--receipt-ink:#edf3fc;--receipt-head:#2d4054;--receipt-line:#44566b}
+@media(prefers-color-scheme:dark){html:not([data-alpha-theme=light]) .shipment-receipts{--receipt-row:#202831;--receipt-alt:#293747;--receipt-ink:#edf3fc;--receipt-head:#2d4054;--receipt-line:#44566b}}
+html .shipment-receipts tbody tr:nth-child(odd)>td{background:var(--receipt-row);color:var(--receipt-ink);border-color:var(--receipt-line)}
+html .shipment-receipts tbody tr:nth-child(even)>td{background:var(--receipt-alt);color:var(--receipt-ink);border-color:var(--receipt-line)}
+html .shipment-receipts thead th{background:var(--receipt-head);color:var(--receipt-ink);border-color:var(--receipt-line)}

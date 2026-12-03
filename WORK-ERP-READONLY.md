@@ -319,3 +319,6 @@ PC156 배포전검증완료: 소스8847fb8 기준immutable Windows/source ZIP �
 
 ## PC156 공개검증완료
 배포0df1a6c. 공개Windows/전체소스ZIPfull다운로드·SHA/압축·실행파일검증,source재빌드byte-identical. 일반branch/query/커밋고정updater전부1.4.156확인,headAPI확인. 공개실화면PNG4개일치. PUBLIC-PC-v1.4.156.json참고. 기존PC업데이트확인으로156적용,블로그화면상단새studio에서주제입력후생성/사진만갱신/서식복사/확인게시. 전체소스·리커버리두브랜치저장. 실제API비호출/외부네이버편집기붙여넣기·실키모델성공현장미확인. 기존계정권한/운영자료/ERP조회전용/APK1.0.11동일. 기존143검사완료시각운영증거미확정유지.
+
+## PC157 출하기록 사급품 다크 표 수정 진행
+기준b08768e,work-pc-v1.4.157. 공통web/style.css의tr:nth-child(even) td=#fafcff가사급품표에남아다크글자와대비소실. 원본web57개불변,새shipment-materials-v1.4.157.css를출하관련화면에연결하고표thead/odd/even셀의배경·글자·테두리를테마변수로함께지정. 수동light/dark시스템우선순위유지. 자료/계정/ERP/사진/엑셀/APK변경없음. 남음:실서버Chromium작업자·관리자/PC·모바일/시스템·수동테마대비/스크린샷,관련테스트/Windowsbuild/sourceZIP재빌드/공개다운로드검증.
