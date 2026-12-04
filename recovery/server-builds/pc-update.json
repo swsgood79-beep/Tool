@@ -1,8 +1,8 @@
 {
-  "version": "1.4.161",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.161.zip",
-  "sha256": "f7200d29b51e4dc3e59cbd7cdf0a67432d6f3e39f64479982d4e6329591fb5ba",
-  "exe_sha256": "9ea44d858d405cad524885f9aa0323110fcac90d95b9c009b819de401f447947",
-  "bytes": 39320124,
-  "notes": "메뉴판 최대2장 자동 수집·AI 분류와 가격 분석 · 메뉴 섹션 상단 배치"
+  "version": "1.4.162",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.162.zip",
+  "sha256": "5c4f0c0e9ee46940f97abc4662722387e763a6a95540804b85112a04ca8108cf",
+  "exe_sha256": "09e1397adf952055a123f2bdbe2b3cc413f82d88f8595e9fbc416fc170c987b2",
+  "bytes": 39322427,
+  "notes": "분할 출하 전체 차수 검사기록·사진 한 번에 보기 · 목록 사진수 전체 합계"
 }
