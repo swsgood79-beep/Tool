@@ -393,3 +393,5 @@ PC162 정식공개검증완료 releasec7adcee: updater HEADAPI+커밋고정manif
 PC163 work-pc-v1.4.163: 맛집블로그v2에서빠진지도복구. 기존저장Restaurant주소로초안/게시글하단항상펼친Google iframe+외부링크. 재생성/추가키/AI호출없음. 메뉴판·분할출하162유지. 복구audit/RECOVERY-V1.4.163.md,검증진행중.
 
 PC163 전체Go94.772초/race41.698초/Chromium지도/CSP/7사진·메뉴·복사/모바일26.250초·양OSvet·Windows빌드통과. 저장초안/게시글Restaurant로항상펼친지도복구,추가기생성없음·데이터불변. Google지도실서비스는가상응답으로대체검증임을구분. source재빌드/공개검증진행.
+
+PC163 정식공개검증완료 release6582c9e: updaterHEAD API+커밋고정manifest,Windows/전체source ZIP공개다운로드SHA·내부EXE·압축·source재빌드동일proof·지도합성UI PNG3종확인. PUBLIC-PC-v1.4.163.json. 기존PC업데이트확인으로적용. 맛집블로그미리보기/게시글지도복구(기존식당정보있는글재생성없음),API추가키/AI호출없음·메뉴판/분할출하162유지. 실제Google지도서비스미접속·가상응답으로iframe/CSP/주소표시검증구분.
