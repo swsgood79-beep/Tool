@@ -1,1 +1,3 @@
 PC163 블로그 지도 복구. 원인v159신규식당블로그preview/article에legacyFood지도영역누락. 확인된Restaurant.Name+RoadAddress우선/Address대체,없으면추측없음. 초안JS163과게시template항상펼친iframe(기존Google maps embed)+외부지도링크,기존CSP허용목록재사용. 저장된초안/게시글재생성·마이그레이션·AI/API키/유료호출없음. richHTML복사는외부편집기iframe차단대비iframe제외/지도링크보존. 메뉴판·전체차수출하·원본데이터/권한/ERP조회전용/APK그대로. 단위/실Chrome가상지도테스트진행,실외부Google서비스미검증. 남음전체/race/vet/Windows/source재빌드/공개배포.
+
+검증완료: 전체Go94.772초/race41.698초/Chrome지도·메뉴사진·리치복사·진행·모바일양테마26.250초/양OSvet·WindowsGUI통과. 지도iframe은가상HTTP응답으로CSP·표시·주소query검증,실Google지도미접속. 기존게시글GET상태불변·잘못된주소추측없음·HTMLescape·도로명우선/지번대체통과. 다음immutable ZIP/source재빌드동일/공개다운로드검증.
