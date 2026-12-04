@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "role": "admin",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "single list click shows both lots, distinct inspectors,5 loaded photos,count,lot-specific detail/back,no overflow,no data changes"
+    }
+  ],
+  "fixtures": "synthetic order and test images; existing Go routes and real Chromium"
+}

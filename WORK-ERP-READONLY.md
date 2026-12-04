@@ -385,3 +385,5 @@ PC161 전체Go/race/Chrome메뉴수집·메뉴2사진상단게시·복사·refre
 PC161 정식공개검증완료 release85f1d56: pc-update HEADAPI/커밋고정·Windows/전체소스 ZIP 공개다운로드SHA·내부EXE·재빌드동일증거·합성UI스크린샷 동일 확인. PUBLIC-PC-v1.4.161.json. 기존 PC업데이트확인으로 적용. 실제Naver/Gemini OCR정확도 현장미검증, 자동게시없음.
 
 PC162 work-pc-v1.4.162: 분할출하 전체완료후 상세한번열면 1/2차 검사기록·출하사진 모두표시. 원본자료/개별수정동선보존,읽기전용view투영. 상세복구audit/RECOVERY-V1.4.162.md. 검증진행중/정식161유지.
+
+PC162 검증완료: 전체Go88.462초/race67.019초/Chrome8테마·역할38.383초/양OSvet·WindowsGUI. 완료group전체차수검사·사진기본표시, 목록합산5장, ?lot=1 기존개별수정보존. 사진·검사시각·원본스냅샷은변경없음. immutable source재빌드/공개검증후업데이트노출.

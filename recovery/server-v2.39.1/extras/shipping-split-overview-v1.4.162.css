@@ -1,0 +1,4 @@
+[data-split-overview] .shipment-photo-heading{gap:12px;flex-wrap:wrap}
+[data-split-overview] .shipment-photo-heading h2 span{display:block;font-size:13px;line-height:1.6;color:inherit;opacity:.9}
+[data-split-overview] .shipment-photo-heading .button{white-space:normal;text-align:center}
+[data-split-overview] .shipment-info{overflow-wrap:anywhere}

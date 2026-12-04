@@ -36,12 +36,12 @@ func TestSplitOverview162AllLotsIsolationAndNoWrites(t *testing.T) {
 	alien := first
 	alien.ID = token()
 	alien.DeliveryGroup = token()
-	alien.Project.Shipping.Inspector.Name = "다른 검사주기 검사자"
+	alien.Project.Shipping.Inspector = &InspectionInspector{Name: "다른 검사주기 검사자"}
 	a.state.ShippingRecords = append(a.state.ShippingRecords, alien)
 	foreign := first
 	foreign.ID = token()
 	foreign.Project.ID = 999
-	foreign.Project.Shipping.Inspector.Name = "다른 수주 검사자"
+	foreign.Project.Shipping.Inspector = &InspectionInspector{Name: "다른 수주 검사자"}
 	a.state.ShippingRecords = append(a.state.ShippingRecords, foreign)
 	before := jsonRaw(a.state)
 	records := shippingSplitOverview(&a.state, first)
