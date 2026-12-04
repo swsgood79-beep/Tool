@@ -389,3 +389,5 @@ PC162 work-pc-v1.4.162: 분할출하 전체완료후 상세한번열면 1/2차 �
 PC162 검증완료: 전체Go88.462초/race67.019초/Chrome8테마·역할38.383초/양OSvet·WindowsGUI. 완료group전체차수검사·사진기본표시, 목록합산5장, ?lot=1 기존개별수정보존. 사진·검사시각·원본스냅샷은변경없음. immutable source재빌드/공개검증후업데이트노출.
 
 PC162 정식공개검증완료 releasec7adcee: updater HEADAPI+커밋고정manifest/Windows·전체source ZIP전체다운로드SHA·압축/EXE/source재빌드proof/가상화면PNG3종동일확인. PUBLIC-PC-v1.4.162.json. 기존PC업데이트확인으로적용,완료분할수주한번열면모든차수검사와사진자동표시·재등록불필요·?lot=1개별수정유지. 원본기록·계정·ERP조회·APK그대로,회사현장자료미접속.
+
+PC163 work-pc-v1.4.163: 맛집블로그v2에서빠진지도복구. 기존저장Restaurant주소로초안/게시글하단항상펼친Google iframe+외부링크. 재생성/추가키/AI호출없음. 메뉴판·분할출하162유지. 복구audit/RECOVERY-V1.4.163.md,검증진행중.

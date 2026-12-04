@@ -1,0 +1,19 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'ê°€ìƒ\x81 ì§€ë\x8F„'
+- '가상 지도'
+
+    at /workspace/work/pc123/recovery/server-v2.39.1/audit/browser-restaurant-v1.4.163.cjs:4:459 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'ê°€ìƒ\x81 ì§€ë\x8F„',
+  expected: '가상 지도',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+--- FAIL: TestRestaurant163Browser (4.60s)
+    nearby_food_restaurant_browser_test.go:103: exit status 1
+FAIL
+FAIL	wanryotalk-reconstructed-server	4.935s
+FAIL

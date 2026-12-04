@@ -29,7 +29,7 @@ var extras embed.FS
 var templates *template.Template
 
 func init() {
-	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodPublicText": foodPublicText, "foodBlogBefore": foodBlogBefore, "foodBlogBlocks": foodBlogBlocks, "foodBlogMenus": foodBlogMenus, "foodBlogAfter": foodBlogAfter, "foodRadii": func() []float64 {
+	templates = template.Must(template.New("recovered").Funcs(template.FuncMap{"foodPublicText": foodPublicText, "foodBlogBefore": foodBlogBefore, "foodBlogBlocks": foodBlogBlocks, "foodBlogMenus": foodBlogMenus, "foodBlogLocation": foodBlogLocation, "foodBlogAfter": foodBlogAfter, "foodRadii": func() []float64 {
 		values := []float64{}
 		for n := 1; n <= 40; n++ {
 			values = append(values, float64(n)/2)

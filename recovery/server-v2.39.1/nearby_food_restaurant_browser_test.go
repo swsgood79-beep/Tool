@@ -13,8 +13,8 @@ import (
 	"testing"
 )
 
-func TestRestaurant161Browser(t *testing.T) {
-	if os.Getenv("RESTAURANT161_BROWSER") != "1" {
+func TestRestaurant163Browser(t *testing.T) {
+	if os.Getenv("RESTAURANT163_BROWSER") != "1" {
 		t.Skip("optional restaurant pipeline and clipboard browser")
 	}
 	t.Setenv("NAVER_CLIENT_ID", "synthetic-id")
@@ -96,7 +96,7 @@ func TestRestaurant161Browser(t *testing.T) {
 	}))
 	defer server.Close()
 	cfg := map[string]any{"owner": map[string]string{"name": owner.Name, "value": owner.Value}, "member": map[string]string{"name": member.Name, "value": member.Value}, "board": a.state.Board}
-	cmd := exec.Command("node", "audit/browser-restaurant-v1.4.161.cjs", server.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-restaurant-v1.4.163.cjs", server.URL, string(jsonRaw(cfg)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
