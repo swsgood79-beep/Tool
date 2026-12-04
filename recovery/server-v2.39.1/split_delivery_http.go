@@ -112,6 +112,7 @@ func splitListRecords(s *State, pending bool) []ShippingRecord {
 			}
 		}
 		seen[r.DeliveryGroup] = true
+		latest.OverviewPhotoCount = shippingSplitPhotoCount(shippingSplitOverview(s, latest))
 		out = append(out, latest)
 	}
 	return out

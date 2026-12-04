@@ -17,6 +17,7 @@ const shippingPhotoLimit = 30
 // An independent snapshot, captured in the approval transaction. The live schedule
 // remains a projection of the connected sheet and never owns archive records.
 type ShippingRecord struct {
+	OverviewPhotoCount            int                  `json:"-"`
 	DeliveryGroup, DeliveryID     string               `json:",omitempty"`
 	DeliveryNumber, DeliveryTotal int                  `json:",omitempty"`
 	DateRevision                  int64                `json:",omitempty"`
@@ -391,6 +392,12 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			view["ShippingPending"] = record.ArchivedAt == nil
 			current := a.shippingCurrentNotes(&a.state, *record)
 			view["Record"], view["Saved"] = &current, r.URL.Query().Get("saved") == "1"
+			if record.DeliveryID != "" && splitArchiveDone(&a.state, record.DeliveryGroup) && r.Method == "GET" && r.URL.Query().Get("lot") != "1" {
+				lots := shippingSplitOverview(&a.state, *record)
+				view["SplitOverview"] = true
+				view["SplitRecords"] = lots
+				view["SplitPhotoCount"] = shippingSplitPhotoCount(lots)
+			}
 			if admin {
 				view["InspectionTiming"] = inspectionTimeEvidence(&a.state, *record)
 			}

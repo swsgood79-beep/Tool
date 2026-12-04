@@ -383,3 +383,5 @@ PC161 작업브랜치 work-pc-v1.4.161: 메뉴판 직접수집/후보최대10분
 PC161 전체Go/race/Chrome메뉴수집·메뉴2사진상단게시·복사·refresh보존/WindowsGUI 통과. 실제API미호출. 패키징·source재빌드동일·공개검증 진행. audit/RECOVERY-V1.4.161.md 참조.
 
 PC161 정식공개검증완료 release85f1d56: pc-update HEADAPI/커밋고정·Windows/전체소스 ZIP 공개다운로드SHA·내부EXE·재빌드동일증거·합성UI스크린샷 동일 확인. PUBLIC-PC-v1.4.161.json. 기존 PC업데이트확인으로 적용. 실제Naver/Gemini OCR정확도 현장미검증, 자동게시없음.
+
+PC162 work-pc-v1.4.162: 분할출하 전체완료후 상세한번열면 1/2차 검사기록·출하사진 모두표시. 원본자료/개별수정동선보존,읽기전용view투영. 상세복구audit/RECOVERY-V1.4.162.md. 검증진행중/정식161유지.

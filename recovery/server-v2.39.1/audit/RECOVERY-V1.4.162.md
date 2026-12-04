@@ -1,0 +1,1 @@
+PC162 分割출하 전체 상세: 기존 splitListRecords는 대표1차수만 반환하고상세도 그ID한개기록만렌더링. 원본차수2개와사진은보존되어있음. 완료group상세GET 기본은동일DeliveryGroup+Project.ID의모든lot를번호순투영하여검사/사진/특이사항/첨부를펼쳐표시. ?lot=1 기존개별수정·업로드상세유지,전체보기복귀버튼. 목록사진수전체합계는json:-뷰필드만추가·실제Photos병합없음. 미완료group/사진필요/단일출하/권한·ERP조회전용·APK유지. 신규shipping_split_overview.go/template및단위/Chrome합성검증진행중. 남음전체/race/Windows/source재빌드/공개업데이트.
