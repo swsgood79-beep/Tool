@@ -1,8 +1,8 @@
 {
-  "version": "1.4.165",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.165.zip",
-  "sha256": "4ed808364046e097265e7aaf8189f0be4491f0eeb24a4cff63b8d45267800f69",
-  "exe_sha256": "95058e014648e60334c8a35f10ecfb42d47af74b4d4928041fd045c86ceaef0b",
-  "bytes": 39342356,
-  "notes": "출하사진 한도 30장→50장 · 기존 사진과 추가 사진 합산 적용"
+  "version": "1.4.166",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.166.zip",
+  "sha256": "9023680aa5e4f459afff4d0fe6f587caa96ddd317e5b1b922547520a1579fec2",
+  "exe_sha256": "505606b6a4f5bbc537fe5e581e5e5b703f17fcb4839c47719e1888632ddd5752",
+  "bytes": 39351984,
+  "notes": "분할 출고 실제 완료 정리 · 차수별 출하사진 통합 보기"
 }
