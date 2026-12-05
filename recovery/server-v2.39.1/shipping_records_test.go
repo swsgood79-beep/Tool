@@ -100,17 +100,17 @@ func TestShippingSnapshotSurvivesSourceRemovalAndRestart(t *testing.T) {
 	}
 }
 func TestShippingUploadLimitsFailureAndDuplicate(t *testing.T) {
-	for _, count := range []int{0, 30, 31} {
+	for _, count := range []int{0, shippingPhotoLimit, shippingPhotoLimit + 1} {
 		t.Run(fmtID(int64(count)), func(t *testing.T) {
 			a := fixture(t)
 			record := approveShipment(t, a)
 			w := shippingUpload(t, a, record.ID, count, false)
-			if count == 30 {
-				if w.Code != 303 || len(a.state.ShippingRecords[0].Photos) != 30 {
-					t.Fatal("30 must be accepted", w.Code, w.Body.String())
+			if count == shippingPhotoLimit {
+				if w.Code != 303 || len(a.state.ShippingRecords[0].Photos) != shippingPhotoLimit {
+					t.Fatal("configured photo limit must be accepted", w.Code, w.Body.String())
 				}
 				w = shippingUpload(t, a, record.ID, 1, false)
-				if w.Code != 303 || len(a.state.ShippingRecords[0].Photos) != 30 {
+				if w.Code != 303 || len(a.state.ShippingRecords[0].Photos) != shippingPhotoLimit {
 					t.Fatal("duplicate replaced archive")
 				}
 			} else if w.Code != 400 || a.state.ShippingRecords[0].ArchivedAt != nil {
