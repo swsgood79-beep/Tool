@@ -106,17 +106,17 @@ func TestEarlyPhotosPermissionsCountAndPhotoOnlyArchive(t *testing.T) {
 	if w := earlyPhotoUpload(t, a, p.ID, rev, token(), "bad", 1, owner); w.Code != 403 {
 		t.Fatal(w.Code)
 	}
-	if w := earlyPhotoUpload(t, a, p.ID, rev, token(), "admin-csrf", 31, owner); w.Code != 400 || len(a.state.ShippingPhotoDrafts) != 0 {
+	if w := earlyPhotoUpload(t, a, p.ID, rev, token(), "admin-csrf", shippingPhotoLimit+1, owner); w.Code != 400 || len(a.state.ShippingPhotoDrafts) != 0 {
 		t.Fatal("photo limit violated", w.Code)
 	}
-	if w := earlyPhotoUpload(t, a, p.ID, rev, token(), "admin-csrf", 30, owner); w.Code != 303 {
+	if w := earlyPhotoUpload(t, a, p.ID, rev, token(), "admin-csrf", shippingPhotoLimit, owner); w.Code != 303 {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	rec := approveShipment(t, a)
 	if w := shippingUpload(t, a, rec.ID, 1, false); w.Code != 400 {
-		t.Fatal("combined total exceeded30", w.Code)
+		t.Fatal("combined total exceeded configured limit", w.Code)
 	}
-	if w := shippingUpload(t, a, rec.ID, 0, false); w.Code != 303 || a.state.ShippingRecords[0].ArchivedAt == nil || len(a.state.ShippingRecords[0].Photos) != 30 {
+	if w := shippingUpload(t, a, rec.ID, 0, false); w.Code != 303 || a.state.ShippingRecords[0].ArchivedAt == nil || len(a.state.ShippingRecords[0].Photos) != shippingPhotoLimit {
 		t.Fatal("existing-only photos cannot archive", w.Code, w.Body.String())
 	}
 }

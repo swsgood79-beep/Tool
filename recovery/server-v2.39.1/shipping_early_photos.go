@@ -105,7 +105,7 @@ func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request) error {
 		count = len(r.MultipartForm.File["photos"])
 	}
 	if count < 1 || count+len(current) > shippingPhotoLimit {
-		return errors.New("기존 사진을 포함해 최대 30장까지 추가할 수 있습니다")
+		return errors.New("기존 사진을 포함해 최대 50장까지 추가할 수 있습니다")
 	}
 	photos, e := a.uploadReducedPhotos(r, shippingPhotoLimit-len(current))
 	if e != nil {

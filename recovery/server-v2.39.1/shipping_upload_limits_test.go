@@ -11,7 +11,7 @@ import (
 
 func TestShippingUpload164LimitsScoped(t *testing.T) {
 	for _, path := range []string{"/shipping-photo-admin/1/save", "/shipping-archive-admin/record/add-photos", "/shipping-records/board/record/save"} {
-		if shippingPhotoRequestLimit(path) != 244<<20 {
+		if shippingPhotoRequestLimit(path) != int64(shippingPhotoLimit*8+4)<<20 {
 			t.Fatal(path)
 		}
 	}

@@ -15,8 +15,8 @@ import (
 	"testing"
 )
 
-func TestEarlyShipment164Browser(t *testing.T) {
-	if os.Getenv("EARLY164_BROWSER") != "1" {
+func TestEarlyShipment165Browser(t *testing.T) {
+	if os.Getenv("EARLY165_BROWSER") != "1" {
 		t.Skip("optional real browser staged shipment photos")
 	}
 	a := fixture(t)
@@ -73,19 +73,19 @@ func TestEarlyShipment164Browser(t *testing.T) {
 	}))
 	defer server.Close()
 	cfg := map[string]any{"ids": ids, "board": a.state.Board, "cookie": map[string]string{"name": cookie.Name, "value": cookie.Value}}
-	cmd := exec.Command("node", "audit/browser-early-shipping-v1.4.164.cjs", server.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-early-shipping-v1.4.165.cjs", server.URL, string(jsonRaw(cfg)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
 	}
-	if len(a.state.ShippingPhotoDrafts) != 1 || len(a.state.ShippingPhotoDrafts[0].Photos) != 15 || len(a.state.ShippingRecords) != 4 {
+	if len(a.state.ShippingPhotoDrafts) != 1 || len(a.state.ShippingPhotoDrafts[0].Photos) != 50 || len(a.state.ShippingRecords) != 4 {
 		t.Fatal("wrong snapshots")
 	}
-	if len(uploadSizes) != 2 || uploadSizes[0] >= 2<<20 || uploadSizes[1] >= 2<<20 {
+	if len(uploadSizes) != 3 || uploadSizes[0] >= 2<<20 || uploadSizes[1] >= 2<<20 {
 		t.Fatal("originals uploaded", uploadSizes)
 	}
-	for _, ph := range a.state.ShippingPhotoDrafts[0].Photos {
+	for _, ph := range a.state.ShippingPhotoDrafts[0].Photos[:15] {
 		if ph.Width != 1600 || ph.Height != 1200 {
 			t.Fatal("not resized", ph)
 		}

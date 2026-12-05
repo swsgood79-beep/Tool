@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 )
 
-const shippingPhotoLimit = 30
+const shippingPhotoLimit = 50
 
 // An independent snapshot, captured in the approval transaction. The live schedule
 // remains a projection of the connected sheet and never owns archive records.
@@ -148,7 +148,7 @@ func (a *App) saveShippingRecord(id string, r *http.Request) error {
 		count = len(r.MultipartForm.File["photos"])
 	}
 	if count < 0 || count+len(record.Photos) > shippingPhotoLimit || count == 0 && len(record.Photos) == 0 {
-		return errors.New("출하사진을 1장 이상, 최대 30장 등록해 주세요.")
+		return errors.New("출하사진을 1장 이상, 최대 50장 등록해 주세요.")
 	}
 	photos, err := a.uploadReducedPhotos(r, shippingPhotoLimit-len(record.Photos))
 	if err != nil {
