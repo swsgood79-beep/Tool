@@ -1,8 +1,8 @@
 {
-  "version": "1.4.164",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.164.zip",
-  "sha256": "346ef6790bacf1704212a6eae8669a6393693befaaab51507aaffa03f6f8b3df",
-  "exe_sha256": "960503bb1507b8419636e6515d12ad3858c6603ccf2588ea2e9643c8ea7d9bde",
-  "bytes": 39341040,
-  "notes": "PC 출하사진 전송 전 자동 축소 · 관리자 사진 15장 전체 용량 오류 수정"
+  "version": "1.4.165",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.165.zip",
+  "sha256": "4ed808364046e097265e7aaf8189f0be4491f0eeb24a4cff63b8d45267800f69",
+  "exe_sha256": "95058e014648e60334c8a35f10ecfb42d47af74b4d4928041fd045c86ceaef0b",
+  "bytes": 39342356,
+  "notes": "출하사진 한도 30장→50장 · 기존 사진과 추가 사진 합산 적용"
 }
