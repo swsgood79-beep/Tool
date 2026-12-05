@@ -399,3 +399,5 @@ PC163 정식공개검증완료 release6582c9e: updaterHEAD API+커밋고정manif
 PC164 work-pc-v1.4.164: 관리자사전출하사진경로48MB기본제한누락수정(다른사진경로와244MB일치),PC전송전JPEG1600px자동축소추가. 원본사진/실패시선택보존·재시도압축캐시. 단위/브라우저검증진행. 복구audit/RECOVERY-V1.4.164.md. 정식163유지.
 
 PC164 검증완료 전체Go70.812초/race14.606초/실Chromium업로드24.158초(사진15장4MB씩60MB·1600px사전축소·실패선택보존재시도캐시·깨진사진차단·관리자2+작업자3누적),양OSvet/WindowsGUI통과. 이미작은휴대폰사진은재인코딩하지않음. 소스재빌드/공개검증후배포.
+
+PC164 정식공개검증완료 release65318fb: updaterHEAD API+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·압축·EXE·source재빌드일치proof·가상사진UI PNG3종검증. PUBLIC-PC-v1.4.164.json. 기존PC업데이트확인적용후사진창재열기. 원인관리자사전사진만전체48MB요청제한/서버수신후축소라그전에차단. PC전송전1600px JPEG자동축소,이미소형폰사진은재압축하지않음·실패원본선택보존.15장60MB가상원본으로저장/재시도통과. 회사실사진미사용,계정·권한·검사·키·ERP조회·APK불변.
