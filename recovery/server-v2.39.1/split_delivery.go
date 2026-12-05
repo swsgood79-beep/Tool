@@ -464,7 +464,13 @@ func (v ProjectView) DeliveryCalendarJSON() string {
 		if l.PhotoDone {
 			label = "검사·사진 완료"
 		}
-		out = append(out, map[string]any{"date": l.Date, "number": l.Number, "done": l.PhotoDone, "label": label, "worker": l.Inspection.Worker})
+		if v.DeliveryClosedAt != nil {
+			label = "실제 출고 완료 · 관리자 정리"
+			if l.Inspection.Completed == nil {
+				label += " · 검사 기록 없음"
+			}
+		}
+		out = append(out, map[string]any{"date": l.Date, "number": l.Number, "done": l.PhotoDone || v.DeliveryClosedAt != nil, "label": label, "worker": l.Inspection.Worker})
 	}
 	return string(jsonRaw(out))
 }

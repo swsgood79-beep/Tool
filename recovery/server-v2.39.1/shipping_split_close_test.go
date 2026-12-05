@@ -13,6 +13,7 @@ import (
 
 func unfinishedSplit166(t *testing.T) *App {
 	a := fixture(t)
+	a.state.OwnerName = "가상 관리자"
 	applySplitSchedule(t, a, "2026-12-01", "2026-12-03", "2026-12-07")
 	splitSetting(t, a)
 	r := finishSplitLot(t, a, 0)
@@ -127,5 +128,60 @@ func TestSplitClose166Browser(t *testing.T) {
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
+	}
+}
+
+func TestSplitClose166MissingPhotosNoFabricationAndNewCycle(t *testing.T) {
+	a := unfinishedSplit166(t)
+	owner := adminCookie(a)
+	a.state.ShippingRecords[1].Photos = nil
+	r := a.state.ShippingRecords[0]
+	if e := a.closeSplitShipment(r.ID, splitCloseRevision(&a.state, r), "", "가상 관리자"); e != nil {
+		t.Fatal(e)
+	}
+	if len(a.state.ShippingRecords) != 2 || len(a.state.ShippingRecords[1].Photos) != 0 || a.state.ShippingRecords[1].ArchivedAt == nil {
+		t.Fatal("missing photo invented or pending record not closed")
+	}
+	statuses := string(jsonRaw(splitSiblings(&a.state, r)))
+	if !strings.Contains(statuses, "사진 없음") || !strings.Contains(statuses, "검사 기록 없음") {
+		t.Fatal(statuses)
+	}
+	records := append([]ShippingRecord{}, a.state.ShippingRecords...)
+	records[1].Photos = append([]Photo{}, records[0].Photos...)
+	if len(shippingSplitPhotos(records)) != 2 || shippingSplitPhotoCount(records) != 2 {
+		t.Fatal("duplicate photo IDs shown twice")
+	}
+	cal := ProjectView{Project: a.state.Projects[0], LotViews: a.deliveryViews(a.state.Projects[0])}
+	if !strings.Contains(cal.DeliveryCalendarJSON(), "검사 기록 없음") {
+		t.Fatal("calendar mislabels manual closure")
+	}
+	oldGroup := r.DeliveryGroup
+	w := call(a, "POST", "/archive", url.Values{"csrf": {"admin-csrf"}, "id": {fmtID(r.Project.ID)}}, owner)
+	if w.Code != 303 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	p := a.state.Projects[0]
+	if p.DeliveryGroup == oldGroup || p.DeliveryClosedAt != nil || p.Shipping.Completed != nil || !splitArchiveDone(&a.state, oldGroup) {
+		t.Fatal("new cycle inherited old closure")
+	}
+}
+
+func TestSplitClose166PendingPhotoResetKeepsValidOverviewLink(t *testing.T) {
+	a := unfinishedSplit166(t)
+	r := a.state.ShippingRecords[0]
+	if e := a.closeSplitShipment(r.ID, splitCloseRevision(&a.state, r), "", "가상 관리자"); e != nil {
+		t.Fatal(e)
+	}
+	for i := range a.state.ShippingRecords {
+		a.state.ShippingRecords[i].ArchivedAt = nil
+	}
+	rows := splitListRecords(&a.state, false)
+	if len(rows) != 1 || rows[0].ID == "" || rows[0].ArchivedAt == nil {
+		t.Fatal("missing closure overview link")
+	}
+	for _, r := range a.state.ShippingRecords {
+		if r.ArchivedAt != nil {
+			t.Fatal("view rewrote pending source")
+		}
 	}
 }

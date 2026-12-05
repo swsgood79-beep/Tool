@@ -409,3 +409,5 @@ PC165 검증완료 전체Go57.843초/race5.247초/Chrome한도50·합산15+35·5
 PC165 정식공개검증완료 released389a43: updaterHEAD API+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·내부EXE·압축·source재빌드일치proof·가상사진50장UI PNG3종검증. PUBLIC-PC-v1.4.165.json. 기존PC업데이트확인후사진창재열기,관리자사전/작업자/보관추가50장합산·기존30+20가능·51거부·자동축소유지. 사진/검사이력/키/계정/권한/ERP조회/APK보존.
 
 PC166 work-pc-v1.4.166: 진행중분할실물출고완료관리자정리버튼+모든차수사진한gallery통합. 허위차수검사생성/기록삭제없이별도종료audit로그룹완료,원본검사·사진·상태보존. 권한/CSRF/검토revision/확인필수·저장rollback. 실제회사DB미접속,앱수동버튼구현. audit/RECOVERY-V1.4.166.md.
+
+PC166 전체Go71.665초/race18.053초/Chrome12역할테마17.203초/최종경계단위2.353초/양OSvet·Windows빌드통과. 실제출고수동정리별도audit·미신청검사생성없음·원본검사시각/사진보존·중복/실패/재시작/새주기/Excel재조회검증. 통합gallery차수넘어사진넘김·개별상세유지. 실제회사자료미수정,업데이트후관리자버튼에서확인처리. source재빌드·공개검증진행.

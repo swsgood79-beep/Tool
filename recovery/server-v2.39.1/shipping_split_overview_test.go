@@ -12,6 +12,7 @@ import (
 
 func completedSplitOverviewFixture(t *testing.T) *App {
 	a := splitFixture(t)
+	a.state.OwnerName = "가상 관리자"
 	splitSetting(t, a)
 	first := finishSplitLot(t, a, 0)
 	if w := shippingUpload(t, a, first.ID, 2, false); w.Code != 303 {

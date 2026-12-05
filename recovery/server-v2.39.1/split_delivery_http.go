@@ -124,8 +124,17 @@ func splitListRecords(s *State, pending bool) []ShippingRecord {
 		}
 		var latest ShippingRecord
 		for _, v := range s.ShippingRecords {
-			if v.DeliveryGroup == r.DeliveryGroup && v.ArchivedAt != nil && (latest.ArchivedAt == nil || v.ArchivedAt.After(*latest.ArchivedAt)) {
+			if v.DeliveryGroup == r.DeliveryGroup && v.Project.ID == r.Project.ID && v.ArchivedAt != nil && (latest.ArchivedAt == nil || v.ArchivedAt.After(*latest.ArchivedAt)) {
 				latest = v
+			}
+		}
+		if latest.ID == "" {
+			if c := splitClosure(s, r.DeliveryGroup); c != nil && c.ProjectID == r.Project.ID {
+				latest = r
+				at := c.When
+				latest.ArchivedAt = &at
+			} else {
+				continue
 			}
 		}
 		seen[r.DeliveryGroup] = true
