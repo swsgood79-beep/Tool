@@ -405,3 +405,5 @@ PC164 정식공개검증완료 release65318fb: updaterHEAD API+커밋고정manif
 PC165 work-pc-v1.4.165: 사용자요청출하사진한도50장. 사전/작업자/보관추가서버·UI·캐시JS165통일. 원본사진·자동축소·권한불변,50허용/51거부경계검증중. audit/RECOVERY-V1.4.165.md. 정식164유지.
 
 PC165 검증완료 전체Go57.843초/race5.247초/Chrome한도50·합산15+35·51거부·PC/모바일34.334초/양OSvet·Windows빌드. 기존30사진에도20추가가능·사진ID/검사상태보존·자동축소유지. source재빌드/공개검증후정식배포.
+
+PC165 정식공개검증완료 released389a43: updaterHEAD API+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·내부EXE·압축·source재빌드일치proof·가상사진50장UI PNG3종검증. PUBLIC-PC-v1.4.165.json. 기존PC업데이트확인후사진창재열기,관리자사전/작업자/보관추가50장합산·기존30+20가능·51거부·자동축소유지. 사진/검사이력/키/계정/권한/ERP조회/APK보존.
