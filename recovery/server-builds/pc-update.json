@@ -1,8 +1,8 @@
 {
-  "version": "1.4.163",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.163.zip",
-  "sha256": "7f9d6c9d713b64b60bdd6446bc9d1aadde95507604098b5723e670ee3ec6697f",
-  "exe_sha256": "4c93f4d6a1ef8c690226d7085050b5f570c5cc9c4f211b912be284569a5099d9",
-  "bytes": 39330567,
-  "notes": "맛집 블로그 지도 복구 · 기존 초안·게시글에 위치 지도 자동 표시"
+  "version": "1.4.164",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.164.zip",
+  "sha256": "346ef6790bacf1704212a6eae8669a6393693befaaab51507aaffa03f6f8b3df",
+  "exe_sha256": "960503bb1507b8419636e6515d12ad3858c6603ccf2588ea2e9643c8ea7d9bde",
+  "bytes": 39341040,
+  "notes": "PC 출하사진 전송 전 자동 축소 · 관리자 사진 15장 전체 용량 오류 수정"
 }
