@@ -1,13 +1,1 @@
-Error: Cannot set buffer larger than 50Mb, please write it to a file and pass its path instead.
-    at convertInputFiles (/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js:60373:11)
-    at _Frame.setInputFiles (/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js:60197:33)
-    at _Locator.setInputFiles (/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js:58207:34)
-    at /workspace/work/pc123/recovery/server-v2.39.1/audit/browser-early-shipping-v1.4.164.cjs:9:152
---- FAIL: TestEarlyShipment164Browser (11.15s)
-    shipping_early_browser_test.go:80: exit status 1
---- FAIL: TestShippingUpload164EarlyFifteenOriginalsOver48MB (0.25s)
-    shipping_upload_limits_test.go:61: 403 허용하지 않는 접속 주소 또는 출처
-        
-FAIL
-FAIL	wanryotalk-reconstructed-server	11.671s
-FAIL
+ok  	wanryotalk-reconstructed-server	24.158s

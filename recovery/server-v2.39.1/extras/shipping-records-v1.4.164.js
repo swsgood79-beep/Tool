@@ -51,6 +51,8 @@ async function reducePhoto(file){
  try{
   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('사진을 읽는 시간이 초과됐습니다. 다른 사진으로 다시 선택해 주세요.')),20000);image.onload=()=>{clearTimeout(timer);resolve()};image.onerror=()=>{clearTimeout(timer);reject(Error('읽을 수 없는 사진이 있습니다. JPG·PNG 사진으로 다시 선택해 주세요.'))};image.src=url});
   const width=image.naturalWidth,height=image.naturalHeight;if(!width||!height||width*height>40000000)throw Error('해상도가 너무 큰 사진입니다. 4천만 화소 이하 사진을 선택해 주세요.');
+  // Already-small phone/provider images keep their bytes; the server normalizes them once.
+  if(width<=1600&&height<=1600&&file.size<=2*1024*1024){preparedPhotos.set(file,file);return file}
   const scale=Math.min(1,1600/Math.max(width,height));canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));const context=canvas.getContext('2d');if(!context)throw Error('사진 크기를 줄이지 못했습니다. 브라우저를 새로고침해 주세요.');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('사진 변환에 실패했습니다. 다시 선택해 주세요.')),'image/jpeg',.82));
   if(blob.size>8*1024*1024)throw Error('사진을 충분히 줄이지 못했습니다. 작은 사진으로 다시 선택해 주세요.');

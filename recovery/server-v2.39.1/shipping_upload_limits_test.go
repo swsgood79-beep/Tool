@@ -51,7 +51,7 @@ func TestShippingUpload164EarlyFifteenOriginalsOver48MB(t *testing.T) {
 	if body.Len() <= 48<<20 {
 		t.Fatal("fixture too small")
 	}
-	req := httptest.NewRequest("POST", fmt.Sprintf("/shipping-photo-admin/%d/save", p.ID), &body)
+	req := httptest.NewRequest("POST", fmt.Sprintf("http://127.0.0.1/shipping-photo-admin/%d/save", p.ID), &body)
 	req.Header.Set("Content-Type", m.FormDataContentType())
 	req.AddCookie(owner)
 	w := httptest.NewRecorder()
