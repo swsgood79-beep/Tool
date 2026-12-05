@@ -689,10 +689,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'", "frame-ancestors "+workerAppOrigin, 1))
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1))
 	}
-	limit := int64(48 << 20)
-	if (strings.HasPrefix(r.URL.Path, "/shipping-records/") || strings.HasPrefix(r.URL.Path, "/shipping-archive-admin/")) && (strings.HasSuffix(r.URL.Path, "/save") || strings.HasSuffix(r.URL.Path, "/add-photos")) {
-		limit = int64(shippingPhotoLimit*8+4) << 20
-	}
+	limit := shippingPhotoRequestLimit(r.URL.Path)
 	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	if r.Method == "POST" {
 		var err error
