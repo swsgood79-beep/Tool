@@ -53,7 +53,21 @@ func splitSiblings(s *State, r ShippingRecord) []DeliveryArchiveLink {
 					v.Status = "검사·사진 완료"
 				}
 			}
+			if splitClosure(s, r.DeliveryGroup) != nil {
+				if l.Inspection.Completed == nil {
+					v.Status = "관리자 출고 정리 · 검사 기록 없음"
+				} else if rec := shippingRecord(s, v.ID); rec != nil && len(rec.Photos) == 0 {
+					v.Status = "관리자 출고 정리 · 사진 없음"
+				}
+			}
 			out = append(out, v)
+		}
+		return out
+	}
+	if c := splitClosure(s, r.DeliveryGroup); c != nil && c.ProjectID == r.Project.ID {
+		out = append(out, c.Lots...)
+		for i := range out {
+			out[i].Status = "관리자 출고 정리"
 		}
 		return out
 	}
@@ -71,6 +85,9 @@ func splitSiblings(s *State, r ShippingRecord) []DeliveryArchiveLink {
 func splitArchiveDone(s *State, group string) bool {
 	if group == "" {
 		return false
+	}
+	if splitClosure(s, group) != nil {
+		return true
 	}
 	count, total := 0, 0
 	for _, r := range s.ShippingRecords {
@@ -107,7 +124,7 @@ func splitListRecords(s *State, pending bool) []ShippingRecord {
 		}
 		var latest ShippingRecord
 		for _, v := range s.ShippingRecords {
-			if v.DeliveryGroup == r.DeliveryGroup && (latest.ArchivedAt == nil || v.ArchivedAt.After(*latest.ArchivedAt)) {
+			if v.DeliveryGroup == r.DeliveryGroup && v.ArchivedAt != nil && (latest.ArchivedAt == nil || v.ArchivedAt.After(*latest.ArchivedAt)) {
 				latest = v
 			}
 		}

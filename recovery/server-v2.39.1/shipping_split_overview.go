@@ -25,10 +25,4 @@ func shippingSplitOverview(s *State, anchor ShippingRecord) []ShippingRecord {
 	})
 	return records
 }
-func shippingSplitPhotoCount(records []ShippingRecord) int {
-	total := 0
-	for _, r := range records {
-		total += len(r.Photos)
-	}
-	return total
-}
+func shippingSplitPhotoCount(records []ShippingRecord) int { return len(shippingSplitPhotos(records)) }

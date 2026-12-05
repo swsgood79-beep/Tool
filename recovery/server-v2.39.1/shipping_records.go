@@ -256,6 +256,12 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if record.DeliveryID != "" {
 			view["SplitSiblings"] = splitSiblings(&a.state, *record)
 			view["SplitOverallDone"] = splitArchiveDone(&a.state, record.DeliveryGroup)
+			view["SplitClosure"] = splitClosure(&a.state, record.DeliveryGroup)
+			view["SplitCloseRevision"] = splitCloseRevision(&a.state, *record)
+			if admin {
+				session, _ := a.session(r)
+				view["CanCloseSplit"] = adminMenus(&a.state, session).Production && !splitArchiveDone(&a.state, record.DeliveryGroup)
+			}
 		}
 		if len(rest) == 3 && rest[1] == "photo" && r.Method == "GET" {
 			current := shippingCurrentNotes(&a.state, *record)
@@ -267,6 +273,27 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		if len(rest) == 2 && r.Method == "POST" {
+			if rest[1] == "complete-split" {
+				if !admin {
+					http.Error(w, "관리자만 출고 완료로 정리할 수 있습니다", 403)
+					return true
+				}
+				session, _ := a.session(r)
+				if !adminMenus(&a.state, session).Production {
+					http.Error(w, "수주 관리 권한이 필요합니다", 403)
+					return true
+				}
+				if r.FormValue("confirm") != "1" {
+					http.Error(w, "실제 출고 완료를 확인해 주세요", 400)
+					return true
+				}
+				if err := a.closeSplitShipment(record.ID, r.FormValue("close_revision"), session.AccountID, nativeAccountLabel(&a.state, session.AccountID)); err != nil {
+					http.Error(w, err.Error(), 409)
+					return true
+				}
+				http.Redirect(w, r, base+"/"+record.ID+"?all=1", 303)
+				return true
+			}
 			if rest[1] == "edit-date" {
 				if !admin {
 					http.Error(w, "출고일자 수정은 관리자만 할 수 있습니다.", 403)
@@ -392,11 +419,12 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			view["ShippingPending"] = record.ArchivedAt == nil
 			current := a.shippingCurrentNotes(&a.state, *record)
 			view["Record"], view["Saved"] = &current, r.URL.Query().Get("saved") == "1"
-			if record.DeliveryID != "" && splitArchiveDone(&a.state, record.DeliveryGroup) && r.Method == "GET" && r.URL.Query().Get("lot") != "1" {
+			if record.DeliveryID != "" && (splitArchiveDone(&a.state, record.DeliveryGroup) || r.URL.Query().Get("all") == "1") && r.Method == "GET" && r.URL.Query().Get("lot") != "1" {
 				lots := shippingSplitOverview(&a.state, *record)
 				view["SplitOverview"] = true
 				view["SplitRecords"] = lots
-				view["SplitPhotoCount"] = shippingSplitPhotoCount(lots)
+				view["SplitPhotoCount"] = len(shippingSplitPhotos(lots))
+				view["SplitPhotos"] = shippingSplitPhotos(lots)
 			}
 			if admin {
 				view["InspectionTiming"] = inspectionTimeEvidence(&a.state, *record)

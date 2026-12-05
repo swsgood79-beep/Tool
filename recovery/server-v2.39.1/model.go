@@ -33,6 +33,7 @@ type Photo struct {
 	Size           int
 }
 type Project struct {
+	DeliveryClosedAt                                      *time.Time    `json:",omitempty"`
 	DeliveryGroup                                         string        `json:",omitempty"`
 	DeliveryLots                                          []DeliveryLot `json:",omitempty"`
 	ShippingDueDates                                      []string      `json:",omitempty"`
@@ -74,6 +75,7 @@ type Event struct {
 	RequestedAt, Completed                                   *time.Time
 }
 type State struct {
+	SplitShipmentClosures     []SplitShipmentClosure       `json:",omitempty"`
 	ShippingPhotoDrafts       []ShippingPhotoDraft         `json:",omitempty"`
 	Food                      *FoodSettings                `json:",omitempty"`
 	FoodBlogDrafts            []FoodBlogDraft              `json:",omitempty"`

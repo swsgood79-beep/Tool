@@ -57,6 +57,9 @@ func (p Project) DeliverySummary() string {
 			n++
 		}
 	}
+	if p.DeliveryClosedAt != nil {
+		return "실제 출고 완료 · 관리자 정리"
+	}
 	if p.Shipping.Completed != nil {
 		return "모든 차수 검사·사진 완료"
 	}
@@ -82,6 +85,9 @@ func (a *App) deliveryViews(p Project) []DeliveryView {
 // Schedule refresh only creates/updates untouched slots. Processed slots and
 // historical snapshots keep immutable IDs and never inherit another lot's work.
 func reconcileDeliveries(s *State, p *Project, dates []string) {
+	if c := splitClosure(s, p.DeliveryGroup); c != nil && c.ProjectID == p.ID {
+		return
+	}
 	if p.LegacyCompleted && p.Shipping.EventID == 0 {
 		return
 	}
@@ -219,6 +225,15 @@ func reconcileDeliveries(s *State, p *Project, dates []string) {
 }
 func refreshDeliverySummary(s *State, p *Project) {
 	if len(p.DeliveryLots) == 0 {
+		return
+	}
+	if c := splitClosure(s, p.DeliveryGroup); c != nil && c.ProjectID == p.ID {
+		if r := shippingRecord(s, c.RecordID); r != nil && r.Project.ID == p.ID && r.DeliveryGroup == p.DeliveryGroup && r.Project.Shipping.Completed != nil {
+			p.Shipping = r.Project.Shipping
+			p.Shipping.Pending = false
+			at := c.When
+			p.DeliveryClosedAt = &at
+		}
 		return
 	}
 	before := digest(jsonRaw(p.Shipping))

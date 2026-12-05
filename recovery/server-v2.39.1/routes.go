@@ -231,6 +231,7 @@ func (a *App) adminPOST(w http.ResponseWriter, r *http.Request, session Session)
 				p.Shipping = Stage{}
 				p.DeliveryLots = nil
 				p.DeliveryGroup = ""
+				p.DeliveryClosedAt = nil
 				reconcileDeliveries(s, p, p.DueDates())
 				p.CombinedPending = false
 				p.Hidden = false
