@@ -315,7 +315,7 @@ func (b *exportBook) detail(entry exportEntry, photos []exportPhoto) {
 		b.str(sheet, cell, text)
 	}
 	if r.Project.SplitShipment() {
-		b.str(sheet, "C5", r.Project.ShippingDueLabel())
+		b.str(sheet, "C5", strings.ReplaceAll(r.Project.ShippingDueLabel(), "-", "."))
 		b.height(sheet, 5, 32)
 	} else if due, err := time.ParseInLocation("2006-01-02", r.Project.ShippingDueDate, kst); err == nil {
 		b.date(sheet, "C5", &due, false)
@@ -345,19 +345,39 @@ func (b *exportBook) detail(entry exportEntry, photos []exportPhoto) {
 	row := 10
 	b.detailSection(sheet, row, "검사 완료 기록")
 	row++
-	for _, slot := range []struct {
-		from, to, label string
-		stage           Stage
-	}{{"A", "F", "세팅검사", r.Project.Setting}, {"G", "L", "출하검사", r.Project.Shipping}} {
-		b.merge(sheet, fmt.Sprintf("%s%d", slot.from, row), fmt.Sprintf("%s%d", slot.to, row), slot.label, b.Style.Header)
-		text := "검사자  " + inspectionName(slot.stage.Inspector)
-		if slot.stage.Completed != nil {
-			text += "\n완료  " + slot.stage.Completed.In(kst).Format("2006.01.02 15:04")
+	if len(r.UnifiedInspections) > 0 {
+		for _, item := range r.UnifiedInspections {
+			b.merge(sheet, fmt.Sprintf("A%d", row), fmt.Sprintf("D%d", row), item.Label, b.Style.Header)
+			text := "검사자  " + inspectionName(item.Stage.Inspector) + "\n작업자  " + exportDash(item.Stage.Worker)
+			if item.Stage.Requested != nil {
+				text += "\n신청  " + item.Stage.Requested.In(kst).Format("2006.01.02 15:04:05")
+			}
+			if item.Stage.Completed != nil {
+				text += "\n완료  " + item.Stage.Completed.In(kst).Format("2006.01.02 15:04:05")
+			} else {
+				text += "\n완료 기록 없음"
+			}
+			b.merge(sheet, fmt.Sprintf("E%d", row), fmt.Sprintf("L%d", row), text, b.Style.Body)
+			b.height(sheet, row, 66)
+			row++
 		}
-		b.merge(sheet, fmt.Sprintf("%s%d", slot.from, row+1), fmt.Sprintf("%s%d", slot.to, row+1), text, b.Style.Body)
+		row++
+	} else {
+		for _, slot := range []struct {
+			from, to, label string
+			stage           Stage
+		}{{"A", "F", "세팅검사", r.Project.Setting}, {"G", "L", "출하검사", r.Project.Shipping}} {
+			b.merge(sheet, fmt.Sprintf("%s%d", slot.from, row), fmt.Sprintf("%s%d", slot.to, row), slot.label, b.Style.Header)
+			text := "검사자  " + inspectionName(slot.stage.Inspector)
+			if slot.stage.Completed != nil {
+				text += "\n완료  " + slot.stage.Completed.In(kst).Format("2006.01.02 15:04")
+			}
+			b.merge(sheet, fmt.Sprintf("%s%d", slot.from, row+1), fmt.Sprintf("%s%d", slot.to, row+1), text, b.Style.Body)
+		}
+		b.height(sheet, row+1, 42)
+		row += 3
+
 	}
-	b.height(sheet, row+1, 42)
-	row += 3
 	material := strings.TrimSpace(r.Project.SuppliedMaterials)
 	heading := "사급품 현황 / 수령내역"
 	if material != "" {
@@ -391,6 +411,9 @@ func (b *exportBook) detail(entry exportEntry, photos []exportPhoto) {
 		if strings.TrimSpace(x.Text) != "" {
 			notes = append(notes, x.Label+" · "+x.Text)
 		}
+	}
+	if len(r.UnifiedInspections) > 0 {
+		notes = r.UnifiedNotes
 	}
 	if len(notes) > 0 {
 		row = b.detailText(sheet, row, "특이사항 / 출하 메모", strings.Join(notes, "\n"))
@@ -640,11 +663,11 @@ func buildShippingExport(ctx context.Context, dir string, records []ShippingReco
 			return 0, 0, 0, errors.New("unarchived export record")
 		}
 	}
-	records = append([]ShippingRecord{}, records...)
+	records = unifiedExportGroups(records, read)
 	sort.SliceStable(records, func(i, j int) bool { return records[i].ArchivedAt.After(*records[j].ArchivedAt) })
 	if limits.Single {
 		if len(records) > 1 {
-			return buildSplitShippingExport(ctx, dir, records, now, read, progress, limits)
+			return 0, 0, 0, errors.New("한 수주의 동일 출고 주기만 내보낼 수 있습니다")
 		}
 		if len(records) != 1 || records[0].ArchivedAt == nil {
 			return 0, 0, 0, errors.New("invalid single export")
@@ -653,6 +676,9 @@ func buildShippingExport(ctx context.Context, dir string, records []ShippingReco
 			return 0, 0, 0, err
 		}
 		r := records[0]
+		if r.DeliveryGroup != "" && len(r.UnifiedInspections) > 0 {
+			return buildUnifiedShippingSingle(ctx, dir, r, read, progress, limits)
+		}
 		photos, warnings := prepareExportPhotos(ctx, r, read)
 		if err := ctx.Err(); err != nil {
 			return 0, 0, 0, err

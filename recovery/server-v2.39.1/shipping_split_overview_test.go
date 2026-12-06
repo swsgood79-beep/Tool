@@ -97,17 +97,17 @@ func TestSplitOverview162ListCountAndIncompleteKeepsWorkflow(t *testing.T) {
 		t.Fatal("incomplete group workflow changed")
 	}
 }
-func TestSplitOverview166Browser(t *testing.T) {
-	if os.Getenv("SPLIT166_OVERVIEW_BROWSER") != "1" {
+func TestUnified167Browser(t *testing.T) {
+	if os.Getenv("UNIFIED167_BROWSER") != "1" {
 		t.Skip("optional actual Chromium split overview")
 	}
-	a := completedSplitOverviewFixture(t)
+	a := unifiedFixture167(t)
 	owner := adminCookie(a)
 	server := httptest.NewServer(a)
 	defer server.Close()
 	before := jsonRaw(a.state)
 	cfg := map[string]any{"cookie": map[string]string{"name": owner.Name, "value": owner.Value}, "board": a.state.Board, "id": a.state.ShippingRecords[0].ID}
-	cmd := exec.Command("node", "audit/browser-split-overview-v1.4.166.cjs", server.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-split-overview-v1.4.167.cjs", server.URL, string(jsonRaw(cfg)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {

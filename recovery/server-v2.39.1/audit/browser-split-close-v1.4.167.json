@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "manual physical dispatch completion,truthful missing inspection labels, one archived order, merged3-photo gallery viewer navigates across lot boundary"
+    },
+    {
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "manual physical dispatch completion,truthful missing inspection labels, one archived order, merged3-photo gallery viewer navigates across lot boundary"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "manual physical dispatch completion,truthful missing inspection labels, one archived order, merged3-photo gallery viewer navigates across lot boundary"
+    },
+    {
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "manual physical dispatch completion,truthful missing inspection labels, one archived order, merged3-photo gallery viewer navigates across lot boundary"
+    }
+  ],
+  "fixtures": "synthetic three-lot order,missing middle inspection,third photo pending; no company data"
+}

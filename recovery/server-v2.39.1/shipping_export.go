@@ -73,12 +73,14 @@ func (a *App) newShippingExportLocked(owner, key, recordID string) (*shippingExp
 		delete(a.shippingExports, oldest.ID)
 	}
 	targetGroup := ""
+	var targetProject int64
 	if target := shippingRecord(&a.state, recordID); target != nil {
 		targetGroup = target.DeliveryGroup
+		targetProject = target.Project.ID
 	}
 	list := []ShippingRecord{}
 	for _, r := range a.state.ShippingRecords {
-		if r.ArchivedAt != nil && (recordID == "" || r.ID == recordID || targetGroup != "" && r.DeliveryGroup == targetGroup) {
+		if r.ArchivedAt != nil && (recordID == "" || r.ID == recordID || targetGroup != "" && r.DeliveryGroup == targetGroup && r.Project.ID == targetProject) {
 			list = append(list, a.shippingCurrentNotes(&a.state, r))
 		}
 	}
@@ -106,7 +108,7 @@ func (a *App) newShippingExportLocked(owner, key, recordID string) (*shippingExp
 	if err != nil {
 		return nil, nil, false, err
 	}
-	j := &shippingExportJob{ID: token(), Owner: owner, Key: key, State: "building", Dir: dir, SourceDir: a.dir, CreatedAt: time.Now(), Total: len(list), RecordID: recordID}
+	j := &shippingExportJob{ID: token(), Owner: owner, Key: key, State: "building", Dir: dir, SourceDir: a.dir, CreatedAt: time.Now(), Total: len(unifiedExportGroups(list, nil)), RecordID: recordID}
 	for _, record := range list {
 		if strings.TrimSpace(record.ClientName) == "" || strings.TrimSpace(record.Project.ShippingDueDate) == "" {
 			j.MissingMetadata++

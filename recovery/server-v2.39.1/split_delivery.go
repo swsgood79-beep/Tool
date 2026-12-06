@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"sort"
 	"time"
 )
@@ -410,47 +408,9 @@ func buildSplitShippingExport(ctx context.Context, dir string, records []Shippin
 	if len(records) < 2 || len(records) > limits.Records || records[0].DeliveryGroup == "" {
 		return 0, 0, 0, errors.New("분할 출고 엑셀 범위를 확인해 주세요")
 	}
-	b := newExportBook("목차")
-	defer b.File.Close()
-	entries := []exportEntry{}
-	warnings := []exportWarning{}
-	photoBytes := 0
-	sort.SliceStable(records, func(i, j int) bool { return records[i].DeliveryNumber < records[j].DeliveryNumber })
-	for i, r := range records {
-		if r.DeliveryGroup != records[0].DeliveryGroup || r.ArchivedAt == nil {
-			return 0, 0, 0, errors.New("동일 수주의 보관된 차수만 내보낼 수 있습니다")
-		}
-		if err := ctx.Err(); err != nil {
-			return 0, 0, 0, err
-		}
-		photos, w := prepareExportPhotos(ctx, r, read)
-		for _, ph := range photos {
-			photoBytes += len(ph.Data)
-		}
-		if photoBytes > limits.PhotoBytes {
-			return 0, 0, 0, errors.New("한 수주 엑셀의 사진 용량 한도를 넘었습니다")
-		}
-		entry := exportEntry{Record: r, Sheet: exportSheetName(i+1, r), Warnings: len(w)}
-		b.detail(entry, photos)
-		entries = append(entries, entry)
-		warnings = append(warnings, w...)
-		if progress != nil {
-			progress(i + 1)
-		}
-	}
-	b.index("목차", "분할 출고 기록 · "+records[0].Project.Name, entries, false, now)
-	b.warnings(warnings)
-	b.File.SetActiveSheet(0)
-	if err := b.save(filepath.Join(dir, "export.xlsx")); err != nil {
-		return 0, 0, 0, err
-	}
-	st, err := os.Stat(filepath.Join(dir, "export.xlsx"))
-	if err != nil {
-		return 0, 0, 0, err
-	}
-	return st.Size(), 1, len(warnings), nil
+	limits.Single = true
+	return buildShippingExport(ctx, dir, records, now, read, progress, limits)
 }
-
 func (v ProjectView) DeliveryCalendarJSON() string {
 	out := []map[string]any{}
 	for _, l := range v.LotViews {

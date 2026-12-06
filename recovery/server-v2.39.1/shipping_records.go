@@ -17,6 +17,8 @@ const shippingPhotoLimit = 50
 // An independent snapshot, captured in the approval transaction. The live schedule
 // remains a projection of the connected sheet and never owns archive records.
 type ShippingRecord struct {
+	UnifiedInspections            []UnifiedInspection  `json:"-"`
+	UnifiedNotes                  []string             `json:"-"`
 	OverviewPhotoCount            int                  `json:"-"`
 	DeliveryGroup, DeliveryID     string               `json:",omitempty"`
 	DeliveryNumber, DeliveryTotal int                  `json:",omitempty"`
@@ -425,6 +427,11 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 				view["SplitRecords"] = lots
 				view["SplitPhotoCount"] = len(shippingSplitPhotos(lots))
 				view["SplitPhotos"] = shippingSplitPhotos(lots)
+				viewLots := append([]ShippingRecord{}, lots...)
+				for i := range viewLots {
+					viewLots[i] = a.shippingCurrentNotes(&a.state, viewLots[i])
+				}
+				view["Unified"] = unifiedShipment(viewLots, func(ph Photo) ([]byte, error) { return shippingExportPhoto(a.dir, ph) })
 			}
 			if admin {
 				view["InspectionTiming"] = inspectionTimeEvidence(&a.state, *record)

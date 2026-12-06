@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "role": "admin",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "admin",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "theme": "light",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "theme": "light",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    },
+    {
+      "role": "worker",
+      "width": 1100,
+      "theme": "dark",
+      "result": "pass",
+      "scope": "one unified shipment body,one setting row,all distinct shipping inspections,unique notes/special photo,5 loaded shipment photos,collapsed per-lot management preserved,no overflow/no data mutation"
+    }
+  ],
+  "fixtures": "synthetic order and test images; existing Go routes and real Chromium"
+}

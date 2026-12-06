@@ -114,8 +114,8 @@ func TestSplitClose166GuardsAndRollback(t *testing.T) {
 		})
 	}
 }
-func TestSplitClose166Browser(t *testing.T) {
-	if os.Getenv("SPLIT166_BROWSER") != "1" {
+func TestSplitClose167Browser(t *testing.T) {
+	if os.Getenv("SPLIT167_BROWSER") != "1" {
 		t.Skip("optional Chromium manual completion and combined gallery")
 	}
 	a := unfinishedSplit166(t)
@@ -123,7 +123,7 @@ func TestSplitClose166Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"cookie": map[string]string{"name": owner.Name, "value": owner.Value}, "board": a.state.Board, "id": a.state.ShippingRecords[0].ID}
-	cmd := exec.Command("node", "audit/browser-split-close-v1.4.166.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-split-close-v1.4.167.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if e := cmd.Run(); e != nil {
