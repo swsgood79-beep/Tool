@@ -1,0 +1,90 @@
+{
+  "version": "1.4.169",
+  "release_commit": "ff5ea4df2ac7b09447ba04940a7f0ab736a818ea",
+  "verified_at_utc": "2026-12-07T23:58:31.343644+00:00",
+  "manifest_verified": true,
+  "source_rebuild_verified": true,
+  "immutable_commit_manifest_verified": true,
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.169.zip",
+      "bytes": 39372754,
+      "sha256": "4b5508a2b8b154e58ee527d2d877197bc80b3c216bbf3292a44e48c89f8755af",
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.169-App-v1.0.11.zip",
+      "bytes": 38891948,
+      "sha256": "4af0dce5957f3387d905cf48b24eca01831302e64e85574b2688626b95248e33",
+      "verified": true
+    }
+  ],
+  "live_gemini_verified": false,
+  "user_missing_source_cause_resolved": false,
+  "live_connection_cause_resolved": false,
+  "live_finish_reason_verified": false,
+  "google_search_runtime_enabled": false,
+  "kakao_required": false,
+  "naver_required": true,
+  "live_naver_verified": false,
+  "food_validation": "Parallel Naver local5/blog10/image15 with ENV OpenAPI headers and stored HUB fallback. Exact venue scoring, real500px downloads,logo/banner/dedupe/failure filtering5. One Gemini JSON/LOW call with collected reviews/image titles, structured3-4 rich sections,5markers/captions,10tags and basic info card. Actual server progress/owner permissions/restart/rollback/stale settings; rich copy and image-only no AI/quota/text changes; synthetic Chromium320/390/430 both themes, no-referrer/error hiding and legacy drafts passed. Live Naver/Gemini keys, model support, actual photo semantics and external Naver editor paste remain unverified.",
+  "inspection_time_cause_resolved": false,
+  "historical_timestamps_changed": false,
+  "field_verification_pending": [
+    "Operating inspection-time discrepancy is not reproduced; read-only timestamp evidence from the affected record is still required",
+    "Corporate update-discovery timing and actual Android hardware Back/pinch gestures are not measured; popup history tested in Chromium, APK1.0.11 unchanged, Windows cross-build/source equality verified"
+  ],
+  "canonical_branch_manifest_observed_version": "1.4.169",
+  "cache_bypassed_branch_manifest_verified": true,
+  "updater_head_api_and_pinned_manifest_verified": true,
+  "actual_chromium_rich_clipboard_verified": "PC161 Chromium seven-image copy verified with synthetic photos",
+  "theme_validation": "37 main pages at390/1100 light/dark148 cases plus16 shipment system/manual role combinations; synthetic data. Storage/import use existing templates via test routes. No severe non-gradient text contrast findings; gradients visually reviewed. No business state changes. Custom user colors and all transient states are not exhaustively tested.",
+  "new_partial_shipping_implemented": false,
+  "early_shipment_photos_implemented": true,
+  "restaurant_pipeline_implemented": true,
+  "restaurant_validation": "Parallel Naver local5/blog10/image15 with ENV OpenAPI headers and stored HUB fallback. Exact venue scoring, real500px downloads,logo/banner/dedupe/failure filtering5. One Gemini JSON/LOW call with collected reviews/image titles, structured3-4 rich sections,5markers/captions,10tags and basic info card. Actual server progress/owner permissions/restart/rollback/stale settings; rich copy and image-only no AI/quota/text changes; synthetic Chromium320/390/430 both themes, no-referrer/error hiding and legacy drafts passed. Live Naver/Gemini keys, model support, actual photo semantics and external Naver editor paste remain unverified.",
+  "early_shipment_photos_validation": "Protected staged order photos; approval transfers references; initial worker upload appends instead of replaces. Admin2+worker3=one record5; existing-only finalize; restart/dedup/CSRF/production permissions/30 total/cancel restore/storage rollback. Root and calendar entry; desktop/mobile light/dark; actual browser PNG previews. No uploader fields. Existing mobile/WebView simulation regression passed; physical company PC and phone are not field-tested.",
+  "external_naver_blog_paste_verified": false,
+  "place_photo_implemented": true,
+  "live_place_verified": false,
+  "live_place_failure": "Cloud proxy net::ERR_TUNNEL_CONNECTION_FAILED; no real photo rendering claim",
+  "place_photo_validation": "Native mobile Chrome/Edge, name/address identity, visitor-first owner photos, duplicates/profiles/tiny exclusion, fallback and preserved stored Place images verified with synthetic Chromium and local tests.",
+  "new_restaurant_google_search": false,
+  "restaurant_gemini_max_calls_per_generation": 2,
+  "menu_board_validation": "Separate menu boards up to2, else up to10 candidate classification/OCR; actual selected bytes and menu readback passed to writer, unsupported numeric price guard, persisted private image endpoints, menu section header plus boards above body,7photos rich clipboard/publish, refresh preserves menus/text without AI verified with synthetic Chromium.",
+  "live_menu_ocr_verified": false,
+  "split_overview_implemented": true,
+  "split_overview_validation": "Completed split group opens all lots sorted by lot number. Original inspector/date/photo provenance preserved, full list photo count, individual-detail and back links. Cross-cycle/order isolation and removed live order covered; actual Chromium8 admin/worker mobile/desktop light/dark with5 loaded photos and no data mutation.",
+  "blog_map_restored": true,
+  "blog_map_validation": "Existing restaurant snapshot name and preferred road address/jibun fallback. Always-open Google embed plus open link in draft and published article without regeneration or stored-data mutation. Chromium mocked iframe loads through existing CSP, 320/390/430 light/dark,seven photos,rich clipboard retains link/excludes unsupported iframe. No live Google service verification.",
+  "live_google_map_verified": false,
+  "pc_photo_precompression_implemented": true,
+  "photo_upload_validation": "Actual60MB multipart15-photo regression accepted on admin early-photo route,server reduced/encrypted with inspection state unchanged. Real Chromium15 synthetic padded4MB3200x2400 originals normalized1600x1200 before sending below2MB,failed first upload retained15 selections and cached conversions reused on retry. Corrupt file blocks before send. Existing mobile4theme/admin2+worker3 merge and existing-only finalize passed.",
+  "shipment_photo_limit": 50,
+  "photo_limit_validation": "Initial50 accepted,51 rejected; existing30+20 preserved; admin staged50 transferred and existing-only finalized; actual Chromium15+35=50 saved,51st blocked and selected files retained; form hidden at50. PC/mobile themes,compression/retry retained. Synthetic photos only.",
+  "manual_split_dispatch_closure_implemented": true,
+  "split_close_validation": "Separate physical-dispatch closure audit with production admin,CSRF,explicit confirmation and stale-view protection; completed inspectors/timestamps/photos/events unchanged,no fake middle-lot inspection. Restart and Excel sync retain closure,explicit new cycle independent; duplicate replay no-op,failed save rollback. One deduplicated gallery navigates across lots, original per-lot references/editing retained. Chromium12 role/theme/viewport combinations and synthetic3lot1missing2evidenced case verified. Company records not accessed or modified by assistant.",
+  "unified_shipment_body_and_export_implemented": true,
+  "unified_shipment_validation": "One common body: staff,one setting inspection and distinct shipping event rows,unique note lines,content-deduplicated special photos and all shipping photos. Collapsed per-lot management retained. Parsed XLSX single split export exactly1worksheet with6picture anchors;actual job also1sheet;bulk1detail per project/group. Other cycles/order IDs isolated,state unchanged. Real Chromium mobile/desktop/admin/worker light/dark and cell contrast verified with synthetic data.",
+  "erp_settings_separated": true,
+  "erp_settings_validation": "Existing machining GET excludes ERP settings and scripts; dedicated route retains config IDs,owner scope and protected endpoints,delegated Excel import preserved. Chromium390/1100light/dark no errors/overflow,admin full-menu link and return,existing machining work and actual mock sync,start/stop,date reload,diagnostic/export/import verified. Original state unmodified by navigation; no live ERP accessed.",
+  "machining_flat_length_list": true,
+  "machining_list_validation": "Confirmed L-before-numeric length,full untruncated part and each original JobID separate. Unknown or ambiguous unconfirmed length at end. Ascending/descending length,compound length/order/part/project search,one matching item workflow,45synthetic rows and same1965twoorders separate.8admin/worker390/1500light/dark tests,no global overflow,fullwidth desktop table and retained scroll. Existing actual start and partial12of32three-stage completions,remaining20,receipt,Excel preview/import,missing record preservation tested. No operating data or ERP writes.",
+  "screenshots": [
+    {
+      "file": "machining-list-admin-1500-light-v1.4.169.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "machining-list-worker-390-dark-v1.4.169.png",
+      "verified": true,
+      "synthetic": true
+    },
+    {
+      "file": "machining-list-admin-390-light-v1.4.169.png",
+      "verified": true,
+      "synthetic": true
+    }
+  ]
+}

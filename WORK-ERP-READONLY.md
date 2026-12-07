@@ -429,3 +429,5 @@ PC169 work-pc-v1.4.169 미승인표UI초안저장. 사용자확인: 길이=품�
 PC169 사용자이미지승인및구현요청: 길이L앞숫자강조/전체품번유지·개별BASE표/검색/길이정렬/품목별작업열기구현. 원본업무자료그대로. audit/RECOVERY-V1.4.169.md. 검증중정식168.
 
 PC169 최종Go79.694초/race24.457초/Chrome목록8역할테마+기존가공프로세스26.244초/양OSvet·WindowsGUI통과. 길이/원문품번/품목별표/검색/정렬/읽던스크롤유지·부분작업·누락이력확인. source재빌드·공개검증진행.
+
+PC169 정식공개검증완료 releaseff5ea4d: updaterHEAD API+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·EXE·source재빌드일치·합성UI PNG3종확인. PUBLIC-PC-v1.4.169.json. 기존PC업데이트확인으로적용/웹다시열기. BASE전체표·L앞길이강조/원문품번유지·길이정렬·다중검색·품목별작업열기·기존부분실수량작업/누락이력/ERP설정168유지. 기록·권한·ERP/APK불변. 회사운영데이터미접속.
