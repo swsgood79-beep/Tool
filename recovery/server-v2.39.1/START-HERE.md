@@ -200,3 +200,5 @@ PC1.4.148: Gemini 요청120초/전체context180초/서버응답180초. 연결 �
 
 
 PC1.4.149: Hydrogen 양쪽호출 maxOutputTokens16384/thinkingLevel LOW(thinkingBudget없음). 중단시실제finishReason·추론/출력토큰·후보0promptFeedback유무·실패단계표시.자동재시도없음/미완료저장금지·기존키/자료/APK유지.실제API성공은현장확인필요.
+
+PC168: ERP 연결·진단·엑셀 가져오기는 관리자 전체 → ERP 연동 설정. 가공팀 메뉴는 작업 검색/진행/완료/입고 확인에 집중합니다. 기존 자동 연결은 계속 유지되며 키/날짜 재설정 불필요.

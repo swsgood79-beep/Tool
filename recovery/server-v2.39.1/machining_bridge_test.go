@@ -88,7 +88,7 @@ func TestMachiningBridgeSettingsRequireOwnerAndCSRF(t *testing.T) {
 	if w.Code != 303 || !a.machiningBridgeEnabled() {
 		t.Fatal("owner enable", w.Code, w.Body.String())
 	}
-	w = call(a, "GET", "/machining-admin", nil, owner)
+	w = call(a, "GET", "/machining-admin/erp-settings", nil, owner)
 	if !strings.Contains(w.Body.String(), "ERP 자동 연결") || !strings.Contains(w.Body.String(), "자동 반영 끄기") {
 		t.Fatal("owner bridge controls missing")
 	}

@@ -419,3 +419,5 @@ PC167 work-pc-v1.4.167: 분할출하상세본문/엑셀완전수주통합. 반�
 PC167 최종검증 전체Go67.935초/race28.218초/Chrome12역할테마+실export job17.011초/양OSvet·WindowsGUI통과. 수주하나본문/특이사항·참고사진중복제거·진짜검사이력표/개별수정details. split 단일xlsx1시트·6그림/전체수주당1상세시트·다른주기격리·원본불변. 다크표짝수행대비4.5이상. source재빌드일치/공개검증진행.
 
 PC167 정식공개검증완료 release3f6d212: updaterHEAD API+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·압축·EXE·source재빌드일치proof·가상통합UI PNG3종검증. PUBLIC-PC-v1.4.167.json. 기존PC업데이트확인후출하기록재열기/엑셀다시저장. 통합본문·공통메모/참고사진중복제거·모든실제검사1표·단일분할수주XLSX1시트·bulk수주당상세1시트. 원본검사/사진물리파일/계정/키/ERP조회/APK유지. 실제회사자료미접속.
+
+PC168 work-pc-v1.4.168: 사용자요청가공메뉴ERP설정분리. 별도 /machining-admin/erp-settings + 관리자전체메뉴/권한별팀메뉴 진입. 기존DB설정·작업자료·권한·자동갱신그대로,목록·입고확인유지. audit/RECOVERY-V1.4.168.md. 전체검증·배포진행중/정식167.

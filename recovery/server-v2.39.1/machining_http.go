@@ -93,7 +93,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 					return true
 				}
 				a.machiningBridgeSetup = true
-				http.Redirect(w, r, "/machining-admin", 303)
+				http.Redirect(w, r, "/machining-admin/erp-settings", 303)
 				return true
 			}
 
@@ -109,7 +109,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 				http.Error(w, "자동 연결 설정 저장 실패", 500)
 			} else {
 				a.machiningBridgeMessage = ""
-				http.Redirect(w, r, "/machining-admin", 303)
+				http.Redirect(w, r, "/machining-admin/erp-settings", 303)
 			}
 			return true
 		case "/machining/action":
@@ -210,7 +210,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		a.machiningCSV(w)
 		return true
 	}
-	if path != "/machining" && path != "/machining-admin" {
+	if path != "/machining" && path != "/machining-admin" && path != "/machining-admin/erp-settings" {
 		http.NotFound(w, r)
 		return true
 	}
@@ -220,7 +220,11 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		return true
 	}
 	actor := machiningActor(&a.state, s)
-	a.renderTemplate(w, templates, "machining.html", map[string]any{"CSRF": s.CSRF, "Name": actor.Name, "Account": actor.ID, "Admin": !machine && !ownerPreview, "Owner": s.AccountID == "", "ReadOnly": ownerPreview, "Saved": r.URL.Query().Get("saved") == "1", "BridgeEnabled": a.machiningBridgeEnabled(), "BridgeStatus": a.machiningBridgeStatus(), "NativeApp": nativeAdminAgent(r)})
+	page := "machining.html"
+	if path == "/machining-admin/erp-settings" {
+		page = "erp-settings.html"
+	}
+	a.renderTemplate(w, templates, page, map[string]any{"CSRF": s.CSRF, "Name": actor.Name, "Account": actor.ID, "Admin": !machine && !ownerPreview, "Owner": s.AccountID == "", "ReadOnly": ownerPreview, "Saved": r.URL.Query().Get("saved") == "1", "BridgeEnabled": a.machiningBridgeEnabled(), "BridgeStatus": a.machiningBridgeStatus(), "NativeApp": nativeAdminAgent(r)})
 	return true
 }
 func machiningLastImport(s *State) *MachiningImport {
