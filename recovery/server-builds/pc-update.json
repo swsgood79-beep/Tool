@@ -1,8 +1,8 @@
 {
-  "version": "1.4.166",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.166.zip",
-  "sha256": "9023680aa5e4f459afff4d0fe6f587caa96ddd317e5b1b922547520a1579fec2",
-  "exe_sha256": "505606b6a4f5bbc537fe5e581e5e5b703f17fcb4839c47719e1888632ddd5752",
-  "bytes": 39351984,
-  "notes": "분할 출고 실제 완료 정리 · 차수별 출하사진 통합 보기"
+  "version": "1.4.167",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.167.zip",
+  "sha256": "7fac73738740da05e72350d99b651cd0915bd41f6d94b44acd96c770d725d694",
+  "exe_sha256": "851b2d36409e6c5057de9339cca8ac661b2420b329f935d37ed81834e45f4562",
+  "bytes": 39362021,
+  "notes": "출하기록 본문·특이사항·사진 통합 · 분할 수주 엑셀 한 시트 저장"
 }
