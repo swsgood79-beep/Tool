@@ -425,3 +425,5 @@ PC168 work-pc-v1.4.168: 사용자요청가공메뉴ERP설정분리. 별도 /mach
 PC168 정식공개검증완료 releasec1fbabe: updaterHEAD API+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·EXE·source재빌드일치·합성UI PNG3종확인. PUBLIC-PC-v1.4.168.json. 기존PC업데이트확인으로적용,관리자전체→ERP 연동 설정. 가공메뉴업무전용,기존연결·조회기간·자동갱신·권한·기록·APK보존,실제ERP미접속. 전체Go75.920초/race25.963초/설정·가공Chrome통과.
 
 PC169 work-pc-v1.4.169 미승인표UI초안저장. 사용자확인: 길이=품번L앞숫자,전체품번유지. 최신요청그림먼저에따라디자인가상미리보기제공/승인대기,정식168유지. audit/RECOVERY-V1.4.169.md에남은구현/검증기재. 아직길이열미구현·미테스트·배포없음.
+
+PC169 사용자이미지승인및구현요청: 길이L앞숫자강조/전체품번유지·개별BASE표/검색/길이정렬/품목별작업열기구현. 원본업무자료그대로. audit/RECOVERY-V1.4.169.md. 검증중정식168.

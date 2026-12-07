@@ -1,0 +1,49 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"testing"
+)
+
+func TestMachiningList169Browser(t *testing.T) {
+	if os.Getenv("LIST169_BROWSER") != "1" {
+		t.Skip("optional Chromium synthetic list")
+	}
+	a := fixture(t)
+	worker, _ := machiningWorker(t, a, "list-worker")
+	owner := adminCookie(a)
+	rows := [][]any{}
+	for i := 0; i < 45; i++ {
+		part := fmt.Sprintf("AR160-S/P-0001-%dL-V3", 365+i*10)
+		if i == 1 {
+			part = "AR160-S/P-0001-1965L-V3"
+		}
+		if i == 2 {
+			part = "AR160-S/P-0001-1965L-V3"
+		}
+		if i == 3 {
+			part = "UNKNOWN-PART"
+		}
+		rows = append(rows, []any{"2026-12-09", fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), fmt.Sprintf("시험 프로젝트 %03d", i), "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
+	}
+	if e := a.importMachining(machiningDraft(t, rows), MachiningActor{}); e != nil {
+		t.Fatal(e)
+	}
+	before, _ := json.Marshal(a.state)
+	srv := httptest.NewServer(a)
+	defer srv.Close()
+	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.169.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if e := cmd.Run(); e != nil {
+		t.Fatal(e)
+	}
+	after, _ := json.Marshal(a.state)
+	if string(before) != string(after) {
+		t.Fatal("list navigation mutated state")
+	}
+}
