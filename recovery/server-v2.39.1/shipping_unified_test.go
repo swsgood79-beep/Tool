@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/xuri/excelize/v2"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -110,5 +111,43 @@ func TestUnified167SingleAndBulkWorkbook(t *testing.T) {
 	}
 	if !bytes.Equal(before, jsonRaw(a.state)) {
 		t.Fatal("export mutated source")
+	}
+}
+
+func TestUnified167ActualExportJobUsesOneSheet(t *testing.T) {
+	a := unifiedFixture167(t)
+	j, records, start, e := a.newShippingExportLocked("", token(), a.state.ShippingRecords[0].ID)
+	if e != nil || !start || j.Total != 1 {
+		t.Fatal(e, start)
+	}
+	defer os.RemoveAll(j.Dir)
+	a.runShippingExport(j, records)
+	if j.State != "ready" || !strings.HasSuffix(j.FileName, ".xlsx") {
+		t.Fatal(j.State, j.Message)
+	}
+	book, e := excelize.OpenFile(filepath.Join(j.Dir, "export.xlsx"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer book.Close()
+	if len(book.GetSheetList()) != 1 {
+		t.Fatal("job still exports per-lot sheets", book.GetSheetList())
+	}
+}
+func TestUnified167DifferentCyclesAndOrdersNotMixed(t *testing.T) {
+	a := unifiedFixture167(t)
+	r := a.state.ShippingRecords[0]
+	other := r
+	other.Project.Number = r.Project.Number
+	other.Project.ID += 100
+	other.ID = token()
+	records := []ShippingRecord{r, other}
+	if len(unifiedExportGroups(records, nil)) != 2 {
+		t.Fatal("different order IDs mixed")
+	}
+	other = r
+	other.DeliveryGroup = token()
+	if len(unifiedExportGroups([]ShippingRecord{r, other}, nil)) != 2 {
+		t.Fatal("different inspection cycles mixed")
 	}
 }

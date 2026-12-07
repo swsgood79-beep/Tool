@@ -415,3 +415,5 @@ PC166 전체Go71.665초/race18.053초/Chrome12역할테마17.203초/최종경계
 PC166 정식공개검증완료 release6f38c8e: updaterHEADAPI+커밋고정manifest/Windows·전체source ZIP공개다운로드SHA·내부EXE·압축·source재빌드일치proof·가상UI PNG3종검증. PUBLIC-PC-v1.4.166.json. 기존PC업데이트확인후출하기록진행중수주→실제출고완료확인checkbox→정리버튼으로관리자가수동완료. 사진전체통합gallery/원본차수검사·사진보존/미신청검사자동생성없음. 실제회사수주를대신변경하지않음. 권한/키/ERP조회/APK불변.
 
 PC167 work-pc-v1.4.167: 분할출하상세본문/엑셀완전수주통합. 반복특이사항·참고사진·공통세팅검사중복제거,실제출하검사는1표에모두보존. 원본수정없고개별관리details유지. 단일수주통합1시트·bulk수주1상세시트. audit/RECOVERY-V1.4.167.md. 검증진행중.
+
+PC167 최종검증 전체Go67.935초/race28.218초/Chrome12역할테마+실export job17.011초/양OSvet·WindowsGUI통과. 수주하나본문/특이사항·참고사진중복제거·진짜검사이력표/개별수정details. split 단일xlsx1시트·6그림/전체수주당1상세시트·다른주기격리·원본불변. 다크표짝수행대비4.5이상. source재빌드일치/공개검증진행.
