@@ -1,8 +1,8 @@
 {
-  "version": "1.4.167",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.167.zip",
-  "sha256": "7fac73738740da05e72350d99b651cd0915bd41f6d94b44acd96c770d725d694",
-  "exe_sha256": "851b2d36409e6c5057de9339cca8ac661b2420b329f935d37ed81834e45f4562",
-  "bytes": 39362021,
-  "notes": "출하기록 본문·특이사항·사진 통합 · 분할 수주 엑셀 한 시트 저장"
+  "version": "1.4.168",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.168.zip",
+  "sha256": "b116678effab7a0139dad3608b499cb7d0db004afbacff34aa1fdfd7f5f5d860",
+  "exe_sha256": "1a8d532ce0cadbd7445373f1f0afcc7c6721cc5008f72ab61b1d3e9bbd7eb638",
+  "bytes": 39363695,
+  "notes": "가공팀 ERP 설정 분리 · 관리자 전체 메뉴의 ERP 연동 설정으로 이동"
 }
