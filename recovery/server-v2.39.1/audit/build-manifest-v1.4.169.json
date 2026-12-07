@@ -83,7 +83,7 @@
   "apk_version": "1.0.11",
   "apk_changed": false,
   "apk_sha256": "afc14ea37edde0d3e9f78731f1ff60bc9eb75736a8f92aacc890b61ff73162ee",
-  "source_commit": "5b3f38302b00e77df9c269912a959d78e97c1c17",
+  "source_commit": "48cc9d3c7002ff7a7812ccd7f2c4b8ae08d0bfc2",
   "unified_shipment_validation": "Read-only common shipment projection: duplicate note lines and identical special-photo bytes displayed once; distinct notes/workers/inspection events preserved, common setting stage deduped. One unified page with optional collapsed per-lot management. Single split-order export exactly one worksheet with six test picture anchors; bulk one detail sheet per project/group. Real export job,pin/state safety,cross-cycle/order isolation and Chromium admin/worker320-1100 themes plus contrast checks passed with synthetic data.",
   "split_manual_close_validation": "Production-admin-only explicit confirmation and stale-revision/CSRF validation. Store separate closure audit; preserve original completed inspections,photos,events and times. No missing-lot inspection generated. Pending photo archives closed with manual timestamp while old archived dates retained. Restart and Excel sync retain closure; explicit new cycle unaffected. Failure rollback/retry idempotency,missing-photo labels and single deduplicated cross-lot viewer tested with synthetic Chromium.",
   "photo_limit_validation": "Server and desktop/mobile client cap50, existing plus new combined. Initial50 accepted and51 rejected. Existing30 plus20 accepted without changing original IDs. Early-admin50 transferred to approval and existing-only completion. Chromium15+35=50 saved,51st selection rejected preserving current selection, upload form unavailable at50; precompression and retry regression preserved.",

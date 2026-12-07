@@ -1,8 +1,8 @@
 {
-  "version": "1.4.168",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.168.zip",
-  "sha256": "b116678effab7a0139dad3608b499cb7d0db004afbacff34aa1fdfd7f5f5d860",
-  "exe_sha256": "1a8d532ce0cadbd7445373f1f0afcc7c6721cc5008f72ab61b1d3e9bbd7eb638",
-  "bytes": 39363695,
-  "notes": "가공팀 ERP 설정 분리 · 관리자 전체 메뉴의 ERP 연동 설정으로 이동"
+  "version": "1.4.169",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.169.zip",
+  "sha256": "4b5508a2b8b154e58ee527d2d877197bc80b3c216bbf3292a44e48c89f8755af",
+  "exe_sha256": "0fb6e4a30ac182ddb5b06da55c6b441937d46a8030d0197526b0804a47fe719b",
+  "bytes": 39372754,
+  "notes": "가공팀 BASE 전체 목록 · 길이·전체 품번 표시 및 검색"
 }
