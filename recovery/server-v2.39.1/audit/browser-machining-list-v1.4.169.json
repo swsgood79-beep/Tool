@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "live_erp": "not_contacted",
+  "results": [
+    {
+      "role": "admin",
+      "width": 390,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1500,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1500,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1500,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1500,
+      "colorScheme": "dark",
+      "result": "pass"
+    }
+  ]
+}
