@@ -1,0 +1,5 @@
+{
+  "synthetic": true,
+  "result": "pass",
+  "scope": "actual one-use native handoff preserves notice target;web confirm once updates2to1;synthetic native confirm invokes production handler and browser polling updates1to0;recipient state persisted;Windows mouse/UI runtime not executed"
+}
