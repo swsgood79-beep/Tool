@@ -459,3 +459,5 @@ PC175 정식공개검증완료 releaseaebb3bb: updaterHEADAPI·고정manifest/Wi
 PC176 work-pc-v1.4.176: 대표사진가공보고서(exact#B/그외,보호사진별도등록) 및 최신긴급성능요청 통합. 변경없는원본쓰기생략/복구유지·자동검사XLSX비동기최신revision·가공저장응답으로해당job즉시갱신/전체재요청생략·버튼처리중표시. 관련race16.929초통과,전체검증중/정식175유지. 실제회사성능/첨부사진등록미확인. audit/RECOVERY-V1.4.176.md.
 
 PC176 최종전체Go53.697초/관련race39.256초+보고서race4.781초/가공Chrome50.392초/관리·팀15.385초/지연900ms및검사submitter·사진등록7.409초/양OSvet·WindowsGUI·전체source재빌드EXE동일통과. immutable176 ZIP·SHA준비,공개업로더검증진행. 실제회사성능및실물사진등록은미확인.
+
+PC176 정식공개검증완료 release675ab0f: updaterHEADAPI·고정manifest·공개Windows/source ZIP SHA·내부EXE/source재빌드동일·합성저장중/검사/보고서PNG확인. PUBLIC-PC-v1.4.176.json. PC업데이트확인176후PC·휴대폰새로고침. 자동검사엑셀저장후worker분리/최신revision·가공저장job즉시갱신/추가전체조회생략·변경없는보조파일쓰기생략(검증/복구유지)·처리중표시. 대표사진보고서 exact#B흑색/그외일반,ERP설정→가공보고서참고사진에서owner가최초등록(실제첨부파일환경없음/공개사진없음). 회사현장지연미측정,운영자료권한ERP읽기전용APK유지.

@@ -14,3 +14,5 @@
 최종전체Go53.697초/보고서race4.781초통과. 모든지연브라우저검사7.409초통과(검사버튼은navigation기다림없이진행상태검증). Windows빌드완료,전체소스재빌드와배포검증남음.
 
 WindowsGUI EXE SHA670876c05f0e3a4d0c1f11e1b6a18351e5c8e5dcbbca788db9e49c7ddf9f9ab5: 전체source ZIP에서재빌드동일,embedded helper도동일/APK불변. 정식branch업로드후공개다운로드SHA확인필요.
+
+정식배포완료: release675ab0f. 공개updater176/HEAD고정manifest/Windows·source ZIP SHA/재빌드EXE/합성화면PNG확인. PUBLIC-PC-v1.4.176.json. 다음현장: 기존PC업데이트확인→176적용→웹/휴대폰새로고침. 사진은owner ERP설정의가공보고서참고사진에서흑색/일반최초등록. 실제회사PC응답속도미측정,개선확인은현장필요.

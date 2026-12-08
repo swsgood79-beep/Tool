@@ -1,0 +1,33 @@
+{
+  "version": "1.4.176",
+  "release_commit": "675ab0fdd8e171b9205e8069c50267a51a6b67e0",
+  "verified_utc": "2026-12-08T05:10:05.065849+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.176",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.176.zip",
+      "sha256": "a4e719c1b58c68066d7738ee0792d6fbe794c02f19cf03fb341abacbe960c02c",
+      "bytes": 39480642,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.176-App-v1.0.11.zip",
+      "sha256": "826da1e9df7116e9adfde941e6b554999d239aa869561b471cec40ea56a1dba0",
+      "bytes": 42394674,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "synthetic_browser_latency_ms": 900,
+  "live_company_latency_measured": false,
+  "live_company_photos_registered": false,
+  "apk_changed": false,
+  "erp_readonly": true,
+  "go_full_seconds": 53.697,
+  "related_race_seconds": 39.256,
+  "report_race_seconds": 4.781,
+  "actual_chromium_delayed_action_seconds": 7.409,
+  "reference_rule": "exact suffix #B black; all other plain; representative image not completion proof; owner registers private photo once",
+  "screenshots": "synthetic fixtures only; original company data not published"
+}
