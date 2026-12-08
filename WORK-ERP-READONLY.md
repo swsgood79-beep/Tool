@@ -451,3 +451,5 @@ PC174 work-pc-v1.4.174: 승인작업창3색단계카드·명확한시작완료�
 PC174 정식공개검증완료 releasec6957e6: updaterHEADAPI·고정manifest/Windows·전체sourceZIP공개다운로드SHA·내부EXE/source재빌드동일·가상작업창PNG3종확인. PUBLIC-PC-v1.4.174.json. 승인3색단계패널/큰길이품번수량·단계색시작/초록완료·회색대기/긴help및빈ERP제거·실입고확인시표시. Go68.436초/Chrome12view+실수량부분작업36.663초/양OSvetWindows통과. 수량수정리스너상단이동·기존이력/권한/ERP읽기전용/APK유지. PC업데이트후PC휴대폰화면새로고침. 회사운영자료미접속.
 
 PC175 work-pc-v1.4.175 진행: 승인완료알림전체색·실발주메타/테스트품번/사용자선택조립·가공테스트수신자별도/관리자공정수정취소(원본audit·후속/입고차단·notice철회). 상세 audit/RECOVERY-V1.4.175.md. 전체Go/race·단위·주요Chrome통과,최종기존UI회귀·Windows/source/공개검증남음정식174.
+
+PC175 최종전체Go82.947초/race29.889초/관리Chrome5.150초/가공12뷰41.929초/팀알림·추가단위6.331초/양OSvetWindowsGUI통과. 테스트수신자조립·가공분리/미선택대표미수신·normal원본불변,공정정정취소audit/후속입고보호·notice철회/재생성. NativeWindows필드레이아웃cross-build확인(현장미실행),source재빌드·공개검증진행.

@@ -42,6 +42,16 @@ func TestMachiningCorrection175(t *testing.T) {
 	if e := a.correctMachining(worker, id, "milling1", original.ID, "stage-quantity", "오입력", revision, 8); e == nil {
 		t.Fatal("worker edit allowed")
 	}
+	beforeFailure := string(jsonRaw(a.state.MachiningJobs))
+	sourceHash := a.state.LegacySourceHash
+	a.state.LegacySourceHash = "force-persist-failure"
+	if e := a.correctMachining(session, id, "milling1", original.ID, "stage-quantity", "저장실패검증", revision, 8); e == nil {
+		t.Fatal("persist failure accepted")
+	}
+	if string(jsonRaw(a.state.MachiningJobs)) != beforeFailure {
+		t.Fatal("failed correction changed jobs/audit")
+	}
+	a.state.LegacySourceHash = sourceHash
 	if e := a.correctMachining(session, id, "milling1", original.ID, "stage-quantity", "오입력", revision, 8); e != nil {
 		t.Fatal(e)
 	}
