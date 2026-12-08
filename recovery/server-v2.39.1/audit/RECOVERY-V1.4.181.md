@@ -6,3 +6,5 @@
 공통잠금재현0.327초·전체Go56.458초/race8.376초통과: projects파일저장barrier중500회UIrequest/take비차단·단일worker/실패미확인유지/이전샘플확인숫자재증가방지·검사알림보존. WindowsGUI·양OSvet통과. 회사디스크실제대기·Windows실창마우스runtime미실행,자료/권한/ERP/APK유지. 최신Chrome·source/public남음.
 
 최신Chrome4.578초통과(실제브라우저원클릭→알림확인0,합성자료). Windows실창촬영은불가하므로이브라우저검증을native클릭검증으로표현하지않음. WindowsGUI소스재빌드·공개다운로드남음.
+
+WindowsGUI·전체source ZIP재빌드EXE동일/APK불변확인. immutable181ZIP/source/updater준비,공개다운로드검증남음. 회사Windows실제응답없음해소는현장미검증;근거는공통잠금재현/Windows교차빌드이며GUI실행으로표현하지않음.

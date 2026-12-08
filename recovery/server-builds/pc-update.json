@@ -1,8 +1,8 @@
 {
-  "version": "1.4.180",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.180.zip",
-  "sha256": "dbb97042fada513f5bda7ff5d9c52236e8e935e4644ba7b992e42b061aa38a7f",
-  "exe_sha256": "ae34bbcff2d533b4250c60a930972e9eb7f4716c830c4d133ec73194a832b9a1",
-  "bytes": 39488833,
-  "notes": "가공 알림 바로 테스트하기 · 버튼 한 번으로 지정 관리자에게 2차 완료 알림"
+  "version": "1.4.181",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.181.zip",
+  "sha256": "27630e072d266ba4d3d96fdec9796b224ff064ee8f250ed9bbe6ef5adafb920b",
+  "exe_sha256": "f1c05d98c14dbd260da8c5747251fbfc1d02bbc3c654f12db763a069dda8f070",
+  "bytes": 39491265,
+  "notes": "PC 알림 확인 중 응답 없음 개선 · 화면 갱신 저장 잠금 대기 제거"
 }
