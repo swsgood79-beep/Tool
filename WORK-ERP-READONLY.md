@@ -457,3 +457,5 @@ PC175 최종전체Go82.947초/race29.889초/관리Chrome5.150초/가공12뷰41.9
 PC175 정식공개검증완료 releaseaebb3bb: updaterHEADAPI·고정manifest/Windows·전체sourceZIP공개다운로드SHA·내부EXE/source재빌드동일·가상설정/알림/정정PNG4종확인. PUBLIC-PC-v1.4.175.json. 승인알림전체색·실발주메타+owner테스트품번lab/조립·가공테스트수신자독립선택저장·미선택대표미수신(실제업무수신설정불변)+공정최근run관리자수정취소원본audit/후속·입고·revision보호/철회및정정알림. 전체Go82.947초/race29.889초/관리Chrome5.150초/가공회귀41.929초/팀알림·추가단위6.331초/양OSvetWindows/source재빌드통과. 실제Windows창runtime미검증(교차빌드),회사운영자료미접속. 기존PC업데이트→브라우저새로고침→가공팀테스트품번만들기에서수신자선택후테스트.
 
 PC176 work-pc-v1.4.176: 대표사진가공보고서(exact#B/그외,보호사진별도등록) 및 최신긴급성능요청 통합. 변경없는원본쓰기생략/복구유지·자동검사XLSX비동기최신revision·가공저장응답으로해당job즉시갱신/전체재요청생략·버튼처리중표시. 관련race16.929초통과,전체검증중/정식175유지. 실제회사성능/첨부사진등록미확인. audit/RECOVERY-V1.4.176.md.
+
+PC176 최종전체Go53.697초/관련race39.256초+보고서race4.781초/가공Chrome50.392초/관리·팀15.385초/지연900ms및검사submitter·사진등록7.409초/양OSvet·WindowsGUI·전체source재빌드EXE동일통과. immutable176 ZIP·SHA준비,공개업로더검증진행. 실제회사성능및실물사진등록은미확인.

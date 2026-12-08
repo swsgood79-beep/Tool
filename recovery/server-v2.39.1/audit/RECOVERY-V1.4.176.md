@@ -12,3 +12,5 @@
 검증: 전체Go 초기49.712초/관련race39.256초,가공목록·workflow Chrome50.392초/관리·팀Chrome15.385초/지연900ms·실패재시도·검사submitter·보호사진등록Chrome7.409초통과. 보고서 XLSX실제LibreOffice렌더 A4한장과 합성사진embedding/부분수량/원문/재시작/권한통과. Linux/Windows vet·Windows GUI cross-build통과. 최종전체 및 소스재빌드진행. 회사현장성능미측정/대표사진실물미등록.
 
 최종전체Go53.697초/보고서race4.781초통과. 모든지연브라우저검사7.409초통과(검사버튼은navigation기다림없이진행상태검증). Windows빌드완료,전체소스재빌드와배포검증남음.
+
+WindowsGUI EXE SHA670876c05f0e3a4d0c1f11e1b6a18351e5c8e5dcbbca788db9e49c7ddf9f9ab5: 전체source ZIP에서재빌드동일,embedded helper도동일/APK불변. 정식branch업로드후공개다운로드SHA확인필요.
