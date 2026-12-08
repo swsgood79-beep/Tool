@@ -49,22 +49,23 @@ func wp(p any) uintptr {
 func signed(v int32) uintptr { return uintptr(uint32(v)) }
 
 const (
-	wmPaint               = 0x000f
-	wmClose               = 0x0010
-	wmDestroy             = 2
-	wmSize                = 5
-	wmCommand             = 0x111
-	wmTimer               = 0x113
-	wmLButtonUp           = 0x202
-	wmLButtonDouble       = 0x203
-	wmRButtonUp           = 0x205
-	wmTray                = 0x8001
-	wmNativeStop          = 0x8002
-	wmNotice              = 0x8003
-	wmPCUpdate            = 0x8004
-	wmDrawItem            = 0x2b
-	wmPCUpdateCheckResult = 0x8005
-	wmTeamConfirmResult   = 0x8006
+	wmPaint                = 0x000f
+	wmClose                = 0x0010
+	wmDestroy              = 2
+	wmSize                 = 5
+	wmCommand              = 0x111
+	wmTimer                = 0x113
+	wmLButtonUp            = 0x202
+	wmLButtonDouble        = 0x203
+	wmRButtonUp            = 0x205
+	wmTray                 = 0x8001
+	wmNativeStop           = 0x8002
+	wmNotice               = 0x8003
+	wmPCUpdate             = 0x8004
+	wmDrawItem             = 0x2b
+	wmPCUpdateCheckResult  = 0x8005
+	wmTeamConfirmResult    = 0x8006
+	wmDesktopRefreshResult = 0x8007
 )
 
 var (
@@ -113,6 +114,8 @@ type nativePopup struct {
 	Clock        popupClock
 }
 type winDesktop struct {
+	ConfirmedTeamNotices                             map[int64]bool
+	Sampler                                          *desktopSampler
 	TeamConfirmResults                               chan nativeTeamConfirmResult
 	TaskbarMessage                                   uintptr
 	App                                              *App
@@ -445,7 +448,7 @@ func (d *winDesktop) removeTray() {
 	shell32.NewProc("Shell_NotifyIconW").Call(2, uintptr(unsafe.Pointer(&n)))
 	d.TrayAdded = false
 }
-func (d *winDesktop) open(path string) { openBrowser(d.App.nativeAdminURL(path)) }
+func (d *winDesktop) open(path string) { go func() { openBrowser(d.App.nativeAdminURL(path)) }() }
 func (d *winDesktop) command(id int) {
 	switch id {
 	case idConnect:
@@ -524,12 +527,17 @@ func (d *winDesktop) refresh() {
 	} else if d.App.testMode {
 		d.set(idPCUpdateStatus, "격리 테스트 모드에서는 PC 자동 업데이트를 사용하지 않습니다")
 	}
-	v := d.App.desktopSnapshot()
+	if d.Sampler == nil {
+		d.Sampler = newDesktopSampler()
+	}
+	sampler, app, window := d.Sampler, d.App, d.Window
+	sampler.request(app.desktopSnapshot, func() { win("PostMessageW", window, wmDesktopRefreshResult, 0, 0) })
+	d.tickPopups()
+}
+func (d *winDesktop) applyDesktopSnapshot(v desktopView) {
+	v = desktopExcludeConfirmed(v, d.ConfirmedTeamNotices)
 	if d.Speech != nil {
-		d.App.mu.Lock()
-		muted := !d.App.ttsConfig.Enabled || d.App.ttsConfigError != ""
-		webSpeech := d.App.integration.SpeechLeases["local"].Expires.After(time.Now())
-		d.App.mu.Unlock()
+		muted, webSpeech := v.SpeechMuted, v.WebSpeech
 		d.Speech.setEnabled(!muted && !webSpeech)
 		label := "음성 알림 켜짐"
 		if muted {
@@ -595,11 +603,8 @@ func (d *winDesktop) enqueue(e desktopEvent) {
 		}
 		d.Seen[e.ID] = true
 	}
-	if d.Speech != nil && (e.ID == 0 || !d.App.testMode) {
-		d.App.mu.Lock()
-		webSpeech := d.App.integration.SpeechLeases["local"].Expires.After(time.Now())
-		muted := !d.App.ttsConfig.Enabled || d.App.ttsConfigError != ""
-		d.App.mu.Unlock()
+	if d.Speech != nil && d.SpeechReady && (e.ID == 0 || !d.App.testMode) {
+		webSpeech, muted := d.Last.WebSpeech, d.Last.SpeechMuted
 		d.Speech.setEnabled(!muted && !webSpeech)
 		if webSpeech || muted {
 			d.Speech.prime([]desktopEvent{e})
@@ -837,6 +842,13 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 		case wmNativeStop:
 			d.shutdown()
 			return 0
+		case wmDesktopRefreshResult:
+			if d.Sampler != nil {
+				if v, ok := d.Sampler.take(); ok {
+					d.applyDesktopSnapshot(v)
+				}
+			}
+			return 0
 		case wmTeamConfirmResult:
 			for {
 				select {
@@ -847,7 +859,12 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 							p.ConfirmError = "저장 실패 · 확인을 다시 눌러 주세요"
 							win("InvalidateRect", result.Window, 0, 1)
 						} else {
+							if d.ConfirmedTeamNotices == nil {
+								d.ConfirmedTeamNotices = map[int64]bool{}
+							}
+							d.ConfirmedTeamNotices[result.ID] = true
 							d.dismiss(result.Window)
+							d.applyDesktopSnapshot(d.Last)
 						}
 					}
 					d.refresh()

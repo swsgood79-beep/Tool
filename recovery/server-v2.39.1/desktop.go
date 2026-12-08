@@ -21,6 +21,7 @@ type desktopEvent struct {
 type desktopView struct {
 	Connection, WorkerURL, ReportPath, History, Storage string
 	Connected                                           bool
+	SpeechMuted, WebSpeech                              bool
 	Unread                                              int
 	Events                                              []desktopEvent
 }
@@ -54,10 +55,17 @@ func (a *App) desktopSnapshot() desktopView {
 	if a.state.PasswordHash != "" && !strings.HasPrefix(a.state.PasswordHash, "$2") {
 		v.Storage += " · 관리자 로그인 후 비밀번호 호환 전환"
 	}
+	v.SpeechMuted = !a.ttsConfig.Enabled || a.ttsConfigError != ""
+	v.WebSpeech = a.integration.SpeechLeases["local"].Expires.After(time.Now())
+	type projectLabel struct{ Number, Name string }
+	projects := make(map[int64]projectLabel, len(a.state.Projects))
+	for _, p := range a.state.Projects {
+		projects[p.ID] = projectLabel{p.Number, p.Name}
+	}
 	history := []string{}
 	for i := len(a.state.Events) - 1; i >= 0; i-- {
 		e := a.state.Events[i]
-		if p := a.state.project(e.ProjectID); p != nil {
+		if p, ok := projects[e.ProjectID]; ok {
 			e.Order = p.Number
 			e.Project = p.Name
 		}

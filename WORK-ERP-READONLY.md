@@ -485,3 +485,5 @@ PC180 work-pc-v1.4.180: 바로테스트하기→지정가공테스트수신자2�
 PC180 최종Go55.683초/race8.539초/실제Chrome6.603초/양OSvetWindowsGUI·전체source재빌드동일통과. 원클릭직접Test가공2차8/8알림·수신자없음명확409/선택수신자만(대표fallback없음)·확인0/반복새알림·조립분리·기존50테스트품목/운영원문보존·재시작/실패재시도/CSRF검증. 실제현장외부Push/Windows마우스미실행. immutable180/source준비공개검증남음.
 
 PC180 정식공개검증완료 release6583123: updaterHEAD고정manifest·공개Windows/source ZIP SHA·EXE소스재빌드동일·합성원클릭/전량2차알림/확인0 PNG확인. PUBLIC-PC-v1.4.180.json. 기존PC업데이트180→가공알림테스트→바로테스트하기. 기존가공테스트수신자유지/미선택명확안내·설정접힘/조립분리·품번및공정입력UI제거·운영수량/작업/ERP변경없음·옛테스트자료보존. Go55.683초/race8.539초/Chrome6.603초/양OSvetWindows/source일치. 실제회사푸시·Windows마우스runtime미접속.
+
+PC181 work-pc-v1.4.181: 사진Windows응답없음;UI refresh가확인저장과동일App.mu대기한179누락수정. bounded배경스냅샷→UI캐시적용·Speech메타캐시·handoff배경화/O(E*P)프로젝트검색map화. 저장완료전숫자변경없음. 검증중정식180. audit/RECOVERY-V1.4.181.md.
