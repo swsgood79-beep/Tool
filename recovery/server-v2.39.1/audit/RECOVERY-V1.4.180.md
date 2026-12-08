@@ -8,3 +8,5 @@ Chrome6.603초·관련race8.539초통과: 무수신자오류/저장선택수신�
 전체Go55.683초/Chrome6.603초/race8.539초/양OSvet·WindowsGUI빌드통과. source재빌드와공개검증남음.
 
 WindowsGUI·전체source재빌드EXE동일/APK보존확인. immutable180 ZIP/source/pc-update준비,공개다운로드검증남음. 실제회사푸시·Windows실창미접속/합성검증.
+
+정식공개검증완료 release6583123. PUBLIC-PC-v1.4.180.json: updater180/HEAD고정manifest·공개Windows/source SHA·EXE재빌드동일·합성설정후버튼/전량2차알림/확인0 PNG확인. 기존PC업데이트180후가공알림테스트→바로테스트하기. 실제회사운영자료/푸시·Windows실창미접속,미완료구현없음. 기존수신자와조립독립설정·작업원문·ERP읽기전용·계정권한·APK유지.
