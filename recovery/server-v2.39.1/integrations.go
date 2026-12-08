@@ -138,6 +138,7 @@ func readJSON(r *http.Request, v any) error {
 	return nil
 }
 func (a *App) startPumps(ctx context.Context) {
+	a.startDerivedReportWorker(ctx)
 	go func() {
 		t := time.NewTicker(5 * time.Second)
 		defer t.Stop()

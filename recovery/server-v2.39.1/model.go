@@ -83,6 +83,7 @@ type State struct {
 	Display                   *DisplayPreferences          `json:",omitempty"`
 	DisplayUndo               *DisplayPreferences          `json:",omitempty"`
 	DisplayRevision           int64                        `json:",omitempty"`
+	MachiningReportPhotos     map[string]Photo             `json:",omitempty"`
 	MachiningTestRecipients   []string                     `json:",omitempty"`
 	AssemblyTestRecipients    []string                     `json:",omitempty"`
 	MachiningResets           []MachiningResetAudit        `json:",omitempty"`
@@ -134,6 +135,10 @@ type Ticket struct {
 	Next    string
 }
 type App struct {
+	reportAsync           chan struct{}
+	reportAsyncDone       chan struct{}
+	reportRevision        uint64
+	reportBuild           func(State) ([]byte, error)
 	foodMenuAnalyze       func(context.Context, string, []foodMenuPicture, bool) (foodMenuAnalysis, FoodUsage, error)
 	foodPlacePhotoCollect func(context.Context, FoodRestaurantInfo) (FoodPlacePhotoResult, error)
 	foodBlogPhotoCollect  func(context.Context, FoodRestaurantEvidence) ([]FoodRestaurantImage, error)
@@ -352,6 +357,10 @@ func (a *App) transaction(fn func(*State) error) error {
 	a.state = n
 	if len(removedPhotos) > 0 {
 		a.pruneCommunityPhotos(removedPhotos)
+	}
+	if a.reportAsync != nil {
+		a.queueDerivedReport()
+		return nil
 	}
 	b, e := workbook(n)
 	if e == nil {

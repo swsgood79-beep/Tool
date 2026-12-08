@@ -234,10 +234,8 @@ func (a *App) projectOriginal(s *State) (map[string][]byte, error) {
 	for name, b := range result {
 		s.LegacySnapshots[name] = b
 	}
-	extState, e := clone(*s)
-	if e != nil {
-		return nil, e
-	}
+	// Read-only projection: clearing top-level legacy metadata does not mutate s.
+	extState := *s
 	extState.LegacyHashes = nil
 	extState.LegacySourceHash = ""
 	extState.LegacySnapshots = nil

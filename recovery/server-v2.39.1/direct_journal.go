@@ -91,7 +91,7 @@ func recoverDirect(dir string) error {
 	if !j.Committed {
 		// Validate all rollback bytes before touching any current file.
 		for i, entry := range j.Entries {
-			if entry.HadOld {
+			if entry.HadOld && entry.NewHash != entry.OldHash {
 				old, err := os.ReadFile(filepath.Join(stage, fmt.Sprintf("old-%d", i)))
 				if err != nil || digest(old) != entry.OldHash {
 					return fmt.Errorf("이전 파일 검증 실패: %s", entry.Name)
@@ -100,6 +100,9 @@ func recoverDirect(dir string) error {
 		}
 		for i, entry := range j.Entries {
 			path := filepath.Join(dir, entry.Name)
+			if entry.HadOld && entry.NewHash == entry.OldHash {
+				continue
+			}
 			if entry.HadOld {
 				old, e := os.ReadFile(filepath.Join(stage, fmt.Sprintf("old-%d", i)))
 				if e != nil || digest(old) != entry.OldHash {
@@ -127,6 +130,10 @@ func (a *App) writeOriginalGroup(n *State) error {
 	if e := backupOriginals(a.dir); e != nil {
 		return e
 	}
+	oldPlainHashes := map[string]string{}
+	for name, data := range a.state.LegacySnapshots {
+		oldPlainHashes[name] = digest(data)
+	}
 	plain, e := a.projectOriginal(n)
 	if e != nil {
 		return e
@@ -144,6 +151,15 @@ func (a *App) writeOriginalGroup(n *State) error {
 	}()
 	for i, name := range originalFiles {
 		data := plain[name]
+		old, readErr := os.ReadFile(filepath.Join(a.dir, name))
+		if readErr != nil && !os.IsNotExist(readErr) {
+			return readErr
+		}
+		if readErr == nil && oldPlainHashes[name] == digest(data) {
+			hash := digest(old)
+			j.Entries = append(j.Entries, journalEntry{Name: name, HadOld: true, OldHash: hash, NewHash: hash})
+			continue
+		}
 		cipher, e := protect(data)
 		if e != nil {
 			return e
@@ -153,15 +169,12 @@ func (a *App) writeOriginalGroup(n *State) error {
 			return errors.New("암호화 저장 왕복 검증 실패")
 		}
 		entry := journalEntry{Name: name, NewHash: digest(cipher)}
-		old, e := os.ReadFile(filepath.Join(a.dir, name))
-		if e == nil {
+		if readErr == nil {
 			entry.HadOld = true
 			entry.OldHash = digest(old)
 			if e = atomicFile(filepath.Join(stage, fmt.Sprintf("old-%d", i)), old); e != nil {
 				return e
 			}
-		} else if !os.IsNotExist(e) {
-			return e
 		}
 		if e = atomicFile(filepath.Join(stage, fmt.Sprintf("new-%d", i)), cipher); e != nil {
 			return e
@@ -190,12 +203,14 @@ func (a *App) writeOriginalGroup(n *State) error {
 		} else if e == nil || !os.IsNotExist(e) {
 			return fail(errors.New("저장 직전 새 원본 파일 충돌"))
 		}
-		data, e := os.ReadFile(filepath.Join(stage, fmt.Sprintf("new-%d", i)))
-		if e != nil || digest(data) != entry.NewHash {
-			return fail(errors.New("준비 파일 검증 실패"))
-		}
-		if e = atomicFile(filepath.Join(a.dir, entry.Name), data); e != nil {
-			return fail(e)
+		if !entry.HadOld || entry.NewHash != entry.OldHash {
+			data, e := os.ReadFile(filepath.Join(stage, fmt.Sprintf("new-%d", i)))
+			if e != nil || digest(data) != entry.NewHash {
+				return fail(errors.New("준비 파일 검증 실패"))
+			}
+			if e = atomicFile(filepath.Join(a.dir, entry.Name), data); e != nil {
+				return fail(e)
+			}
 		}
 		if a.directHook != nil {
 			if e = a.directHook("written", entry.Name); e != nil {

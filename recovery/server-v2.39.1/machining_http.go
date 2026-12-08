@@ -40,7 +40,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 	if path != "/machining" && !strings.HasPrefix(path, "/machining/") && path != "/machining-admin" && !strings.HasPrefix(path, "/machining-admin/") {
 		return false
 	}
-	if a.machiningLabHTTP(w, r, s) || a.machiningResetHTTP(w, r, s) || a.orderOutstandingHTTP(w, r, s) {
+	if a.machiningReportHTTP(w, r, s) || a.machiningLabHTTP(w, r, s) || a.machiningResetHTTP(w, r, s) || a.orderOutstandingHTTP(w, r, s) {
 		return true
 	}
 	if a.erpDBSyncHTTP(w, r, s) {
@@ -131,7 +131,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 				w.WriteHeader(409)
 				jsonReply(w, map[string]any{"ok": false, "error": err.Error()})
 			} else {
-				jsonReply(w, map[string]any{"ok": true})
+				jsonReply(w, map[string]any{"ok": true, "job": machiningFind(&a.state, r.FormValue("id"))})
 			}
 			return true
 		case "/machining-admin/action":
@@ -144,7 +144,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 				w.WriteHeader(409)
 				jsonReply(w, map[string]any{"ok": false, "error": err.Error()})
 			} else {
-				jsonReply(w, map[string]any{"ok": true})
+				jsonReply(w, map[string]any{"ok": true, "job": machiningFind(&a.state, r.FormValue("id"))})
 			}
 			return true
 		case "/machining-admin/preview":

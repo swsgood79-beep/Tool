@@ -321,6 +321,6 @@ func (a *App) accountMarkup(s, name string, value any) string {
 		s = strings.Replace(s, "</body>", `<script defer src="/erp-settings-menu-v1.4.168.js"></script></body>`, 1)
 	}
 	marker := `<div id="admin-account-config" hidden data-owner="` + map[bool]string{true: "true", false: "false"}[owner] + `" data-label="` + template.HTMLEscapeString(label) + `" data-username="` + template.HTMLEscapeString(username) + `"></div>`
-	s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/admin-accounts-v1.4.54.css"></head>`, 1)
+	s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/admin-accounts-v1.4.54.css"><script defer src="/action-feedback-v1.4.176.js"></script></head>`, 1)
 	return a.teamMarkup(strings.Replace(s, "</body>", marker+"</body>", 1), session)
 }
