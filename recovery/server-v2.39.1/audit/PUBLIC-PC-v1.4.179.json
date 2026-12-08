@@ -1,0 +1,35 @@
+{
+  "version": "1.4.179",
+  "release_commit": "6e7f79095658be36f92f12ffddb8a36a6a5baa41",
+  "verified_utc": "2026-12-08T07:34:45.969015+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.179",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.179.zip",
+      "sha256": "2b3e822845c1c09656a749b7c750a0e31c787b842971a05ac080a4204db0683a",
+      "bytes": 39487516,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.179-App-v1.0.11.zip",
+      "sha256": "7c40e540573b7acca478e24191ea6b01593da9166ce4197d1fd6a2fb8e84aab2",
+      "bytes": 39035755,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "synthetic_browser_latency_ms": 900,
+  "live_company_latency_measured": false,
+  "live_company_photos_registered": false,
+  "apk_changed": false,
+  "erp_readonly": true,
+  "go_full_seconds": 69.401,
+  "related_race_seconds": 57.822,
+  "report_race_seconds": 4.781,
+  "actual_chromium_alert_and_handoff_seconds": 12.079,
+  "native_confirmation": "Explicit desktop confirm saves owner receipt before removing badge;body opens preserved team-menu notice target;dismiss does not acknowledge;idempotent retry,failure rollback,recipient isolation,restart preserved;shared web handler and real browser handoff2to1to0 verified with synthetic data",
+  "windows_native_popup_mouse_runtime_tested": false,
+  "reference_rule": "exact suffix #B black; all other plain; representative image not completion proof; owner registers private photo once",
+  "screenshots": "synthetic fixtures only; original company data not published"
+}

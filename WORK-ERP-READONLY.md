@@ -477,3 +477,5 @@ PC178 정식공개검증완료 releaseefe52ed: updaterHEAD고정manifest·공개
 PC179 work-pc-v1.4.179: Windows팝업확인이저장없이open/safeNext team-menu누락인원인확인. 명시버튼비동기읽음저장→badge갱신/이동없음·실패재시도·수신자별/기록보존,body기존안내경로복구/닫기미읽음유지. 검증중정식178. audit/RECOVERY-V1.4.179.md.
 
 PC179 최종Go69.401초/관련race57.822초/팀관리·handoff실제Chrome12.079초/독립handoff4.525초/양OSvet·WindowsGUI·전체source재빌드동일통과. native확인별도비동기저장/owner읽음및badge갱신/실패재시도·중복방지·기록수신자격리, safeNext team-menu/machining-admin복구. Windows실창마우스runtime미실행(교차빌드+공통처리·브라우저검증). immutable179/source준비공개검증남음.
+
+PC179 정식공개검증완료 release6e7f790: updaterHEAD고정manifest·공개Windows/source ZIP SHA·EXE소스재빌드동일·합성handoff/확인후0/팀알림PNG확인. PUBLIC-PC-v1.4.179.json. 원인native버튼미저장+safeNext경로누락수정. 명시확인비동기owner읽음·badge갱신/브라우저이동없음,×/시간닫기읽음아님,실패재시도·수신자격리·기록원문보존. Go69.401초/race57.822초/Chrome12.079초/WindowsGUI·source동일. 실제Windows팝업마우스runtime미실행(현장업데이트후확인). 기존PC업데이트179·웹/휴대폰새로고침. ERP/계정/APK불변.
