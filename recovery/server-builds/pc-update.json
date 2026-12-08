@@ -1,8 +1,8 @@
 {
-  "version": "1.4.171",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.171.zip",
-  "sha256": "188e5e13c90740b9d854b4efc342d6fa0698841eb7dd34f4245d865a1133e129",
-  "exe_sha256": "f036545ebdb9bd4d093599f1f0757f511b84e1a0ecbc269835c52d808d426cb5",
-  "bytes": 39383726,
-  "notes": "가공 목록 엑셀형 열 너비 조절 · 품번·프로젝트별 정렬 · 글씨 확대"
+  "version": "1.4.172",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.172.zip",
+  "sha256": "d4a0b2b81bb2a45bafa47b85759fb450316a307278dfc97ea47ca104602441b1",
+  "exe_sha256": "d00897015be6bdb92b33aacef1a8aca9686caac414f4a74cc48a38eef8016982",
+  "bytes": 39385517,
+  "notes": "가공 표 오른쪽 빈공간 제거 · 상태 버튼·검색창 너비 정리"
 }
