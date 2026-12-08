@@ -2,3 +2,7 @@
 
 사용자사진Windows응답없음.179에서확인저장을goroutine으로옮겼지만UI주기refresh가desktopSnapshot/a.mu와Speech메타읽기a.mu를동기대기한누락확인. 새bounded sampler로스냅샷취득을배경으로,UI는기존Last그리기/ready메시지만적용. enqueue음성메타도캐시·브라우저handoff생성배경화. 원본저장완료전읽음/숫자선반영금지·확인실패재시도유지. 스냅샷내모든이벤트마다프로젝트선형검색O(E*P)을map O(E+P)으로변경.
 원래회사파일저장지연원인은미측정. 합성DB잠금/느린저장재현·Windows빌드/소스/public검증남음,정식180.
+
+공통잠금재현0.327초·전체Go56.458초/race8.376초통과: projects파일저장barrier중500회UIrequest/take비차단·단일worker/실패미확인유지/이전샘플확인숫자재증가방지·검사알림보존. WindowsGUI·양OSvet통과. 회사디스크실제대기·Windows실창마우스runtime미실행,자료/권한/ERP/APK유지. 최신Chrome·source/public남음.
+
+최신Chrome4.578초통과(실제브라우저원클릭→알림확인0,합성자료). Windows실창촬영은불가하므로이브라우저검증을native클릭검증으로표현하지않음. WindowsGUI소스재빌드·공개다운로드남음.
