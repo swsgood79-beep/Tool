@@ -435,3 +435,5 @@ PC169 정식공개검증완료 releaseff5ea4d: updaterHEAD API+커밋고정manif
 PC170 work-pc-v1.4.170: PC가공표글씨확대/과도한로봇열여백축소. CSS170과로봇span렌더,다중로봇줄바꿈·모든원문유지. 모바일유지. audit/RECOVERY-V1.4.170.md. 검증진행중정식169.
 
 PC171 work-pc-v1.4.171: 170출시전사용자엑셀형너비조절·각열정렬추가요청을171로통합. pointer/키보드너비·브라우저너비/정렬기억·초기화,품목합치기없음. audit/RECOVERY-V1.4.171.md. Chromium8case통과,전체검증진행정식169.
+
+PC171 정식공개검증완료 release4dddc41: updaterHEADAPI·고정manifest/Windows·전체source ZIP공개다운로드SHA·EXE·source재빌드일치·합성PNG3종확인. PUBLIC-PC-v1.4.171.json. PC업데이트확인후엑셀형열너비드래그/키보드·7열제목정렬·같은값인접/개별JobID보존·브라우저width/sort유지·너비초기화. PC16/24글씨포함,170별도미배포. Go75.904초/최종gridChrome14.582초/기존workflow15.136초/양OSvetWindows통과. backendrace169증거재사용(이번미실행). 원본업무자료·권한·ERP/APK그대로.
