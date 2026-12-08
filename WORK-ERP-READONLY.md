@@ -445,3 +445,5 @@ PC172 정식공개검증완료 released0feeef: updaterHEADAPI·고정manifest/Wi
 PC173 work-pc-v1.4.173: 승인모바일3열목록/행누르면바텀요약/작업열기/×scroll유지구현. 전체열보기및모바일정렬,PC표·저장폭그대로. audit/RECOVERY-V1.4.173.md. Chrome12case통과,전체검증진행중정식172.
 
 PC173 정식공개검증완료 releasebae1363: updaterHEADAPI·고정manifest/Windows·전체source ZIP공개다운로드SHA·내부EXE·source재빌드동일·가상모바일목록/상세PNG3종확인. PUBLIC-PC-v1.4.173.json. PC업데이트후휴대폰새로고침: 모바일길이·전체품번·수량3열/행·품번탭바텀요약/×목록위치유지/작업열기기존프로세스/전체열보기·7키정렬. PC표와저장열너비그대로. Go71.199초/Chrome12case22.878초/기존workflow17.342초/양OSvetWindows통과. backendrace169증거재사용,운영자료·권한·ERP/APK유지.
+
+PC174 work-pc-v1.4.174: 승인작업창3색단계카드·명확한시작완료버튼·상단길이품번수량/긴help·빈ERP안내제거. 실입고확인/수량수정/권한·실수량부분작업유지. audit/RECOVERY-V1.4.174.md. 검증진행중정식173.

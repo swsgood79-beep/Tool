@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-func TestMachiningList173Browser(t *testing.T) {
-	if os.Getenv("LIST173_BROWSER") != "1" {
+func TestMachiningList174Browser(t *testing.T) {
+	if os.Getenv("LIST174_BROWSER") != "1" {
 		t.Skip("optional Chromium synthetic list")
 	}
 	a := fixture(t)
@@ -43,7 +43,7 @@ func TestMachiningList173Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.173.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.174.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
