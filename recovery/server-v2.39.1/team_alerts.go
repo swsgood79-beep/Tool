@@ -85,15 +85,7 @@ func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) 
 			http.NotFound(w, r)
 			return true
 		}
-		if e := a.commitAnnouncement(func(st *State) error {
-			for i := range st.TeamNotices {
-				n := &st.TeamNotices[i]
-				if n.ID == id && !containsAccount(n.ReadBy, s.AccountID) {
-					n.ReadBy = append(n.ReadBy, s.AccountID)
-				}
-			}
-			return nil
-		}); e != nil {
+		if e := a.acknowledgeTeamNotice(id, s); e != nil {
 			http.Error(w, "알림 확인 저장 실패", 500)
 			return true
 		}

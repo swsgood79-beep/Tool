@@ -64,6 +64,7 @@ const (
 	wmPCUpdate            = 0x8004
 	wmDrawItem            = 0x2b
 	wmPCUpdateCheckResult = 0x8005
+	wmTeamConfirmResult   = 0x8006
 )
 
 var (
@@ -97,13 +98,22 @@ var desktopMu sync.RWMutex
 var currentDesktop *winDesktop
 var nativeProc = syscall.NewCallback(nativeWindowProc)
 
+type nativeTeamConfirmResult struct {
+	Window uintptr
+	ID     int64
+	Err    error
+}
+
 type nativePopup struct {
-	Created time.Time
-	Notice  desktopEvent
-	Window  uintptr
-	Clock   popupClock
+	Saving       bool
+	ConfirmError string
+	Created      time.Time
+	Notice       desktopEvent
+	Window       uintptr
+	Clock        popupClock
 }
 type winDesktop struct {
+	TeamConfirmResults                               chan nativeTeamConfirmResult
 	TaskbarMessage                                   uintptr
 	App                                              *App
 	Stop                                             func()
@@ -654,7 +664,7 @@ func (d *winDesktop) tickPopups() {
 	for h, p := range d.Popups {
 		var r winRect
 		win("GetWindowRect", h, uintptr(unsafe.Pointer(&r)))
-		hover := mouse.X >= r.Left && mouse.X < r.Right && mouse.Y >= r.Top && mouse.Y < r.Bottom
+		hover := p.Saving || p.ConfirmError != "" || mouse.X >= r.Left && mouse.X < r.Right && mouse.Y >= r.Top && mouse.Y < r.Bottom
 		if p.Clock.tick(time.Now(), hover) {
 			expired = append(expired, h)
 		}
@@ -827,6 +837,24 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 		case wmNativeStop:
 			d.shutdown()
 			return 0
+		case wmTeamConfirmResult:
+			for {
+				select {
+				case result := <-d.TeamConfirmResults:
+					if p := d.Popups[result.Window]; p != nil && p.Notice.ID == result.ID {
+						p.Saving = false
+						if result.Err != nil {
+							p.ConfirmError = "저장 실패 · 확인을 다시 눌러 주세요"
+							win("InvalidateRect", result.Window, 0, 1)
+						} else {
+							d.dismiss(result.Window)
+						}
+					}
+					d.refresh()
+				default:
+					return 0
+				}
+			}
 		case wmPCUpdateCheckResult:
 			d.pcUpdateCheckResult()
 			return 0
@@ -917,7 +945,24 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 			x, y := int32(int16(l&0xffff)), int32(int16(l>>16))
 			if x >= r.Right-d.px(38) && y < d.px(53) {
 				d.dismiss(h)
-			} else {
+			} else if p.Notice.Machining != nil && desktopTeamConfirmHit(p.Notice, int(float64(x)/d.Scale), int(float64(y)/d.Scale), int(float64(r.Right)/d.Scale), int(float64(r.Bottom)/d.Scale)) {
+				if !p.Saving {
+					p.Saving = true
+					p.ConfirmError = ""
+					win("InvalidateRect", h, 0, 1)
+					if d.TeamConfirmResults == nil {
+						d.TeamConfirmResults = make(chan nativeTeamConfirmResult, 16)
+					}
+					results := d.TeamConfirmResults
+					window := d.Window
+					e := p.Notice
+					go func() {
+						err := d.App.confirmDesktopTeamNotice(e)
+						results <- nativeTeamConfirmResult{Window: h, ID: e.ID, Err: err}
+						win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
+					}()
+				}
+			} else if !p.Saving {
 				d.open(p.Notice.Target)
 				d.dismiss(h)
 			}

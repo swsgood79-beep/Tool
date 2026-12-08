@@ -40,7 +40,26 @@ func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
 		drawText(dc, field.label, winRect{s(18), s(field.y), s(98), s(field.y + field.h)}, cWhite, d.Font, 0x20|4)
 		drawText(dc, value, winRect{s(102), s(field.y), r.Right - s(18), s(field.y + field.h)}, cWhite, d.Bold, 0x10|0x8000)
 	}
-	drawText(dc, n.At.In(kst).Format("01.02 15:04"), winRect{s(18), r.Bottom - s(49), r.Right - s(170), r.Bottom - s(20)}, cWhite, d.Font, 0x20|4)
+	when, label := n.At.In(kst).Format("01.02 15:04"), "확인"
+	if p := d.Popups[machiningPopupWindow(d, n.ID)]; p != nil {
+		if p.Saving {
+			label = "저장 중…"
+		}
+		if p.ConfirmError != "" {
+			when = "저장 실패 · 다시 확인"
+		}
+	}
+	drawText(dc, when, winRect{s(18), r.Bottom - s(49), r.Right - s(170), r.Bottom - s(20)}, cWhite, d.Font, 0x20|4)
 	roundedFill(dc, winRect{r.Right - s(166), r.Bottom - s(59), r.Right - s(20), r.Bottom - s(17)}, navy, cWhite, s(8))
-	drawText(dc, "내용 확인", winRect{r.Right - s(160), r.Bottom - s(54), r.Right - s(26), r.Bottom - s(21)}, cWhite, d.Bold, 0x20|1|4)
+	drawText(dc, label, winRect{r.Right - s(160), r.Bottom - s(54), r.Right - s(26), r.Bottom - s(21)}, cWhite, d.Bold, 0x20|1|4)
+}
+
+// Native UI thread only.
+func machiningPopupWindow(d *winDesktop, id int64) uintptr {
+	for h, p := range d.Popups {
+		if p.Notice.ID == id {
+			return h
+		}
+	}
+	return 0
 }

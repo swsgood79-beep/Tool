@@ -286,7 +286,7 @@ func TestNativeTicketOneUseAndAdminCookie(t *testing.T) {
 	hash, _ := bcrypt.GenerateFromPassword([]byte("native-test-password"), bcrypt.MinCost)
 	a.state.PasswordHash = string(hash)
 	a.localURL = "http://127.0.0.1:18791"
-	for _, next := range []string{"/", "/unread", "/settings", "/records/2/edit", "/projects/1/inspection?request=2"} {
+	for _, next := range []string{"/", "/unread", "/settings", "/records/2/edit", "/projects/1/inspection?request=2", "/team-menu?notice=123", "/machining-admin"} {
 		u, _ := url.Parse(a.nativeAdminURL(next))
 		ticket := strings.TrimPrefix(u.Fragment, "ticket=")
 		if ticket == "" {
