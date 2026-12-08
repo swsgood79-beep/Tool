@@ -3,3 +3,5 @@ PC175 현재범위(사용자연속요청): 1) 가공완료알림전체주황/전
 검증현재: 단위correction수량12→8원시각보존/후속2차있으면1차차단/활성2차취소/완료2차4→3알림철회+재생성/receipt이후차단/재시작audit보존. Testlab운영불변/ERPrefresh제외·recipient분리저장/Production-only조립수신·선택안한owner desktop0/권한오선택차단/재시작설정유지. 전체Go82.947초/race관련29.889초통과. 실browser수신자독립·테스트3단계12/20부분+8개추가전량·알림실발주·×미확인유지·공정수정취소이력8.778초통과후조립전용이동버튼/선택UI최종캡처재검증중. 최종Windows빌드·원래가공/알림브라우저회귀·source재빌드·공개배포남음. 회사운영자료미접속/정식174유지.
 
 최종검증: 전체Go82.947초/race관련29.889초/관리기능실Chrome5.150초/기존가공·모바일12뷰Chrome41.929초/기존팀알림·수신독립·수정저장실패rollback단위6.331초/양OSvet·최종WindowsGUI통과. 新기능브라우저에서는Test12/20부분→8추가전체·선택한Machining관리자만수신/Production관리자는조립테스트만/미선택owner알림0·×unread유지·실발주표시·실제stage12→8정정후취소·audit확인. nativeWindows는구조화renderer및폐기알림queue제거를cross-build검증만했으며현장Windows화면실행미검증. source재빌드/공개검증진행. 과거team-browser의order-cardselector는품목표JobID로수정해구현변경과맞춤;회귀실패원인은테스트구selector뿐.
+
+정식공개배포완료aebb3bb/공개검증PUBLIC-PC-v1.4.175.json. 업데이트HEADAPI/Windows·전체sourceZIP공개SHA·EXE/source재빌드동일/합성PNG4종확인. 필수남은개발없음,회사PC업데이트및화면새로고침. 테스트수신자설정은대표관리자만·실제업무알림수신설정과별도. 현장Windows팝업실행은아직사용자적용전.

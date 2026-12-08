@@ -453,3 +453,5 @@ PC174 정식공개검증완료 releasec6957e6: updaterHEADAPI·고정manifest/Wi
 PC175 work-pc-v1.4.175 진행: 승인완료알림전체색·실발주메타/테스트품번/사용자선택조립·가공테스트수신자별도/관리자공정수정취소(원본audit·후속/입고차단·notice철회). 상세 audit/RECOVERY-V1.4.175.md. 전체Go/race·단위·주요Chrome통과,최종기존UI회귀·Windows/source/공개검증남음정식174.
 
 PC175 최종전체Go82.947초/race29.889초/관리Chrome5.150초/가공12뷰41.929초/팀알림·추가단위6.331초/양OSvetWindowsGUI통과. 테스트수신자조립·가공분리/미선택대표미수신·normal원본불변,공정정정취소audit/후속입고보호·notice철회/재생성. NativeWindows필드레이아웃cross-build확인(현장미실행),source재빌드·공개검증진행.
+
+PC175 정식공개검증완료 releaseaebb3bb: updaterHEADAPI·고정manifest/Windows·전체sourceZIP공개다운로드SHA·내부EXE/source재빌드동일·가상설정/알림/정정PNG4종확인. PUBLIC-PC-v1.4.175.json. 승인알림전체색·실발주메타+owner테스트품번lab/조립·가공테스트수신자독립선택저장·미선택대표미수신(실제업무수신설정불변)+공정최근run관리자수정취소원본audit/후속·입고·revision보호/철회및정정알림. 전체Go82.947초/race29.889초/관리Chrome5.150초/가공회귀41.929초/팀알림·추가단위6.331초/양OSvetWindows/source재빌드통과. 실제Windows창runtime미검증(교차빌드),회사운영자료미접속. 기존PC업데이트→브라우저새로고침→가공팀테스트품번만들기에서수신자선택후테스트.
