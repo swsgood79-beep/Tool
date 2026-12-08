@@ -147,7 +147,7 @@ func TestMachiningLab175(t *testing.T) {
 	if string(jsonRaw(a.state.MachiningJobs[:len(a.state.MachiningJobs)-1])) != before {
 		t.Fatal("test modified operating jobs")
 	}
-	if w := call(a, "GET", path, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), j.Part) {
+	if w := call(a, "GET", path, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "바로 테스트하기") {
 		t.Fatal("lab template", w.Code)
 	}
 	a.erpDBProbe = func(context.Context, string) ERPDBReport { return dbSyncSample() }

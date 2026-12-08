@@ -38,6 +38,17 @@ func (a *App) machiningLabHTTP(w http.ResponseWriter, r *http.Request, s Session
 					return nil
 				})
 			}
+		case "machining-notice":
+			recipients := testRecipients(&a.state, "machining")
+			if len(recipients) == 0 {
+				err = errors.New("가공 테스트 수신자가 없습니다. 아래 ‘테스트 수신자 설정’에서 받을 관리자를 선택하고 저장해 주세요")
+				break
+			}
+			err = a.commitAnnouncement(func(st *State) error {
+				key := strings.ToUpper(token()[:8])
+				st.TeamNotices = append(st.TeamNotices, TeamNotice{ID: st.next(), Test: true, TestKind: "machining", Phase: "가공 2차", Order: "TEST-ORDER-" + key, Project: "가공 2차 완료 알림 테스트", Part: "TEST-BASE-1965L-" + key, Purchase: "TEST-PO-" + key, Worker: "테스트 · " + machiningActor(st, s).Name, Quantity: 8, Completed: 8, Required: 8, At: time.Now(), Recipients: recipients})
+				return nil
+			})
 		case "assembly-notice":
 			recipients := testRecipients(&a.state, "assembly")
 			if len(recipients) == 0 {
@@ -138,7 +149,11 @@ func (a *App) machiningLabHTTP(w http.ResponseWriter, r *http.Request, s Session
 			message = err.Error()
 			w.WriteHeader(409)
 		} else {
-			http.Redirect(w, r, "/machining-admin/test-items?saved=1", 303)
+			next := "/machining-admin/test-items?saved=1"
+			if r.FormValue("action") == "machining-notice" {
+				next = "/machining-admin/test-items?sent=machining"
+			}
+			http.Redirect(w, r, next, 303)
 			return true
 		}
 	} else if r.Method != "GET" {
@@ -151,6 +166,6 @@ func (a *App) machiningLabHTTP(w http.ResponseWriter, r *http.Request, s Session
 			jobs = append(jobs, j)
 		}
 	}
-	a.renderTemplate(w, templates, "machining-lab.html", map[string]any{"CSRF": s.CSRF, "Jobs": jobs, "Message": message, "Recipients": testRecipientChoices(&a.state), "Saved": r.URL.Query().Get("saved") == "1"})
+	a.renderTemplate(w, templates, "machining-lab.html", map[string]any{"CSRF": s.CSRF, "Jobs": jobs, "Message": message, "Recipients": testRecipientChoices(&a.state), "Saved": r.URL.Query().Get("saved") == "1", "Sent": r.URL.Query().Get("sent") == "machining"})
 	return true
 }
