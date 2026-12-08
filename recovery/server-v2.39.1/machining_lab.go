@@ -166,6 +166,6 @@ func (a *App) machiningLabHTTP(w http.ResponseWriter, r *http.Request, s Session
 			jobs = append(jobs, j)
 		}
 	}
-	a.renderTemplate(w, templates, "machining-lab.html", map[string]any{"CSRF": s.CSRF, "Jobs": jobs, "Message": message, "Recipients": testRecipientChoices(&a.state), "Saved": r.URL.Query().Get("saved") == "1", "Sent": r.URL.Query().Get("sent") == "machining"})
+	a.renderTemplate(w, templates, "machining-lab.html", map[string]any{"CSRF": s.CSRF, "Jobs": jobs, "Message": message, "Recipients": testRecipientChoices(&a.state), "Saved": r.URL.Query().Get("saved") == "1", "Sent": r.URL.Query().Get("sent") == "machining", "HasMachiningRecipients": len(testRecipients(&a.state, "machining")) > 0})
 	return true
 }

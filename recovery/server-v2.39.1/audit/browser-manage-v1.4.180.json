@@ -1,0 +1,5 @@
+{
+  "synthetic": true,
+  "result": "pass",
+  "scope": "single button/no stage inputs,missing recipient clear error,saved independent recipients,one-click full second-stage popup,confirm unread0,repeated fresh test,assembly isolation;no live external delivery or Windows native mouse"
+}
