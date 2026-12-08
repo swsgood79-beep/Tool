@@ -81,7 +81,7 @@ manifest = {
     'place_photo_validation': 'Native Chrome/Edge mobile collector, name/address identity checks, visitor-first owner photos, dedupe/profile/tiny rejection, protected downloads and blog fallback verified with synthetic Chromium. Live verification is recorded separately; no 100 percent semantic accuracy claim.',
     'change': 'Excel-style column resizing through pointer capture or keyboard,60to1000px per column,fixed colgroup and full-text wrapping. Header sort for length,part,quantity,status,order,robots,project,ascending/descending with ko numeric collation;unknown length remains last. Same values adjacent without merging original JobIDs/quantities. Validated browser-local widths/key/direction persist on reload,reset widths to defaults,no company data stored in browser. Larger PC16px/length24px included. Actual Chromium8role/theme/layout cases cover110px drag,no unwanted sort,reload width/sort persistence,reset and samepart/project adjacency;existing real stage/partial quantity/import/receipt workflow regression tested on current UI. Backend data/permissions/ERP unchanged.',
     'go_test_all': 'pass',
-    'go_race_related': 'unchanged backend race proof v1.4.169; CSS and robot-cell markup only',
+    'go_race_related': 'unchanged backend race proof v1.4.169; browser-only grid rendering,resizing and sorting',
     'go_vet_linux': 'pass',
     'go_vet_windows': 'pass',
     'food_browser': food,
