@@ -443,3 +443,5 @@ PC172 work-pc-v1.4.172: 표오른쪽흰빈공간원인scrollwrapper100%,실제�
 PC172 정식공개검증완료 released0feeef: updaterHEADAPI·고정manifest/Windows·전체sourceZIP공개다운로드SHA·내부EXE·source재빌드동일·가상PNG3종확인. PUBLIC-PC-v1.4.172.json. 실제표열너비합+2px로scroll영역오른쪽흰빈공간제거,드래그동기화·상태버튼내용폭·검색900px·main1480px. 회사저장width/sort·기록·권한·ERP/APK유지. Go70.962초/Chrome12case30.710초/양OSvetWindows통과. 기존workflow171/backendrace169증거재사용. PC업데이트후화면재열기.
 
 PC173 work-pc-v1.4.173: 승인모바일3열목록/행누르면바텀요약/작업열기/×scroll유지구현. 전체열보기및모바일정렬,PC표·저장폭그대로. audit/RECOVERY-V1.4.173.md. Chrome12case통과,전체검증진행중정식172.
+
+PC173 정식공개검증완료 releasebae1363: updaterHEADAPI·고정manifest/Windows·전체source ZIP공개다운로드SHA·내부EXE·source재빌드동일·가상모바일목록/상세PNG3종확인. PUBLIC-PC-v1.4.173.json. PC업데이트후휴대폰새로고침: 모바일길이·전체품번·수량3열/행·품번탭바텀요약/×목록위치유지/작업열기기존프로세스/전체열보기·7키정렬. PC표와저장열너비그대로. Go71.199초/Chrome12case22.878초/기존workflow17.342초/양OSvetWindows통과. backendrace169증거재사용,운영자료·권한·ERP/APK유지.
