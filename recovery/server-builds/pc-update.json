@@ -1,8 +1,8 @@
 {
-  "version": "1.4.174",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.174.zip",
-  "sha256": "20bf9c7446e9d6806d0a1ba30996675bc608fc3addb35569e4e4ab0c832d54e8",
-  "exe_sha256": "95c84b78a0bf52ce90858040f41c8a347671707a8bec9467e485b75d3f3df637",
-  "bytes": 39421756,
-  "notes": "가공 작업창 단계별 색상 · 큰 품번·수량 · 시작·완료 버튼 개선"
+  "version": "1.4.175",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.175.zip",
+  "sha256": "346003522b11c54416b1e62aa3d75e7c5e94a608570ae1107a39c1bbaa2a040c",
+  "exe_sha256": "40bdf2446120e524a3a25eadaeae4d31843ecc13adeccf8ea7cbd99e01a13a27",
+  "bytes": 39458457,
+  "notes": "완료 알림·발주번호 · 테스트 수신자 개별지정 · 관리자 공정 수정·취소"
 }
