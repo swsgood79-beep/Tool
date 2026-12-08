@@ -471,3 +471,5 @@ PC177 정식공개검증완료 release17442d5: updaterHEAD고정manifest/공개W
 PC178 work-pc-v1.4.178: 발주/납기대응열린표·날짜순/목록납기열·납기순(earliest/unknownlast)/모바일품번아래납기·기존8열너비마이그레이션. 자료/업무/권한보존. 검증중정식177. audit/RECOVERY-V1.4.178.md.
 
 PC178 최종Go74.352초/Chrome67.850초12role-theme-view+workflow/양OSvetWindowsGUI·전체source재빌드EXE동일통과. 납기earliest순/unknownlast·복수납기PO대응·모바일3열납기·8열너비migration검증,원본업무자료변경없음. backendrace176재사용(UI만변경). 정식ZIP/source/업데이터준비,공개검증남음.
+
+PC178 정식공개검증완료 releaseefe52ed: updaterHEAD고정manifest·공개Windows/sourceZIP SHA·EXE재빌드동일·합성목록납기/발주대응PNG확인. PUBLIC-PC-v1.4.178.json. 열린발주번호/납기표·복수납기날짜순/중복제거·수량다음납기열/earliest기준납기오름내림·미등록마지막·모바일품번아래납기+sort·8→9열저장폭이전. Go74.352초/Chrome67.850초/양OSvetWindows/source통과. 원본업무시각177표시권한176성능ERP/APK그대로. 기존PC업데이트178후PC휴대폰새로고침.

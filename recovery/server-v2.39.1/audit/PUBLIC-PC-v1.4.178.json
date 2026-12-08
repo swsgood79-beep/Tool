@@ -1,0 +1,36 @@
+{
+  "version": "1.4.178",
+  "release_commit": "efe52ed0531a8fb2adc5c4081ea6fe8c26593323",
+  "verified_utc": "2026-12-08T07:03:22.553055+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.178",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.178.zip",
+      "sha256": "abb742ace583db0fc0bce188aac936d0310623178fc53eaa7a11346958f00cf6",
+      "bytes": 39485133,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.178-App-v1.0.11.zip",
+      "sha256": "2fcb3500a95e4171a89b63609f233e9ff19288292a350f3c9398cfd98695e1ee",
+      "bytes": 42543980,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "synthetic_browser_latency_ms": 900,
+  "live_company_latency_measured": false,
+  "live_company_photos_registered": false,
+  "apk_changed": false,
+  "erp_readonly": true,
+  "go_full_seconds": 74.352,
+  "related_race_seconds": 39.256,
+  "report_race_seconds": 4.781,
+  "actual_chromium_dates_and_workflow_seconds": 67.85,
+  "due_dates_validation": "Paired purchase/due visible without expanding,chronological unique rows;due column + ascending/descending earliest-date sort,unknown last;mobile3cols with due beneath part,mobile sort;old8widths migrate9,sort/reload/resize/search/scroll and original workflow preserved,sources not modified",
+  "backend_proof_reused_version": "1.4.176",
+  "date_display": "Worker work/import dates only,administrator full date/time;stored timestamps unchanged,KST UTC16 next-day verified",
+  "reference_rule": "exact suffix #B black; all other plain; representative image not completion proof; owner registers private photo once",
+  "screenshots": "synthetic fixtures only; original company data not published"
+}
