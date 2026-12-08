@@ -550,6 +550,25 @@ func (d *winDesktop) refresh() {
 	d.set(idHistory, v.History)
 	d.set(idUnread, fmt.Sprintf("안 읽은 알림 %d", v.Unread))
 	d.trayTip(fmt.Sprintf("알파작업완료확인 · 안 읽음 %d", v.Unread))
+	activeMachining := map[int64]bool{}
+	for _, e := range v.Events {
+		if e.Machining != nil {
+			activeMachining[e.ID] = true
+		}
+	}
+	keptQueue := d.Queue[:0]
+	for _, e := range d.Queue {
+		if e.Machining == nil || activeMachining[e.ID] {
+			keptQueue = append(keptQueue, e)
+		}
+	}
+	d.Queue = keptQueue
+	for h, p := range d.Popups {
+		if p.Notice.Machining != nil && !activeMachining[p.Notice.ID] {
+			delete(d.Popups, h)
+			win("DestroyWindow", h)
+		}
+	}
 	d.Last = v
 	for _, e := range v.Events {
 		if !d.Seen[e.ID] {
@@ -589,7 +608,14 @@ func (d *winDesktop) enqueue(e desktopEvent) {
 }
 func (d *winDesktop) fillPopups() {
 	area := d.workArea()
-	capacity := max(1, min(3, int((area.Bottom-area.Top-d.px(90))/max(1, d.px(342)))))
+	height := 342
+	for _, e := range d.Queue {
+		height = max(height, popupHeight(e)+12)
+	}
+	for _, p := range d.Popups {
+		height = max(height, popupHeight(p.Notice)+12)
+	}
+	capacity := max(1, min(3, int((area.Bottom-area.Top-d.px(90))/max(1, d.px(height)))))
 	for len(d.Popups) < capacity && len(d.Queue) > 0 {
 		e := d.Queue[0]
 		d.Queue = d.Queue[1:]
@@ -721,6 +747,10 @@ func roundedFill(dc uintptr, r winRect, color, border uintptr, radius int32) {
 }
 func (d *winDesktop) paintPopup(dc uintptr, r winRect, p *nativePopup) {
 	e := p.Notice
+	if e.Machining != nil {
+		d.paintMachiningPopup(dc, r, *e.Machining)
+		return
+	}
 	s := d.px
 	accent, soft := cAccent, colorref(234, 242, 255)
 	if e.Inspection == "shipping" {

@@ -7,6 +7,10 @@ import (
 )
 
 type TeamNotice struct {
+	TestKind                                          string `json:",omitempty"`
+	Purchase                                          string `json:",omitempty"`
+	Test                                              bool   `json:",omitempty"`
+	Withdrawn                                         bool   `json:",omitempty"`
 	ID                                                int64
 	JobID, RunID, Order, Project, Part, Phase, Worker string
 	Quantity, Completed, Required                     int
@@ -44,14 +48,21 @@ func machiningCompletionNotice(s *State, j *MachiningJob, phase string, r Machin
 			recipients = append(recipients, u.ID)
 		}
 	}
+	if j.Test {
+		recipients = testRecipients(s, "machining")
+	}
 	id := s.next()
-	s.TeamNotices = append(s.TeamNotices, TeamNotice{ID: id, JobID: j.ID, RunID: r.ID, Order: j.Order, Project: j.Project, Part: j.Part, Phase: label, Worker: r.CompletedBy.Name, Quantity: r.Quantity, Completed: machiningDone(rs), Required: j.Required, At: at, Recipients: recipients})
+	s.TeamNotices = append(s.TeamNotices, TeamNotice{ID: id, Purchase: j.Purchase, Test: j.Test, JobID: j.ID, RunID: r.ID, Order: j.Order, Project: j.Project, Part: j.Part, Phase: label, Worker: r.CompletedBy.Name, Quantity: r.Quantity, Completed: machiningDone(rs), Required: j.Required, At: at, Recipients: recipients})
 }
 func teamNoticeVisible(s *State, n TeamNotice, session Session) bool {
-	return managerAccount(s, session) && adminMenus(s, session).Machining && containsAccount(n.Recipients, session.AccountID)
+	allowed := adminMenus(s, session).Machining
+	if n.Test && n.TestKind == "assembly" {
+		allowed = adminMenus(s, session).Production
+	}
+	return !n.Withdrawn && managerAccount(s, session) && allowed && containsAccount(n.Recipients, session.AccountID)
 }
 func teamNoticeDesktop(n TeamNotice) desktopEvent {
-	return desktopEvent{ID: n.ID, Title: n.Phase + " 완료", Order: n.Order, Project: n.Project, Worker: n.Worker, Note: fmt.Sprintf("%s · 이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개", n.Part, n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed)), When: n.At.In(kst).Format("01.02 15:04"), Target: "/team-menu?notice=" + fmtID(n.ID)}
+	return desktopEvent{Machining: &n, ID: n.ID, Title: n.Phase + " 완료", Order: n.Order, Project: n.Project, Worker: n.Worker, Note: fmt.Sprintf("%s · 이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개", n.Part, n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed)) + " · 발주 " + n.Purchase, When: n.At.In(kst).Format("01.02 15:04"), Target: "/team-menu?notice=" + fmtID(n.ID)}
 }
 func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 	if r.URL.Path != "/team-alerts" {

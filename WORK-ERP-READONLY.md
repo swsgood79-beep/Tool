@@ -449,3 +449,5 @@ PC173 정식공개검증완료 releasebae1363: updaterHEADAPI·고정manifest/Wi
 PC174 work-pc-v1.4.174: 승인작업창3색단계카드·명확한시작완료버튼·상단길이품번수량/긴help·빈ERP안내제거. 실입고확인/수량수정/권한·실수량부분작업유지. audit/RECOVERY-V1.4.174.md. 검증진행중정식173.
 
 PC174 정식공개검증완료 releasec6957e6: updaterHEADAPI·고정manifest/Windows·전체sourceZIP공개다운로드SHA·내부EXE/source재빌드동일·가상작업창PNG3종확인. PUBLIC-PC-v1.4.174.json. 승인3색단계패널/큰길이품번수량·단계색시작/초록완료·회색대기/긴help및빈ERP제거·실입고확인시표시. Go68.436초/Chrome12view+실수량부분작업36.663초/양OSvetWindows통과. 수량수정리스너상단이동·기존이력/권한/ERP읽기전용/APK유지. PC업데이트후PC휴대폰화면새로고침. 회사운영자료미접속.
+
+PC175 work-pc-v1.4.175 진행: 승인완료알림전체색·실발주메타/테스트품번/사용자선택조립·가공테스트수신자별도/관리자공정수정취소(원본audit·후속/입고차단·notice철회). 상세 audit/RECOVERY-V1.4.175.md. 전체Go/race·단위·주요Chrome통과,최종기존UI회귀·Windows/source/공개검증남음정식174.

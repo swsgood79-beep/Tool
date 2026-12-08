@@ -8,6 +8,7 @@ import (
 )
 
 type desktopEvent struct {
+	Machining                                      *TeamNotice `json:",omitempty"`
 	SpeechConfig                                   *TTSConfig
 	SpeechPreview                                  bool
 	Rejected                                       bool
@@ -82,7 +83,7 @@ func (a *App) desktopSnapshot() desktopView {
 		}
 	}
 	for _, n := range a.state.TeamNotices {
-		if !containsAccount(n.ReadBy, "") {
+		if !n.Withdrawn && containsAccount(n.Recipients, "") && !containsAccount(n.ReadBy, "") {
 			v.Unread++
 			v.Events = append(v.Events, teamNoticeDesktop(n))
 		}
@@ -138,6 +139,9 @@ func (e desktopEvent) workerLabel() string {
 	return "작업자"
 }
 func popupHeight(e desktopEvent) int {
+	if e.Machining != nil {
+		return 456
+	}
 	if e.Note != "" {
 		return 330
 	}

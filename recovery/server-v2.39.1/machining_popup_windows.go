@@ -1,0 +1,46 @@
+//go:build windows
+
+package main
+
+import "fmt"
+
+func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
+	s := d.px
+	navy := colorref(7, 30, 66)
+	bg, edge := colorref(148, 54, 0), colorref(255, 152, 0)
+	kind := "일부 완료"
+	if n.Required > 0 && n.Completed >= n.Required {
+		bg, edge = colorref(0, 98, 62), colorref(165, 239, 0)
+		kind = "전량 완료"
+	}
+	title := n.Phase + " · " + kind
+	if n.Test {
+		title = "테스트 · " + title
+	}
+	if n.TestKind == "assembly" {
+		title = "조립 알림 테스트"
+	}
+	fill(dc, r, edge)
+	roundedFill(dc, winRect{s(4), s(4), r.Right - s(4), r.Bottom - s(4)}, bg, edge, s(14))
+	fill(dc, winRect{s(8), s(8), r.Right - s(8), s(54)}, navy)
+	drawText(dc, title, winRect{s(18), s(15), r.Right - s(46), s(48)}, cWhite, d.Bold, 0x20|4|0x8000)
+	drawText(dc, "×", winRect{r.Right - s(42), s(15), r.Right - s(15), s(46)}, cWhite, d.Bold, 0x20|1|4)
+	drawText(dc, fmt.Sprintf("이번 완료 %d개", n.Quantity), winRect{s(18), s(65), r.Right - s(18), s(107)}, cWhite, d.Large, 0x20|4)
+	fill(dc, winRect{s(16), s(117), r.Right - s(16), s(157)}, navy)
+	drawText(dc, fmt.Sprintf("누적 %d/%d개 · 남음 %d개", n.Completed, n.Required, max(0, n.Required-n.Completed)), winRect{s(24), s(120), r.Right - s(24), s(153)}, colorref(224, 255, 0), d.Bold, 0x20|4)
+	drawText(dc, n.Part, winRect{s(18), s(169), r.Right - s(18), s(220)}, cWhite, d.Bold, 0x10|0x8000)
+	for _, field := range []struct {
+		label, value string
+		y, h         int
+	}{{"수주", n.Order, 230, 28}, {"프로젝트", n.Project, 264, 45}, {"작업자", n.Worker, 316, 28}, {"발주번호", n.Purchase, 350, 28}} {
+		value := field.value
+		if value == "" {
+			value = "확인 필요"
+		}
+		drawText(dc, field.label, winRect{s(18), s(field.y), s(98), s(field.y + field.h)}, cWhite, d.Font, 0x20|4)
+		drawText(dc, value, winRect{s(102), s(field.y), r.Right - s(18), s(field.y + field.h)}, cWhite, d.Bold, 0x10|0x8000)
+	}
+	drawText(dc, n.At.In(kst).Format("01.02 15:04"), winRect{s(18), r.Bottom - s(49), r.Right - s(170), r.Bottom - s(20)}, cWhite, d.Font, 0x20|4)
+	roundedFill(dc, winRect{r.Right - s(166), r.Bottom - s(59), r.Right - s(20), r.Bottom - s(17)}, navy, cWhite, s(8))
+	drawText(dc, "내용 확인", winRect{r.Right - s(160), r.Bottom - s(54), r.Right - s(26), r.Bottom - s(21)}, cWhite, d.Bold, 0x20|1|4)
+}

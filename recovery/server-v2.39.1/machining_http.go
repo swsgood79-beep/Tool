@@ -40,7 +40,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 	if path != "/machining" && !strings.HasPrefix(path, "/machining/") && path != "/machining-admin" && !strings.HasPrefix(path, "/machining-admin/") {
 		return false
 	}
-	if a.machiningResetHTTP(w, r, s) || a.orderOutstandingHTTP(w, r, s) {
+	if a.machiningLabHTTP(w, r, s) || a.machiningResetHTTP(w, r, s) || a.orderOutstandingHTTP(w, r, s) {
 		return true
 	}
 	if a.erpDBSyncHTTP(w, r, s) {
@@ -135,7 +135,11 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 			}
 			return true
 		case "/machining-admin/action":
-			err = a.machiningAdminAction(s, r.FormValue("id"), r.FormValue("action"), r.FormValue("run"), number(r.FormValue("revision")), int(number(r.FormValue("quantity"))))
+			if strings.HasPrefix(r.FormValue("action"), "stage-") {
+				err = a.correctMachining(s, r.FormValue("id"), r.FormValue("phase"), r.FormValue("run"), r.FormValue("action"), r.FormValue("reason"), number(r.FormValue("revision")), int(number(r.FormValue("quantity"))))
+			} else {
+				err = a.machiningAdminAction(s, r.FormValue("id"), r.FormValue("action"), r.FormValue("run"), number(r.FormValue("revision")), int(number(r.FormValue("quantity"))))
+			}
 			if err != nil {
 				w.WriteHeader(409)
 				jsonReply(w, map[string]any{"ok": false, "error": err.Error()})

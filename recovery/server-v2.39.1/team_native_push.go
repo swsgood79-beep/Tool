@@ -6,7 +6,14 @@ import (
 )
 
 func teamNativeData(n TeamNotice) map[string]string {
-	return map[string]string{"kind": "machining_complete", "title": "가공 2차 완료", "body": nativePreview(fmt.Sprintf("이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개\n수주 %s\n%s\n품번 %s\n작업자 %s", n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed), n.Order, n.Project, n.Part, n.Worker)), "project_id": "0", "request_id": "0", "tag": "alpha-machining-" + fmtID(n.ID)}
+	title := "가공 2차 완료"
+	if n.Test {
+		title = "테스트 · " + title
+	}
+	if n.TestKind == "assembly" {
+		title = "조립 알림 테스트"
+	}
+	return map[string]string{"kind": "machining_complete", "title": title, "body": nativePreview(fmt.Sprintf("이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개\n수주 %s\n%s\n품번 %s\n작업자 %s", n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed), n.Order, n.Project, n.Part, n.Worker) + "\n발주 " + n.Purchase), "project_id": "0", "request_id": "0", "tag": "alpha-machining-" + fmtID(n.ID)}
 }
 func (a *App) pumpNativeMachining(ctx context.Context) {
 	a.mu.Lock()
@@ -40,7 +47,7 @@ func (a *App) pumpNativeMachining(ctx context.Context) {
 			a.mu.Lock()
 			currentNotice := false
 			for _, current := range a.state.TeamNotices {
-				if current.ID == n.ID && current.JobID == n.JobID && current.RunID == n.RunID {
+				if !current.Withdrawn && current.ID == n.ID && current.JobID == n.JobID && current.RunID == n.RunID {
 					currentNotice = true
 					break
 				}

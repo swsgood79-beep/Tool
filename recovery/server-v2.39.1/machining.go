@@ -28,6 +28,8 @@ type MachiningRun struct {
 	ReceiptBy          *MachiningActor `json:",omitempty"`
 }
 type MachiningJob struct {
+	Test                               bool                  `json:",omitempty"`
+	Corrections                        []MachiningCorrection `json:",omitempty"`
 	ID, Purchase, Order, Project, Part string
 	Required                           int
 	Sources                            []MachiningSource
@@ -94,6 +96,9 @@ func machiningActive(runs []MachiningRun) *MachiningRun {
 func machiningUnreceived(s *State) int {
 	n := 0
 	for _, j := range s.MachiningJobs {
+		if j.Test {
+			continue
+		}
 		for _, r := range j.Milling {
 			if r.Completed != nil && r.ReceiptAt == nil {
 				n += r.Quantity
@@ -165,7 +170,7 @@ func (a *App) importMachining(d MachiningDraft, actor MachiningActor) error {
 			j.Revision++
 		}
 		for i := range s.MachiningJobs {
-			if !seen[s.MachiningJobs[i].ID] {
+			if !s.MachiningJobs[i].Test && !seen[s.MachiningJobs[i].ID] {
 				s.MachiningJobs[i].Missing = true
 			}
 		}
@@ -177,10 +182,12 @@ func (a *App) actMachining(session Session, id, phase, action, runID string, rev
 	if !validAccountSession(&a.state, session) || !machiningSession(&a.state, session) {
 		return errors.New("가공팀 계정으로 로그인해 주세요")
 	}
-	actor := machiningActor(&a.state, session)
+	return a.actMachiningAs(machiningActor(&a.state, session), id, phase, action, runID, revision, quantity, false)
+}
+func (a *App) actMachiningAs(actor MachiningActor, id, phase, action, runID string, revision int64, quantity int, testOnly bool) error {
 	return a.commitAnnouncement(func(s *State) error {
 		j := machiningFind(s, id)
-		if j == nil {
+		if j == nil || testOnly && !j.Test {
 			return errors.New("가공 작업을 찾을 수 없습니다")
 		}
 		if j.Revision != revision {
@@ -304,7 +311,12 @@ type MachiningAdjustment struct {
 }
 
 func machiningSorted(s *State) []MachiningJob {
-	jobs := append([]MachiningJob{}, s.MachiningJobs...)
+	jobs := []MachiningJob{}
+	for _, j := range s.MachiningJobs {
+		if !j.Test {
+			jobs = append(jobs, j)
+		}
+	}
 	sort.SliceStable(jobs, func(i, j int) bool {
 		a, b := jobs[i], jobs[j]
 		return strings.Join([]string{a.Order, a.Purchase, a.Part}, "/") < strings.Join([]string{b.Order, b.Purchase, b.Part}, "/")
