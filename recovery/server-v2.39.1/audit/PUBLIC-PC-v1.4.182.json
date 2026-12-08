@@ -1,0 +1,38 @@
+{
+  "version": "1.4.182",
+  "release_commit": "c82ea73494cd2741f1135072487194a8e1e02b88",
+  "verified_utc": "2026-12-08T10:21:38.686832+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.182",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.182.zip",
+      "sha256": "25db71406cf906d8ae3e3a0158077d8e331a3a31c1c314c651c2197770f8897b",
+      "bytes": 39495741,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.182-App-v1.0.11.zip",
+      "sha256": "89375395ff1c9e40d9607c7747da5225b2cba763c5ac51397ce122f829720f96",
+      "bytes": 38994311,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "synthetic_browser_latency_ms": 900,
+  "live_company_latency_measured": false,
+  "live_company_photos_registered": false,
+  "apk_changed": false,
+  "erp_readonly": true,
+  "go_full_seconds": 67.965,
+  "related_race_seconds": 14.203,
+  "report_race_seconds": 4.781,
+  "actual_chromium_quick_test_seconds": 17.607,
+  "compact_receipt_validation": "Only small protected atomic receipt file is written;business original bytes unchanged,read after durable save,restart overlay,namespace+notice identity guard restore/reused IDs,normal checkpoint bookkeeping stable;portable and streamed backup preserve read status. Native App lock wait3second bound and timer result-channel fallback;actual Windows mouse/runtime not executed. Linux1200jobs full34.231ms vs compact0.757ms,not company timing",
+  "desktop_responsiveness_validation": "Native refresh originally synchronously waited on App.mu held by confirmation. Now a one-in-flight background sampler builds snapshots and posts results;UI paint/timer/enqueue use cached speech and state,opening handoff also background. Actual blocked projects-file save barrier permits500 UI requests/takes without blocking;one worker,save failure keeps unread,committed-ID filter prevents stale snapshot restoring counts and keeps inspection alerts. Original company disk wait not measured;Windows mouse/runtime not executed. Project labels now O(events+projects) map",
+  "one_click_test": "Saved machining test recipients only;one click full8of8 second-stage Test notice,no job/work/ERP changes;missing recipients clear error/no owner fallback;repeat fresh notice;assembly independent;browser popup/confirm0,50oldTestJobs unaffected,restart/failure/CSRF tested with synthetic data;actual company push not called",
+  "native_confirmation": "Explicit desktop confirm saves owner receipt before removing badge;body opens preserved team-menu notice target;dismiss does not acknowledge;idempotent retry,failure rollback,recipient isolation,restart preserved;shared web handler and real browser handoff2to1to0 verified with synthetic data",
+  "windows_native_popup_mouse_runtime_tested": false,
+  "reference_rule": "exact suffix #B black; all other plain; representative image not completion proof; owner registers private photo once",
+  "screenshots": "synthetic fixtures only; original company data not published"
+}
