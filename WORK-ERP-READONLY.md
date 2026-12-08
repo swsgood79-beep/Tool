@@ -475,3 +475,5 @@ PC178 최종Go74.352초/Chrome67.850초12role-theme-view+workflow/양OSvetWindow
 PC178 정식공개검증완료 releaseefe52ed: updaterHEAD고정manifest·공개Windows/sourceZIP SHA·EXE재빌드동일·합성목록납기/발주대응PNG확인. PUBLIC-PC-v1.4.178.json. 열린발주번호/납기표·복수납기날짜순/중복제거·수량다음납기열/earliest기준납기오름내림·미등록마지막·모바일품번아래납기+sort·8→9열저장폭이전. Go74.352초/Chrome67.850초/양OSvetWindows/source통과. 원본업무시각177표시권한176성능ERP/APK그대로. 기존PC업데이트178후PC휴대폰새로고침.
 
 PC179 work-pc-v1.4.179: Windows팝업확인이저장없이open/safeNext team-menu누락인원인확인. 명시버튼비동기읽음저장→badge갱신/이동없음·실패재시도·수신자별/기록보존,body기존안내경로복구/닫기미읽음유지. 검증중정식178. audit/RECOVERY-V1.4.179.md.
+
+PC179 최종Go69.401초/관련race57.822초/팀관리·handoff실제Chrome12.079초/독립handoff4.525초/양OSvet·WindowsGUI·전체source재빌드동일통과. native확인별도비동기저장/owner읽음및badge갱신/실패재시도·중복방지·기록수신자격리, safeNext team-menu/machining-admin복구. Windows실창마우스runtime미실행(교차빌드+공통처리·브라우저검증). immutable179/source준비공개검증남음.

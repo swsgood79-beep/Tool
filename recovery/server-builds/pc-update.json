@@ -1,8 +1,8 @@
 {
-  "version": "1.4.178",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.178.zip",
-  "sha256": "abb742ace583db0fc0bce188aac936d0310623178fc53eaa7a11346958f00cf6",
-  "exe_sha256": "ae8043bd37cdc52e7e88895eef04894edfbd6f7f2f773f8688475aab7b302063",
-  "bytes": 39485133,
-  "notes": "가공팀 목록 납기·납기순 정렬 · 작업 창 발주번호·납기 바로 표시"
+  "version": "1.4.179",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.179.zip",
+  "sha256": "2b3e822845c1c09656a749b7c750a0e31c787b842971a05ac080a4204db0683a",
+  "exe_sha256": "ffb55959ecca77c70f8d11a220d62cf6f3c3fab0a426caf476a2264363789cd2",
+  "bytes": 39487516,
+  "notes": "PC 가공 완료 알림 확인 즉시 읽음·숫자 갱신 · 알림 화면 이동 수정"
 }
