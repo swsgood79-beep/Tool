@@ -6,3 +6,5 @@
 Chrome6.603초·관련race8.539초통과: 무수신자오류/저장선택수신자1명만/원클릭전량2차알림·확인0/다시누르면새알림/조립분리,50개기존테스트품목있어도작동·원문job불변·영속재시작/실패rollback재시도/CSRF. 양OSvetWindows빌드·전체Go소스재빌드공개검증진행. 합성자료만/실제Windows·외부푸시미실행.
 
 전체Go55.683초/Chrome6.603초/race8.539초/양OSvet·WindowsGUI빌드통과. source재빌드와공개검증남음.
+
+WindowsGUI·전체source재빌드EXE동일/APK보존확인. immutable180 ZIP/source/pc-update준비,공개다운로드검증남음. 실제회사푸시·Windows실창미접속/합성검증.

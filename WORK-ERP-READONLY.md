@@ -481,3 +481,5 @@ PC179 최종Go69.401초/관련race57.822초/팀관리·handoff실제Chrome12.079
 PC179 정식공개검증완료 release6e7f790: updaterHEAD고정manifest·공개Windows/source ZIP SHA·EXE소스재빌드동일·합성handoff/확인후0/팀알림PNG확인. PUBLIC-PC-v1.4.179.json. 원인native버튼미저장+safeNext경로누락수정. 명시확인비동기owner읽음·badge갱신/브라우저이동없음,×/시간닫기읽음아님,실패재시도·수신자격리·기록원문보존. Go69.401초/race57.822초/Chrome12.079초/WindowsGUI·source동일. 실제Windows팝업마우스runtime미실행(현장업데이트후확인). 기존PC업데이트179·웹/휴대폰새로고침. ERP/계정/APK불변.
 
 PC180 work-pc-v1.4.180: 바로테스트하기→지정가공테스트수신자2차전량완료알림직접전송,품번생성/단계UI제거(기존자료보존),설정/조립분리·수신자없음안내/실제작업수량불변. 검증중정식179. audit/RECOVERY-V1.4.180.md.
+
+PC180 최종Go55.683초/race8.539초/실제Chrome6.603초/양OSvetWindowsGUI·전체source재빌드동일통과. 원클릭직접Test가공2차8/8알림·수신자없음명확409/선택수신자만(대표fallback없음)·확인0/반복새알림·조립분리·기존50테스트품목/운영원문보존·재시작/실패재시도/CSRF검증. 실제현장외부Push/Windows마우스미실행. immutable180/source준비공개검증남음.

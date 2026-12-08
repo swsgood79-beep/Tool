@@ -1,8 +1,8 @@
 {
-  "version": "1.4.179",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.179.zip",
-  "sha256": "2b3e822845c1c09656a749b7c750a0e31c787b842971a05ac080a4204db0683a",
-  "exe_sha256": "ffb55959ecca77c70f8d11a220d62cf6f3c3fab0a426caf476a2264363789cd2",
-  "bytes": 39487516,
-  "notes": "PC 가공 완료 알림 확인 즉시 읽음·숫자 갱신 · 알림 화면 이동 수정"
+  "version": "1.4.180",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.180.zip",
+  "sha256": "dbb97042fada513f5bda7ff5d9c52236e8e935e4644ba7b992e42b061aa38a7f",
+  "exe_sha256": "ae34bbcff2d533b4250c60a930972e9eb7f4716c830c4d133ec73194a832b9a1",
+  "bytes": 39488833,
+  "notes": "가공 알림 바로 테스트하기 · 버튼 한 번으로 지정 관리자에게 2차 완료 알림"
 }
