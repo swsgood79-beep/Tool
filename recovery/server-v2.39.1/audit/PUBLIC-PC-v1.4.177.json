@@ -1,0 +1,35 @@
+{
+  "version": "1.4.177",
+  "release_commit": "17442d5cffda9108ee4264c1fceacdec00fcbdb5",
+  "verified_utc": "2026-12-08T05:43:34.554031+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.177",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.177.zip",
+      "sha256": "1f55e0a568e9515dd4987863911cadf700fe9bc9ff76aaa1942f8ef3d9963b14",
+      "bytes": 39479913,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.177-App-v1.0.11.zip",
+      "sha256": "a7404b9666437918b56788248dafef105fe2b6ebe2b91283feb1968387e1011d",
+      "bytes": 38617406,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "synthetic_browser_latency_ms": 900,
+  "live_company_latency_measured": false,
+  "live_company_photos_registered": false,
+  "apk_changed": false,
+  "erp_readonly": true,
+  "go_full_seconds": 63.948,
+  "related_race_seconds": 39.256,
+  "report_race_seconds": 4.781,
+  "actual_chromium_dates_and_workflow_seconds": 20.764,
+  "backend_proof_reused_version": "1.4.176",
+  "date_display": "Worker work/import dates only,administrator full date/time;stored timestamps unchanged,KST UTC16 next-day verified",
+  "reference_rule": "exact suffix #B black; all other plain; representative image not completion proof; owner registers private photo once",
+  "screenshots": "synthetic fixtures only; original company data not published"
+}

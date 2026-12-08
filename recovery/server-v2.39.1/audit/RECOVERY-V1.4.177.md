@@ -6,4 +6,6 @@
 
 실제Chromium20.764초: 360/390/430 light/dark 화면·시작/12of32부분완료/전량완료날짜·서울시간변환(UTC16→다음날)·관리자상세HH:mm유지/입고/ERP미접속합성재가져오기 통과. source176 성능/보안/업무처리불변. backendrace176 증거재사용(표시만변경). 양OSvet·WindowsGUI통과. 전체Go/소스재빌드·공개검증진행.
 
-전체Go63.948초/Chrome20.764초/양OSvet·WindowsGUI·전체source재빌드EXE동일통과. 정식177 ZIP/source/SHA/pc-update준비. 공개다운로드検証진행.
+전체Go63.948초/Chrome20.764초/양OSvet·WindowsGUI·전체source재빌드EXE동일통과. 정식177 ZIP/source/SHA/pc-update준비. 공개다운로드검증진행.
+
+정식공개검증완료 release17442d5. PUBLIC-PC-v1.4.177.json: HEAD고정manifest/공개Windows·sourceSHA/원본EXE재빌드일치/합성작업자부분·전량날짜/관리자상세시간PNG확인. 기존PC업데이트177→PC휴대폰새로고침. 미완료구현없음,회사현장화면은미접속/합성검증.
