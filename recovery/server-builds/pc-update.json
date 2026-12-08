@@ -1,8 +1,8 @@
 {
-  "version": "1.4.173",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.173.zip",
-  "sha256": "380b4753d168f8f0ae5f8f7c4043f173f0e080cf49df0c30996ff034372748af",
-  "exe_sha256": "b8df1343e655956f9d33a8595a8d3ad007d5c5fd90cbbce5e9c7bb087212de52",
-  "bytes": 39408263,
-  "notes": "모바일 가공 목록 3열 보기 · 품목 상세창 · 전체 열 전환"
+  "version": "1.4.174",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.174.zip",
+  "sha256": "20bf9c7446e9d6806d0a1ba30996675bc608fc3addb35569e4e4ab0c832d54e8",
+  "exe_sha256": "95c84b78a0bf52ce90858040f41c8a347671707a8bec9467e485b75d3f3df637",
+  "bytes": 39421756,
+  "notes": "가공 작업창 단계별 색상 · 큰 품번·수량 · 시작·완료 버튼 개선"
 }
