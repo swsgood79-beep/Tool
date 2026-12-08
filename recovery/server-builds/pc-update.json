@@ -1,8 +1,8 @@
 {
-  "version": "1.4.176",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.176.zip",
-  "sha256": "a4e719c1b58c68066d7738ee0792d6fbe794c02f19cf03fb341abacbe960c02c",
-  "exe_sha256": "670876c05f0e3a4d0c1f11e1b6a18351e5c8e5dcbbca788db9e49c7ddf9f9ab5",
-  "bytes": 39480642,
-  "notes": "검사·가공 버튼 응답 개선 · 자동 엑셀 별도 생성 · 대표 참고사진 가공 완료 보고서"
+  "version": "1.4.177",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.177.zip",
+  "sha256": "1f55e0a568e9515dd4987863911cadf700fe9bc9ff76aaa1942f8ef3d9963b14",
+  "exe_sha256": "6c4366d14e7d3e836b99a0090577ce12de237f87ca0a7bb93d353c9b24142d5f",
+  "bytes": 39479913,
+  "notes": "가공팀 작업 날짜만 표시 · 관리자 날짜·시간 유지"
 }

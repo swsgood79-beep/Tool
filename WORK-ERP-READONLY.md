@@ -463,3 +463,5 @@ PC176 최종전체Go53.697초/관련race39.256초+보고서race4.781초/가공Ch
 PC176 정식공개검증완료 release675ab0f: updaterHEADAPI·고정manifest·공개Windows/source ZIP SHA·내부EXE/source재빌드동일·합성저장중/검사/보고서PNG확인. PUBLIC-PC-v1.4.176.json. PC업데이트확인176후PC·휴대폰새로고침. 자동검사엑셀저장후worker분리/최신revision·가공저장job즉시갱신/추가전체조회생략·변경없는보조파일쓰기생략(검증/복구유지)·처리중표시. 대표사진보고서 exact#B흑색/그외일반,ERP설정→가공보고서참고사진에서owner가최초등록(실제첨부파일환경없음/공개사진없음). 회사현장지연미측정,운영자료권한ERP읽기전용APK유지.
 
 PC177 work-pc-v1.4.177: 사용자요청작업자작업날짜만표시/관리자날짜시간유지. 실제177JS,시작·전량/부분완료날짜/ERP반영날짜역할별표시. 원본시각/업무/권한176성능불변. 검증중정식176. audit/RECOVERY-V1.4.177.md.
+
+PC177 최종전체Go63.948초/Chrome20.764초/양OSvet·WindowsGUI·source재빌드일치통과. UI표시만수정/backendrace176증거유지. 원본시각·176성능·권한·ERP읽기전용·APK불변. immutable177/source준비,공개검증진행.
