@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -86,5 +87,41 @@ func TestMachiningReport176(t *testing.T) {
 	restored, err := newApp(a.dir)
 	if err != nil || restored.state.MachiningReportPhotos["black"].ID != p.ID {
 		t.Fatal("photo reference restart", err)
+	}
+}
+
+func TestMachiningReportHTTP176(t *testing.T) {
+	a := fixture(t)
+	owner := adminCookie(a)
+	worker, _ := machiningWorker(t, a, "reportworker")
+	now := time.Now()
+	a.state.MachiningJobs = []MachiningJob{{ID: "report-job", Part: "TEST-220L-V3#B", Required: 2, Workflow: 2, Milling: []MachiningRun{{ID: "r", Quantity: 2, Completed: &now}}}}
+	if w := call(a, "GET", "/machining-admin/report.xlsx?id=report-job", nil, owner); w.Code != 409 {
+		t.Fatal("missing reference", w.Code)
+	}
+	data := reportPhoto176(t)
+	cipher, err := protect(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := token()
+	if err = os.MkdirAll(filepath.Join(a.dir, "photos"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(a.dir, "photos", id), cipher, 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.state.MachiningReportPhotos = map[string]Photo{"black": {ID: id}}
+	w := call(a, "GET", "/machining-admin/report.xlsx?id=report-job", nil, owner)
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	if _, err = excelize.OpenReader(bytes.NewReader(w.Body.Bytes())); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/machining-admin/report.xlsx?id=report-job", "/machining-admin/report-photos", "/machining-admin/report-photo?kind=black"} {
+		if w := call(a, "GET", path, nil, worker); w.Code == 200 {
+			t.Fatal("worker accessed", path)
+		}
 	}
 }

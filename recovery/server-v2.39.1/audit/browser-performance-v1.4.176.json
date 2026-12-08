@@ -1,0 +1,5 @@
+{
+  "synthetic": true,
+  "result": "pass",
+  "scope": "900ms delayed start/complete,immediate busy indicator,no optimistic completion,no success full-list reload,503 retry,inspection named submitter preserved,protected report image upload preview;company network not measured"
+}

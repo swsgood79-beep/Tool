@@ -8,3 +8,7 @@
 - 회사 PC 실제 지연은 미측정. 합성1200jobs+1200events Linux 평균: 파일 최적화 전 가공96.49ms/검사111.95ms, 후88.38ms/101.78ms(동기 기본 fixture; production worker 효과는 별도 차단검사). 이 수치를 회사 PC 보장치로 사용하지 않음.
 - 관련 race/원본 복구 검사16.929초 통과. 전체Go/UI/Windows/source 재빌드/공개 다운로드 검증 진행.
 - 다음: 보고서/지연 UI 실제 Chromium 검증, fullGo+race/vet/Windows/source 일치, immutable176 ZIP 후 배포. ERP읽기전용/운영자료/계정권한/APK 그대로.
+
+검증: 전체Go 초기49.712초/관련race39.256초,가공목록·workflow Chrome50.392초/관리·팀Chrome15.385초/지연900ms·실패재시도·검사submitter·보호사진등록Chrome7.409초통과. 보고서 XLSX실제LibreOffice렌더 A4한장과 합성사진embedding/부분수량/원문/재시작/권한통과. Linux/Windows vet·Windows GUI cross-build통과. 최종전체 및 소스재빌드진행. 회사현장성능미측정/대표사진실물미등록.
+
+최종전체Go53.697초/보고서race4.781초통과. 모든지연브라우저검사7.409초통과(검사버튼은navigation기다림없이진행상태검증). Windows빌드완료,전체소스재빌드와배포검증남음.

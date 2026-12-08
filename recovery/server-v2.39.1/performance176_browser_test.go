@@ -27,7 +27,7 @@ func TestPerformance176Browser(t *testing.T) {
 	defer func() { cancel(); <-a.reportAsyncDone }()
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
+	cfg := map[string]any{"photo": reportPhoto176(t), "worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
 	cmd := exec.Command("node", "audit/browser-performance-v1.4.176.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {

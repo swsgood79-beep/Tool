@@ -1,0 +1,6 @@
+=== RUN   TestPerformanceSample176
+    performance176_test.go:4: synthetic1200jobs1200events machining-state average=96.48726ms
+    performance176_test.go:4: synthetic1200jobs1200events inspection-with-xlsx average=111.948986ms
+--- PASS: TestPerformanceSample176 (0.72s)
+PASS
+ok  	wanryotalk-reconstructed-server	0.991s
