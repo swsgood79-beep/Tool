@@ -19,7 +19,15 @@ func TestDesktopSamplerDoesNotWaitForSave181(t *testing.T) {
 		return nil
 	}
 	saved := make(chan error, 1)
-	go func() { saved <- a.confirmDesktopTeamNotice(e) }()
+	go func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		err := a.transaction(func(st *State) error { st.Projects[0].Name = "synthetic blocked ordinary save"; return nil })
+		if err == nil {
+			err = a.acknowledgeTeamNotice(e.ID, Session{})
+		}
+		saved <- err
+	}()
 	<-started
 	var reads atomic.Int32
 	sample := func() desktopView { reads.Add(1); return a.desktopSnapshot() }
@@ -58,7 +66,7 @@ func TestDesktopSamplerDoesNotWaitForSave181(t *testing.T) {
 func TestDesktopSamplerFailureKeepsUnread181(t *testing.T) {
 	a, e := desktopConfirmFixture179(t)
 	a.directHook = func(phase, name string) error {
-		if phase == "written" {
+		if phase == "team-receipt-prepared" {
 			return errors.New("synthetic save failure")
 		}
 		return nil

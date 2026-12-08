@@ -850,28 +850,8 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 			}
 			return 0
 		case wmTeamConfirmResult:
-			for {
-				select {
-				case result := <-d.TeamConfirmResults:
-					if p := d.Popups[result.Window]; p != nil && p.Notice.ID == result.ID {
-						p.Saving = false
-						if result.Err != nil {
-							p.ConfirmError = "저장 실패 · 확인을 다시 눌러 주세요"
-							win("InvalidateRect", result.Window, 0, 1)
-						} else {
-							if d.ConfirmedTeamNotices == nil {
-								d.ConfirmedTeamNotices = map[int64]bool{}
-							}
-							d.ConfirmedTeamNotices[result.ID] = true
-							d.dismiss(result.Window)
-							d.applyDesktopSnapshot(d.Last)
-						}
-					}
-					d.refresh()
-				default:
-					return 0
-				}
-			}
+			d.drainTeamConfirmResults()
+			return 0
 		case wmPCUpdateCheckResult:
 			d.pcUpdateCheckResult()
 			return 0
@@ -888,6 +868,7 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 				}
 			}
 		case wmTimer:
+			d.drainTeamConfirmResults()
 			d.refresh()
 			return 0
 		case wmTray:
@@ -1054,4 +1035,32 @@ func configureDesktop(test bool) {
 
 func nativeFirstStart(message string) int {
 	return int(win("MessageBoxW", 0, uintptr(unsafe.Pointer(wide(message))), uintptr(unsafe.Pointer(wide("알파 프로그램 · 최초 자료 선택"))), 0x23))
+}
+
+func (d *winDesktop) drainTeamConfirmResults() {
+	for {
+		select {
+		case result := <-d.TeamConfirmResults:
+			if p := d.Popups[result.Window]; p != nil && p.Notice.ID == result.ID {
+				p.Saving = false
+				if result.Err != nil {
+					p.ConfirmError = "저장 실패 · 다시 확인"
+					if errors.Is(result.Err, errTeamConfirmBusy) {
+						p.ConfirmError = "다른 작업 대기 · 다시 확인"
+					}
+					win("InvalidateRect", result.Window, 0, 1)
+				} else {
+					if d.ConfirmedTeamNotices == nil {
+						d.ConfirmedTeamNotices = map[int64]bool{}
+					}
+					d.ConfirmedTeamNotices[result.ID] = true
+					d.dismiss(result.Window)
+					d.applyDesktopSnapshot(d.Last)
+				}
+			}
+			d.refresh()
+		default:
+			return
+		}
+	}
 }

@@ -46,7 +46,8 @@ func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
 			label = "저장 중…"
 		}
 		if p.ConfirmError != "" {
-			when = "저장 실패 · 다시 확인"
+			when = p.ConfirmError
+			label = "다시 확인"
 		}
 	}
 	drawText(dc, when, winRect{s(18), r.Bottom - s(49), r.Right - s(170), r.Bottom - s(20)}, cWhite, d.Font, 0x20|4)

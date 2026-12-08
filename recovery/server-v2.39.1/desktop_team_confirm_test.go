@@ -54,7 +54,7 @@ func TestDesktopTeamConfirmFailure179(t *testing.T) {
 	a, e := desktopConfirmFixture179(t)
 	before := string(jsonRaw(a.state.MachiningJobs))
 	a.directHook = func(phase, name string) error {
-		if phase == "written" {
+		if phase == "team-receipt-prepared" {
 			return errors.New("synthetic save failure")
 		}
 		return nil

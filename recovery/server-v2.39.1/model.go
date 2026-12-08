@@ -75,6 +75,7 @@ type Event struct {
 	RequestedAt, Completed                                   *time.Time
 }
 type State struct {
+	TeamReceiptEpoch          string                       `json:",omitempty"`
 	SplitShipmentClosures     []SplitShipmentClosure       `json:",omitempty"`
 	ShippingPhotoDrafts       []ShippingPhotoDraft         `json:",omitempty"`
 	Food                      *FoodSettings                `json:",omitempty"`
@@ -296,6 +297,9 @@ func newApp(dir string) (*App, error) {
 		return nil, e
 	}
 	a.state.Integration.Connection.PublicURL = ""
+	if err := a.restoreTeamReceiptOverlay(); err != nil {
+		return nil, fmt.Errorf("알림 확인 기록을 복구하지 못했습니다: %w", err)
+	}
 	n, e := clone(a.state)
 	if e != nil {
 		return nil, e
@@ -336,7 +340,16 @@ func atomicFile(path string, b []byte) error {
 	}
 	return os.Rename(name, path)
 }
-func (a *App) persist(s *State) error { refreshAllDeliveries(s); return a.writeOriginalGroup(s) }
+func (a *App) persist(s *State) error {
+	oldEpoch := s.TeamReceiptEpoch
+	s.TeamReceiptEpoch = token()
+	refreshAllDeliveries(s)
+	err := a.writeOriginalGroup(s)
+	if err != nil {
+		s.TeamReceiptEpoch = oldEpoch
+	}
+	return err
+}
 
 // Caller holds a.mu. Changes become visible only after durable state succeeds.
 func (a *App) transaction(fn func(*State) error) error {

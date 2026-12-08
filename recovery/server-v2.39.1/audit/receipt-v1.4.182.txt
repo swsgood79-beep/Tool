@@ -1,0 +1,37 @@
+=== RUN   TestDesktopSamplerDoesNotWaitForSave181
+--- PASS: TestDesktopSamplerDoesNotWaitForSave181 (0.03s)
+=== RUN   TestDesktopSamplerFailureKeepsUnread181
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=false
+--- PASS: TestDesktopSamplerFailureKeepsUnread181 (0.02s)
+=== RUN   TestDesktopExcludeStaleConfirmation181
+--- PASS: TestDesktopExcludeStaleConfirmation181 (0.00s)
+=== RUN   TestDesktopTeamConfirm179
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=true
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=true
+--- PASS: TestDesktopTeamConfirm179 (0.02s)
+=== RUN   TestDesktopTeamConfirmFailure179
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=false
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=true
+--- PASS: TestDesktopTeamConfirmFailure179 (0.02s)
+=== RUN   TestDesktopTeamConfirmGuards179
+=== RUN   TestDesktopTeamConfirmGuards179/withdrawn
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=false
+=== RUN   TestDesktopTeamConfirmGuards179/not-recipient
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=false
+=== RUN   TestDesktopTeamConfirmGuards179/inspection
+=== RUN   TestDesktopTeamConfirmGuards179/wrong-id
+--- PASS: TestDesktopTeamConfirmGuards179 (0.07s)
+    --- PASS: TestDesktopTeamConfirmGuards179/withdrawn (0.02s)
+    --- PASS: TestDesktopTeamConfirmGuards179/not-recipient (0.02s)
+    --- PASS: TestDesktopTeamConfirmGuards179/inspection (0.02s)
+    --- PASS: TestDesktopTeamConfirmGuards179/wrong-id (0.02s)
+=== RUN   TestDesktopTeamConfirmHit179
+--- PASS: TestDesktopTeamConfirmHit179 (0.00s)
+=== RUN   TestTeamReceiptCompact182
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=true
+--- PASS: TestTeamReceiptCompact182 (0.03s)
+=== RUN   TestTeamReceiptPortable182
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=true
+--- PASS: TestTeamReceiptPortable182 (0.03s)
+=== RUN   TestTeamReceiptFailureAndBusy182
+2026/12/08 17:16:52 [team-confirm] lock_wait_ms=0 receipt_save_ms=0 success=false
