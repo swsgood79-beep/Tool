@@ -8,3 +8,5 @@
 최신Chrome4.578초통과(실제브라우저원클릭→알림확인0,합성자료). Windows실창촬영은불가하므로이브라우저검증을native클릭검증으로표현하지않음. WindowsGUI소스재빌드·공개다운로드남음.
 
 WindowsGUI·전체source ZIP재빌드EXE동일/APK불변확인. immutable181ZIP/source/updater준비,공개다운로드검증남음. 회사Windows실제응답없음해소는현장미검증;근거는공통잠금재현/Windows교차빌드이며GUI실행으로표현하지않음.
+
+정식공개검증완료 released63e04b. PUBLIC-PC-v1.4.181.json: updater181/HEAD고정manifest/공개ZIP SHA/EXE재빌드동일/합성브라우저quickUI3뷰 PNG확인. Windows팝업실창사진으로오해시키지않음. 응답없음창에서는응답대기선택,돌아오면PC업데이트확인181. 현장증상해소여부미확인;구현·공통잠금재현·교차빌드·공개배포완료. 운영자료시각/계정권한/ERP읽기전용/APK유지.

@@ -489,3 +489,5 @@ PC180 정식공개검증완료 release6583123: updaterHEAD고정manifest·공개
 PC181 work-pc-v1.4.181: 사진Windows응답없음;UI refresh가확인저장과동일App.mu대기한179누락수정. bounded배경스냅샷→UI캐시적용·Speech메타캐시·handoff배경화/O(E*P)프로젝트검색map화. 저장완료전숫자변경없음. 검증중정식180. audit/RECOVERY-V1.4.181.md.
 
 PC181 최종잠금재현0.327초/Go56.458초/race8.376초/Chrome4.578초/양OSvet·WindowsGUI·전체source재빌드동일통과. 주기UI와enqueue가App.mu를기다리던경로를bounded배경sampler/cache로분리,확인성공직후cachedbadge갱신/오래된샘플로숫자복귀차단. 저장barrier중500요청비차단/단일worker·실패미확인/다른검사보존. 실제Windows실창·회사디스크대기미측정. immutable181/source준비공개검증남음.
+
+PC181 정식공개검증완료 released63e04b: updaterHEAD고정manifest/공개Windows/source ZIP SHA·EXE소스재빌드동일·합성quickUI PNG확인. PUBLIC-PC-v1.4.181.json. 원인가능UI App.mu대기경로확인→bounded배경sampler/cache/음성메타캐시·handoff배경화·확인후stale샘플숫자복귀차단/O(E*P)map화. 잠금중500UI요청비차단/단일worker·실패unread·검사보존검증. Go56.458초/race8.376초/Chrome4.578초/WindowsGUI/source동일. 실제회사Windows응답없음해소·디스크속도미측정(실창마우스미실행),업데이트181후현장확인필요. 현재응답없음은응답대기선택→복귀후PC업데이트확인. 자료권한ERP/APK보존.
