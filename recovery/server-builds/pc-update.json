@@ -1,8 +1,8 @@
 {
-  "version": "1.4.177",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.177.zip",
-  "sha256": "1f55e0a568e9515dd4987863911cadf700fe9bc9ff76aaa1942f8ef3d9963b14",
-  "exe_sha256": "6c4366d14e7d3e836b99a0090577ce12de237f87ca0a7bb93d353c9b24142d5f",
-  "bytes": 39479913,
-  "notes": "가공팀 작업 날짜만 표시 · 관리자 날짜·시간 유지"
+  "version": "1.4.178",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.178.zip",
+  "sha256": "abb742ace583db0fc0bce188aac936d0310623178fc53eaa7a11346958f00cf6",
+  "exe_sha256": "ae8043bd37cdc52e7e88895eef04894edfbd6f7f2f773f8688475aab7b302063",
+  "bytes": 39485133,
+  "notes": "가공팀 목록 납기·납기순 정렬 · 작업 창 발주번호·납기 바로 표시"
 }

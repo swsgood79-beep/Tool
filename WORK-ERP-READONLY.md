@@ -469,3 +469,5 @@ PC177 최종전체Go63.948초/Chrome20.764초/양OSvet·WindowsGUI·source재빌
 PC177 정식공개검증완료 release17442d5: updaterHEAD고정manifest/공개Windows·source ZIP SHA/EXE재빌드동일·합성날짜/관리시간PNG확인. PUBLIC-PC-v1.4.177.json. 작업자시작·부분/전량완료날짜만/관리자날짜시간그대로,서울기준날짜변환통과. Go63.948초/Chrome20.764초/양OSvetWindows/source동일. 기존PC업데이트177후PC·휴대폰새로고침. 원본시각·기록·176성능·ERP읽기전용·계정·APK그대로.
 
 PC178 work-pc-v1.4.178: 발주/납기대응열린표·날짜순/목록납기열·납기순(earliest/unknownlast)/모바일품번아래납기·기존8열너비마이그레이션. 자료/업무/권한보존. 검증중정식177. audit/RECOVERY-V1.4.178.md.
+
+PC178 최종Go74.352초/Chrome67.850초12role-theme-view+workflow/양OSvetWindowsGUI·전체source재빌드EXE동일통과. 납기earliest순/unknownlast·복수납기PO대응·모바일3열납기·8열너비migration검증,원본업무자료변경없음. backendrace176재사용(UI만변경). 정식ZIP/source/업데이터준비,공개검증남음.
