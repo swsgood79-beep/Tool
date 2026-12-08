@@ -28,11 +28,13 @@ func TestMachiningList175Browser(t *testing.T) {
 		if i == 3 {
 			part = "UNKNOWN-PART"
 		}
-		rows = append(rows, []any{"2026-12-09", fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), fmt.Sprintf("시험 프로젝트 %d", i%3), "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
+		due := []string{"2026-12-15", "2026-12-09", "", "2026-12-12", "2026-12-10"}[i%5]
+		rows = append(rows, []any{due, fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), fmt.Sprintf("시험 프로젝트 %d", i%3), "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
 	}
 	// Multiple real source robots for one job must wrap, not widen the whole grid.
 	for i := 0; i < 4; i++ {
 		extra := append([]any(nil), rows[0]...)
+		extra[0] = []string{"2026-12-20", "2026-12-08", "2026-12-15", "2026-12-20"}[i]
 		extra[5] = fmt.Sprintf("AR160-S1-700(1100)-20B-N-EL-V3-LONG-%d", i)
 		rows = append(rows, extra)
 	}
@@ -43,7 +45,7 @@ func TestMachiningList175Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.176.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.178.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
