@@ -1,8 +1,8 @@
 {
-  "version": "1.4.181",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.181.zip",
-  "sha256": "27630e072d266ba4d3d96fdec9796b224ff064ee8f250ed9bbe6ef5adafb920b",
-  "exe_sha256": "f1c05d98c14dbd260da8c5747251fbfc1d02bbc3c654f12db763a069dda8f070",
-  "bytes": 39491265,
-  "notes": "PC 알림 확인 중 응답 없음 개선 · 화면 갱신 저장 잠금 대기 제거"
+  "version": "1.4.182",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.182.zip",
+  "sha256": "25db71406cf906d8ae3e3a0158077d8e331a3a31c1c314c651c2197770f8897b",
+  "exe_sha256": "d90ceb445b1d1b28c5723f1b1dc240c3db7474cbc7a453e63d0a864a461b9c7b",
+  "bytes": 39495741,
+  "notes": "가공 알림 확인 저장 경량화 · 전체 업무파일 재저장 제거 · 저장 대기 안내"
 }

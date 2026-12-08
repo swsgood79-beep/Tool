@@ -493,3 +493,5 @@ PC181 최종잠금재현0.327초/Go56.458초/race8.376초/Chrome4.578초/양OSve
 PC181 정식공개검증완료 released63e04b: updaterHEAD고정manifest/공개Windows/source ZIP SHA·EXE소스재빌드동일·합성quickUI PNG확인. PUBLIC-PC-v1.4.181.json. 원인가능UI App.mu대기경로확인→bounded배경sampler/cache/음성메타캐시·handoff배경화·확인후stale샘플숫자복귀차단/O(E*P)map화. 잠금중500UI요청비차단/단일worker·실패unread·검사보존검증. Go56.458초/race8.376초/Chrome4.578초/WindowsGUI/source동일. 실제회사Windows응답없음해소·디스크속도미측정(실창마우스미실행),업데이트181후현장확인필요. 현재응답없음은응답대기선택→복귀후PC업데이트확인. 자료권한ERP/APK보존.
 
 PC182 work-pc-v1.4.182: 저장중계속사진;ack전체State저장제거→작은보호receipt atomic저장/ReadBy메모리반영·재시작overlay·checkpoint generation연결/복원분리·native3초대기한도/타이머결과fallback/시간로그. UI181유지·업무원문파일불변. 검증중정식181. audit/RECOVERY-V1.4.182.md.
+
+PC182 최종Go67.965초/race14.203초/Chrome17.607초/단위속도3.961초/양OSvet·WindowsGUI·전체source재빌드동일통과. ACK는작은보호receipt atomic파일만→ReadBy메모리;원본업무6파일byte불변·재시작overlay·portable/stream백업복원·Namespace/noticeID재사용분리·실패unread/재시도·3초App잠금대기한도·timer결과fallback검증. Namespace는일반checkpoint안바꾸고복원/명시unreadreset만갱신. Linux합성1200job full34.231ms→compact0.757ms(현장Windows측정아님). 실제WindowsGUI마우스/회사디스크대기미측정. immutable182/source/updater준비공개검증남음.

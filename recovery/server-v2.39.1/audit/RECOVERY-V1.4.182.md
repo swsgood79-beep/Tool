@@ -4,3 +4,5 @@
 회사실제대기원인미측정,확인전체저장은소스에서확인한불필요비용. 새파일재시작/백업/교차자료/실패/속도검증·Windows/source/public남음,정식181.
 
 최종전체Go67.965초/race14.203초/현재Chrome17.607초/단위·속도3.961초통과. 초기nonce를매persist변경하면기존read-only再起動検証및백업digest에영향이있어정상checkpoint에서는stable하게,복원/명시unreadreset때만namespace갱신하고notice fingerprint검증을추가. 전체재검증통과. Linux합성1200job: 전체확인저장평균34.231ms→작은receipt0.757ms. 회사Windows시간아님. 양OSvet·WindowsGUI통과,source재빌드·공개검증남음.
+
+WindowsGUI·전체source ZIP재빌드EXE동일/APK보존확인. immutable182ZIP/source/pc-update준비,공개다운로드검증남음. 새receipt파일은DPAPI보호·배포소스에는운영파일없음. 실제Windows마우스·회사디스크지연미측정.
