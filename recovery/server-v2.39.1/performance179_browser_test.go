@@ -42,7 +42,7 @@ func TestDesktopAlert179Browser(t *testing.T) {
 	hash, _ := bcrypt.GenerateFromPassword([]byte("synthetic-native-password"), bcrypt.MinCost)
 	a.state.PasswordHash = string(hash)
 	cfg := map[string]any{"url": a.nativeAdminURL(e.Target), "id": e.ID}
-	cmd := exec.Command("node", "audit/browser-alert-confirm-v1.4.179.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-alert-confirm-v1.4.182.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)

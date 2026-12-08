@@ -342,7 +342,9 @@ func atomicFile(path string, b []byte) error {
 }
 func (a *App) persist(s *State) error {
 	oldEpoch := s.TeamReceiptEpoch
-	s.TeamReceiptEpoch = token()
+	if s.TeamReceiptEpoch == "" || teamReceiptNamespaceRevoked(a.state, *s) {
+		s.TeamReceiptEpoch = token()
+	}
 	refreshAllDeliveries(s)
 	err := a.writeOriginalGroup(s)
 	if err != nil {

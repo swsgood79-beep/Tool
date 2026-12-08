@@ -10,8 +10,9 @@ import (
 const teamReceiptFilename = "team-notice-receipts-v1.dat"
 
 type teamReceipt struct {
-	ID     int64
-	ReadBy []string
+	ID       int64
+	Identity string
+	ReadBy   []string
 }
 type teamReceiptStore struct {
 	Version           int
@@ -47,8 +48,8 @@ func (a *App) readTeamReceiptStore() (teamReceiptStore, error) {
 	if saved.Version != 1 {
 		return empty, errors.New("알림 확인 파일 버전을 확인해 주세요")
 	}
-	// A normal state checkpoint includes ReadBy and changes Generation. Old overlays
-	// cannot affect restored/replaced state or reused notice IDs.
+	// Receipt namespace is reset on restoration or an explicit unread reset.
+	// Notice identity also prevents an old receipt affecting a reused ID.
 	if saved.Board != empty.Board || saved.Generation != empty.Generation {
 		return empty, nil
 	}
@@ -59,23 +60,30 @@ func (a *App) restoreTeamReceiptOverlay() error {
 	if err != nil {
 		return err
 	}
-	byID := map[int64][]string{}
+	byID := map[int64][]teamReceipt{}
 	for _, r := range stored.Receipts {
-		byID[r.ID] = r.ReadBy
+		byID[r.ID] = append(byID[r.ID], r)
 	}
 	for i := range a.state.TeamNotices {
 		n := &a.state.TeamNotices[i]
-		for _, account := range byID[n.ID] {
-			if containsAccount(n.Recipients, account) && !containsAccount(n.ReadBy, account) {
-				n.ReadBy = append(n.ReadBy, account)
+		for _, record := range byID[n.ID] {
+			if record.Identity != teamReceiptIdentity(*n) {
+				continue
+			}
+			for _, account := range record.ReadBy {
+				if containsAccount(n.Recipients, account) && !containsAccount(n.ReadBy, account) {
+					n.ReadBy = append(n.ReadBy, account)
+				}
 			}
 		}
 	}
+
 	return nil
 }
 
 // Caller holds App.mu. Persist this tiny receipt before updating the in-memory badge.
-func (a *App) saveTeamReceipt(id int64, account string) error {
+func (a *App) saveTeamReceipt(notice TeamNotice, account string) error {
+	id, identity := notice.ID, teamReceiptIdentity(notice)
 	stored, err := a.readTeamReceiptStore()
 	if err != nil {
 		return err
@@ -83,7 +91,7 @@ func (a *App) saveTeamReceipt(id int64, account string) error {
 	found := false
 	for i := range stored.Receipts {
 		r := &stored.Receipts[i]
-		if r.ID == id {
+		if r.ID == id && r.Identity == identity {
 			if !containsAccount(r.ReadBy, account) {
 				r.ReadBy = append(r.ReadBy, account)
 			}
@@ -92,7 +100,7 @@ func (a *App) saveTeamReceipt(id int64, account string) error {
 		}
 	}
 	if !found {
-		stored.Receipts = append(stored.Receipts, teamReceipt{ID: id, ReadBy: []string{account}})
+		stored.Receipts = append(stored.Receipts, teamReceipt{ID: id, Identity: identity, ReadBy: []string{account}})
 	}
 	plain, err := json.Marshal(stored)
 	if err != nil {
@@ -120,4 +128,28 @@ func (a *App) saveTeamReceipt(id int64, account string) error {
 		}
 	}
 	return nil
+}
+
+func teamReceiptIdentity(n TeamNotice) string {
+	return digest(jsonRaw(struct {
+		ID                 int64
+		Job, Run, At, Part string
+	}{n.ID, n.JobID, n.RunID, n.At.UTC().Format("2006-01-02T15:04:05.999999999Z07:00"), n.Part}))
+}
+func teamReceiptNamespaceRevoked(before, next State) bool {
+	if len(before.TeamNotices) == 0 {
+		return false
+	}
+	byID := map[int64][]string{}
+	for _, n := range next.TeamNotices {
+		byID[n.ID] = n.ReadBy
+	}
+	for _, n := range before.TeamNotices {
+		for _, account := range n.ReadBy {
+			if !containsAccount(byID[n.ID], account) {
+				return true
+			}
+		}
+	}
+	return false
 }

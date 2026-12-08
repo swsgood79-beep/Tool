@@ -359,6 +359,7 @@ func (a *App) applyVerifiedPortable(v verifiedPortable) error {
 	return a.applyRestoredState(v.Manifest.State)
 }
 func (a *App) applyRestoredState(next State) error {
+	next.TeamReceiptEpoch = token()
 	next.LegacySourceHash = ""
 	next.LegacyHashes = nil
 	next.Integration.Connection.PublicURL = ""

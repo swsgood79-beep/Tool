@@ -379,6 +379,7 @@ func (a *App) restorePortable(key RecoveryKey, encrypted []byte) error {
 		}
 	}
 	next := m.State
+	next.TeamReceiptEpoch = token()
 	next.LegacySourceHash = ""
 	next.LegacyHashes = nil
 	next.Integration.Connection.PublicURL = ""

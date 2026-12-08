@@ -41,7 +41,7 @@ func TestManage175Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"normal_id": id, "owner": map[string]string{"name": owner.Name, "value": owner.Value}, "assembly": map[string]string{"name": ac.Name, "value": ac.Value}, "machine": map[string]string{"name": mc.Name, "value": mc.Value}}
-	cmd := exec.Command("node", "audit/browser-manage-v1.4.181.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-manage-v1.4.182.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)

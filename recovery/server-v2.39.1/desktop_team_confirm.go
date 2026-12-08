@@ -20,7 +20,7 @@ func (a *App) acknowledgeTeamNotice(id int64, session Session) error {
 		if containsAccount(n.ReadBy, session.AccountID) {
 			return nil
 		}
-		return a.saveTeamReceipt(id, session.AccountID)
+		return a.saveTeamReceipt(n, session.AccountID)
 	}
 	return errors.New("알림을 찾을 수 없습니다")
 }
