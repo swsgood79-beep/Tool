@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-func TestMachiningList169Browser(t *testing.T) {
-	if os.Getenv("LIST169_BROWSER") != "1" {
+func TestMachiningList170Browser(t *testing.T) {
+	if os.Getenv("LIST170_BROWSER") != "1" {
 		t.Skip("optional Chromium synthetic list")
 	}
 	a := fixture(t)
@@ -30,6 +30,12 @@ func TestMachiningList169Browser(t *testing.T) {
 		}
 		rows = append(rows, []any{"2026-12-09", fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), fmt.Sprintf("시험 프로젝트 %03d", i), "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
 	}
+	// Multiple real source robots for one job must wrap, not widen the whole grid.
+	for i := 0; i < 4; i++ {
+		extra := append([]any(nil), rows[0]...)
+		extra[5] = fmt.Sprintf("AR160-S1-700(1100)-20B-N-EL-V3-LONG-%d", i)
+		rows = append(rows, extra)
+	}
 	if e := a.importMachining(machiningDraft(t, rows), MachiningActor{}); e != nil {
 		t.Fatal(e)
 	}
@@ -37,7 +43,7 @@ func TestMachiningList169Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.169.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.170.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
