@@ -1,0 +1,26 @@
+{
+  "version": "1.4.194",
+  "release_commit": "1b3fdff8eacb4336ca2413b734c4cd1afdb2486e",
+  "verified_utc": "2026-12-09T05:01:30.170344+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.194",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.194.zip",
+      "sha256": "cbbebcdfca87e6915b928239d548f36718bf07f4eaa44e079cb48568e792c619",
+      "bytes": 39526239,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.194-App-v1.0.11.zip",
+      "sha256": "7a89d70292e6febbdc277af0557b94055eef943585f9ef5586929b55666490dd",
+      "bytes": 38492114,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_erp_scope_verified": true,
+  "apk_changed": false,
+  "image": "owner desktop and worker mobile configured ERP scope"
+}

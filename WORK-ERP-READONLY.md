@@ -525,3 +525,4 @@ PC193 작업 브랜치: 가공 목록 상태별 행 색상, 2차 완료 붉은�
 PC193 정식 배포 a1848e6. 가공 작업 상태별 행 배경과 모바일 상태 글자. Chromium 16개 조합·Go 전체/race·양 OS vet·Windows 교차 빌드·소스 재빌드 일치·공개 다운로드 및 업데이트 확인. audit/PUBLIC-PC-v1.4.193.json.
 
 PC194 작업 브랜치: 가공 화면 상단 ERP 조회 설정 기간 및 대표관리자 설정 바로가기. audit/RECOVERY-V1.4.194.md.
+PC194 정식 배포 1b3fdff. 가공 PC·모바일 상단의 조회 설정 기간과 대표관리자 설정 링크, 날짜 변경 후 작업자 갱신 확인. Go 전체·관련 race·양 OS vet·Chromium·Windows/source 빌드 일치·공개 다운로드 검증. 회사 ERP 미접속. audit/PUBLIC-PC-v1.4.194.json.
