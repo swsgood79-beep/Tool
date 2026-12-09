@@ -88,6 +88,7 @@ func (a *App) restoreBrowserSessions() {
 		if session.AccountID == "" && (a.state.PasswordHash == "" || checkpoint.OwnerCredentialHash != hashToken(a.state.PasswordHash)) {
 			continue
 		}
+		session.restoredBrowserSession = true
 		a.sessions[key] = session
 	}
 }

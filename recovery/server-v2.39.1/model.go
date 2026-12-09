@@ -125,12 +125,13 @@ type State struct {
 	Events                    []Event
 }
 type Session struct {
-	BrowserOrigin   string
-	NativeGrantID   string
-	AccountID       string
-	AccountRevision int64
-	CSRF            string
-	Expires         time.Time
+	restoredBrowserSession bool
+	BrowserOrigin          string
+	NativeGrantID          string
+	AccountID              string
+	AccountRevision        int64
+	CSRF                   string
+	Expires                time.Time
 }
 type Ticket struct {
 	Expires time.Time

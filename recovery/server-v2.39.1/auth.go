@@ -24,7 +24,7 @@ func (a *App) session(r *http.Request) (Session, bool) {
 		return Session{}, false
 	}
 	s, ok := a.sessions[hashToken(c.Value)]
-	return s, ok && (s.BrowserOrigin == "" || s.BrowserOrigin == browserSessionOrigin(r)) && validAccountSession(&a.state, s)
+	return s, ok && (!s.restoredBrowserSession || s.BrowserOrigin == browserSessionOrigin(r)) && validAccountSession(&a.state, s)
 }
 func (a *App) admin(w http.ResponseWriter, r *http.Request) (Session, bool) {
 	s, ok := a.session(r)
