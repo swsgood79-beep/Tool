@@ -1,8 +1,8 @@
 {
-  "version": "1.4.207",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.207.zip",
-  "sha256": "f5f46a86184678b366056c98fa9495a44a0027402b793543cb28053a28d47fb7",
-  "exe_sha256": "1a0363dbc0cb75d35aa494b0ad7fd5c44b0992bf0027dfdadfda71812b202dc4",
-  "bytes": 39553406,
-  "notes": "가공 목록에서 ERP 제외 별도 표 제거"
+  "version": "1.4.208",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.208.zip",
+  "sha256": "31ebee255432ec243463820d756e5ec356653463146ae4c06ddd5c707a5b7e8d",
+  "exe_sha256": "13cf32167eeac57c37c34c7e6d6ea44fcb1e48e9296fe9c3eb5f1397e8e5ec1e",
+  "bytes": 39554984,
+  "notes": "가공 작업 상세에서 ERP 입고 확인만 취소"
 }
