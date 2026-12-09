@@ -1,8 +1,8 @@
 {
-  "version": "1.4.195",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.195.zip",
-  "sha256": "56b503bb682a446a3e64d3e42cc6d51c94187f93ed20d81369b3f90a978575c3",
-  "exe_sha256": "3b29cc54648b6fc6051218fadd95438f132530b0228bab03dac844e1bd2a66da",
-  "bytes": 39526798,
-  "notes": "입고 확인 필요 탭과 수량 표시 · 가공 완료 알림 확인 후 해당 탭 열기"
+  "version": "1.4.196",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.196.zip",
+  "sha256": "eebbc773bcf311d0d662cd5ac14a18c857f246f2646c768435b41c412d619120",
+  "exe_sha256": "f419e9c05f8f2c43f117e39ccac182cc0aa4fa5b403ede3d3f223f46e11d5ebd",
+  "bytes": 39527278,
+  "notes": "가공 작업 목록에 2차 완료 수량과 전체 수량 표시"
 }
