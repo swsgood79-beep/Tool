@@ -34,9 +34,27 @@ func purchasingAllowedPath(path string) bool {
 	}
 	return false
 }
+
+// A purchasing login retains its original routes. The representative may
+// grant the machining management workflow, without ERP or account settings.
+func purchasingMachiningPath(path string) bool {
+	switch path {
+	case "/machining-admin", "/machining/status", "/machining/outstanding",
+		"/machining-admin/action", "/machining-admin/report.xlsx",
+		"/machining-admin/history.csv", machiningPCSettings, "/team-alerts":
+		return true
+	default:
+		return false
+	}
+}
+
+func purchasingAccountAllowed(s *State, session Session, path string) bool {
+	return purchasingAllowedPath(path) || purchasingMachiningPath(path) && adminMenus(s, session).Machining
+}
+
 func (a *App) purchasingGate(w http.ResponseWriter, r *http.Request) bool {
 	s, ok := a.session(r)
-	if !ok || !purchasingSession(&a.state, s) || purchasingAllowedPath(r.URL.Path) {
+	if !ok || !purchasingSession(&a.state, s) || purchasingAccountAllowed(&a.state, s, r.URL.Path) {
 		return false
 	}
 	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/mobile-admin") {
@@ -298,7 +316,7 @@ func (a *App) purchasingHTTP(w http.ResponseWriter, r *http.Request) bool {
 		jsonReply(w, map[string]any{"selected": purchasingCallView(selected), "position": position, "next": purchasingCallView(next), "calls": purchasingCallViews(list[start:end]), "pending_count": len(purchasingList(&a.state, session.AccountID, false)), "done_count": len(purchasingList(&a.state, session.AccountID, true)), "page": page, "pages": max(1, (total+19)/20)})
 		return true
 	}
-	cfg := map[string]any{"CSRF": session.CSRF, "Name": nativeAccountLabel(&a.state, session.AccountID), "Username": adminAccount(&a.state, session.AccountID).Username, "NativeApp": nativeAdminAgent(r)}
+	cfg := map[string]any{"CSRF": session.CSRF, "Name": nativeAccountLabel(&a.state, session.AccountID), "Username": adminAccount(&a.state, session.AccountID).Username, "NativeApp": nativeAdminAgent(r), "Admin": adminMenus(&a.state, session).Machining}
 	a.renderTemplate(w, templates, "purchasing.html", cfg)
 	return true
 }

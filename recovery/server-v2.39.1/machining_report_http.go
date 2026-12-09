@@ -10,7 +10,7 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 	if path != "/machining-admin/report.xlsx" && path != "/machining-admin/report-photos" && path != "/machining-admin/report-photo" {
 		return false
 	}
-	if !validAccountSession(&a.state, s) || !managerAccount(&a.state, s) || !adminMenus(&a.state, s).Machining {
+	if !validAccountSession(&a.state, s) || !adminMenus(&a.state, s).Machining {
 		http.Error(w, "가공 관리 권한이 필요합니다", 403)
 		return true
 	}

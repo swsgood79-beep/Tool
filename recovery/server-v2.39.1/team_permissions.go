@@ -20,6 +20,10 @@ func managerAccount(s *State, session Session) bool {
 	return u != nil && (u.Role == "" || u.Role == "admin")
 }
 func adminMenus(s *State, session Session) AdminMenus {
+	if purchasingSession(s, session) {
+		u := adminAccount(s, session.AccountID)
+		return AdminMenus{Machining: u.Menus != nil && u.Menus.Machining}
+	}
 	if !managerAccount(s, session) {
 		return AdminMenus{}
 	}
@@ -98,10 +102,10 @@ func (a *App) teamHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 	return true
 }
 func (a *App) teamMarkup(html string, session Session) string {
-	if !managerAccount(&a.state, session) {
+	m := adminMenus(&a.state, session)
+	if !managerAccount(&a.state, session) && !m.Machining {
 		return html
 	}
-	m := adminMenus(&a.state, session)
 	cfg := `<div id="team-admin-config" hidden data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `"></div><script defer src="/team-admin-v1.4.175.js?v=203"></script>`
 	html = strings.Replace(html, "</head>", `<link rel="stylesheet" href="/team-admin-v1.4.175.css?v=203"></head>`, 1)
 	return strings.Replace(html, "</body>", cfg+"</body>", 1)

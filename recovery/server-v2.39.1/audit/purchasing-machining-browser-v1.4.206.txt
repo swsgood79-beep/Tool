@@ -1,0 +1,5 @@
+=== RUN   TestPurchasingMachiningGrantPreservesPurchaseCalls
+PASS: purchase calls and machining management share the existing purchasing login
+--- PASS: TestPurchasingMachiningGrantPreservesPurchaseCalls (3.99s)
+PASS
+ok  	wanryotalk-reconstructed-server	4.413s

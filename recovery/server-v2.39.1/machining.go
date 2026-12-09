@@ -272,7 +272,7 @@ func (a *App) actMachiningAs(actor MachiningActor, id, phase, action, runID stri
 	})
 }
 func (a *App) machiningAdminAction(session Session, id, action, runID string, revision int64, quantity int) error {
-	if !validAccountSession(&a.state, session) || machiningSession(&a.state, session) || purchasingSession(&a.state, session) {
+	if !validAccountSession(&a.state, session) || !adminMenus(&a.state, session).Machining {
 		return errors.New("관리자 로그인이 필요합니다")
 	}
 	actor := machiningActor(&a.state, session)

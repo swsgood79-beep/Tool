@@ -33,7 +33,7 @@ func (a *App) orderOutstandingHTTP(w http.ResponseWriter, r *http.Request, s Ses
 		http.Error(w, "GET 요청이 필요합니다", 405)
 		return true
 	}
-	if !machiningSession(&a.state, s) && !(managerAccount(&a.state, s) && adminMenus(&a.state, s).Machining) {
+	if !machiningSession(&a.state, s) && !adminMenus(&a.state, s).Machining {
 		http.Error(w, "가공 메뉴 권한이 필요합니다", 403)
 		return true
 	}

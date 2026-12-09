@@ -84,6 +84,9 @@ func browserReconnectNext(path string, session Session, state *State) string {
 		return "/machining"
 	}
 	if purchasingSession(state, session) {
+		if path == "/machining-admin" && adminMenus(state, session).Machining {
+			return path
+		}
 		return "/purchasing"
 	}
 	switch path {

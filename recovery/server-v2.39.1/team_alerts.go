@@ -44,7 +44,7 @@ func machiningCompletionNotice(s *State, j *MachiningJob, phase string, r Machin
 	recipients := []string{""}
 	for _, u := range s.AdminAccounts {
 		ss := Session{AccountID: u.ID}
-		if u.Enabled && managerAccount(s, ss) && adminMenus(s, ss).Machining {
+		if u.Enabled && adminMenus(s, ss).Machining {
 			recipients = append(recipients, u.ID)
 		}
 	}
@@ -63,7 +63,7 @@ func teamNoticeVisible(s *State, n TeamNotice, session Session) bool {
 	if n.Test && n.TestKind == "assembly" {
 		allowed = adminMenus(s, session).Production
 	}
-	return !n.Withdrawn && managerAccount(s, session) && allowed && containsAccount(n.Recipients, session.AccountID)
+	return !n.Withdrawn && allowed && containsAccount(n.Recipients, session.AccountID)
 }
 func teamNoticeDesktop(n TeamNotice) desktopEvent {
 	return desktopEvent{Machining: &n, ID: n.ID, Title: n.Phase + " 완료", Order: n.Order, Project: n.Project, Worker: n.Worker, Note: fmt.Sprintf("%s · 이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개", n.Part, n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed)) + " · 발주 " + n.Purchase, When: n.At.In(kst).Format("01.02 15:04"), Target: "/team-menu?notice=" + fmtID(n.ID)}
@@ -100,7 +100,7 @@ func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) 
 		return false
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	if !managerAccount(&a.state, s) {
+	if !managerAccount(&a.state, s) && !adminMenus(&a.state, s).Machining {
 		http.Error(w, "관리자 계정이 필요합니다", 403)
 		return true
 	}

@@ -53,7 +53,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		return true
 	}
 	machine := machiningSession(&a.state, s)
-	if purchasingSession(&a.state, s) || (machine && strings.HasPrefix(path, "/machining-admin")) {
+	if (purchasingSession(&a.state, s) && !purchasingAccountAllowed(&a.state, s, path)) || (machine && strings.HasPrefix(path, "/machining-admin")) {
 		http.Error(w, "관리자 권한이 필요합니다", 403)
 		return true
 	}
@@ -235,8 +235,12 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		page = "erp-settings.html"
 	}
 	view := map[string]any{"CSRF": s.CSRF, "Name": actor.Name, "Account": actor.ID, "Admin": !machine && !ownerPreview, "Owner": s.AccountID == "", "ReadOnly": ownerPreview, "Saved": r.URL.Query().Get("saved") == "1", "BridgeEnabled": a.machiningBridgeEnabled(), "BridgeStatus": a.machiningBridgeStatus(), "NativeApp": nativeAdminAgent(r)}
-	if path == "/machining-admin" && adminMenus(&a.state, s).machiningOnly() {
-		view["WorkerURL"] = "/work/" + a.state.Board
+	if path == "/machining-admin" {
+		if purchasingSession(&a.state, s) {
+			view["PurchasingURL"] = "/purchasing"
+		} else if adminMenus(&a.state, s).machiningOnly() {
+			view["WorkerURL"] = "/work/" + a.state.Board
+		}
 	}
 	a.renderTemplate(w, templates, page, view)
 	return true

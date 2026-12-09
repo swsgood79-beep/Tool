@@ -171,8 +171,8 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 		http.Error(w, "화면 생성 실패", 500)
 		return
 	}
-	// The purchasing role owns its complete layout; do not inject administrator
-	// navigation, recovery diagnostics or the general worker/menu scripts.
+	// Dedicated layouts skip general worker scripts. Add team navigation only
+	// on machining management and purchasing pages with a machining grant.
 	machiningAccount := false
 	if data, ok := v.(map[string]any); ok {
 		machiningAccount, _ = data["MachiningAccount"].(bool)

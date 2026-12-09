@@ -44,7 +44,7 @@ func (a *App) admin(w http.ResponseWriter, r *http.Request) (Session, bool) {
 		http.Error(w, "가공팀 계정은 가공 업무만 이용할 수 있습니다", 403)
 		return s, false
 	}
-	if purchasingSession(&a.state, s) && !purchasingAllowedPath(r.URL.Path) {
+	if purchasingSession(&a.state, s) && !purchasingAccountAllowed(&a.state, s, r.URL.Path) {
 		http.Error(w, "구매팀 계정은 호출 업무만 이용할 수 있습니다.", 403)
 		return s, false
 	}
@@ -190,7 +190,12 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 				if account.Role == "purchasing" {
-					http.Redirect(w, r, "/purchasing", 303)
+					target := "/purchasing"
+					next := safeNext(ticket.Next)
+					if path, _, _ := strings.Cut(next, "?"); path == "/machining-admin" && adminMenus(&a.state, Session{AccountID: account.ID}).Machining {
+						target = next
+					}
+					http.Redirect(w, r, target, 303)
 					return
 				}
 				http.Redirect(w, r, safeNext(ticket.Next), 303)

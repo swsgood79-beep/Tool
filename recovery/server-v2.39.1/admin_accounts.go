@@ -167,13 +167,16 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 		return errors.New("계정 정보가 변경되었습니다. 화면을 다시 확인해 주세요.")
 	}
 	if action == "menus" {
-		if u.Role != "" && u.Role != "admin" {
+		if u.Role != "" && u.Role != "admin" && u.Role != "purchasing" {
 			return errors.New("전용 작업 계정의 역할은 변경하지 않습니다")
 		}
 		if u.MenuRevision != number(r.FormValue("menu_revision")) {
 			return errors.New("메뉴 권한이 다른 화면에서 변경됐습니다. 새로고침해 주세요")
 		}
 		menus := AdminMenus{Purchasing: r.FormValue("menu_purchasing") == "1", Production: r.FormValue("menu_production") == "1", Machining: r.FormValue("menu_machining") == "1"}
+		if u.Role == "purchasing" {
+			menus = AdminMenus{Machining: menus.Machining}
+		}
 		return a.commitAnnouncement(func(st *State) error {
 			v := adminAccount(st, u.ID)
 			v.Menus = &menus

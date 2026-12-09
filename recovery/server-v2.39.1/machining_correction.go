@@ -16,7 +16,7 @@ type MachiningCorrection struct {
 }
 
 func (a *App) correctMachining(session Session, id, phase, runID, action, reason string, revision int64, quantity int) error {
-	if !validAccountSession(&a.state, session) || !managerAccount(&a.state, session) || !adminMenus(&a.state, session).Machining {
+	if !validAccountSession(&a.state, session) || !adminMenus(&a.state, session).Machining {
 		return errors.New("가공 관리 권한이 필요합니다")
 	}
 	reason = strings.TrimSpace(reason)
