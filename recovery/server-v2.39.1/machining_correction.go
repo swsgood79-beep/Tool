@@ -28,6 +28,22 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 		if j == nil || j.Revision != revision {
 			return errors.New("작업이 변경됐습니다. 다시 열어 확인해 주세요")
 		}
+		if action == "stage-cancel-all" {
+			if len(j.Cutting)+len(j.MillingFirst)+len(j.Milling) == 0 {
+				return errors.New("취소할 가공 작업이 없습니다")
+			}
+			j.Cutting, j.MillingFirst, j.Milling = nil, nil, nil
+			j.LegacyMilling = nil
+			j.Workflow = 2
+			refreshMachiningSourceMatch(j)
+			for i := range s.TeamNotices {
+				if s.TeamNotices[i].JobID == id {
+					s.TeamNotices[i].Withdrawn = true
+				}
+			}
+			j.Revision++
+			return nil
+		}
 		var runs *[]MachiningRun
 		var upper int
 		switch phase {
@@ -96,6 +112,9 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 		}
 		if audit.After != nil {
 			j.Corrections = append(j.Corrections, audit)
+		}
+		if phase == "milling2" && audit.Before.ReceiptAt != nil {
+			refreshMachiningSourceMatch(j)
 		}
 		j.Revision++
 		return nil

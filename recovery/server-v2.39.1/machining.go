@@ -156,14 +156,8 @@ func (a *App) importMachining(d MachiningDraft, actor MachiningActor) error {
 				j.Required = g.Required
 			}
 			j.ReportOutstanding = g.Required
-			received := 0
-			for _, run := range j.Milling {
-				if run.ReceiptAt != nil {
-					received += run.Quantity
-				}
-			}
-			j.SourceChanged = j.Required-received != g.Required
 			j.Sources = g.Sources
+			refreshMachiningSourceMatch(j)
 			j.Project = g.Project
 			j.LastSeen = now
 			j.Missing = false
@@ -178,6 +172,22 @@ func (a *App) importMachining(d MachiningDraft, actor MachiningActor) error {
 		return nil
 	})
 }
+
+// When Alpha receipt confirmations change, compare them against the latest
+// imported ERP outstanding quantity before more work can be started.
+func refreshMachiningSourceMatch(j *MachiningJob) {
+	if j.Test || len(j.Sources) == 0 {
+		return
+	}
+	received := 0
+	for _, run := range j.Milling {
+		if run.ReceiptAt != nil {
+			received += run.Quantity
+		}
+	}
+	j.SourceChanged = j.Required-received != j.ReportOutstanding
+}
+
 func (a *App) actMachining(session Session, id, phase, action, runID string, revision int64, quantity int) error {
 	if !validAccountSession(&a.state, session) || !machiningSession(&a.state, session) {
 		return errors.New("가공팀 계정으로 로그인해 주세요")

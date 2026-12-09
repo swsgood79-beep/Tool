@@ -65,6 +65,11 @@ if(completed===0)cell.append(node('small','완료 0 / '+j.Required+'개','phase-
 if(completed>0&&completed<j.Required){cell.append(node('small',`완료 ${completed}/${j.Required}`));cell.append(node('small',`남음 ${j.Required-completed}`,'remaining'));const last=rs.filter(r=>r.Completed).at(-1);if(last)cell.append(node('small',fmt(last.Completed)+' 완료'));}return cell;}
 function renderDetail(){const items=jobs.filter(j=>j.Order===selected&&(!selectedJob||j.ID===selectedJob)&&!!j.Missing===selectedMissing);if(!items.length){if(detail.open)detail.close();return;}$('#detail-title').textContent=items[0].Project;$('#detail-order').textContent='수주 '+selected;$('#detail-summary').textContent='';const info=$('#detail-part-info');info.replaceChildren();
 const report=$('#machining-report-download');report.hidden=!admin||items.length!==1||done(runs(items[0],'milling2'))===0;report.href='/machining-admin/report.xlsx?id='+encodeURIComponent(items[0].ID);
+const cancelAll = $('#machining-cancel-all');
+const job = items[0];
+cancelAll.hidden = !admin || items.length !== 1 || !['cutting','milling1','milling2'].some(phase => runs(job,phase).length);
+cancelAll.onclick = () => openAction({j:job,action:'stage-cancel-all'});
+
 const body=$('#detail-rows');body.replaceChildren();for(const j of items){const tr=node('tr'),part=node('td');for(const robot of robots(j))part.append(node('span',robot,'robot-code'));part.append(node('span',j.Part,'part-code'),node('div','발주 '+j.Purchase,'source-meta'));const dues=[...new Set((j.Sources||[]).map(s=>s.Due).filter(Boolean))];if(dues.length)part.append(node('div','납기 '+dues.join(' / '),'source-meta'));if(credit(j,false)>0)part.append(node('small','기존 가공 '+credit(j,false)+'개 · 기록 유지','source-meta'));if(j.Missing)part.append(node('small','최근 ERP 목록에서 제외됨 · 기록 유지','warn'));if(j.SourceChanged)part.append(node('small','ERP 미입고 수량 변경 · 관리자 확인 필요','warn'));if(admin){const adjust=node('button','수량 수정','quiet');adjust.type='button';adjust.style.cssText='font-size:10px;min-height:26px;padding:3px 6px;margin-top:6px';adjust.addEventListener('click',()=>openAction({j,action:'quantity',available:1000000}));part.append(adjust);}const itemInfo=node('section',undefined,'work-item-info'),main=node('div',undefined,'work-item-main'),length=baseLength(j.Part);main.append(node('span','길이 '+(length===null?'미확인':length+' mm'),'work-length'),node('strong',j.Part,'work-part'));for(const robot of robots(j))main.append(node('span',robot,'work-robot'));main.append(referenceInfo(j));if(admin){const adjust=part.querySelector('button');if(adjust)main.append(adjust)}for(const warning of part.querySelectorAll('.warn'))main.append(node('p',warning.textContent,'warn'));const quantity=node('div',undefined,'work-item-quantity');quantity.append(node('small','작업 수량'),node('strong',j.Required+'개'));itemInfo.append(main,quantity);info.append(itemInfo);const qty=node('td');qty.append(node('span',String(j.Required),'qty'));tr.append(part,qty,phaseCell(j,'cutting'),phaseCell(j,'milling1'),phaseCell(j,'milling2'));body.append(tr);}
 const history=$('#history-rows');history.replaceChildren();const receipts=$('#receipt-rows');if(receipts)receipts.replaceChildren();let anyReceipt=false;
 if(admin)for(const j of items){for(const p of ['cutting','milling1','milling2'])for(const r of runs(j,p)){const h=node('div',undefined,'history-item');h.append(node('b',j.Part+' · '+(p==='milling2'&&legacy(j,r)?'기존 가공':phaseName(p))+' '+(r.QuantityOnComplete&&!r.Completed?'수량 입력 전':r.Quantity+'개')),node('div',r.StartedBy.Name+' · '+fmt(r.Started)+' 시작'),node('div',r.Completed?(r.CompletedBy?.Name||'')+' · '+fmt(r.Completed)+' 완료':'진행 중'));if(r.ReceiptAt)h.append(node('div','ERP 입고 확인: '+r.ReceiptBy?.Name+' · '+fmt(r.ReceiptAt)));history.append(h);
@@ -89,7 +94,36 @@ function applySavedJob(j){
 }
 async function saveWork({j,p,action,run,quantity}){if(readOnly||busy)return;busy=true;writeRevision++;message('');const buttons=[...detail.querySelectorAll('button')].map(e=>({e,disabled:e.disabled,text:e.textContent}));detail.setAttribute('aria-busy','true');for(const {e}of buttons)e.disabled=true;const phaseIndex=p==='cutting'?3:p==='milling1'?4:5;const indicator=detail.querySelector('#detail-rows td:nth-child('+phaseIndex+') button:not(.phase-manage)');if(indicator)indicator.textContent=action==='start'?'시작 처리 중…':'완료 저장 중…';let updated=false;
 try{const body=new URLSearchParams({csrf,id:j.ID,phase:p,action,run:run?.ID||'',revision:String(j.Revision),quantity:String(quantity),quantity_entry:'actual'});const response=await fetch('/machining/action',{method:'POST',body});const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||'저장하지 못했습니다. 다시 확인해 주세요.');if(run)completionDrafts.delete(run.ID);if(result.job?.ID===j.ID)updated=applySavedJob(result.job);}catch(e){message(e.message);}finally{busy=false;detail.removeAttribute('aria-busy');if(!updated)await refresh();for(const item of buttons)if(item.e.isConnected){item.e.disabled=item.disabled;item.e.textContent=item.text}}}
-function openAction(data){if(readOnly)return;pending=data;const {j,p,action,run,available}=data;$('#action-title').textContent=action==='quantity'?'작업 수량 수정':action==='receipt'?'ERP 입고 처리 확인':phaseName(p)+' '+(action==='start'?'시작':'완료');$('#action-description').textContent=j.Part+'\n'+(action==='start'?'작업할 수량을 확인해 주세요.':action==='receipt'?`${run.Quantity}개를 ERP에서 입고 처리하셨나요? 이 버튼은 ERP를 수정하지 않습니다.`:action==='quantity'?`현재 ${j.Required}개 · 최근 ERP 미입고 ${j.ReportOutstanding}개. 수정 내역이 기록됩니다.`:`${run.Quantity}개를 완료합니다. 현재 시간이 기록됩니다.`);const needs=action==='start'||action==='quantity';$('#quantity-label').hidden=!needs;const input=$('#action-quantity');input.disabled=!needs;input.max=available||1000000;input.value=action==='quantity'?j.Required:available||1;$('#action-error').textContent='';actionDialog.showModal();}
+function openAction(data){
+  if(readOnly||busy)return;
+  pending=data;
+  const {j,p,action,run,available}=data;
+  const cancelAll=action==='stage-cancel-all';
+  const receive=action==='receipt';
+  const adjust=action==='quantity';
+  $('#action-title').textContent=cancelAll?'전 공정 전체 취소':adjust?'작업 수량 수정':receive?'ERP 입고 처리 확인':phaseName(p)+' '+(action==='start'?'시작':'완료');
+  let description;
+  if(cancelAll){
+    description='수주 '+j.Order+' · 발주 '+(j.Purchase||'미등록')+'\n절단·가공 1차·가공 2차의 작업과 알파의 입고 확인을 모두 취소합니다. 이 작업은 절단 대기로 돌아가며 ERP 입고는 그대로입니다.';
+  }else if(receive){
+    description=run.Quantity+'개를 ERP에서 입고 처리하셨나요? 이 버튼은 ERP를 수정하지 않습니다.';
+  }else if(adjust){
+    description='현재 '+j.Required+'개 · 최근 ERP 미입고 '+j.ReportOutstanding+'개. 수정 내역이 기록됩니다.';
+  }else{
+    description=action==='start'?'작업할 수량을 확인해 주세요.':run.Quantity+'개를 완료합니다. 현재 시간이 기록됩니다.';
+  }
+  $('#action-description').textContent=j.Part+'\n'+description;
+  $('#action-confirm').textContent=cancelAll?'전 공정 취소':'확인';
+  const needs=action==='start'||adjust;
+  $('#quantity-label').hidden=!needs;
+  const input=$('#action-quantity');
+  input.disabled=!needs;
+  input.max=available||1000000;
+  input.value=adjust?j.Required:available||1;
+  $('#action-error').textContent='';
+  actionDialog.showModal();
+  if(cancelAll)$('#action-cancel').focus();
+}
 $('#action-form').addEventListener('submit',async e=>{e.preventDefault();if(!pending||busy)return;busy=true;writeRevision++;let updated=false;$('#action-confirm').disabled=true;try{const {j,p,action,run}=pending,body=new URLSearchParams({csrf,id:j.ID,phase:p||'',action,run:run?.ID||'',revision:String(j.Revision),quantity:$('#action-quantity').value});const r=await fetch(admin?'/machining-admin/action':'/machining/action',{method:'POST',body});const result=await r.json();if(!r.ok||!result.ok)throw new Error(result.error||'저장하지 못했습니다. 다시 확인해 주세요.');actionDialog.close();pending=null;message('');updated=applySavedJob(result.job);}catch(err){$('#action-error').textContent=err.message;}finally{busy=false;$('#action-confirm').disabled=false;if(!actionDialog.open&&!updated)refresh();}});
 $('#action-cancel').addEventListener('click',()=>{if(!busy)actionDialog.close();});actionDialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 for(const b of document.querySelectorAll('[data-filter]'))b.addEventListener('click',()=>{filter=b.dataset.filter;render();});
