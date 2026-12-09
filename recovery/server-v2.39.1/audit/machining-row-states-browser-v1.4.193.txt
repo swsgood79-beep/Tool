@@ -1,0 +1,5 @@
+=== RUN   TestMachiningList175Browser
+PASS: machining grid fits desktop views, supports sorting and resizing, and shows full-row status colors across PC/mobile and light/dark
+--- PASS: TestMachiningList175Browser (82.20s)
+PASS
+ok  	wanryotalk-reconstructed-server	83.756s
