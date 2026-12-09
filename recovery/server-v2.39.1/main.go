@@ -105,6 +105,12 @@ func init() {
 		if path == "web/project-info.html" {
 			markup = strings.Replace(markup, `{{if .ShippingDueDate}}<p class="shipping-due-chip">출고 예정 {{.ShippingDueDate}}</p>{{end}}{{if .DesignerCallURL}}<a class="designer-call" href="{{.DesignerCallURL}}">☎ 설계담당자 {{.DesignerName}} · {{.DesignerPhone}}</a>{{end}}`, `{{template "project-info-meta" .}}`, 1)
 		}
+		if path == "web/work.html" {
+			const original = `<span class="muted{{if .MobileAdminEnabled}} mobile-admin-entry{{end}}">{{if .MobileAdminEnabled}}<a class="mobile-admin-link" href="/mobile-admin">관리자 모드</a>{{else}}검사 신청{{end}}</span>`
+			const entry = `{{if .WorkerLoginAvailable}}<a class="mobile-admin-link worker-login-button" href="{{if .WorkerSignedIn}}/{{else}}/login{{end}}" target="_top">{{if .WorkerSignedIn}}내 업무{{else}}로그인{{end}}</a>{{end}}`
+			markup = strings.Replace(markup, original, entry, 1)
+			markup = strings.Replace(markup, "</head>", `<link rel="stylesheet" href="/worker-login-v1.4.184.css"></head>`, 1)
+		}
 		if path == "web/inspection-review.html" {
 			markup = strings.Replace(markup, "{{with .Review}}", `{{if .InspectorToRecord}}<aside class="inspector-preview"><span>검사 완료 시 기록될 검사자</span><strong>{{.InspectorToRecord}}</strong><small>현재 로그인한 관리자 계정으로 자동 기록됩니다.</small></aside>{{end}}{{with .Review}}`, 1)
 			markup = strings.Replace(markup, `<p class="small muted">완료 {{kst .State.Completed}}</p>`, `{{template "inspector-stage143" .State}}`, 1)

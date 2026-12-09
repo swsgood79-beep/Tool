@@ -1,0 +1,22 @@
+header a.worker-login-button,
+.design-header a.worker-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  min-height: 38px;
+  padding-inline: 16px;
+  border-radius: 8px;
+  background: #0758bf;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+header a.worker-login-button:hover,
+.design-header a.worker-login-button:hover {
+  background: #064694;
+}
