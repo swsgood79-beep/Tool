@@ -1,0 +1,26 @@
+{
+  "version": "1.4.195",
+  "release_commit": "e96031a95ddcc943faf2cdd14464ebb454dd3aea",
+  "verified_utc": "2026-12-09T05:15:18.429859+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.195",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.195.zip",
+      "sha256": "56b503bb682a446a3e64d3e42cc6d51c94187f93ed20d81369b3f90a978575c3",
+      "bytes": 39526798,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.195-App-v1.0.11.zip",
+      "sha256": "f440247825467f989e136ad256eb71bd39240d4d1990edab5641c0c5f26818b8",
+      "bytes": 38719095,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_pending_erp_receipts_verified": true,
+  "apk_changed": false,
+  "image": "administrator pending ERP receipt list in PC and mobile"
+}
