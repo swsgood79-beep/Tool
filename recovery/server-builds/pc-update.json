@@ -1,8 +1,8 @@
 {
-  "version": "1.4.190",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.190.zip",
-  "sha256": "1e32fd79e2b2518bf0151bd566f9b5536d888efaee787299105105409575994c",
-  "exe_sha256": "06bc9c46727db9db8c6e649e71a0c2acdcd011909f93d06ddc9b523d9f53a94b",
-  "bytes": 39514286,
-  "notes": "입고 확인 후 가공 취소 · 선택 작업 전 공정 한 번에 취소"
+  "version": "1.4.191",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.191.zip",
+  "sha256": "a74eac8ccba1d6025823c2f5357f79e8e28852e05975091d19f22f0efe3fba97",
+  "exe_sha256": "1031627cc57be875b52defe2ed3dcf2bf4b52f6d4176699ac21c681a7e1fd817",
+  "bytes": 39520523,
+  "notes": "가공 알림 확인 후 작업 관리 열기 · PC 가공 목록 가로 맞춤 · 가공 보고서 엑셀 배치 개선"
 }
