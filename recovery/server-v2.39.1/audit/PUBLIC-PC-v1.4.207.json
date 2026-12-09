@@ -1,0 +1,26 @@
+{
+  "version": "1.4.207",
+  "release_commit": "5885702352e38c2f35283346dbd9b9db715fba1b",
+  "verified_utc": "2026-12-09T08:32:05.453284+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.207",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.207.zip",
+      "sha256": "f5f46a86184678b366056c98fa9495a44a0027402b793543cb28053a28d47fb7",
+      "bytes": 39553406,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.207-App-v1.0.11.zip",
+      "sha256": "d5cb27b54d030176a999a07e3e065b9bdcc196bdb4d95c2d79014a755846d3a2",
+      "bytes": 38893322,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_erp_filter_verified": true,
+  "apk_changed": false,
+  "image": "Machining receipt queue after removal of the separate ERP archive table"
+}
