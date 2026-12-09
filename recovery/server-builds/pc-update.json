@@ -1,8 +1,8 @@
 {
-  "version": "1.4.184",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.184.zip",
-  "sha256": "f797164148b2141adb6eb7e0ed06c0b0c59e178c4400289c451937df924ba4ff",
-  "exe_sha256": "742f0b7fc54cc6a468aec0a061923e8ca5888fd521695d8d9bfc658b51c2667b",
-  "bytes": 39491922,
-  "notes": "PC·모바일 작업자 화면 로그인 버튼 · 계정 권한에 따른 업무 화면 연결"
+  "version": "1.4.185",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.185.zip",
+  "sha256": "fa038824e97371dcc8c47c1f604e76b2d88de14ff94204d7e0385024b54b3a1c",
+  "exe_sha256": "edd97eb41afb5d6e212b45a35bfda456ea8a4eca8c0a142b1601fd4345112599",
+  "bytes": 39494966,
+  "notes": "가공 작업 시작·완료 속도 개선 · 작업 상세창 우선 갱신"
 }
