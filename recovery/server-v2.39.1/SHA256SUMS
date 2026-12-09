@@ -131,6 +131,7 @@ e004027bb35aec6cd70cb482820df49315dce093a6ef0108595dbead30b686ee  audit/PUBLIC-P
 de7722af39dcbd756a82cf05d6052bbaa9ed07bdf30853b30db1aed8144d5baa  audit/PUBLIC-PC-v1.4.198.json
 d2f02da586c9d5ad2cf840400032fca93d0faf5ac29527883ec88a94a0e8e397  audit/PUBLIC-PC-v1.4.199.json
 ccb418a72539872026efcfa185727ec8fc309d6fa7eb76f0b65e4c20b03f6ce7  audit/PUBLIC-PC-v1.4.200.json
+1d38e8a23668e4e5af2a2edf31d1b2296a2fee199c947bcf5fd3cee3b596c469  audit/PUBLIC-PC-v1.4.201.json
 d49aece96533e67f868d6e0a6b846c31ee87fe2dd8cbac83c78b5ab54837db72  audit/RECOVERY-INSPECTION-TIME.md
 6d4f2f93263699c7d2ed7346f6d57181072bbe885d373e3fbcc9d9c8a645c1bf  audit/RECOVERY-V0.2.md
 8932e1200da6cd1ca7d92261c001fd6018ff2902e6d5464da1049345931bd7b0  audit/RECOVERY-V1.0.md
@@ -252,6 +253,7 @@ e4f786c70ce4752314889cf08d1871470433d49d575d4a7dd7769ead6171ac32  audit/RECOVERY
 744b7646ccad68343d85d9400e92ebb52e4920d6f2c6b817d5e0ea18cf83fcfc  audit/RECOVERY-V1.4.20.md
 1b353bdb13c0d06b068a43904755ed1e1891baa3935187dc3c805d2728a833e3  audit/RECOVERY-V1.4.200.md
 5bc91e346c38b3b947a1748ab5863ab07a781c38badca3f4deeb004c0648aa0b  audit/RECOVERY-V1.4.201.md
+0c9f5bef33e1c0b4978fff51fda55da96ad6d22af1c5c6cb82c102323b12fa3a  audit/RECOVERY-V1.4.202.md
 cdfdd109b8fcd73ec0aec63367b36e684b497f53ff8814f3374954bb4b14d6ca  audit/RECOVERY-V1.4.21.md
 b93698b58c584221141a432ea518987216f6eebfaf4ed3e302fe634a29076ee2  audit/RECOVERY-V1.4.22.md
 5c6f108247dcefb49ff69318bb553b3120d0ed8fc9ad4c236a43c426083f10ae  audit/RECOVERY-V1.4.23.md
@@ -1033,6 +1035,7 @@ aaba5f7e6d028c37560b047a58a40f26233ce29eb527c3e8b123fd1dbbc8ddf1  audit/browser-
 2f23f0aa2f22c0b4fd051b66df15ffa3ed4150a889c26c691958e0b04a0735ad  audit/browser-worker-install-v1.4.101.json
 3b0beef0bcc2236eb72cd9ed0c52f8c21c0a9749579f40df0da522892b7528ee  audit/browser-worker-login-v1.4.184.cjs
 6aa9451381debbe84376854b26fe56c6c41c3c3bc074460c35a3829e2e2d72fd  audit/browser-worker-login-v1.4.201.cjs
+48ce516568058bdaef74abd61d549d763fdfef9c2e5408a9c4c39a73cae6c73a  audit/browser-worker-login-v1.4.202.cjs
 b5d43d22209ac50d803563570fd0e3c203af04cc022200781ff0cd06e2c56b85  audit/browser-worker-machining-v1.4.199.cjs
 b717015b026d7a8f75844fd41f92171199595f1ac72b9c6c41cb00345bdd7902  audit/browser-worker-reconnect-v1.4.42.cjs
 7768a2aeb0ab1381af349dd77e10c332caa70abdc7b5b6e4a5329ca9665dbc32  audit/browser-worker-reconnect-v1.4.42.json
@@ -1187,6 +1190,7 @@ d97236a39cdc7594fb8433d6e6d9388fb37f22f40e8bbdd736919d5a41404a3b  audit/build-ma
 6370ec9bbe427bbdabe717ba9c1be9a06110ae0b4c1c516740a6ebe42f64c757  audit/build-manifest-v1.4.20.json
 eebbb54fc7e7fe22cc3a0af1b45ee6e700b2a49d7326aaf0b9abb036110fa77c  audit/build-manifest-v1.4.200.json
 270a03a4a9664d010bece041bfd187a5c5a3450fbeb640b490695519070e0ee8  audit/build-manifest-v1.4.201.json
+56a3a3de96000fc607e66d14d2ee61177e45294db49feb4287a834e5d7b47972  audit/build-manifest-v1.4.202.json
 326085b17a8ff42a2f48ed953748624bd9bd2688d67e8b618ed9be761f373575  audit/build-manifest-v1.4.21.json
 782dd684d223ea3ceed6aff7ff95dde1417b0c5925b8b9267e8e3ec7726de9d6  audit/build-manifest-v1.4.22.json
 fe2936402fd6b4d7d0576b47f42c3a16af44d2a3c67d15aa226ff06d62b34ad8  audit/build-manifest-v1.4.23.json
@@ -1396,6 +1400,7 @@ e8fca49ece268e1e762227ee2d905a8c0ea6e611f400b9a1a5cf3a8f78ca46c6  audit/go-full-
 064df2fb608d3cc94da90e9e70054efcce1a71daca173b0efef3419ef2a6670d  audit/go-full-v1.4.199.txt
 17d03fff8f03cc14b43ad77cb581522aa8e59965153bf12af0f9fcfb1fad2062  audit/go-full-v1.4.200.txt
 3583300d2724c13ef60c0187f88375169054f58b520c4af464bd61195c0ef42d  audit/go-full-v1.4.201.txt
+61163a280bed886c554a54bd65a2b86920cf56cb733c17a36cefcfb7f3e170e3  audit/go-full-v1.4.202.txt
 e399f59d6bb7722cfe26e4150aafc0245e90f0a14cc1d6f88e99b50ede41a42d  audit/go-machining-bridge-v1.4.106.txt
 9b2dcf3a1b399e76e008aa1a682557cf1b92e5098142e4d6f719be00017f6798  audit/go-machining-stages-v1.4.109.txt
 ede59638e820805a77bc97e6ce12c1bcbbf54e4149f04a3c8a79b8f19f7aaed7  audit/go-managed-erp-v1.4.107.txt
@@ -1479,6 +1484,7 @@ a04415acf9ebcec22fa6b64060988eef770cb4a0bc06c96136087c5165099c88  audit/go-race-
 ef434c21939d06d55270086445e4a7436c5ce0ccf7a9aa761508ee23e3166488  audit/go-race-v1.4.199.txt
 c076b9aeba8a8f9b74329a09527ac9771489c57e31dcced8b70022dacd60f460  audit/go-race-v1.4.200.txt
 ea24b229ed9e7a595f5487afe6a32155b697b7d5eb10ec5aee9abb6caf1bd6f4  audit/go-race-v1.4.201.txt
+6e520d70f592758221d97ca6a06cb4d99f033c5e56abbb83dec827471cd7cdb2  audit/go-race-v1.4.202.txt
 b09068f0a327992078647e67ddf607c4cab7c48fb0618bdca54cf905d6ec371c  audit/go-test-final-v1.4.100.txt
 95e7f750b0d7a5995260d9685ef83940633a0420539b0f248232bc8aa26e33ea  audit/go-test-final-v1.4.102.txt
 6aa83556d756fcace09c3f3bc72d463b59ca09bf5b37b5b4a8653c0bc0b82679  audit/go-test-final-v1.4.103.txt
@@ -1695,6 +1701,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-l
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.199.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.200.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.201.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.202.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.76.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.77.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.78.txt
@@ -1820,6 +1827,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-w
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.199.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.200.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.201.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.202.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.76.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.77.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.78.txt
@@ -1874,12 +1882,12 @@ fe91d64a7b1e808cdfba19a9fbc85128e56709045cb37922e321e9243e9834b9  audit/machinin
 94aa13d1bb517f19671e61d909eed511109202ad9aee152e671dcc46f21bae4a  audit/machining-browser-v1.4.178.txt
 7acf8f42c1790bb4486be4293de7ad6e6050ef2f7bc0f25732c8b68e5eb8c8de  audit/machining-fit-browser-v1.4.191.txt
 561f6489839b5a73a431cfe27bd6532afb6771a132f196608ff0d00df41b6636  audit/machining-layout-browser-v1.4.199.txt
-90622846eacb5512ba8f02c1ec02129d0cc42c068d584b6219ecd7c1318c10d7  audit/machining-manager-worker-login-v1.4.201.png
 0bb6111f03fcab25583f8f6d3f80cc4032fa3a8d0c614b9ba916f847bdfa2383  audit/machining-quantity-browser-v1.4.196.txt
 ce89621b39b2717e25b2febd27e1bad9448c19387a63abe92823bfcef4925839  audit/machining-receipt-browser-v1.4.195.txt
 2fb46d0b96e394abbe4182000175ee3dc6b42d8ec35f925af0609ff486548a6c  audit/machining-receipt-browser-v1.4.200.txt
 b320e40d623d564de4a9a31fe41da800f9eed9f5404954e0d73c59aa15727858  audit/machining-report-print-v1.4.187.txt
 b320e40d623d564de4a9a31fe41da800f9eed9f5404954e0d73c59aa15727858  audit/machining-report-print-v1.4.188.txt
+88814b9b55ba64b309360d8502c8c6624ba26b7b6b0422548adb2cc71b99f36a  audit/machining-return-worker-v1.4.202.png
 e24525d8b3809f058228428e0c1d96c069c599b792bbfd74ac3e1464dd6ccb85  audit/machining-row-states-browser-v1.4.193.txt
 96c9ccee6106b030cf07c3326e93bf787eb6f10564d5a3bc4cdf82550b3a391b  audit/machining-save-browser-v1.4.185.txt
 fef4ffcf6f199d1f098faf868e28552b697241ced0959e0d56f0aad5f07debce  audit/machining-workflow-browser-v1.4.197.txt
@@ -2028,6 +2036,7 @@ bd37b405a341e8673ab39d898e37e60723960cd84e57c88a77e578ae68130c8d  audit/package-
 f9350a5029c7cd00dbffbe10e5b7d70794fdee6a8f95cc1c71926bf6a59c4565  audit/package-pc-v1.4.199.py
 235d61e95ea306340e2e5b5920d24f0416b8607de3c2422efd795ffbbd00e54a  audit/package-pc-v1.4.200.py
 83f21fda554237fb4ab87cae97c2665cf59d8e001f0827a8611861d2a902f3fc  audit/package-pc-v1.4.201.py
+74e8eacb4b1c931c05eeb2e58e9620187f8d891355478c205bdf805036a4c62c  audit/package-pc-v1.4.202.py
 ab06f6d65db07aa1f22f426ba81f67830eef4e8445ac799db8388a76b8bf9f4b  audit/package-pc-v1.4.80.py
 643e330d03db0a60edb704b44c90f50348daac494395c0dd9848a677cef4c3c9  audit/package-pc-v1.4.81.py
 ddf7564d72d08d23b20a8829831570fb7e0277c24084608ab2d1f7c425b99a48  audit/package-pc-v1.4.82.py
@@ -2353,6 +2362,7 @@ ca994cd091a499d6a2c768eeb5f6d887e9ae7b019e6761570531dd556c215373  audit/verify-s
 0d1476d2377607cd4410deb60e92aa376484b1e32a08de8960ee793d38292ec8  audit/verify-source-pc-v1.4.199.py
 bb8ec60356e643192597c2731a865669b704b23d10efc056de2490ad40e73fdd  audit/verify-source-pc-v1.4.200.py
 6d5ed038a41b3550232dc827d4b3481c4cbe5c6015dc4b621cb66c1d3d8e4376  audit/verify-source-pc-v1.4.201.py
+976aa25192e141427d4b5caed4fed00c3efba521e23b9b012e42f7544fcbda3e  audit/verify-source-pc-v1.4.202.py
 7c729cb954620eb96a09178239e697541a3e03a0551af3372a21b7563d2836be  audit/verify-source-pc-v1.4.80.py
 8fc06cceda76f2c6bcad04dee39514132cdfdd47b110cc1029696bf68cdaf597  audit/verify-source-pc-v1.4.81.py
 7303129a0fd6d570249d527d92b0497fc56c5b315c6d4f047b68e717fa5b0147  audit/verify-source-pc-v1.4.82.py
@@ -2402,6 +2412,7 @@ e13f4bb7700e1f254a5b8b9b8f081c283a5c1a99d8da86dda7b7daff23cfbd48  audit/worker-l
 99247d107bd55ee11382a4a45864ef73c5ec3720071806221c5e2a22b220cfd0  audit/worker-login-browser-v1.4.201.txt
 a32926fba3e3445d875f1c28019303585091cde440039db67572d35fed71e615  audit/worker-reconnect-browser-v1.4.49.txt
 a32926fba3e3445d875f1c28019303585091cde440039db67572d35fed71e615  audit/worker-reconnect-browser-v1.4.51.txt
+fba4e683bb665e6df15b8e0489ac223a3e959b62e14dc08a1563e4949c869a13  audit/worker-return-browser-v1.4.202.txt
 9cff8f4f7d1cac3daa71c5ada86dc69d8d506bad8d36bec40491e2bfec11e5ba  audit/worker-submissions-browser-v1.4.48.txt
 bac218c5c9ce7345c00345eaf240763ff22dd7fef210071486ea09ec01d09ee4  audit/worker-submissions-browser-v1.4.49.txt
 61f1d014af5bf1840c0acc832eaccaf7c2761b0cf9bc6ce075557bdda90f955e  audit/worker-submissions-browser-v1.4.51.txt
@@ -2633,7 +2644,7 @@ e70a825ddc3a790e4022e4d086340b2a168b30b9201a00357595ccfdab44392b  extras/machini
 1acfc72eedee81791c9ddc51f91203512856596f0bb97ecd3c2cca51ba52fc3f  extras/machining-v1.4.176.js
 7b5f400bca2a5b61db817bc4f4557728195a3839c466ce9365b7c7f93ff3cccf  extras/machining-v1.4.177.js
 c4a0b131f9c5866a2f8edeac400bab1817f5a37aa59f4898317f5a92e902901d  extras/machining-v1.4.178.js
-bba3aaba53a13a0f54bf4f99e9b21eec3efc3854c94dc58141c9c4897b4cefd5  extras/machining.html
+44a1263754bcba53e7857d36420e6a38d3fc18da2fee86d298a870b99f722668  extras/machining.html
 7e707f9206aeaa0ae16032d9c86fb3c2edab30fc4310c3b12bd4edcc55c08af5  extras/manual-edit-v1.4.139.html
 e0fc889a57965a21970c3da6e1b7db0481f99191a7efc25763f861bb6c465314  extras/manuals-v1.4.100.css
 83e387d18e6e14ce3ed4b4a0d7ffbb2abcf59b7c01de124e06496cbaa799cdd4  extras/manuals-v1.4.97.js
@@ -2925,7 +2936,7 @@ a472f55e9b03dcd306f8c20a2d6f5a96b2d816744f4e9f7ba1eac4b77f0096f7  machining_brid
 e9111b5690094e68bdafcc1e23b918293262b57d1fbf814bb9ca1d1a86c1ae6f  machining_cancel_browser_test.go
 c1c7d4085419ceca1049541bb63181861a3bab00bb9374925125687243782271  machining_completion_test.go
 458659fb6e67c25762ad97aab80b8ff42d77b200e9081dfbccb026b65e709f48  machining_correction.go
-6a5bd173e0924e75f332749b6cd2ce9d6cfc774c2976ae6d785e903045c734bd  machining_http.go
+55753f5b6a0e598af65c0c0bea6f3b7f9e44936837968cc80b02f6b3dca0fc85  machining_http.go
 1b42cddeafa0a08760446a2649c2112aefcc1c48e2617a54e37971284ef9bab7  machining_import.go
 658cc583aada27bb07ac7bac8dfac76fe4c363f98044325a451e69793f23623a  machining_lab.go
 4ddfd0d7d8f8b463750cfd1f8ff13de14d197bc322c0b4f7e8672975d8456dc8  machining_list_test.go
@@ -3029,7 +3040,7 @@ aa437039c65e8a4aa62210427b90011e6ce9234e9341deeff844e9bcee175d86  performance176
 0074e3e226c1892a6a52e79bad92ac7f53234d92072fbb01b7d199d314934965  performance179_browser_test.go
 6082b5d2c373dd0537bc64a8eeb005c8921592dc6d7142d599011d4888f4fec6  platform_linux.go
 ba6a3e79a1bda871bbe5a38c93287db9c0d2268dd43f880726794429e17af00c  platform_windows.go
-bf3a5068b3e0c9ef328058ac3d3e96314cd163f5159f8881ed8de8157f68c1e3  production.go
+cf0eecc8e7cae890a49e7fc34b1a0501caf8a7535042c1fb7a7edd3d126c22fb  production.go
 b49443054ce6547a846da900dcc3a2d0468cc345d4f170dc8041eb6e16a5861c  production_test.go
 6532a8f10ed62d6d661b4da34d90d7009697851d72fdba636af04e75f6dce3ec  project_info_layout_test.go
 74b315673f2367c14218922e44fb6e460aa29e45fa7fcf4767f67e0ec75ebc50  promote-test-to-production.cmd
@@ -3231,7 +3242,7 @@ c70140294ab723f725f1061e4ae330be71b64c27b3cf0bae33ababc36ebad75d  worker-pwa-v1.
 dc1fa826bcf2ea438af0cb8b2b112163acc7dfb971d00860271e2cc9aa95415d  worker_alarm_pages.go
 658c43e33d6265dcba8bc4beb340ff7ed7f3c06665b8d9084d1a5654ba024963  worker_alarm_pages_test.go
 c6af7e3cea76a804c5b79a5403b9471491b9076bac1f44ecfe03bad9c78274f5  worker_app_theme_browser_test.go
-c860cf51a00b3eeb06af619ce39d57962e426924403a2d7a2335db2bbe2e837e  worker_login_browser_test.go
+d94781e30859577816527c62b1b8049ffd55aef3ff947af3c61ddd817eb62ec8  worker_login_browser_test.go
 dbdf427e9c1f3eabd15b88d9b34096b91533a2a88a455b3ad95f9ad8ae19f875  worker_pwa.go
 7bf6e83b9537b8f561cac99ff67a1d04f4e6be4495f3bda5025e28cda1a9c26d  worker_pwa_test.go
 11499c887093700571370ff03645657bac022ac88078e454e50695489d970919  worker_reconnect.go
