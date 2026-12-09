@@ -566,3 +566,5 @@ PC206 작업 브랜치: 대표가 기존 구매 호출 계정에 가공 관리 �
 PC206 정식 배포 fd0972d. 가상 구매 계정의 기존 호출·로그인 유지, 가공 권한 부여/회수, 가공 알림 읽음 및 입고 확인, 다른 관리자 경로 차단을 검증. Go 전체/race, Chromium, 양 OS vet, Windows/source 일치, 공개 다운로드 확인. 실제 계정의 권한은 대표가 직접 저장. audit/PUBLIC-PC-v1.4.206.json.
 
 PC206 별도 Windows 7 64비트 가공 알림 설치 파일. 기존 알림 설치와 자동 실행 값을 교체하고 같은 Windows 계정의 DPAPI 연결을 사용. 서버 PC 업데이트 및 구매 푸시 구성 변경 없음. 복구·빌드·테스트 범위는 recovery/server-v2.39.1/docs/machining-pc-win7/README.md.
+
+PC207 작업 브랜치: 가공 목록 ERP 제외 별도 표 제거. 전체·대기는 현재 ERP 목록 기준이며 제외된 진행·입고 확인 필요·완료 건은 해당 탭에서 확인. audit/RECOVERY-V1.4.207.md.

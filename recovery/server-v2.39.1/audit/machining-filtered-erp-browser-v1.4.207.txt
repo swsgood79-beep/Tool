@@ -1,0 +1,8 @@
+=== RUN   TestMachiningMissingAndDBBrowser
+PASS: excluded ERP waiting rows remain hidden; ERP diagnostics and preview still work
+--- PASS: TestMachiningMissingAndDBBrowser (4.01s)
+=== RUN   TestMachiningList175Browser
+PASS: excluded ERP rows are hidden or retained only in the applicable workflow tabs
+--- PASS: TestMachiningList175Browser (8.97s)
+PASS
+ok  	wanryotalk-reconstructed-server	13.475s

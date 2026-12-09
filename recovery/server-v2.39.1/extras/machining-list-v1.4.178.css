@@ -2,7 +2,7 @@
 
 .machining-flat-table .machining-length{font-size:20px;font-weight:800;color:var(--ml-status-text,var(--ml-length,#00665e));background:var(--ml-row-bg,var(--ml-length-bg,#e3f5f1))!important;text-align:right;min-width:105px}.machining-flat-table .machining-quantity{text-align:right}.machining-sort{background:transparent;color:inherit;border:0;padding:0;font-size:13px;min-height:28px;white-space:nowrap}.machining-status{display:inline-block;border-radius:5px;padding:4px 7px;font-weight:700;background:var(--ml-head,#e8f1fc)}#machining-search-form input{min-width:0;flex:1}#machining-search-form button{flex:none}.machining-list-scroll:focus-visible{outline:2px solid #1466d8;outline-offset:2px}@media(prefers-color-scheme:dark){.machining-list-scroll{--ml-length:#9df0df;--ml-length-bg:#123d3c}}@media(max-width:600px){.machining-flat-table .machining-length{font-size:18px;min-width:92px}#machining-search-form{flex-wrap:wrap}#machining-search-form input{flex-basis:100%;width:100%}}
 
-#machining-orders,#machining-missing-orders{display:block;width:100%}.machining-list-scroll{width:100%}
+#machining-orders{display:block;width:100%}.machining-list-scroll{width:100%}
 
 /* Desktop readability: content-sized columns, no full-screen space distribution. */
 .machining-robots span{display:block}
@@ -200,3 +200,5 @@
     grid-column:1/-1;
   }
 }
+
+.machining-flat-table .machining-erp-excluded { color:var(--ml-text,#12243e); font-weight:400; }
