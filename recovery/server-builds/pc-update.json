@@ -1,8 +1,8 @@
 {
-  "version": "1.4.194",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.194.zip",
-  "sha256": "cbbebcdfca87e6915b928239d548f36718bf07f4eaa44e079cb48568e792c619",
-  "exe_sha256": "4be120557caee843cf2232ca86b303f7dec9ce72190756dc95543e6ff1472d8f",
-  "bytes": 39526239,
-  "notes": "가공 목록 상단에 ERP 조회 기간 표시 및 기간 설정 바로가기"
+  "version": "1.4.195",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.195.zip",
+  "sha256": "56b503bb682a446a3e64d3e42cc6d51c94187f93ed20d81369b3f90a978575c3",
+  "exe_sha256": "3b29cc54648b6fc6051218fadd95438f132530b0228bab03dac844e1bd2a66da",
+  "bytes": 39526798,
+  "notes": "입고 확인 필요 탭과 수량 표시 · 가공 완료 알림 확인 후 해당 탭 열기"
 }
