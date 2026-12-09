@@ -1,8 +1,8 @@
 {
-  "version": "1.4.182",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.182.zip",
-  "sha256": "25db71406cf906d8ae3e3a0158077d8e331a3a31c1c314c651c2197770f8897b",
-  "exe_sha256": "d90ceb445b1d1b28c5723f1b1dc240c3db7474cbc7a453e63d0a864a461b9c7b",
-  "bytes": 39495741,
-  "notes": "가공 알림 확인 저장 경량화 · 전체 업무파일 재저장 제거 · 저장 대기 안내"
+  "version": "1.4.183",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.183.zip",
+  "sha256": "c0c75e302bc2d64f2d004e7e31c6e6d4057e0ef9363ccb3f2da57d1e6216b372",
+  "exe_sha256": "81464f3b890204d384ac3fb0d71cc48d8b9c0009530c2fd99c4b2409be5fd4e1",
+  "bytes": 39490639,
+  "notes": "관리자 검사 완료 속도 개선 · 무관한 사진 다시 읽기 및 중복 읽음 저장 제거"
 }
