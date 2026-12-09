@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"net/http"
-	"time"
 )
 
 func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
@@ -36,7 +35,7 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 			http.Error(w, "참고사진을 읽지 못했습니다. 참고사진 설정을 확인해 주세요", 409)
 			return true
 		}
-		data, err := buildMachiningReport(*j, photo, time.Now())
+		data, err := buildMachiningReport(*j, photo)
 		if err != nil {
 			http.Error(w, err.Error(), 409)
 			return true

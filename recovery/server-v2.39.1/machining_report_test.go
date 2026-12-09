@@ -38,7 +38,7 @@ func TestMachiningReport176(t *testing.T) {
 	run := MachiningRun{ID: "test-run", Quantity: 2, Started: now.Add(-time.Hour), StartedBy: actor, Completed: &now, CompletedBy: &actor}
 	j := MachiningJob{ID: "synthetic", Order: "TEST-ORDER", Project: "가상 프로젝트", Purchase: "TEST-PO", Part: "TEST-220L-V3#B", Required: 4, Cutting: []MachiningRun{run}, MillingFirst: []MachiningRun{run}, Milling: []MachiningRun{run}}
 	before := string(jsonRaw(j))
-	data, err := buildMachiningReport(j, reportPhoto176(t), now)
+	data, err := buildMachiningReport(j, reportPhoto176(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestMachiningReport176(t *testing.T) {
 	}
 	defer f.Close()
 	sheet := "가공 완료 보고서"
-	for cell, want := range map[string]string{"A3": "부분 완료", "B4": "TEST-ORDER", "B6": "TEST-PO", "B7": j.Part, "B8": "220 mm", "B11": "2개", "A11": "남은 수량", "E13": machiningReferenceCaption, "A19": "절단", "A20": "가공 1차", "A21": "가공 2차"} {
+	for cell, want := range map[string]string{"A3": "부분 완료", "B4": "TEST-ORDER", "B6": "TEST-PO", "B7": j.Part, "B8": "220 mm", "B11": "2개", "A11": "남은 수량", "A13": machiningReferenceCaption, "A19": "절단", "A20": "가공 1차", "A21": "가공 2차"} {
 		got, e := f.GetCellValue(sheet, cell)
 		if e != nil || got != want {
 			t.Fatalf("%s got %q want %q: %v", cell, got, want, e)
@@ -66,7 +66,7 @@ func TestMachiningReport176(t *testing.T) {
 		t.Fatalf("unexpected embedded cover size: %v, %v", cfg, err)
 	}
 	j.Milling = nil
-	if _, err = buildMachiningReport(j, reportPhoto176(t), now); err == nil {
+	if _, err = buildMachiningReport(j, reportPhoto176(t)); err == nil {
 		t.Fatal("unfinished report accepted")
 	}
 	a := fixture(t)
@@ -149,7 +149,7 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	data, err := buildMachiningReport(job, photo, second)
+	data, err := buildMachiningReport(job, photo)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +174,7 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 	}
 	for _, row := range rows {
 		text := strings.Join(row, " ")
-		for _, removed := range []string{"2차 누적 완료", "관리자 정정·취소 이력", "TEST-CORRECTION-MUST-STAY-PRIVATE"} {
+		for _, removed := range []string{"2차 누적 완료", "관리자 정정·취소 이력", "TEST-CORRECTION-MUST-STAY-PRIVATE", "문서 생성", "담당 확인", "관리 확인"} {
 			if strings.Contains(text, removed) {
 				t.Fatal("hidden report field was printed", removed)
 			}

@@ -74,9 +74,24 @@ func (a *App) browserReconnectPresentation(w http.ResponseWriter, r *http.Reques
 	markup := `<div id="browser-reconnect" hidden data-origin="` + escape(origin) + `" data-installation="` +
 		escape(browserReconnectInstallation(a.state.Board)) + `" data-key="` +
 		escape(base64.RawURLEncoding.EncodeToString(browserReconnectKey(&a.state).Public().(ed25519.PublicKey))) +
-		`" data-proof="` + escape(proof) +
+		`" data-proof="` + escape(proof) + `" data-return="` + escape(browserReconnectNext(r.URL.Path, s, &a.state)) +
 		`"></div><link rel="stylesheet" href="/worker-reconnect-v1.4.42.css"><script defer src="/browser-reconnect-v1.4.188.js"></script>`
 	return &browserReconnectWriter{ResponseWriter: w, markup: markup}
+}
+
+func browserReconnectNext(path string, session Session, state *State) string {
+	if machiningSession(state, session) {
+		return "/machining"
+	}
+	if purchasingSession(state, session) {
+		return "/purchasing"
+	}
+	switch path {
+	case "/mobile-admin", "/team-menu", "/machining-admin", "/machining-admin/erp-settings",
+		"/purchasing-admin", "/shipping-archive-admin":
+		return path
+	}
+	return safeNext(path)
 }
 
 type browserReconnectWriter struct {
@@ -154,13 +169,7 @@ func (a *App) browserReconnectHTTP(w http.ResponseWriter, r *http.Request) bool 
 		http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: value, Path: "/", Secure: true,
 			HttpOnly: true, SameSite: http.SameSiteLaxMode, Expires: s.Expires,
 			MaxAge: max(1, int(time.Until(s.Expires).Seconds()))})
-		target := safeNext(r.PostForm.Get("next"))
-		if machiningSession(&a.state, s) {
-			target = "/machining"
-		} else if purchasingSession(&a.state, s) {
-			target = "/purchasing"
-		}
-		http.Redirect(w, r, target, http.StatusSeeOther)
+		http.Redirect(w, r, browserReconnectNext(r.PostForm.Get("next"), s, &a.state), http.StatusSeeOther)
 		return true
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)

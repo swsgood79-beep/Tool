@@ -90,11 +90,20 @@ func TestMachiningCorrection175(t *testing.T) {
 	if e := a.correctMachining(session, id, "milling2", run.ID, "stage-cancel", "취소", j.Revision, 0); e == nil {
 		t.Fatal("receipt undo allowed")
 	}
+	receipt := j.Milling[0].ReceiptAt
+	if e := a.correctMachining(session, id, "milling2", run.ID, "stage-quantity", "입고 확인 후 정정", j.Revision, 2); e != nil {
+		t.Fatal(e)
+	}
+	j = machiningFind(&a.state, id)
+	lastEdit := j.Corrections[len(j.Corrections)-1]
+	if j.Milling[0].Quantity != 2 || j.Milling[0].ReceiptAt != nil || lastEdit.Before.ReceiptAt == nil || !lastEdit.Before.ReceiptAt.Equal(*receipt) {
+		t.Fatal("original receipt should be audited and the corrected quantity should await receipt")
+	}
 	restored, e := newApp(a.dir)
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(machiningFind(&restored.state, id).Corrections) != 3 {
+	if len(machiningFind(&restored.state, id).Corrections) != 4 {
 		t.Fatal("audit persistence")
 	}
 }

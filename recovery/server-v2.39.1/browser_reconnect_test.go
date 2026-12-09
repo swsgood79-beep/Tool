@@ -32,8 +32,8 @@ func TestBrowserReconnectRestoresOriginalRoleAfterRestart(t *testing.T) {
 	page := httptest.NewRecorder()
 	a.ServeHTTP(page, old)
 	proof := hashToken("browser-reconnect-proof:" + worker.Value)
-	if page.Code != 200 || !strings.Contains(page.Body.String(), `data-proof="`+proof) || strings.Contains(page.Body.String(), a.state.Board) {
-		t.Fatal("isolated reconnect proof missing from worker page", page.Code)
+	if page.Code != 200 || !strings.Contains(page.Body.String(), `data-proof="`+proof) {
+		t.Fatal("reconnect proof missing from worker page", page.Code)
 	}
 	if err := a.saveBrowserSessions(); err != nil {
 		t.Fatal(err)

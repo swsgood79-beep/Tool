@@ -9,7 +9,7 @@
   bar.setAttribute('role', 'status');
   const text = document.createElement('span');
   const link = document.createElement('a');
-  link.href = location.pathname + location.search;
+  link.href = config.dataset.return || location.pathname;
   link.rel = 'noopener';
   bar.append(text, link);
   document.body.append(bar);
@@ -29,7 +29,8 @@
     link.textContent = keep ? '새 탭에서 이어가기' : '지금 다시 연결';
     if (!keep) {
       moving = true;
-      location.reload();
+      if (new URL(link.href).pathname === location.pathname) location.reload();
+      else location.replace(link.href);
     }
   }
   async function check() {

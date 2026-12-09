@@ -51,8 +51,12 @@ func machiningCompletionNotice(s *State, j *MachiningJob, phase string, r Machin
 	if j.Test {
 		recipients = testRecipients(s, "machining")
 	}
+	worker := r.StartedBy.Name
+	if r.CompletedBy != nil {
+		worker = r.CompletedBy.Name
+	}
 	id := s.next()
-	s.TeamNotices = append(s.TeamNotices, TeamNotice{ID: id, Purchase: j.Purchase, Test: j.Test, JobID: j.ID, RunID: r.ID, Order: j.Order, Project: j.Project, Part: j.Part, Phase: label, Worker: r.CompletedBy.Name, Quantity: r.Quantity, Completed: machiningDone(rs), Required: j.Required, At: at, Recipients: recipients})
+	s.TeamNotices = append(s.TeamNotices, TeamNotice{ID: id, Purchase: j.Purchase, Test: j.Test, JobID: j.ID, RunID: r.ID, Order: j.Order, Project: j.Project, Part: j.Part, Phase: label, Worker: worker, Quantity: r.Quantity, Completed: machiningDone(rs), Required: j.Required, At: at, Recipients: recipients})
 }
 func teamNoticeVisible(s *State, n TeamNotice, session Session) bool {
 	allowed := adminMenus(s, session).Machining

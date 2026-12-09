@@ -50,7 +50,7 @@ func machiningReportLength(part string) string {
 	}
 	return "길이 확인 필요"
 }
-func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, error) {
+func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	if machiningDone(j.Milling) < 1 {
 		return nil, errors.New("가공 2차 완료 기록이 있어야 보고서를 저장할 수 있습니다")
 	}
@@ -77,8 +77,8 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 	section := style("245A94", "FFFFFF", 15, true, "center")
 	muted := style("F3F6FA", "405573", 10, false, "left")
 	runCell := style("FFFFFF", "162C46", 12, false, "center")
-	secondRunCell := style("EAF4FF", "163353", 12, false, "center")
-	secondQuantity := style("EAF4FF", "163353", 16, true, "center")
+	secondRunCell := style("FCEBED", "512F36", 12, false, "center")
+	secondQuantity := style("FCEBED", "8A2636", 16, true, "center")
 	summary := style("DCEBFA", "163353", 14, true, "center")
 	cell := func(pos, text string, st int) {
 		check(f.SetCellStr(sheet, pos, text))
@@ -144,9 +144,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 		Extension: ".jpg", File: fittedPhoto,
 		Format: &excelize.GraphicOptions{AltText: kindLabel + " · 대표 참고사진", Name: "BASEReference", ScaleX: .5, ScaleY: .5, LockAspectRatio: true, Positioning: "twoCell"},
 	}))
-	merge("A13", "D13", "문서 생성: "+now.In(kst).Format("2006.01.02 15:04:05"), muted)
-	merge("A14", "D14", "담당 확인: ____________     관리 확인: ____________", muted)
-	merge("E13", "H14", machiningReferenceCaption, muted)
+	merge("A13", "H14", machiningReferenceCaption, muted)
 	check(f.SetRowHeight(sheet, 13, 12))
 	check(f.SetRowHeight(sheet, 14, 12))
 	robots := []string{}
@@ -217,7 +215,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 			for c, v := range values {
 				col, _ := excelize.ColumnNumberToName(c + 1)
 				styleID := runCell
-				if i == 2 {
+				if i == 2 && run.Completed != nil {
 					styleID = secondRunCell
 					if c == 2 {
 						styleID = secondQuantity

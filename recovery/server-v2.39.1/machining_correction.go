@@ -54,8 +54,8 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 		}
 		index := len(*runs) - 1
 		r := &(*runs)[index]
-		if r.ReceiptAt != nil {
-			return errors.New("이미 입고 확인한 작업은 수정·취소할 수 없습니다")
+		if r.ReceiptAt != nil && action == "stage-cancel" {
+			return errors.New("입고 확인한 작업은 수량 정정만 할 수 있습니다")
 		}
 		// Legacy cross-stage credit cannot be safely rewritten as a modern second stage.
 		if phase == "milling2" && machiningLegacy(j, r.ID) {
@@ -72,6 +72,11 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 			others := machiningDone((*runs)[:index])
 			if quantity < 1 || quantity > upper-others {
 				return errors.New("완료 수량은 앞 공정과 전체 수량 범위 안에서 입력해 주세요")
+			}
+			if r.Quantity != quantity {
+				// An acknowledgement applies to the original quantity.
+				// Keep it in Before and let staff confirm the corrected quantity.
+				r.ReceiptAt, r.ReceiptBy = nil, nil
 			}
 			r.Quantity = quantity
 			after := *r
