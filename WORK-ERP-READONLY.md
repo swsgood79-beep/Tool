@@ -543,3 +543,4 @@ PC199 작업 브랜치: 권한이 있는 작업자 화면에 가공 관리 링�
 PC199 정식 배포 188b44c. 권한별 작업자 헤더 가공 관리 바로가기, 완료 알림 수주·프로젝트 강조와 작업 상세 조정. Chromium, Go 전체/race, 양 OS vet, Windows/source 빌드 일치 및 공개 다운로드 확인. 회사 Windows 실창 미실행. audit/PUBLIC-PC-v1.4.199.json.
 
 PC200 작업 브랜치: 가공 상세의 입고 확인 표시를 버튼만 남기도록 단순화. 분할 완료 건별 확인 유지. audit/RECOVERY-V1.4.200.md.
+PC200 정식 배포 e4a3b88. 상세 입고 확인 버튼만 남기고 분할 완료 확인 유지. Chromium, Go 전체/race, Windows/source 빌드 및 공개 다운로드 확인. audit/PUBLIC-PC-v1.4.200.json.
