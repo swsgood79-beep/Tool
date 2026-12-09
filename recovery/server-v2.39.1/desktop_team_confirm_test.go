@@ -133,7 +133,7 @@ func TestDesktopPopupCanConfirmWhileAnotherTaskHoldsAppLock(t *testing.T) {
 	if err != nil || reloaded.desktopSnapshot().Unread != 0 {
 		t.Fatal("confirmation did not survive restart", err)
 	}
-	if desktopTeamConfirmTarget(event) != "/machining-admin" {
+	if target := desktopTeamConfirmTarget(event); target != "/machining-admin?filter=receipt" || safeNext(target) != target {
 		t.Fatal("confirmation opens the wrong destination")
 	}
 }

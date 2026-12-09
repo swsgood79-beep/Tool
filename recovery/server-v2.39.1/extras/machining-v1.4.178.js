@@ -1,7 +1,8 @@
 (()=>{'use strict';
 const app=document.querySelector('#machining-app');if(!app)return;
 const $=s=>document.querySelector(s),admin=app.dataset.admin==='true',account=app.dataset.account,csrf=app.dataset.csrf,readOnly=app.dataset.readonly==='true';
-const detail=$('#machining-detail'),actionDialog=$('#machining-action');let jobs=[],filter='all',selected='',selectedJob='',sortKey='length',sortAscending=true,resizing=false,selectedMissing=false,pending=null,busy=false,loading=false,listDirty=false,writeRevision=0;const completionDrafts=new Map();
+const detail=$('#machining-detail'),actionDialog=$('#machining-action');let filter=admin&&new URLSearchParams(location.search).get('filter')==='receipt'?'receipt':'all';
+let jobs=[],selected='',selectedJob='',sortKey='length',sortAscending=true,resizing=false,selectedMissing=false,pending=null,busy=false,loading=false,listDirty=false,writeRevision=0;const completionDrafts=new Map();
 const mobileMedia=matchMedia('(max-width:699px)');let mobileFull=false,summaryJob='';
 const compact=()=>mobileMedia.matches&&!mobileFull;
 function mobileMode(){app.dataset.compact=String(compact());const toggle=document.querySelector('#machining-mobile-toggle');if(toggle){toggle.textContent=mobileFull?'간단히 보기':'전체 열 보기';toggle.setAttribute('aria-pressed',String(mobileFull))}render()}
@@ -72,7 +73,12 @@ const body=node('tbody');for(const j of items){const tr=node('tr');tr.addEventLi
 const length=baseLength(j.Part),len=node('td',length===null?'미확인':String(length),'machining-length');tr.append(len);
 const partCell=node('td',undefined,'machining-part');if(compact()){const link=node('button',j.Part,'machining-part-link');link.type='button';link.setAttribute('aria-label',j.Part+' 상세 보기');link.addEventListener('click',()=>openSummary(j));partCell.append(link);partCell.append(node('small','납기 '+dueText(j),'machining-mobile-due'))}else partCell.textContent=j.Part;const dueCell=node('td',undefined,'machining-due');for(const text of [...new Set(dueRows(j).map(r=>r.text))])dueCell.append(node('span',text));tr.append(partCell,node('td',String(j.Required),'machining-quantity'),dueCell);
 const status=node('td'),badge=node('span',phaseStatus(j),'machining-status');if(compact()&&rowStatus!=='waiting')partCell.append(badge);else status.append(badge);const robotCell=node('td',undefined,'machining-robots');for(const robot of robots(j))robotCell.append(node('span',robot));tr.append(status,node('td',j.Order),robotCell,node('td',j.Project,'machining-project'));
-const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));if(admin&&owed(j))action.append(node('small','입고 확인 '+owed(j)+'개','machining-progress'));tr.append(action);body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);wrap.scrollLeft=position.left;wrap.scrollTop=position.top}
+const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));const receiptNeeded=admin?owed(j):0;
+if(receiptNeeded>0){
+  const target=compact()?partCell:action;
+  target.append(node('small','입고 확인 필요 · '+receiptNeeded+'개','machining-receipt-needed'));
+}
+tr.append(action);body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);wrap.scrollLeft=position.left;wrap.scrollTop=position.top}
 const orders=new Set(items.map(j=>j.Order)),units=items.reduce((n,j)=>n+j.Required,0);
 if(!missing)$('#machining-summary').textContent=`BASE ${items.length}품목 · 수주 ${orders.size}건 · 작업 수량 ${units}개`;else $('#machining-missing-summary').textContent=`제외 ${items.length}품목 · 수주 ${orders.size}건 · 수량 ${units}개`;
 if(!items.length&&!missing)list.append(node('p','검색 조건에 맞는 작업이 없습니다.','muted'));return items.length;}
@@ -151,7 +157,14 @@ function openAction(data){
 }
 $('#action-form').addEventListener('submit',async e=>{e.preventDefault();if(!pending||busy)return;busy=true;writeRevision++;let updated=false;$('#action-confirm').disabled=true;try{const {j,p,action,run}=pending,body=new URLSearchParams({csrf,id:j.ID,phase:p||'',action,run:run?.ID||'',revision:String(j.Revision),quantity:$('#action-quantity').value});const r=await fetch(admin?'/machining-admin/action':'/machining/action',{method:'POST',body});const result=await r.json();if(!r.ok||!result.ok)throw new Error(result.error||'저장하지 못했습니다. 다시 확인해 주세요.');actionDialog.close();pending=null;message('');updated=applySavedJob(result.job);}catch(err){$('#action-error').textContent=err.message;}finally{busy=false;$('#action-confirm').disabled=false;if(!actionDialog.open&&!updated)refresh();}});
 $('#action-cancel').addEventListener('click',()=>{if(!busy)actionDialog.close();});actionDialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
-for(const b of document.querySelectorAll('[data-filter]'))b.addEventListener('click',()=>{filter=b.dataset.filter;render();});
+for(const b of document.querySelectorAll('[data-filter]'))b.addEventListener('click',()=>{
+  filter=b.dataset.filter;
+  const url=new URL(location.href);
+  if(filter==='receipt')url.searchParams.set('filter','receipt');
+  else if(url.searchParams.get('filter')==='receipt')url.searchParams.delete('filter');
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+  render();
+});
 $('#machining-columns-reset')?.addEventListener('click',()=>{widths=[...defaultWidths];rememberGrid();applyWidths()});
 $('#machining-refresh')?.addEventListener('click',()=>refresh());
 $('#machining-search').addEventListener('input',e=>{if(!e.isComposing)render();});$('#machining-search-form').addEventListener('submit',e=>{e.preventDefault();$('#machining-search').blur();render();});

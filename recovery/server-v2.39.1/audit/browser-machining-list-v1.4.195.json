@@ -1,0 +1,102 @@
+{
+  "synthetic": true,
+  "live_erp": "not_contacted",
+  "results": [
+    {
+      "role": "admin",
+      "width": 390,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1024,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1024,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1382,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1382,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "admin",
+      "width": 1920,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 390,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1024,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1024,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1382,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1382,
+      "colorScheme": "dark",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1920,
+      "colorScheme": "light",
+      "result": "pass"
+    },
+    {
+      "role": "worker",
+      "width": 1920,
+      "colorScheme": "dark",
+      "result": "pass"
+    }
+  ]
+}

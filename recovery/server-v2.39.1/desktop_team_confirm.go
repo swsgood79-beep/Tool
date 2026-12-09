@@ -72,7 +72,7 @@ func desktopTeamConfirmTarget(e desktopEvent) string {
 	if e.Machining != nil && e.Machining.TestKind == "assembly" {
 		return ""
 	}
-	return "/machining-admin"
+	return "/machining-admin?filter=receipt"
 }
 
 // A confirmation may wait for another save, but should return a retryable

@@ -1,0 +1,5 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: instant saving feedback, retry on server busy, and navigation to pending ERP receipts after saving
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (3.95s)
+PASS
+ok  	wanryotalk-reconstructed-server	4.255s

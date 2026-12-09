@@ -1,0 +1,5 @@
+=== RUN   TestMachiningList175Browser
+PASS: machining grid fits desktop views, supports sorting and resizing, and separates pending ERP receipt counts from completed receipts
+--- PASS: TestMachiningList175Browser (38.15s)
+PASS
+ok  	wanryotalk-reconstructed-server	38.471s

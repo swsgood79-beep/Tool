@@ -43,7 +43,7 @@ async function poll(){
 }
 async function confirm(go){
   if(saving||!current)return;
-  const next=current.TestKind==='assembly'?'/':'/machining-admin';
+  const next=current.TestKind==='assembly'?'/':'/machining-admin?filter=receipt';
   saving=true;
   confirmationVersion++;
   ack.disabled=open.disabled=dismiss.disabled=true;

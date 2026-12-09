@@ -139,3 +139,19 @@
   font-size:14px;
 }
 #machining-erp-period {font-variant-numeric:tabular-nums}
+
+.machining-flat-table .machining-receipt-needed {
+  display:inline-block;
+  padding:2px 5px;
+  border-radius:4px;
+  background:var(--ml-receipt-bg,#ffe3a9);
+  color:var(--ml-receipt-text,#633600);
+  font-weight:700;
+  line-height:1.4;
+}
+@media(prefers-color-scheme:dark) {
+  .machining-flat-table {
+    --ml-receipt-bg:#69481f;
+    --ml-receipt-text:#ffe0a5;
+  }
+}
