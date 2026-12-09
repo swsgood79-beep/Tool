@@ -42,9 +42,16 @@ func TestMachiningPCWin7Compatibility(t *testing.T) {
 			t.Fatalf("probe %s: %v\n%s", args[0], err, out)
 		}
 	}
+	if os.Getenv("PC_WIN7_EXPECT_STATUS") == "1" {
+		runProbe("pair", server.URL+"#"+token())
+		runProbe("status", "새 연결 코드를 만들어 다시 시도해 주세요")
+	}
 	runProbe("pair", server.URL+"#"+code[1])
 	runProbe("popup")
 	runProbe("badge", "2")
+	if os.Getenv("PC_WIN7_EXPECT_STATUS") == "1" {
+		runProbe("status", "연결됨 · 안 읽음 2")
+	}
 	if target := os.Getenv("PC_WIN7_SCREENSHOT"); target != "" {
 		if err := exec.Command("import", "-window", "root", target).Run(); err != nil {
 			t.Fatal(err)

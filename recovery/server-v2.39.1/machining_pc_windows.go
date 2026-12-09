@@ -21,6 +21,8 @@ const (
 	pcAlertHelp  = 303
 )
 
+var machiningPCShowPairResult bool
+
 type machiningPCWindow struct {
 	ctx                          context.Context
 	path                         string
@@ -141,7 +143,11 @@ func (d *winDesktop) pcAlertCommand(id int) {
 	p := d.PCAlerts
 	switch id {
 	case pcAlertPair:
-		if p.pairing || p.polling || p.confirming {
+		if p.pairing {
+			return
+		}
+		if p.polling || p.confirming {
+			d.set(idStatus, "서버를 확인 중입니다. 잠시 뒤 다시 눌러 주세요.")
 			return
 		}
 		buf := make([]uint16, 1024)
@@ -174,7 +180,7 @@ func (d *winDesktop) pcAlertTick() {
 		if update.pair {
 			p.pairing = false
 			if update.err != nil {
-				d.set(idStatus, update.err.Error())
+				d.set(idStatus, machiningPCStatus(update.err))
 				return
 			}
 			p.client = &machiningPCClient{link: *update.link}
@@ -183,13 +189,15 @@ func (d *winDesktop) pcAlertTick() {
 			d.ConfirmedTeamNotices = nil
 			d.applyDesktopSnapshot(desktopView{})
 			win("SetWindowTextW", d.Controls[pcAlertCode], uintptr(unsafe.Pointer(wide(""))))
-			if d.TrayAdded {
+			if machiningPCShowPairResult {
+				d.set(idStatus, "코드 확인 완료 · 알림 서버 확인 중…")
+			} else if d.TrayAdded {
 				win("ShowWindow", d.Window, 0)
 			}
 		} else {
 			p.polling = false
 			if update.err != nil {
-				d.set(idStatus, update.err.Error())
+				d.set(idStatus, machiningPCStatus(update.err))
 				d.trayTip(pcAlertTitle + " · 연결 대기")
 				if errors.Is(update.err, errMachiningPCDisconnected) {
 					d.applyDesktopSnapshot(desktopView{})

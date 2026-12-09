@@ -44,7 +44,25 @@ func main() {
 			panic("code control missing")
 		}
 		call("SendMessageW", edit, 0x000C, 0, uintptr(unsafe.Pointer(wide(os.Args[2]))))
-		call("PostMessageW", main, 0x0111, 301, 0)
+		button := call("GetDlgItem", main, 301)
+		if button == 0 {
+			panic("connect button missing")
+		}
+		call("SendMessageW", button, 0x00F5, 0, 0)
+	case "status":
+		main := waitFor("AlphaMachiningPCMain")
+		status := call("GetDlgItem", main, 111)
+		for deadline := time.Now().Add(20 * time.Second); ; {
+			var buf [128]uint16
+			call("GetWindowTextW", status, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+			if got := syscall.UTF16ToString(buf[:]); got == os.Args[2] && call("IsWindowVisible", main) != 0 {
+				break
+			}
+			if !time.Now().Before(deadline) {
+				panic("expected visible connection result")
+			}
+			time.Sleep(150 * time.Millisecond)
+		}
 	case "popup":
 		waitFor("AlphaMachiningPCPopup")
 		waitFor("AlphaMachiningPCUnread")

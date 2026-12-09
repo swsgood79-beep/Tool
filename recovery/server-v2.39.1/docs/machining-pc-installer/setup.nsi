@@ -10,8 +10,9 @@ Target amd64-unicode
 
 !define APP "알파 가공 알림"
 !ifdef WIN7
-  !define APP_VERSION "1.4.206"
-  !define ALERT_EXE "AlphaMachiningPCAlerts-Win7-1.4.206.exe"
+  !define APP_VERSION "1.4.207"
+  !define ALERT_EXE "AlphaMachiningPCAlerts-Win7-1.4.207.exe"
+  !define OLD_WIN7_EXE "AlphaMachiningPCAlerts-Win7-1.4.206.exe"
   !define OLD_ALERT_EXE "AlphaMachiningPCAlerts-1.4.204.exe"
 !else
   !define APP_VERSION "1.4.204"
@@ -73,6 +74,20 @@ installed:
   IfErrors failed
 !ifdef WIN7
   Delete "$INSTDIR\${OLD_ALERT_EXE}"
+  IfFileExists "$INSTDIR\${OLD_WIN7_EXE}" 0 legacy_updated
+  FindWindow $0 "AlphaMachiningPCMain" ""
+  IntCmp $0 0 delete_legacy
+  SendMessage $0 0x8002 0 0 /TIMEOUT=1500
+delete_legacy:
+  StrCpy $1 15
+retry_legacy:
+  Delete "$INSTDIR\${OLD_WIN7_EXE}"
+  IfFileExists "$INSTDIR\${OLD_WIN7_EXE}" 0 legacy_updated
+  IntOp $1 $1 - 1
+  IntCmp $1 0 legacy_updated
+  Sleep 200
+  Goto retry_legacy
+legacy_updated:
 !endif
   IfSilent 0 done
   Call StartAlerts

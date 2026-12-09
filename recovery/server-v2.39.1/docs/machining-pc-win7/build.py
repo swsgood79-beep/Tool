@@ -28,7 +28,7 @@ def main():
         build = Path(directory)
         for path in [*(server / name for name in shared_sources), *sorted(source.glob("*.go")), source / "go.mod"]:
             shutil.copyfile(path, build / path.name)
-        client = build / "AlphaMachiningPCAlerts-Win7-1.4.206.exe"
+        client = build / "AlphaMachiningPCAlerts-Win7-1.4.207.exe"
         env = {**os.environ, "GOOS": "windows", "GOARCH": "amd64", "CGO_ENABLED": "0", "GOFLAGS": "", "GOWORK": "off"}
         subprocess.run([compiler, "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -H=windowsgui", "-o", client.name, "."], cwd=build, env=env, check=True)
         installer = build / "Alpha-Machining-PC-Alerts-Windows7-x64-Setup.exe"

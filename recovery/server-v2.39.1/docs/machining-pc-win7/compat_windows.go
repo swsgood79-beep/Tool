@@ -65,6 +65,7 @@ func jsonRaw(v any) json.RawMessage {
 }
 
 func main() {
+	machiningPCShowPairResult = true
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
 	machiningPCClientHTTP.Transport = transport
