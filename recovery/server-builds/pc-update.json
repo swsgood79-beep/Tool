@@ -1,8 +1,8 @@
 {
-  "version": "1.4.206",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.206.zip",
-  "sha256": "27e49e81d68e935355dffa6936ab0f9a3cbc72356e270a248fe89e740d1f4d7c",
-  "exe_sha256": "86eea4cdb4752d89a6bdbb6d7fef044d177fceac6f743f1bac43f315b8640f0e",
-  "bytes": 39553837,
-  "notes": "구매 알림을 유지하면서 계정에 가공 관리 추가"
+  "version": "1.4.207",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.207.zip",
+  "sha256": "f5f46a86184678b366056c98fa9495a44a0027402b793543cb28053a28d47fb7",
+  "exe_sha256": "1a0363dbc0cb75d35aa494b0ad7fd5c44b0992bf0027dfdadfda71812b202dc4",
+  "bytes": 39553406,
+  "notes": "가공 목록에서 ERP 제외 별도 표 제거"
 }
