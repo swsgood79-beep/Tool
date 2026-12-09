@@ -1,0 +1,26 @@
+{
+  "version": "1.4.197",
+  "release_commit": "cf29aeebc0851883a218e927fc2fbd51bf6f0e50",
+  "verified_utc": "2026-12-09T05:21:17.068651+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.197",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.197.zip",
+      "sha256": "c3180079c7ccdda5f8191ad5c62ef2b630832a6c4420a9d9aa850975bd06c5be",
+      "bytes": 39527413,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.197-App-v1.0.11.zip",
+      "sha256": "d44cec3fc071becf7881df60ab4f73d3177bac03dcc20d20d690788b0a5dcbf1",
+      "bytes": 38594290,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_workflow_verified": true,
+  "apk_changed": false,
+  "image": "machining completed tab in PC and mobile"
+}
