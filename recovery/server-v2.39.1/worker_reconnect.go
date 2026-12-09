@@ -23,5 +23,5 @@ func workerServiceWorkerCSP() string {
 	return "default-src 'none'; script-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'"
 }
 func isWorkerRecoveryAsset(path string) bool {
-	return strings.EqualFold(path, "/worker-reconnect-sw-v1.4.42.js") || strings.EqualFold(path, "/worker-reconnect-sw-v1.4.49.js")
+	return path == browserReconnectServiceWorker || strings.EqualFold(path, "/worker-reconnect-sw-v1.4.42.js") || strings.EqualFold(path, "/worker-reconnect-sw-v1.4.49.js")
 }

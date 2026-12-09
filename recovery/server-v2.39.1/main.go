@@ -631,6 +631,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.specialHTTP(w, r) {
 		return
 	}
+	if a.browserReconnectHTTP(w, r) {
+		return
+	}
 	if !a.allowedRequest(r) {
 		http.Error(w, "허용하지 않는 접속 주소 또는 출처", 403)
 		return
@@ -661,7 +664,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if data, e := extras.ReadFile("extras/" + asset); e == nil {
 				if isWorkerRecoveryAsset(r.URL.Path) {
 					w.Header().Set("Service-Worker-Allowed", "/")
-					w.Header().Set("Content-Security-Policy", workerServiceWorkerCSP())
+					policy := workerServiceWorkerCSP()
+					if r.URL.Path == browserReconnectServiceWorker {
+						policy = strings.Replace(policy, "connect-src ", "connect-src https://*.trycloudflare.com ", 1)
+					}
+					w.Header().Set("Content-Security-Policy", policy)
 				}
 				http.ServeContent(w, r, asset, time.Time{}, bytes.NewReader(data))
 				return
@@ -704,6 +711,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if nativeHandled {
 		return
 	}
+	w = a.browserReconnectPresentation(w, r)
 	if workerFramePath(r.URL.Path, a.state.Board) {
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'", "frame-ancestors "+workerAppOrigin, 1))
 		w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1))

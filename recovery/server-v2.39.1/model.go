@@ -127,6 +127,7 @@ type State struct {
 type Session struct {
 	restoredBrowserSession bool
 	BrowserOrigin          string
+	BrowserReconnectHash   string `json:",omitempty"`
 	NativeGrantID          string
 	AccountID              string
 	AccountRevision        int64

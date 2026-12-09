@@ -209,6 +209,7 @@ func (a *App) publishPointer(ctx context.Context, online bool) error {
 	a.mu.Lock()
 	c := a.state.Integration.Connection
 	session := a.integration.TunnelSession
+	installation := browserReconnectInstallation(a.state.Board)
 	if session == "" {
 		session = token()
 		a.integration.TunnelSession = session
@@ -247,7 +248,7 @@ func (a *App) publishPointer(ctx context.Context, online bool) error {
 	if !online {
 		endpoint = ""
 	}
-	pointer, _ := json.Marshal(map[string]any{"application": "wanryotalk", "version": 1, "online": online, "endpoint": endpoint, "session": session, "updated_at": time.Now().UTC().Format(time.RFC3339)})
+	pointer, _ := json.Marshal(map[string]any{"application": "wanryotalk", "version": 1, "online": online, "endpoint": endpoint, "session": session, "installation": installation, "updated_at": time.Now().UTC().Format(time.RFC3339)})
 	body, _ := json.Marshal(map[string]any{"message": "Update current PC connection", "branch": "main", "sha": old.SHA, "content": base64.StdEncoding.EncodeToString(pointer)})
 	_, status, e = a.github(ctx, "PUT", path, c.GitHubToken, body, "application/json")
 	if e != nil {
