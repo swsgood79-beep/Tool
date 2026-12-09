@@ -1,8 +1,8 @@
 {
-  "version": "1.4.198",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.198.zip",
-  "sha256": "ef5a7160fd1ad5dbc82b0e9b1ad80041cbb5d7ba2759db652a7cbf1ceed8c1db",
-  "exe_sha256": "98a0bdcf97dfc22475f4a131c0f8b494f582d19353222c0dc43c5a11e71dd81d",
-  "bytes": 39528016,
-  "notes": "관리자 홈으로 팀 메뉴 이동 · 미확인 가공 알림만 숫자 표시"
+  "version": "1.4.199",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.199.zip",
+  "sha256": "1e3aa2f94ab5304c1f03bb565d6e1be6553dfade6619b02f2ea3257019fa2a46",
+  "exe_sha256": "b715415820b58599e8b52b4a6ee36d970173b4539208bd01473ec13380161a44",
+  "bytes": 39524959,
+  "notes": "권한별 가공 관리 바로가기 · 완료 알림 및 작업 상세 배치"
 }
