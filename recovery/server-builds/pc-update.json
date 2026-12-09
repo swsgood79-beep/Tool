@@ -1,8 +1,8 @@
 {
-  "version": "1.4.187",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.187.zip",
-  "sha256": "7255ecc9595dd9f667e0bd8dc912c3f65e853ab8c18cda1ef26e184891ac679a",
-  "exe_sha256": "ec36a5519121cd5fcdb21c15b74bfa9a4314db96c8590fd2121d7b0cb08dae44",
-  "bytes": 39500575,
-  "notes": "가공 완료 보고서 A4 인쇄 개선 · 대표사진과 작업표 확대"
+  "version": "1.4.188",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.188.zip",
+  "sha256": "088a59d92a6d3ee5752b80968f0dd372c1515dcfc6b05d212653f7ed7bf093a2",
+  "exe_sha256": "e3f750d5cd5b0f8c5dabda21d4d20f0540670f0539aa7bb31e571f7d5c4ad358",
+  "bytes": 39511730,
+  "notes": "업데이트 후 PC 브라우저 자동 재접속 · 가공 입고 후 수량 정정 · 보고서 정리"
 }
