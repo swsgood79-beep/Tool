@@ -141,7 +141,8 @@
 #machining-erp-period {font-variant-numeric:tabular-nums}
 
 .machining-flat-table .machining-receipt-needed {
-  display:inline-block;
+  display:table;
+  word-break:keep-all;
   padding:2px 5px;
   border-radius:4px;
   background:var(--ml-receipt-bg,#ffe3a9);

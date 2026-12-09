@@ -75,7 +75,7 @@ const partCell=node('td',undefined,'machining-part');if(compact()){const link=no
 const status=node('td'),badge=node('span',phaseStatus(j),'machining-status');if(compact()&&rowStatus!=='waiting')partCell.append(badge);else status.append(badge);const robotCell=node('td',undefined,'machining-robots');for(const robot of robots(j))robotCell.append(node('span',robot));tr.append(status,node('td',j.Order),robotCell,node('td',j.Project,'machining-project'));
 const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));const receiptNeeded=admin?owed(j):0;
 if(receiptNeeded>0){
-  const target=compact()?partCell:action;
+  const target=compact()?partCell:status;
   target.append(node('small','입고 확인 필요 · '+receiptNeeded+'개','machining-receipt-needed'));
 }
 tr.append(action);body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);wrap.scrollLeft=position.left;wrap.scrollTop=position.top}
