@@ -1,0 +1,5 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: instant saving feedback, retry on server busy, and saved badge update without polling
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (5.47s)
+PASS
+ok  	wanryotalk-reconstructed-server	6.161s
