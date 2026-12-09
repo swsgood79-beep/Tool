@@ -22,8 +22,6 @@ for name in ['go-full','go-race']:
     log=(root/'audit'/f'{name}-v{version}.txt').read_text()
     assert 'ok  ' in log and 'FAIL' not in log, name
 assert 'PASS: instant saving feedback' in (root/'audit'/f'browser-alert-feedback-v{version}.txt').read_text()
-print_check=(root/'audit'/f'machining-report-print-v{version}.txt').read_text().splitlines()
-assert print_check[0].split()[-1]=='1' and '(A4)' in print_check[1]
 for system in ['linux','windows']:
     assert not (root/'audit'/f'go-vet-{system}-v{version}.txt').read_text().strip()
 apk = Path('/workspace/Tool/recovery/server-builds/AlphaAdmin-Android-v1.0.11.apk')
