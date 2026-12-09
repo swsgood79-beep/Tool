@@ -16,7 +16,10 @@ const assert = require('node:assert/strict');
       await page.goto(base + '/work/' + board);
       const header = page.locator('.design-header');
       const login = header.getByRole('link', {name: '로그인', exact: true});
-      await login.waitFor();
+      await login.waitFor({timeout:5000}).catch(async error => {
+        console.log(await page.locator("header, .design-header").evaluateAll(nodes => nodes.map(node => node.outerHTML.slice(0,1200))));
+        throw error;
+      });
       await page.locator('.work-list .work-item').first().waitFor();
       const box = await login.boundingBox();
       assert(box.x > width / 2 && box.x + box.width <= width);

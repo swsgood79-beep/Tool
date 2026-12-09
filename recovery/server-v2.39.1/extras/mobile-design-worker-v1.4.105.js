@@ -31,7 +31,7 @@
   const logout=document.querySelector('form[action="/mobile-admin/logout"],main>form[action="/logout"]');if(logout){const copy=logout.cloneNode(true);copy.className='design-logout';menu.append(copy)}
  }else{
   menuGroup('작업 메뉴',[{text:'작업 수주 목록',href:route('work'),icon:'orders'},{text:'출고 일정',href:route('calendar'),icon:'calendar'},{text:'출하 기록',href:'/shipping-records/'+encodeURIComponent(board),icon:'orders'},...(board?[{text:'토크',href:'/community/'+encodeURIComponent(board),icon:'notes'},{text:'공지사항',href:'/notices/'+encodeURIComponent(board),icon:'notes'},{text:'업체 특이사항 전체 보기',href:'/client-directory/'+encodeURIComponent(board),icon:'notes'}]:[])]);
-  const admin=document.querySelector('header .mobile-admin-link');if(admin)menuGroup('화면 전환',[{text:admin.textContent.trim(),href:admin.getAttribute('href'),icon:'person'}]);
+  const admin=document.querySelector('header .mobile-admin-link');if(admin)menuGroup('화면 전환',[{text:admin.matches('.worker-login-button')?admin.textContent.trim():'관리자 모드',href:admin.getAttribute('href'),icon:'person'}]);
  }
   const themeKey='alpha-color-theme-v1';let theme='system';try{theme=localStorage.getItem(themeKey)||'system'}catch(_){}if(parent!==window&&['system','light','dark'].includes(html.dataset.alphaTheme))theme=html.dataset.alphaTheme;
  function setTheme(value){theme=['system','light','dark'].includes(value)?value:'system';html.dataset.alphaTheme=theme;try{localStorage.setItem(themeKey,theme)}catch(_){}for(const b of document.querySelectorAll('.design-theme-options button'))b.setAttribute('aria-pressed',String(b.dataset.theme===theme));document.dispatchEvent(new CustomEvent('alpha-theme-change',{detail:theme}))}

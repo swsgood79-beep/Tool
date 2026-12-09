@@ -4,6 +4,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 
 	"golang.org/x/crypto/bcrypt"
@@ -31,5 +32,24 @@ func TestWorkerHeaderLoginBrowser(t *testing.T) {
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err = cmd.Run(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestWorkerLoginEntryRespectsRemoteAccess(t *testing.T) {
+	a := fixture(t)
+	a.state.Integration.Connection.PublicURL = "https://worker-login.test"
+	local := call(a, "GET", "/work/"+a.state.Board, nil)
+	if local.Code != 200 || !strings.Contains(local.Body.String(), `worker-login-button" href="/login"`) {
+		t.Fatal("login entry absent on local PC")
+	}
+	for _, enabled := range []bool{false, true} {
+		a.state.Integration.MobileEnabled = enabled
+		request := httptest.NewRequest("GET", "https://worker-login.test/work/"+a.state.Board, nil)
+		response := httptest.NewRecorder()
+		a.ServeHTTP(response, request)
+		button := strings.Contains(response.Body.String(), `worker-login-button" href="/login"`)
+		if response.Code != 200 || button != enabled {
+			t.Fatalf("remote login entry must follow the mobile access switch (enabled=%t, status=%d)", enabled, response.Code)
+		}
 	}
 }
