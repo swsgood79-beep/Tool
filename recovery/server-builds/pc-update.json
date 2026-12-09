@@ -1,8 +1,8 @@
 {
-  "version": "1.4.205",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.205.zip",
-  "sha256": "226237ef7a123dd6411ff13b9b7b81e464eeabd1f0759ca500968daee278f8d9",
-  "exe_sha256": "e607415d26ff9e68d778bdd9dad4db0f02b2f2c3ca8ad1cbafe73c213643ab0f",
-  "bytes": 39553631,
-  "notes": "가공 작업 관리 목록에 발주번호와 수량 표시"
+  "version": "1.4.206",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.206.zip",
+  "sha256": "27e49e81d68e935355dffa6936ab0f9a3cbc72356e270a248fe89e740d1f4d7c",
+  "exe_sha256": "86eea4cdb4752d89a6bdbb6d7fef044d177fceac6f743f1bac43f315b8640f0e",
+  "bytes": 39553837,
+  "notes": "구매 알림을 유지하면서 계정에 가공 관리 추가"
 }
