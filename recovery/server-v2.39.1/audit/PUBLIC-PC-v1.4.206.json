@@ -1,0 +1,26 @@
+{
+  "version": "1.4.206",
+  "release_commit": "fd0972df462c9b5ab84856aeb24cb789610d5956",
+  "verified_utc": "2026-12-09T07:18:49.162221+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.206",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.206.zip",
+      "sha256": "27e49e81d68e935355dffa6936ab0f9a3cbc72356e270a248fe89e740d1f4d7c",
+      "bytes": 39553837,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.206-App-v1.0.11.zip",
+      "sha256": "1bacb187af00735b033dd1c70ba960489b1edcbd5d042ec79e5b84b3b8635d79",
+      "bytes": 38784821,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_purchasing_and_machining_verified": true,
+  "apk_changed": false,
+  "image": "Purchasing calls and machining menu on the same account"
+}
