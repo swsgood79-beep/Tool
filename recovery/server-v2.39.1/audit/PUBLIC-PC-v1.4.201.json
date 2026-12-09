@@ -1,0 +1,26 @@
+{
+  "version": "1.4.201",
+  "release_commit": "0e8c84eef3c56afb0c12ade6a3a0c06b5710a13a",
+  "verified_utc": "2026-12-09T05:54:17.869221+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.201",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.201.zip",
+      "sha256": "c17c8fe86ad65d432293d39d2570eeb568fa988e2e7653683ce381e6cb76e118",
+      "bytes": 39525939,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.201-App-v1.0.11.zip",
+      "sha256": "4dfbc0b008664a65bd538ffcab05555b8571a28cf68b4afcf2833b795742f291",
+      "bytes": 38656676,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_manager_login_verified": true,
+  "apk_changed": false,
+  "image": "worker screen immediately following machining-only manager login"
+}

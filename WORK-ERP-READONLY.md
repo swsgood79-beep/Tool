@@ -546,3 +546,4 @@ PC200 작업 브랜치: 가공 상세의 입고 확인 표시를 버튼만 남�
 PC200 정식 배포 e4a3b88. 상세 입고 확인 버튼만 남기고 분할 완료 확인 유지. Chromium, Go 전체/race, Windows/source 빌드 및 공개 다운로드 확인. audit/PUBLIC-PC-v1.4.200.json.
 
 PC201 작업 브랜치: 가공 관리만 있는 관리자 기본 홈을 작업자 화면으로 연결. 내 업무와 작업자 화면 상호 이동 및 기존 권한 보존. audit/RECOVERY-V1.4.201.md.
+PC201 정식 배포 0e8c84e. 가공 관리만 있는 관리자 기본 홈 작업자 화면 연결. 실제 테스트 로그인 및 양방향 이동, Go 전체/race, Windows/source 빌드 일치와 공개 업데이트 확인. audit/PUBLIC-PC-v1.4.201.json.
