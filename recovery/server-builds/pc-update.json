@@ -1,8 +1,8 @@
 {
-  "version": "1.4.183",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.183.zip",
-  "sha256": "c0c75e302bc2d64f2d004e7e31c6e6d4057e0ef9363ccb3f2da57d1e6216b372",
-  "exe_sha256": "81464f3b890204d384ac3fb0d71cc48d8b9c0009530c2fd99c4b2409be5fd4e1",
-  "bytes": 39490639,
-  "notes": "관리자 검사 완료 속도 개선 · 무관한 사진 다시 읽기 및 중복 읽음 저장 제거"
+  "version": "1.4.184",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.184.zip",
+  "sha256": "f797164148b2141adb6eb7e0ed06c0b0c59e178c4400289c451937df924ba4ff",
+  "exe_sha256": "742f0b7fc54cc6a468aec0a061923e8ca5888fd521695d8d9bfc658b51c2667b",
+  "bytes": 39491922,
+  "notes": "PC·모바일 작업자 화면 로그인 버튼 · 계정 권한에 따른 업무 화면 연결"
 }
