@@ -1,8 +1,8 @@
 {
-  "version": "1.4.196",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.196.zip",
-  "sha256": "eebbc773bcf311d0d662cd5ac14a18c857f246f2646c768435b41c412d619120",
-  "exe_sha256": "f419e9c05f8f2c43f117e39ccac182cc0aa4fa5b403ede3d3f223f46e11d5ebd",
-  "bytes": 39527278,
-  "notes": "가공 작업 목록에 2차 완료 수량과 전체 수량 표시"
+  "version": "1.4.197",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.197.zip",
+  "sha256": "c3180079c7ccdda5f8191ad5c62ef2b630832a6c4420a9d9aa850975bd06c5be",
+  "exe_sha256": "f7e7427a2a9bc53a6a5b9db08a761e5661190190017be2d2d010945cb3bc5059",
+  "bytes": 39527413,
+  "notes": "가공 목록 탭 순서 변경 · 전량 가공 및 입고 확인 후 완료"
 }
