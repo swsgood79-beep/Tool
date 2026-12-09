@@ -522,3 +522,4 @@ PC192 작업 브랜치: 가공 완료 보고서의 ‘로봇 품번’·‘베�
 PC192 정식 배포 a57e598. 품번 표기와 공정표 열 제목 가운데 정렬을 생성 XLSX에서 확인. 전체 Go, 관련 race, 양 OS vet, Windows 교차 빌드, 소스 재빌드 일치 및 공개 다운로드 검증. audit/PUBLIC-PC-v1.4.192.json.
 
 PC193 작업 브랜치: 가공 목록 상태별 행 색상, 2차 완료 붉은색 및 입고 확인 배지, 모바일 상태 글자. audit/RECOVERY-V1.4.193.md.
+PC193 정식 배포 a1848e6. 가공 작업 상태별 행 배경과 모바일 상태 글자. Chromium 16개 조합·Go 전체/race·양 OS vet·Windows 교차 빌드·소스 재빌드 일치·공개 다운로드 및 업데이트 확인. audit/PUBLIC-PC-v1.4.193.json.
