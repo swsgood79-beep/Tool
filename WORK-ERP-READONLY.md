@@ -516,3 +516,4 @@ PC190 전체 취소 범위 승인: 선택한 작업 한 건의 절단·가공1�
 PC190 정식 배포 9b716a6. 선택한 작업 절단·1차·2차와 알파 입고 전부 또는 개별 취소, 취소 이력 신규 생성 생략. Chromium·재시작·같은 품번 다른 수주 격리·Go/race/vet·Windows/source 일치·공개 검증. audit/PUBLIC-PC-v1.4.190.json.
 
 PC191 작업 브랜치: 가공 PC 목록 가로 맞춤, Windows 2차 알림 독립 읽음 저장 및 확인 후 가공 관리 이동, XLSX 상단 중복 상태 제거·로봇품번 및 사진 안내 재배치. 합성 검증 및 현장 미검증 구분은 audit/RECOVERY-V1.4.191.md.
+PC191 정식 배포 35e15b0. PC 가공 목록 가로 맞춤, 2차 알림 확인 후 자동 이동 및 독립 읽음 저장, 작업 완료 XLSX 레이아웃 수정. 전체 Go·race·Chromium·양 OS vet·Windows 교차 빌드·소스 재빌드 일치와 공개 다운로드 검증. 회사 Windows 팝업과 Excel 출력은 미실행. audit/PUBLIC-PC-v1.4.191.json.
