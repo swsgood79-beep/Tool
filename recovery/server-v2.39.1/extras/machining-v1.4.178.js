@@ -128,8 +128,17 @@ const completedRuns=runs(j,'milling2').filter(r=>r.Completed);
 const confirmedCount=completedRuns.filter(r=>r.ReceiptAt).length;
 const pendingReceiptCount=completedRuns.length-confirmedCount;
 let receiptIndex=0,confirmedIndex=0;
-for(const p of ['cutting','milling1','milling2'])for(const r of runs(j,p)){const h=node('div',undefined,'history-item');h.append(node('b',j.Part+' · '+(p==='milling2'&&legacy(j,r)?'기존 가공':phaseName(p))+' '+(r.QuantityOnComplete&&!r.Completed?'수량 입력 전':r.Quantity+'개')),node('div',r.StartedBy.Name+' · '+fmt(r.Started)+' 시작'),node('div',r.Completed?(r.CompletedBy?.Name||'')+' · '+fmt(r.Completed)+' 완료':'진행 중'));if(r.ReceiptAt)h.append(node('div','ERP 입고 확인: '+r.ReceiptBy?.Name+' · '+fmt(r.ReceiptAt)));history.append(h);
-if(receiptRows&&p==='milling2'&&r.Completed){
+for(const p of ['cutting','milling1','milling2'])for(const r of runs(j,p)){
+if(!r.Completed)continue;
+const entry=node('div',undefined,'history-item');
+const phase=p==='milling2'&&legacy(j,r)?'기존 가공':phaseName(p);
+entry.append(node('b',phase+' 완료 · '+r.Quantity+'개'),node('div',(r.CompletedBy?.Name||'완료 작업자 미기록')+' · '+fmt(r.Completed)));
+if(p==='milling2'&&r.ReceiptAt){
+  const confirmer=r.ReceiptBy?.Name?'관리자 '+r.ReceiptBy.Name:'관리자 이름 미기록';
+  entry.append(node('div','ERP 입고 완료 · '+confirmer+' · '+fmt(r.ReceiptAt)));
+}
+history.append(entry);
+if(receiptRows&&p==='milling2'){
   const received=!!r.ReceiptAt;
   const label=received?'ERP 입고 확인 취소':'ERP 입고 처리 확인';
   const count=received?confirmedCount:pendingReceiptCount;
@@ -140,8 +149,7 @@ if(receiptRows&&p==='milling2'&&r.Completed){
   button.addEventListener('click',()=>openAction({j,action:received?'receipt-cancel':'receipt',run:r}));
   receiptRows.append(button);
 }}
-for(const edit of j.Corrections||[]){const h=node('div',undefined,'history-item');h.append(node('b',phaseName(edit.Phase)+' · 관리자 '+(edit.Action==='stage-cancel'?'취소':'수량 정정')),node('div','기존 '+edit.Before.Quantity+'개'+(edit.After?' → '+edit.After.Quantity+'개':'')),node('div',edit.Actor.Name+' · '+fmt(edit.At)),node('div','사유 '+edit.Reason));history.append(h)}
-}if(!history.children.length)history.append(node('p','아직 시작한 작업이 없습니다.','muted'));if(receiptSection){
+}if(!history.children.length)history.append(node('p','완료된 작업이 없습니다.','muted'));if(receiptSection){
   const hasReceiptActions=receiptRows.childElementCount>0;
   receiptSection.hidden=!hasReceiptActions;
   receiptSection.parentElement.classList.toggle('has-receipt-actions',hasReceiptActions);

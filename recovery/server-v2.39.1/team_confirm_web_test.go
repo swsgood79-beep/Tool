@@ -45,12 +45,25 @@ func TestTeamAlertConfirmationFeedbackBrowser(t *testing.T) {
 	first, second := batched.Milling[0], batched.Milling[0]
 	first.ID, first.Quantity = "test-first-batch", 2
 	second.ID, second.Quantity = "test-second-batch", 3
+	batched.Workflow = 2
 	batched.Milling = []MachiningRun{first, second}
-	a.state.MachiningJobs = append(a.state.MachiningJobs, batched)
+	finishedBy := &MachiningActor{Name: "시험 가공 작업자"}
+	batched.Milling[0].CompletedBy, batched.Milling[1].CompletedBy = finishedBy, finishedBy
+	phase := first
+	phase.Quantity, phase.CompletedBy = 5, finishedBy
+	batched.Cutting = []MachiningRun{phase}
+	batched.MillingFirst = []MachiningRun{phase}
+	batched.Corrections = []MachiningCorrection{{Action: "stage-cancel", Phase: "cutting", Reason: "이전 취소 이력 시험"}}
+	running := batched
+	running.ID, running.Part = "synthetic-running", "TEST-BASE-520L"
+	running.Cutting = []MachiningRun{{ID: "active-cut", Quantity: 5, Started: first.Started}}
+	running.MillingFirst, running.Milling = nil, nil
+	a.state.OwnerName = "시험 입고 관리자"
+	a.state.MachiningJobs = append(a.state.MachiningJobs, batched, running)
 	cookie := adminCookie(a)
 	server := httptest.NewServer(a)
 	defer server.Close()
-	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.208.cjs", server.URL, cookie.Name, cookie.Value)
+	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.209.cjs", server.URL, cookie.Name, cookie.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)

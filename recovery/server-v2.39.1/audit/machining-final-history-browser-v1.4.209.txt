@@ -1,0 +1,8 @@
+=== RUN   TestMachiningBrowser
+Machining browser cases: 11
+--- PASS: TestMachiningBrowser (20.78s)
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: machining history displays current completions and receipt administrators only
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (6.38s)
+PASS
+ok  	wanryotalk-reconstructed-server	27.868s
