@@ -5,3 +5,5 @@
 동일 주소에서 이어갈 수 있으며, 임시 Cloudflare 주소가 바뀌면 브라우저가 기존 쿠키를 보내지 않으므로 다시 로그인해야 합니다. 이번 기능이 없는 이전 버전에서 최초로 올라올 때는 이전 프로그램이 세션을 저장하지 않아 재로그인이 필요합니다. 이번 버전에서 이후 업데이트로 넘어갈 때 적용됩니다.
 
 관련 코드와 검증은 browser_session_restart.go, browser_session_restart_test.go, main.go, auth.go, admin_accounts.go, push_passkeys.go에 있습니다.
+
+전체 Go·관련 race·Linux/Windows vet와 Windows GUI 빌드를 통과했습니다. Linux에서 실제 서버 프로세스를 종료하고 같은 주소에 다시 띄운 뒤 Chromium의 대표 관리자 화면을 새로고침해 로그인이 이어짐을 확인했습니다. 일반 관리자 계정, 기존 만료 시각과 CSRF, 다른 주소 거부 및 로그아웃 후 재시작을 HTTP 테스트로 확인했습니다. Windows 회사 PC 실기기 시험은 하지 않았습니다.

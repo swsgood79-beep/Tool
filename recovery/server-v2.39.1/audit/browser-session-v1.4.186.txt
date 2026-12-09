@@ -1,0 +1,7 @@
+알파작업완료확인 v1.4.186 · 복구 운영판
+관리자: http://127.0.0.1:43051
+저장 폴더: /tmp/alpha-browser-restart-RSYIne
+알파작업완료확인 v1.4.186 · 복구 운영판
+관리자: http://127.0.0.1:43051
+저장 폴더: /tmp/alpha-browser-restart-RSYIne
+PASS: representative administrator stays signed in after real graceful process restart
