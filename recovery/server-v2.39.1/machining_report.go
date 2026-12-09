@@ -4,14 +4,17 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"github.com/xuri/excelize/v2"
 	"image"
+	"image/jpeg"
 	"math"
 	"strings"
 	"time"
+
+	"github.com/xuri/excelize/v2"
+	xdraw "golang.org/x/image/draw"
 )
 
-const machiningReferenceCaption = "대표 참고사진 — 실제 제품의 길이·가공 형상은 다를 수 있으며, 흑색은 최종 표면처리 기준입니다."
+const machiningReferenceCaption = "대표 참고사진 · 실제 완료 증빙사진이 아니며, 흑색은 최종 표면처리 예시입니다."
 
 func machiningReportKind(part string) string {
 	if strings.HasSuffix(strings.ToUpper(strings.TrimSpace(part)), "#B") {
@@ -51,14 +54,10 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 	if machiningDone(j.Milling) < 1 {
 		return nil, errors.New("가공 2차 완료 기록이 있어야 보고서를 저장할 수 있습니다")
 	}
-	cfg, _, err := image.DecodeConfig(bytes.NewReader(photo))
-	if err != nil || cfg.Width < 1 || cfg.Height < 1 {
-		return nil, errors.New("대표 참고사진을 먼저 등록해 주세요")
-	}
 	f := excelize.NewFile()
 	defer f.Close()
 	sheet := "가공 완료 보고서"
-	if err = f.SetSheetName("Sheet1", sheet); err != nil {
+	if err := f.SetSheetName("Sheet1", sheet); err != nil {
 		return nil, err
 	}
 	var failure error
@@ -67,16 +66,20 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 			failure = e
 		}
 	}
-	style := func(fill, color string, size float64, bold bool) int {
-		id, e := f.NewStyle(&excelize.Style{Font: &excelize.Font{Family: "맑은 고딕", Size: size, Bold: bold, Color: color}, Fill: excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{fill}}, Alignment: &excelize.Alignment{Vertical: "center", WrapText: true}, Border: []excelize.Border{{Type: "left", Color: "CCD6E4", Style: 1}, {Type: "right", Color: "CCD6E4", Style: 1}, {Type: "top", Color: "CCD6E4", Style: 1}, {Type: "bottom", Color: "CCD6E4", Style: 1}}})
+	style := func(fill, color string, size float64, bold bool, alignment string) int {
+		id, e := f.NewStyle(&excelize.Style{Font: &excelize.Font{Family: "맑은 고딕", Size: size, Bold: bold, Color: color}, Fill: excelize.Fill{Type: "pattern", Pattern: 1, Color: []string{fill}}, Alignment: &excelize.Alignment{Vertical: "center", Horizontal: alignment, WrapText: true}, Border: []excelize.Border{{Type: "left", Color: "CCD6E4", Style: 1}, {Type: "right", Color: "CCD6E4", Style: 1}, {Type: "top", Color: "CCD6E4", Style: 1}, {Type: "bottom", Color: "CCD6E4", Style: 1}}})
 		check(e)
 		return id
 	}
-	title := style("15365E", "FFFFFF", 22, true)
-	label := style("EAF1FA", "163353", 10, true)
-	body := style("FFFFFF", "162C46", 10, false)
-	section := style("245A94", "FFFFFF", 11, true)
-	muted := style("F3F6FA", "405573", 9, false)
+	title := style("15365E", "FFFFFF", 26, true, "center")
+	label := style("DCEBFA", "163353", 13, true, "left")
+	body := style("FFFFFF", "162C46", 13, false, "left")
+	section := style("245A94", "FFFFFF", 15, true, "center")
+	muted := style("F3F6FA", "405573", 10, false, "left")
+	runCell := style("FFFFFF", "162C46", 12, false, "center")
+	secondRunCell := style("EAF4FF", "163353", 12, false, "center")
+	secondQuantity := style("EAF4FF", "163353", 16, true, "center")
+	summary := style("DCEBFA", "163353", 14, true, "center")
 	cell := func(pos, text string, st int) {
 		check(f.SetCellStr(sheet, pos, text))
 		check(f.SetCellStyle(sheet, pos, pos, st))
@@ -86,7 +89,13 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 		check(f.SetCellStr(sheet, start, text))
 		check(f.SetCellStyle(sheet, start, end, st))
 	}
-	for i, width := range []float64{14, 22, 14, 24, 22, 22, 22, 22} {
+	widths := []float64{19, 15, 9, 22, 20, 20, 22, 14}
+	photoWidth := 0
+	for i, width := range widths {
+		if i >= 4 {
+			// Match excelize's worksheet-to-drawing width conversion.
+			photoWidth += int(math.Round(width * 8))
+		}
 		col, _ := excelize.ColumnNumberToName(i + 1)
 		check(f.SetColWidth(sheet, col, col, width))
 	}
@@ -94,10 +103,10 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 	check(f.SetSheetProps(sheet, &excelize.SheetPropsOptions{FitToPage: exportPtr(true)}))
 	orientation := "landscape"
 	check(f.SetPageLayout(sheet, &excelize.PageLayoutOptions{Size: exportPtr(9), Orientation: &orientation, FitToWidth: exportPtr(1), FitToHeight: exportPtr(0)}))
-	check(f.SetPageMargins(sheet, &excelize.PageLayoutMarginsOptions{Left: exportPtr(.25), Right: exportPtr(.25), Top: exportPtr(.35), Bottom: exportPtr(.35)}))
+	check(f.SetPageMargins(sheet, &excelize.PageLayoutMarginsOptions{Left: exportPtr(.22), Right: exportPtr(.22), Top: exportPtr(.24), Bottom: exportPtr(.24), Header: exportPtr(0.0), Footer: exportPtr(0.0)}))
 	merge("A1", "H2", "가공 작업 완료 보고서", title)
-	check(f.SetRowHeight(sheet, 1, 24))
-	check(f.SetRowHeight(sheet, 2, 24))
+	check(f.SetRowHeight(sheet, 1, 23))
+	check(f.SetRowHeight(sheet, 2, 23))
 	status := "부분 완료"
 	if machiningDone(j.Milling) >= j.Required {
 		status = "전량 완료"
@@ -105,27 +114,41 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 	if j.Test {
 		status = "테스트 · " + status
 	}
+	check(f.SetRowHeight(sheet, 3, 24))
 	merge("A3", "D3", status, label)
 	kindLabel := "일반 베이스 대표사진"
 	if machiningReportKind(j.Part) == "black" {
 		kindLabel = "흑색(#B) 최종 표면처리 참고사진"
 	}
-	merge("E3", "H3", kindLabel, label)
-	fields := []struct{ label, value string }{{"수주번호", j.Order}, {"프로젝트", j.Project}, {"발주번호", j.Purchase}, {"전체 품번", j.Part}, {"베이스 길이", machiningReportLength(j.Part)}, {"작업 수량", fmt.Sprintf("%d개", j.Required)}, {"완료 현황", status}, {"2차 누적 완료", fmt.Sprintf("%d개", machiningDone(j.Milling))}, {"남은 수량", fmt.Sprintf("%d개", max(0, j.Required-machiningDone(j.Milling)))}, {"사진 구분", kindLabel}}
+	merge("E3", "H3", kindLabel, section)
+	fields := []struct{ label, value string }{{"수주번호", j.Order}, {"프로젝트", j.Project}, {"발주번호", j.Purchase}, {"전체 품번", j.Part}, {"베이스 길이", machiningReportLength(j.Part)}, {"작업 수량", fmt.Sprintf("%d개", j.Required)}, {"완료 현황", status}, {"남은 수량", fmt.Sprintf("%d개", max(0, j.Required-machiningDone(j.Milling)))}, {"사진 구분", kindLabel}}
+	photoHeight := 0
 	for i, field := range fields {
 		row := i + 4
 		cell(fmt.Sprintf("A%d", row), field.label, label)
 		merge(fmt.Sprintf("B%d", row), fmt.Sprintf("D%d", row), field.value, body)
-		check(f.SetRowHeight(sheet, row, 24))
+		height := 22.0
 		if i == 1 || i == 3 {
-			check(f.SetRowHeight(sheet, row, 34))
+			height = 32
 		}
+		check(f.SetRowHeight(sheet, row, height))
+		// Match excelize's worksheet-to-drawing height conversion.
+		photoHeight += int(math.Ceil(4.0 / 3.4 * height))
 	}
 	merge("E4", "H12", "", body)
-	scale := math.Min(430/float64(cfg.Width), 215/float64(cfg.Height))
-	check(f.AddPictureFromBytes(sheet, "E4", &excelize.Picture{Extension: ".jpg", File: photo, Format: &excelize.GraphicOptions{AltText: kindLabel + " · 대표 참고사진", Name: "BASEReference", OffsetX: 8, OffsetY: 6, ScaleX: scale, ScaleY: scale, LockAspectRatio: true, Positioning: "oneCell"}}))
+	fittedPhoto, err := machiningReportCoverPhoto(photo, photoWidth, photoHeight)
+	if err != nil {
+		return nil, err
+	}
+	check(f.AddPictureFromBytes(sheet, "E4", &excelize.Picture{
+		Extension: ".jpg", File: fittedPhoto,
+		Format: &excelize.GraphicOptions{AltText: kindLabel + " · 대표 참고사진", Name: "BASEReference", ScaleX: .5, ScaleY: .5, LockAspectRatio: true, Positioning: "twoCell"},
+	}))
+	merge("A13", "D13", "문서 생성: "+now.In(kst).Format("2006.01.02 15:04:05"), muted)
+	merge("A14", "D14", "담당 확인: ____________     관리 확인: ____________", muted)
 	merge("E13", "H14", machiningReferenceCaption, muted)
-	check(f.SetRowHeight(sheet, 14, 23))
+	check(f.SetRowHeight(sheet, 13, 12))
+	check(f.SetRowHeight(sheet, 14, 12))
 	robots := []string{}
 	for _, source := range j.Sources {
 		seen := false
@@ -139,7 +162,10 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 		}
 	}
 	merge("A15", "H15", "로봇품번: "+strings.Join(robots, " / "), body)
-	check(f.SetRowHeight(sheet, 15, float64(max(24, ((len([]rune(strings.Join(robots, " / ")))+80)/90)*15))))
+	check(f.SetRowHeight(sheet, 15, float64(max(24, ((len([]rune(strings.Join(robots, " / ")))+80)/90)*17))))
+	check(f.SetRowHeight(sheet, 16, 5))
+	check(f.SetRowHeight(sheet, 17, 25))
+	check(f.SetRowHeight(sheet, 18, 25))
 	merge("A17", "H17", "공정별 작업 기록", section)
 	headers := []string{"공정", "상태", "수량", "작업자", "시작 일시", "완료 일시", "입고 확인 일시", "비고"}
 	for i, v := range headers {
@@ -150,13 +176,23 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 		if t == nil {
 			return "—"
 		}
-		return t.In(kst).Format("2006.01.02 15:04:05")
+		return t.In(kst).Format("2006.01.02\n15:04:05")
+	}
+	stages := [][]MachiningRun{j.Cutting, j.MillingFirst, j.Milling}
+	lines := 0
+	for _, runs := range stages {
+		lines += max(1, len(runs))
+	}
+	height := 34.0
+	if lines == 3 {
+		height = 44
 	}
 	row := 19
-	for i, runs := range [][]MachiningRun{j.Cutting, j.MillingFirst, j.Milling} {
+	for i, runs := range stages {
 		phase := []string{"절단", "가공 1차", "가공 2차"}[i]
 		if len(runs) == 0 {
 			merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), phase+" · 기록 없음", body)
+			check(f.SetRowHeight(sheet, row, height))
 			row++
 			continue
 		}
@@ -180,39 +216,25 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 			values := []string{phase, state, qty, worker, stamp(&run.Started), stamp(run.Completed), stamp(run.ReceiptAt), note}
 			for c, v := range values {
 				col, _ := excelize.ColumnNumberToName(c + 1)
-				cell(fmt.Sprintf("%s%d", col, row), v, body)
+				styleID := runCell
+				if i == 2 {
+					styleID = secondRunCell
+					if c == 2 {
+						styleID = secondQuantity
+					}
+				}
+				cell(fmt.Sprintf("%s%d", col, row), v, styleID)
 			}
-			check(f.SetRowHeight(sheet, row, 32))
+			check(f.SetRowHeight(sheet, row, height))
 			row++
 		}
 	}
+	check(f.SetRowHeight(sheet, row, 5))
 	row++
-	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("공정 누적: 절단 %d개 / 가공 1차 %d개 / 가공 2차 %d개", machiningDone(j.Cutting), machiningFirstDone(&j), machiningDone(j.Milling)), label)
-	row += 2
-	if len(j.Corrections) > 0 {
-		merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "관리자 정정·취소 이력", section)
-		row++
-		for _, edit := range j.Corrections {
-			action := "작업 취소"
-			after := "취소"
-			if edit.After != nil {
-				action = "수량 정정"
-				after = fmt.Sprintf("%d개", edit.After.Quantity)
-			}
-			phase := map[string]string{"cutting": "절단", "milling1": "가공 1차", "milling2": "가공 2차"}[edit.Phase]
-			merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("%s · %s · 기존 %d개 → %s · %s · %s · 사유: %s", phase, action, edit.Before.Quantity, after, edit.Actor.Name, stamp(&edit.At), edit.Reason), body)
-			check(f.SetRowHeight(sheet, row, 34))
-			row++
-			merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "원래 시작: "+stamp(&edit.Before.Started)+" / 원래 완료: "+stamp(edit.Before.Completed), muted)
-			row++
-		}
-		row++
-	}
-	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "대표 참고사진은 실제 완료 증빙사진이 아닙니다. 흑색 사진은 최종 표면처리 기준이며 현재 흑색 처리 완료를 뜻하지 않습니다.", muted)
-	check(f.SetRowHeight(sheet, row, 28))
-	row++
-	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "문서 생성: "+now.In(kst).Format("2006.01.02 15:04:05")+"     담당 확인: __________________     관리 확인: __________________", muted)
+	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("공정 누적 · 절단 %d개 / 가공 1차 %d개 / 가공 2차 %d개", machiningDone(j.Cutting), machiningFirstDone(&j), machiningDone(j.Milling)), summary)
+	check(f.SetRowHeight(sheet, row, 27))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
+	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$17:$18", sheet), Scope: sheet}))
 	if failure != nil {
 		return nil, failure
 	}
@@ -221,4 +243,29 @@ func buildMachiningReport(j MachiningJob, photo []byte, now time.Time) ([]byte, 
 		return nil, err
 	}
 	return data.Bytes(), nil
+}
+
+// Cover the photo cell without stretching the source or changing the saved
+// reference photo. Render at twice the drawing resolution for printing.
+func machiningReportCoverPhoto(data []byte, width, height int) ([]byte, error) {
+	img, _, err := image.Decode(bytes.NewReader(data))
+	if err != nil {
+		return nil, errors.New("대표 참고사진을 먼저 등록해 주세요")
+	}
+	crop := img.Bounds()
+	w, h := crop.Dx(), crop.Dy()
+	if w*height > h*width {
+		inset := (w - max(1, h*width/height)) / 2
+		crop.Min.X += inset
+		crop.Max.X = crop.Min.X + max(1, h*width/height)
+	} else {
+		inset := (h - max(1, w*height/width)) / 2
+		crop.Min.Y += inset
+		crop.Max.Y = crop.Min.Y + max(1, w*height/width)
+	}
+	out := image.NewRGBA(image.Rect(0, 0, width*2, height*2))
+	xdraw.CatmullRom.Scale(out, out.Bounds(), img, crop, xdraw.Src, nil)
+	var buf bytes.Buffer
+	err = jpeg.Encode(&buf, out, &jpeg.Options{Quality: 92})
+	return buf.Bytes(), err
 }

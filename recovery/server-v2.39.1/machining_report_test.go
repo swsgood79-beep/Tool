@@ -8,6 +8,7 @@ import (
 	"image/jpeg"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -50,20 +51,19 @@ func TestMachiningReport176(t *testing.T) {
 	}
 	defer f.Close()
 	sheet := "가공 완료 보고서"
-	for cell, want := range map[string]string{"A3": "부분 완료", "B4": "TEST-ORDER", "B6": "TEST-PO", "B7": j.Part, "B8": "220 mm", "B11": "2개", "B12": "2개", "E13": machiningReferenceCaption, "A19": "절단", "A20": "가공 1차", "A21": "가공 2차"} {
+	for cell, want := range map[string]string{"A3": "부분 완료", "B4": "TEST-ORDER", "B6": "TEST-PO", "B7": j.Part, "B8": "220 mm", "B11": "2개", "A11": "남은 수량", "E13": machiningReferenceCaption, "A19": "절단", "A20": "가공 1차", "A21": "가공 2차"} {
 		got, e := f.GetCellValue(sheet, cell)
 		if e != nil || got != want {
 			t.Fatalf("%s got %q want %q: %v", cell, got, want, e)
 		}
 	}
 	pics, err := f.GetPictures(sheet, "E4")
-	if err != nil || len(pics) != 1 || !bytes.Equal(pics[0].File, reportPhoto176(t)) {
+	if err != nil || len(pics) != 1 {
 		t.Fatal("embedded image", err)
 	}
-	if dest := os.Getenv("REPORT176_XLSX"); dest != "" {
-		if err = os.WriteFile(dest, data, 0600); err != nil {
-			t.Fatal(err)
-		}
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(pics[0].File))
+	if err != nil || cfg.Width != 1216 || cfg.Height != 516 {
+		t.Fatalf("unexpected embedded cover size: %v, %v", cfg, err)
 	}
 	j.Milling = nil
 	if _, err = buildMachiningReport(j, reportPhoto176(t), now); err == nil {
@@ -122,6 +122,67 @@ func TestMachiningReportHTTP176(t *testing.T) {
 	for _, path := range []string{"/machining-admin/report.xlsx?id=report-job", "/machining-admin/report-photos", "/machining-admin/report-photo?kind=black"} {
 		if w := call(a, "GET", path, nil, worker); w.Code == 200 {
 			t.Fatal("worker accessed", path)
+		}
+	}
+}
+
+func TestMachiningReportPrintSplitBatches(t *testing.T) {
+	first := time.Date(2026, 12, 8, 14, 10, 0, 0, kst)
+	second := time.Date(2026, 12, 9, 11, 30, 0, 0, kst)
+	actor := MachiningActor{Name: "작업자 A"}
+	makeRun := func(id string, qty int, when time.Time) MachiningRun {
+		return MachiningRun{ID: id, Quantity: qty, Started: when.Add(-time.Hour), Completed: &when, StartedBy: actor}
+	}
+	job := MachiningJob{
+		Order: "TEST-001", Project: "베이스 가공", Purchase: "PO-001", Part: "AR050-S/P-0001-220L-V3",
+		Required: 5, Workflow: 2, Sources: []MachiningSource{{Robot: "AR050-PRN1-100-10N-N-V3"}},
+		Cutting:      []MachiningRun{makeRun("cut", 5, first.Add(-5*time.Hour))},
+		MillingFirst: []MachiningRun{makeRun("first", 5, first.Add(-3*time.Hour))},
+		Milling:      []MachiningRun{makeRun("second-a", 2, first), makeRun("second-b", 3, second)},
+		Corrections:  []MachiningCorrection{{Reason: "TEST-CORRECTION-MUST-STAY-PRIVATE"}},
+	}
+	photo := reportPhoto176(t)
+	if input := os.Getenv("REPORT187_PHOTO"); input != "" {
+		var err error
+		photo, err = os.ReadFile(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	data, err := buildMachiningReport(job, photo, second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	book, err := excelize.OpenReader(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer book.Close()
+	sheet := "가공 완료 보고서"
+	for pos, want := range map[string]string{
+		"A3": "전량 완료", "B9": "5개", "B11": "0개", "A21": "가공 2차", "A22": "가공 2차", "C21": "2", "C22": "3",
+		"F21": "2026.12.08\n14:10:00", "F22": "2026.12.09\n11:30:00",
+		"A24": "공정 누적 · 절단 5개 / 가공 1차 5개 / 가공 2차 5개",
+	} {
+		if got, err := book.GetCellValue(sheet, pos); err != nil || got != want {
+			t.Fatalf("%s: got %q, want %q, err=%v", pos, got, want, err)
+		}
+	}
+	rows, err := book.GetRows(sheet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		text := strings.Join(row, " ")
+		for _, removed := range []string{"2차 누적 완료", "관리자 정정·취소 이력", "TEST-CORRECTION-MUST-STAY-PRIVATE"} {
+			if strings.Contains(text, removed) {
+				t.Fatal("hidden report field was printed", removed)
+			}
+		}
+	}
+	if dest := os.Getenv("REPORT187_XLSX"); dest != "" {
+		if err = os.WriteFile(dest, data, 0600); err != nil {
+			t.Fatal(err)
 		}
 	}
 }
