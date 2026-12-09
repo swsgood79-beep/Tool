@@ -1,0 +1,27 @@
+{
+  "version": "1.4.188",
+  "release_commit": "1667b0e499cc2a9ea0b77834d55886184ea1dc2e",
+  "verified_utc": "2026-12-09T02:57:44.649110+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.188",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.188.zip",
+      "sha256": "088a59d92a6d3ee5752b80968f0dd372c1515dcfc6b05d212653f7ed7bf093a2",
+      "bytes": 39511730,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.188-App-v1.0.11.zip",
+      "sha256": "7fcc536b3ac224b8d75412d8bf16233bc2f67f34ce4db599a1023454e33136c1",
+      "bytes": 38776308,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "libreoffice_a4_landscape_one_page": true,
+  "synthetic_chromium_reconnect": true,
+  "apk_changed": false,
+  "image": "synthetic actual report XLSX printed to A4"
+}
