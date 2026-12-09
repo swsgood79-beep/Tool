@@ -384,7 +384,11 @@ func run() error {
 	promoteTest := flag.Bool("promote-test", false, "현재 테스트 복사본을 처음 운영 자료로 전환")
 	headless := flag.Bool("headless", false, "Windows 창/트레이 생략")
 	updateReady := flag.String("pc-update-ready", "", "업데이트 재시작 확인 파일 (내부용)")
+	pcAlerts := flag.Bool("machining-alert-pc", false, "가공 알림 전용 모드")
 	flag.Parse()
+	if *pcAlerts {
+		return runMachiningPC(home)
+	}
 	if (*test && (*promoteTest || *emptyProduction)) || (*emptyProduction && *promoteTest) {
 		return errors.New("운영 전환과 테스트 모드를 함께 선택할 수 없습니다")
 	}
@@ -755,7 +759,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.login(w, r)
 		return
 	}
-	if a.nativeAdminPublicHTTP(w, r) {
+	if a.machiningPCPublicHTTP(w, r) || a.nativeAdminPublicHTTP(w, r) {
 		return
 	}
 	if a.deliveryHTTP(w, r) {
@@ -807,7 +811,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if a.teamHTTP(w, r, s) || a.teamAlertsHTTP(w, r, s) {
+	if a.machiningPCSettingsHTTP(w, r, s) || a.teamHTTP(w, r, s) || a.teamAlertsHTTP(w, r, s) {
 		return
 	}
 	if a.machiningHTTP(w, r, s) {

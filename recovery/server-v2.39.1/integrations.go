@@ -74,6 +74,7 @@ type Handoff struct {
 	Expires     time.Time
 }
 type IntegrationRuntime struct {
+	MachiningPCPairs         map[string]machiningPCPair
 	NativeAdminOAuth         string
 	NativeAdminOAuthRevision int64
 	NativeAdminOAuthUntil    time.Time

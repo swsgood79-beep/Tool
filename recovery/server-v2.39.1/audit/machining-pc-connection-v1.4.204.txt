@@ -1,0 +1,9 @@
+=== RUN   TestMachiningPCPairUnreadAndAuthorization
+--- PASS: TestMachiningPCPairUnreadAndAuthorization (0.03s)
+=== RUN   TestMachiningPCDoesNotAuthorizeAnUnverifiedOrigin
+--- PASS: TestMachiningPCDoesNotAuthorizeAnUnverifiedOrigin (0.00s)
+=== RUN   TestMachiningPCSetupBrowser204
+PASS: named administrator can open the PC alert setup and generate a one-use connection code
+--- PASS: TestMachiningPCSetupBrowser204 (1.34s)
+PASS
+ok  	wanryotalk-reconstructed-server	1.644s

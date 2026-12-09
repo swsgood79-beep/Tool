@@ -103,6 +103,7 @@ type nativeTeamConfirmResult struct {
 	Window uintptr
 	ID     int64
 	Err    error
+	Target string
 }
 
 type nativePopup struct {
@@ -114,6 +115,7 @@ type nativePopup struct {
 	Clock        popupClock
 }
 type winDesktop struct {
+	PCAlerts                                         *machiningPCWindow
 	ConfirmedTeamNotices                             map[int64]bool
 	Sampler                                          *desktopSampler
 	TeamConfirmResults                               chan nativeTeamConfirmResult
@@ -431,7 +433,11 @@ func (d *winDesktop) set(id int, text string) {
 }
 func (d *winDesktop) addTray() {
 	n := winNotifyIcon{Size: uint32(unsafe.Sizeof(winNotifyIcon{})), Window: d.Window, ID: 1, Flags: 7, Callback: wmTray, Icon: d.Icon}
-	copyWide(n.Tip[:], productTitle(d.App.testMode))
+	title := pcAlertTitle
+	if d.PCAlerts == nil {
+		title = productTitle(d.App.testMode)
+	}
+	copyWide(n.Tip[:], title)
 	r, _, _ := shell32.NewProc("Shell_NotifyIconW").Call(0, uintptr(unsafe.Pointer(&n)))
 	d.TrayAdded = r != 0
 }
@@ -448,7 +454,13 @@ func (d *winDesktop) removeTray() {
 	shell32.NewProc("Shell_NotifyIconW").Call(2, uintptr(unsafe.Pointer(&n)))
 	d.TrayAdded = false
 }
-func (d *winDesktop) open(path string) { go func() { openBrowser(d.App.nativeAdminURL(path)) }() }
+func (d *winDesktop) open(path string) {
+	if d.PCAlerts != nil {
+		d.pcAlertOpen()
+		return
+	}
+	go func() { openBrowser(d.App.nativeAdminURL(path)) }()
+}
 func (d *winDesktop) command(id int) {
 	switch id {
 	case idConnect:
@@ -520,6 +532,11 @@ func (d *winDesktop) workArea() winRect {
 	return r
 }
 func (d *winDesktop) refresh() {
+	if d.PCAlerts != nil {
+		d.pcAlertTick()
+		d.tickPopups()
+		return
+	}
 	if d.Updater != nil {
 		u := d.Updater.snapshot()
 		d.set(idPCUpdateStatus, u.Message)
@@ -567,7 +584,11 @@ func (d *winDesktop) applyDesktopSnapshot(v desktopView) {
 	d.set(idStore, v.Storage)
 	d.set(idHistory, v.History)
 	d.set(idUnread, fmt.Sprintf("안 읽은 알림 %d", v.Unread))
-	d.trayTip(fmt.Sprintf("알파작업완료확인 · 안 읽음 %d", v.Unread))
+	tip := "알파작업완료확인"
+	if d.PCAlerts != nil {
+		tip = pcAlertTitle
+	}
+	d.trayTip(fmt.Sprintf("%s · 안 읽음 %d", tip, v.Unread))
 	activeMachining := map[int64]bool{}
 	for _, e := range v.Events {
 		if e.Machining != nil {
@@ -820,6 +841,9 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 		d.addTray()
 		return 0
 	}
+	if h == d.Window && d.PCAlerts != nil {
+		return d.pcAlertWindowMessage(h, m, w, l)
+	}
 	if h == d.Window {
 		switch m {
 		case wmSize:
@@ -944,6 +968,9 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 			if x >= r.Right-d.px(38) && y < d.px(53) {
 				d.dismiss(h)
 			} else if p.Notice.Machining != nil && d.teamConfirmBounds(r).contains(int(x), int(y)) {
+				if pc := d.PCAlerts; pc != nil && (pc.pairing || pc.confirming || pc.client == nil) {
+					return 0
+				}
 				if !p.Saving {
 					p.Saving = true
 					p.ConfirmError = ""
@@ -954,11 +981,23 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 					results := d.TeamConfirmResults
 					window := d.Window
 					e := p.Notice
-					go func() {
-						err := d.App.confirmDesktopTeamNotice(e)
-						results <- nativeTeamConfirmResult{Window: h, ID: e.ID, Err: err}
-						win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
-					}()
+					if pc := d.PCAlerts; pc != nil {
+						pc.confirming = true
+						client := pc.client
+						go func() {
+							ctx, cancel := context.WithTimeout(pc.ctx, 18*time.Second)
+							defer cancel()
+							target, err := client.confirm(ctx, e.ID)
+							results <- nativeTeamConfirmResult{Window: h, ID: e.ID, Err: err, Target: target}
+							win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
+						}()
+					} else {
+						go func() {
+							err := d.App.confirmDesktopTeamNotice(e)
+							results <- nativeTeamConfirmResult{Window: h, ID: e.ID, Err: err}
+							win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
+						}()
+					}
 				}
 			} else if !p.Saving {
 				d.open(p.Notice.Target)
@@ -1041,6 +1080,9 @@ func (d *winDesktop) drainTeamConfirmResults() {
 	for {
 		select {
 		case result := <-d.TeamConfirmResults:
+			if d.PCAlerts != nil {
+				d.PCAlerts.confirming = false
+			}
 			if p := d.Popups[result.Window]; p != nil && p.Notice.ID == result.ID {
 				p.Saving = false
 				if result.Err != nil {
@@ -1054,7 +1096,9 @@ func (d *winDesktop) drainTeamConfirmResults() {
 						d.ConfirmedTeamNotices = map[int64]bool{}
 					}
 					d.ConfirmedTeamNotices[result.ID] = true
-					if target := desktopTeamConfirmTarget(p.Notice); target != "" {
+					if result.Target != "" {
+						go openBrowser(result.Target)
+					} else if target := desktopTeamConfirmTarget(p.Notice); target != "" {
 						d.open(target)
 					}
 					d.dismiss(result.Window)

@@ -16,6 +16,7 @@ type AdminAccount struct {
 	ID, Username, Name, PasswordHash string
 	Menus                            *AdminMenus `json:",omitempty"`
 	MenuRevision                     int64       `json:",omitempty"`
+	MachiningPCSecretHash            string      `json:",omitempty"`
 	Role                             string      `json:",omitempty"`
 	Enabled                          bool
 	Revision                         int64
@@ -173,7 +174,15 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 			return errors.New("메뉴 권한이 다른 화면에서 변경됐습니다. 새로고침해 주세요")
 		}
 		menus := AdminMenus{Purchasing: r.FormValue("menu_purchasing") == "1", Production: r.FormValue("menu_production") == "1", Machining: r.FormValue("menu_machining") == "1"}
-		return a.commitAnnouncement(func(st *State) error { v := adminAccount(st, u.ID); v.Menus = &menus; v.MenuRevision++; return nil })
+		return a.commitAnnouncement(func(st *State) error {
+			v := adminAccount(st, u.ID)
+			v.Menus = &menus
+			v.MenuRevision++
+			if !menus.Machining {
+				v.MachiningPCSecretHash = ""
+			}
+			return nil
+		})
 	}
 	id := u.ID
 	hash := ""
@@ -201,6 +210,7 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 			u.Enabled = action == "enable"
 		}
 		u.Revision++
+		u.MachiningPCSecretHash = ""
 		return nil
 	})
 	if err == nil {
@@ -242,6 +252,7 @@ func (a *App) accountHTTP(w http.ResponseWriter, r *http.Request, session Sessio
 							u := adminAccount(s, id)
 							u.PasswordHash = string(hash)
 							u.Revision++
+							u.MachiningPCSecretHash = ""
 							return nil
 						})
 						if err == nil {
