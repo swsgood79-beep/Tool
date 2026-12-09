@@ -51,7 +51,7 @@ func (a *App) newSession(w http.ResponseWriter, r *http.Request, next string) {
 }
 func (a *App) newSessionFor(w http.ResponseWriter, r *http.Request, next string, principal Session) {
 	value := token()
-	a.sessions[hashToken(value)] = Session{CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: principal.AccountID, AccountRevision: principal.AccountRevision}
+	a.sessions[hashToken(value)] = Session{BrowserOrigin: browserSessionOrigin(r), CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: principal.AccountID, AccountRevision: principal.AccountRevision}
 	http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: value, Path: "/", MaxAge: 8 * 3600, HttpOnly: true, Secure: secureRequest(r), SameSite: http.SameSiteLaxMode})
 	jsonReply(w, map[string]any{"ok": true, "next": safeNext(next)})
 }

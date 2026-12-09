@@ -24,7 +24,7 @@ func (a *App) session(r *http.Request) (Session, bool) {
 		return Session{}, false
 	}
 	s, ok := a.sessions[hashToken(c.Value)]
-	return s, ok && validAccountSession(&a.state, s)
+	return s, ok && (s.BrowserOrigin == "" || s.BrowserOrigin == browserSessionOrigin(r)) && validAccountSession(&a.state, s)
 }
 func (a *App) admin(w http.ResponseWriter, r *http.Request) (Session, bool) {
 	s, ok := a.session(r)
@@ -203,7 +203,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 					delete(a.sessions, k)
 				}
 			}
-			a.sessions[hashToken(value)] = Session{CSRF: csrf, Expires: now.Add(8 * time.Hour)}
+			a.sessions[hashToken(value)] = Session{BrowserOrigin: browserSessionOrigin(r), CSRF: csrf, Expires: now.Add(8 * time.Hour)}
 			http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: value, Path: "/", HttpOnly: true, Secure: secureRequest(r), SameSite: http.SameSiteStrictMode, MaxAge: 8 * 3600})
 			http.Redirect(w, r, safeNext(ticket.Next), 303)
 			return

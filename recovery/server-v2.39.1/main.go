@@ -574,9 +574,11 @@ func run() error {
 	a.startInternetAuto(ctx)
 	a.erpDBContext = ctx
 	a.startMachiningBridge(ctx)
+	shutdownDone := make(chan struct{})
 	defer func() { stop(); a.waitManagedERP() }()
 
 	go func() {
+		defer close(shutdownDone)
 		<-ctx.Done()
 		a.mu.Lock()
 		cancelTunnel := a.integration.CancelTunnel
@@ -586,7 +588,14 @@ func run() error {
 		}
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		srv.Shutdown(shutdown)
+		if err := srv.Shutdown(shutdown); err == nil && !a.testMode {
+			a.mu.Lock()
+			err = a.saveBrowserSessions()
+			a.mu.Unlock()
+			if err != nil {
+				log.Print("브라우저 로그인 이어가기 기록 저장 실패")
+			}
+		}
 	}()
 	if !*noBrowser && !desktopStarted {
 		openBrowser(url)
@@ -594,9 +603,10 @@ func run() error {
 	if e = pcUpdateReadyFile(*updateReady); e != nil {
 		return e
 	}
-	if e = srv.Serve(ln); e != nil && !errors.Is(e, http.ErrServerClosed) {
+	if e = srv.Serve(ln); !errors.Is(e, http.ErrServerClosed) {
 		return e
 	}
+	<-shutdownDone
 	a.mu.Lock()
 	publishOffline := a.state.Integration.Connection.Provider == "pages" && a.integration.TunnelSession != ""
 	a.mu.Unlock()

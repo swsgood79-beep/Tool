@@ -102,7 +102,7 @@ func (a *App) issueAccountSession(w http.ResponseWriter, r *http.Request, u *Adm
 		}
 	}
 	value := token()
-	a.sessions[hashToken(value)] = Session{CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: u.ID, AccountRevision: u.Revision}
+	a.sessions[hashToken(value)] = Session{BrowserOrigin: browserSessionOrigin(r), CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: u.ID, AccountRevision: u.Revision}
 	http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: value, Path: "/", HttpOnly: true, Secure: secureRequest(r), SameSite: http.SameSiteStrictMode, MaxAge: 8 * 3600})
 }
 func (a *App) manageAdminAccount(r *http.Request) error {

@@ -64,6 +64,11 @@ func TestRemoteNamedLoginRespectsExistingAccessSwitch(t *testing.T) {
 		return w
 	}
 	member, _ := accountLogin(t, a, "qa02", accountMemberPassword)
+	// Simulate logging in on the external origin rather than replaying a local cookie.
+	key := hashToken(member.Value)
+	session := a.sessions[key]
+	session.BrowserOrigin = "https://accounts-test.trycloudflare.com"
+	a.sessions[key] = session
 	if w := remote(member); w.Code != 403 {
 		t.Fatal("remote switch bypass", w.Code)
 	}

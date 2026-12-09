@@ -503,3 +503,4 @@ PC184 작업 브랜치: PC/모바일 작업 화면 상단 로그인, 기존 구�
 PC184 정식 배포 3acfa86. PC·모바일 우측 상단 로그인과 조립 공용 수주, 기존 계정별 접근 검증. Go 전체·race·모바일 Chromium·양 OS vet·Windows/source 재빌드 일치 및 공개 업데이트/다운로드 확인. 가상 자료 검증, 회사 기기는 미실행. audit/PUBLIC-PC-v1.4.184.json.
 PC185 작업 브랜치: 가공 3공정 작업 저장에서 무관한 참고사진 접근 생략, 상세 우선 갱신. audit/RECOVERY-V1.4.185.md.
 PC185 정식 배포 35ab375. 무관한 참고사진 읽기 생략·저장된 상세 즉시 갱신·목록 닫을 때 갱신. 전체·race·Chromium 3공정·재시작·양 OS vet·Windows/source 재빌드 일치와 공개 다운로드 검증. 회사 기기 응답 시간 미측정. audit/PUBLIC-PC-v1.4.185.json.
+PC186 작업 브랜치: 정상 재시작 동일 주소 브라우저 로그인 이어가기. 외부 임시 주소 변경·최초 전환 한계. audit/RECOVERY-V1.4.186.md.

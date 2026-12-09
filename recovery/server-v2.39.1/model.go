@@ -125,6 +125,7 @@ type State struct {
 	Events                    []Event
 }
 type Session struct {
+	BrowserOrigin   string
 	NativeGrantID   string
 	AccountID       string
 	AccountRevision int64
@@ -315,6 +316,7 @@ func newApp(dir string) (*App, error) {
 	a.cleanupManualStages()
 	a.initIntegration()
 	a.loadTTSConfig()
+	a.restoreBrowserSessions()
 	return a, nil
 }
 
