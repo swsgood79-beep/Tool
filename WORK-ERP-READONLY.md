@@ -529,3 +529,5 @@ PC194 정식 배포 1b3fdff. 가공 PC·모바일 상단의 조회 설정 기간
 
 PC195 작업 브랜치: 가공 목록 입고 확인 필요 문구와 미확인 수량, 가공 완료 알림 확인 시 해당 탭 열기. audit/RECOVERY-V1.4.195.md.
 PC195 정식 배포 e96031a. 입고 확인 필요 탭, 미확인 수량, 가공 완료 알림 확인 후 해당 탭 이동. Chromium, Go 전체 및 race, Windows/source 빌드와 공개 다운로드 검증. 회사 Windows 실창 미검증. audit/PUBLIC-PC-v1.4.195.json.
+
+PC196 작업 브랜치: 가공 목록의 수량을 2차 완료/전체로 표시. audit/RECOVERY-V1.4.196.md.

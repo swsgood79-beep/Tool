@@ -45,6 +45,9 @@ func TestMachiningList175Browser(t *testing.T) {
 	now := time.Date(2026, 12, 9, 10, 0, 0, 0, kst)
 	for i := range a.state.MachiningJobs {
 		j := &a.state.MachiningJobs[i]
+		if j.Order == "TEST-ORDER-005" || j.Order == "TEST-ORDER-006" || j.Order == "TEST-ORDER-007" {
+			j.Required = 5
+		}
 		cut := MachiningRun{ID: "list-cut", Quantity: j.Required, Started: now}
 		switch j.Order {
 		case "TEST-ORDER-004":
@@ -67,7 +70,7 @@ func TestMachiningList175Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.195.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.196.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)

@@ -156,3 +156,8 @@
     --ml-receipt-text:#ffe0a5;
   }
 }
+
+.machining-flat-table .machining-quantity {
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+}

@@ -1,0 +1,5 @@
+=== RUN   TestMachiningList175Browser
+PASS: machining quantity shows second-stage completion over total on PC and mobile
+--- PASS: TestMachiningList175Browser (13.56s)
+PASS
+ok  	wanryotalk-reconstructed-server	13.900s
