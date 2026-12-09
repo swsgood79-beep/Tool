@@ -1,8 +1,8 @@
 {
-  "version": "1.4.191",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.191.zip",
-  "sha256": "a74eac8ccba1d6025823c2f5357f79e8e28852e05975091d19f22f0efe3fba97",
-  "exe_sha256": "1031627cc57be875b52defe2ed3dcf2bf4b52f6d4176699ac21c681a7e1fd817",
-  "bytes": 39520523,
-  "notes": "가공 알림 확인 후 작업 관리 열기 · PC 가공 목록 가로 맞춤 · 가공 보고서 엑셀 배치 개선"
+  "version": "1.4.192",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.192.zip",
+  "sha256": "7806f7df0a29fcc8d20effbeb9103350d12284de4319ede3bc05373f520d0773",
+  "exe_sha256": "adb9d7dbef27532f2bf27174cbf4e3008e5764ed50725301838fb871dcfa9456",
+  "bytes": 39520104,
+  "notes": "가공 작업 완료 보고서 품번 이름 및 공정별 열 제목 가운데 정렬"
 }
