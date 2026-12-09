@@ -1,8 +1,8 @@
 {
-  "version": "1.4.199",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.199.zip",
-  "sha256": "1e3aa2f94ab5304c1f03bb565d6e1be6553dfade6619b02f2ea3257019fa2a46",
-  "exe_sha256": "b715415820b58599e8b52b4a6ee36d970173b4539208bd01473ec13380161a44",
-  "bytes": 39524959,
-  "notes": "권한별 가공 관리 바로가기 · 완료 알림 및 작업 상세 배치"
+  "version": "1.4.200",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.200.zip",
+  "sha256": "c707f116ff637971331d17be6caa8c586c73e6b6b8d19ef7aeb4bd2a00889f7e",
+  "exe_sha256": "d3385e2f709bc871cb39fb69b7ad7ba7d8870d6d2773bc4c6ce23a2b154234fd",
+  "bytes": 39524967,
+  "notes": "가공 작업 상세에 ERP 입고 처리 확인 버튼만 표시"
 }
