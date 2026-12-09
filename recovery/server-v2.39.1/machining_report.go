@@ -73,6 +73,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	}
 	title := style("15365E", "FFFFFF", 26, true, "center")
 	label := style("DCEBFA", "163353", 13, true, "left")
+	header := style("DCEBFA", "163353", 13, true, "center")
 	body := style("FFFFFF", "162C46", 13, false, "left")
 	section := style("245A94", "FFFFFF", 15, true, "center")
 	muted := style("F3F6FA", "405573", 10, false, "left")
@@ -133,8 +134,8 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		{"수주번호", j.Order},
 		{"프로젝트", j.Project},
 		{"발주번호", j.Purchase},
-		{"로봇품번", strings.Join(robots, "\n")},
-		{"전체 품번", j.Part},
+		{"로봇 품번", strings.Join(robots, "\n")},
+		{"베이스 품번", j.Part},
 		{"베이스 길이", machiningReportLength(j.Part)},
 		{"작업 수량", fmt.Sprintf("%d개", j.Required)},
 		{"완료 현황", status},
@@ -176,7 +177,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	headers := []string{"공정", "상태", "수량", "작업자", "시작 일시", "완료 일시", "입고 확인 일시", "비고"}
 	for i, v := range headers {
 		col, _ := excelize.ColumnNumberToName(i + 1)
-		cell(fmt.Sprintf("%s%d", col, headerRow), v, label)
+		cell(fmt.Sprintf("%s%d", col, headerRow), v, header)
 	}
 	stamp := func(t *time.Time) string {
 		if t == nil {

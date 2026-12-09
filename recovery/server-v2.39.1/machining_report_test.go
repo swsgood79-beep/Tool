@@ -160,13 +160,24 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 	defer book.Close()
 	sheet := "가공 완료 보고서"
 	for pos, want := range map[string]string{
-		"A3": "", "A7": "로봇품번", "B7": "AR050-PRN1-100-10N-N-V3\nAR050-PLN1-125-10B-L-EL-V3",
-		"B10": "5개", "B11": "전량 완료", "B12": "0개", "E13": machiningReferenceCaption, "A19": "가공 2차", "A20": "가공 2차", "C19": "2", "C20": "3",
+		"A3": "", "A7": "로봇 품번", "B7": "AR050-PRN1-100-10N-N-V3\nAR050-PLN1-125-10B-L-EL-V3",
+		"A8": "베이스 품번", "B10": "5개", "B11": "전량 완료", "B12": "0개", "E13": machiningReferenceCaption, "A19": "가공 2차", "A20": "가공 2차", "C19": "2", "C20": "3",
 		"F19": "2026.12.08\n14:10:00", "F20": "2026.12.09\n11:30:00",
 		"A22": "공정 누적 · 절단 5개 / 가공 1차 5개 / 가공 2차 5개",
 	} {
 		if got, err := book.GetCellValue(sheet, pos); err != nil || got != want {
 			t.Fatalf("%s: got %q, want %q, err=%v", pos, got, want, err)
+		}
+	}
+	for _, column := range "ABCDEFGH" {
+		position := string(column) + "16"
+		styleID, err := book.GetCellStyle(sheet, position)
+		if err != nil {
+			t.Fatal(err)
+		}
+		style, err := book.GetStyle(styleID)
+		if err != nil || style.Alignment == nil || style.Alignment.Horizontal != "center" {
+			t.Fatalf("header %s must be centered: %v", position, err)
 		}
 	}
 	rows, err := book.GetRows(sheet)
