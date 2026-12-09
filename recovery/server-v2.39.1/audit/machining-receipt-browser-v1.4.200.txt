@@ -1,0 +1,5 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: button-only receipt details preserve each batch and complete the order after both confirmations
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (10.74s)
+PASS
+ok  	wanryotalk-reconstructed-server	11.052s

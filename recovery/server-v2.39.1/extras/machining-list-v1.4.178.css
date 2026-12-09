@@ -178,26 +178,12 @@
 .work-item-info #detail-receipts {
   align-self:start;
   min-width:0;
-  padding:8px;
-  border:1px solid var(--work-border,#cad7e6);
-  border-radius:8px;
-  background:var(--work-count-bg,#e6eef9);
-}
-.work-item-info #detail-receipts h3 {
-  margin:0 0 7px;
-  font-size:14px;
 }
 .work-item-info #receipt-rows {
   display:grid;
   gap:6px;
 }
-.work-item-info .receipt-row {
-  margin:0;
-  padding:6px 0;
-  border:0;
-  border-top:1px solid var(--work-border,#cad7e6);
-}
-.work-item-info .receipt-row button {
+.work-item-info #receipt-rows button {
   width:100%;
   white-space:normal;
 }

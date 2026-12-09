@@ -26,7 +26,7 @@ func TestTeamAlertConfirmationReturnsRetryWhenSaveBusy(t *testing.T) {
 }
 
 func TestTeamAlertConfirmationFeedbackBrowser(t *testing.T) {
-	if os.Getenv("ALERT199_BROWSER") != "1" {
+	if os.Getenv("ALERT200_BROWSER") != "1" {
 		t.Skip("optional Chromium")
 	}
 	a, _ := desktopConfirmFixture179(t)
@@ -35,10 +35,21 @@ func TestTeamAlertConfirmationFeedbackBrowser(t *testing.T) {
 	a.state.MachiningJobs[0].Order = a.state.TeamNotices[0].Order
 	a.state.MachiningJobs[0].Project = a.state.TeamNotices[0].Project
 	a.state.MachiningJobs[0].Part = a.state.TeamNotices[0].Part
+	batched := a.state.MachiningJobs[0]
+	batched.ID = "synthetic-receipt-batches"
+	batched.Order = "TEST-ORDER-BATCHES"
+	batched.Project = "분할 가공 확인 시험"
+	batched.Part = "TEST-BASE-450L"
+	batched.Required = 5
+	first, second := batched.Milling[0], batched.Milling[0]
+	first.ID, first.Quantity = "test-first-batch", 2
+	second.ID, second.Quantity = "test-second-batch", 3
+	batched.Milling = []MachiningRun{first, second}
+	a.state.MachiningJobs = append(a.state.MachiningJobs, batched)
 	cookie := adminCookie(a)
 	server := httptest.NewServer(a)
 	defer server.Close()
-	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.199.cjs", server.URL, cookie.Name, cookie.Value)
+	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.200.cjs", server.URL, cookie.Name, cookie.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
