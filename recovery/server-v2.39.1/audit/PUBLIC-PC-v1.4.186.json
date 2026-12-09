@@ -1,0 +1,26 @@
+{
+  "version": "1.4.186",
+  "release_commit": "16bab8e2a504be071fd800dee817456adff5e627",
+  "verified_utc": "2026-12-09T02:32:21.844446+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.186",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.186.zip",
+      "sha256": "478d7598c9f8ffc80dd37ba730ef60e17549ff4a8f728d3463edd598f2351767",
+      "bytes": 39500211,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.186-App-v1.0.11.zip",
+      "sha256": "445727ace83d87eff33273eab94ade6116077add1bb8dd91636aa4e7209b404a",
+      "bytes": 38294958,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "chromium_graceful_restart": true,
+  "apk_changed": false,
+  "image": "synthetic representative administrator after restart"
+}
