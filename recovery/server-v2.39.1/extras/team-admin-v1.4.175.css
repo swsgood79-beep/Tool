@@ -73,3 +73,20 @@ html[data-alpha-theme=dark] #team-home-menu .team-menu-cards a {
   padding-inline:6px;
   font-size:clamp(13px, 3.2vw, 16px);
 }
+
+
+#team-alert-dialog.team-alert-docked {
+  position:fixed;
+  inset:auto 16px 16px auto;
+  z-index:1000;
+  width:min(420px, calc(100vw - 32px));
+  max-height:calc(100dvh - 32px);
+  margin:0;
+}
+@media(max-width:600px) {
+  #team-alert-dialog.team-alert-docked {
+    inset:auto 10px calc(74px + env(safe-area-inset-bottom)) auto;
+    width:calc(100vw - 20px);
+    max-height:calc(100dvh - 94px - env(safe-area-inset-bottom));
+  }
+}

@@ -291,6 +291,11 @@ func (a *App) accountMarkup(s, name string, value any) string {
 	if !ok || !strings.Contains(s, "</body>") {
 		return s
 	}
+	if name == "work.html" {
+		if session, ok := root["WorkerMachiningSession"].(Session); ok && validAccountSession(&a.state, session) {
+			return a.teamMarkup(s, session)
+		}
+	}
 	csrf, _ := root["CSRF"].(string)
 	if csrf == "" || equal(csrf, a.state.Board) {
 		return s

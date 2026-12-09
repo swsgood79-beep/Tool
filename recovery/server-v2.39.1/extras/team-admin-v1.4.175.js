@@ -1,6 +1,7 @@
 (()=>{'use strict';const cfg=document.getElementById('team-admin-config');if(!cfg)return;const csrf=cfg.dataset.csrf,account=cfg.dataset.account;let notices=[],current=null,loading=false,saving=false,nativeDesktop=false,confirmationVersion=0;const dismissed=new Set();const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
 const homeMenu=document.getElementById('team-home-menu');
-const hasDesign=!!document.getElementById('alpha-design');
+const design=document.getElementById('alpha-design');
+const hasDesign=!!design,workerPage=design?.dataset.page==='work.html';
 const menu=node('nav');
 menu.className='team-menu-cards';
 menu.setAttribute('aria-label','팀별 메뉴');
@@ -31,8 +32,10 @@ const dialog=node('dialog');dialog.id='team-alert-dialog';const title=node('h2')
 const pcButton=node('button','PC 팝업 알림 켜기');pcButton.className='team-pc-notifications';pcButton.type='button';pcButton.addEventListener('click',async()=>{if(!('Notification'in window)){alert('이 브라우저는 PC 알림을 지원하지 않습니다. 화면 내 완료 알림은 계속 표시됩니다.');return}let result='denied';try{result=await Notification.requestPermission()}catch{}pcButton.textContent=result==='granted'?'PC 팝업 알림 켜짐':'화면 내 알림 사용';});
 if(hasDesign||homeMenu)notificationSettings.append(pcButton);
 else menu.append(pcButton);
-placeMenu();
-if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
+if(!workerPage){
+  placeMenu();
+  if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
+}
 updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
 const notified=new Set();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
@@ -79,7 +82,10 @@ function show(){
   content.append(meta);
   open.textContent=assembly?'조립 화면 보기':'가공팀 메뉴 보기';
   error.textContent='';
-  dialog.showModal();
+  const docked=!assembly&&(workerPage||account!=='');
+  dialog.classList.toggle('team-alert-docked',docked);
+  if(docked)dialog.show();
+  else dialog.showModal();
 }
 function updateAlertBadge(menusState){
   const assembly=notices.some(n=>n.TestKind==='assembly');

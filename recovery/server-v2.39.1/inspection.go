@@ -205,6 +205,9 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 				v["WorkerSignedIn"] = signedIn
 				menus := adminMenus(&a.state, session)
 				v["WorkerMachiningAdmin"] = signedIn && menus.Machining
+				if signedIn && menus.Machining && v["WorkerLoginAvailable"] == true {
+					v["WorkerMachiningSession"] = session
+				}
 				v["WorkerAccountURL"] = "/"
 				if signedIn && menus.machiningOnly() {
 					v["WorkerAccountURL"] = "/team-menu"

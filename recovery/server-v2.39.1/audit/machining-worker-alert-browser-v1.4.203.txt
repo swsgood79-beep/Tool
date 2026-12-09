@@ -1,0 +1,8 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: button-only receipt details preserve each batch and complete the order after both confirmations
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (4.98s)
+=== RUN   TestMachiningWorkerAlerts203
+PASS: named manager receives a docked alert on the worker page and acknowledges it independently
+--- PASS: TestMachiningWorkerAlerts203 (3.22s)
+PASS
+ok  	wanryotalk-reconstructed-server	8.497s

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 )
@@ -71,5 +72,47 @@ func TestTeamHome198Browser(t *testing.T) {
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestMachiningWorkerAlerts203(t *testing.T) {
+	a, _ := desktopConfirmFixture179(t)
+	a.teamNativeDesktop = true
+	adminAccount(&a.state, "other179").Menus = &AdminMenus{Machining: true}
+	recipient := memberInspectorCookie(a, "other179")
+	teamManager(t, a, "production203", &AdminMenus{Production: true})
+	production := memberInspectorCookie(a, "production203")
+	a.state.TeamNotices[0].Order = "TEST-ORDER-203"
+	a.state.TeamNotices[0].Project = "브라우저 알림 시험"
+	a.state.MachiningJobs[0].Part = a.state.TeamNotices[0].Part
+	path := "/work/" + a.state.Board
+	const marker = `id="team-admin-config"`
+	for _, page := range []struct {
+		body string
+		want bool
+	}{
+		{call(a, "GET", path, nil).Body.String(), false},
+		{call(a, "GET", path, nil, production).Body.String(), false},
+		{call(a, "GET", path, nil, recipient).Body.String(), true},
+	} {
+		if strings.Contains(page.body, marker) != page.want {
+			t.Fatal("wrong worker-page alert permissions")
+		}
+	}
+	if os.Getenv("ALERT203_BROWSER") != "1" {
+		return
+	}
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cmd := exec.Command("node", "audit/browser-worker-alert-v1.4.203.cjs", server.URL, path, recipient.Name, recipient.Value)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	readBy := a.state.TeamNotices[0].ReadBy
+	if !containsAccount(readBy, "other179") || containsAccount(readBy, "") {
+		t.Fatal("worker view acknowledgement must affect only the signed-in manager")
 	}
 }
