@@ -1,0 +1,26 @@
+{
+  "version": "1.4.190",
+  "release_commit": "9b716a69416445fb6b0baaaf66df5fc485b76dfb",
+  "verified_utc": "2026-12-09T04:25:16.245248+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.190",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.190.zip",
+      "sha256": "1e32fd79e2b2518bf0151bd566f9b5536d888efaee787299105105409575994c",
+      "bytes": 39514286,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.190-App-v1.0.11.zip",
+      "sha256": "2b3a044e83455333e6982a0935a43de802ec4f880ddc2cb754d8e5a2d3c64af1",
+      "bytes": 38407248,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_chromium_machining_cancel": true,
+  "apk_changed": false,
+  "image": "synthetic single and all-stage machining cancellation"
+}
