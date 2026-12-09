@@ -341,14 +341,15 @@ func atomicFile(path string, b []byte) error {
 	return os.Rename(name, path)
 }
 
-// Inspection decisions and read receipts never edit project or client reference
-// photos. Shipping approval separately copies the relevant photos into its archive.
+// Scoped saves reuse committed project and client reference photos. Shipping
+// approval separately copies the relevant photos into its archive.
 type transactionScope int
 
 const (
 	generalChange transactionScope = iota
 	inspectionDecision
 	eventReadReceipt
+	machiningWork
 )
 
 func (a *App) persist(s *State) error {

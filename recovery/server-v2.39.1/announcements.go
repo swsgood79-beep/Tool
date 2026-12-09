@@ -144,6 +144,10 @@ func (a *App) announcementAdminGET(w http.ResponseWriter, r *http.Request, v map
 // Notice-only saves reuse the journaled state store without rewriting the order
 // workbook or generating an inspection event, popup or TTS message.
 func (a *App) commitAnnouncement(fn func(*State) error) error {
+	return a.commitWithoutInspectionReport(generalChange, fn)
+}
+
+func (a *App) commitWithoutInspectionReport(scope transactionScope, fn func(*State) error) error {
 	if err := a.checkLegacySource(); err != nil {
 		return err
 	}
@@ -154,7 +158,7 @@ func (a *App) commitAnnouncement(fn func(*State) error) error {
 	if err = fn(&s); err != nil {
 		return err
 	}
-	if err = a.persist(&s); err != nil {
+	if err = a.persistChange(&s, scope); err != nil {
 		return err
 	}
 	a.state = s

@@ -171,7 +171,7 @@ func (a *App) projectOriginal(s *State, scope transactionScope) (map[string][]by
 			}
 			patch(old, map[string]any{"ClientSourceRevision": sourceRevision, "ClientPhotoIDs": sourceIDs, "Photos": photosProjection(photos)})
 		} else if len(old["Photos"]) == 0 {
-			return nil, errors.New("검사 저장에 필요한 기존 수주 사진 정보가 없습니다")
+			return nil, errors.New("저장에 필요한 기존 수주 사진 정보가 없습니다")
 		}
 		patch(old, map[string]any{"ID": p.ID, "Number": p.Number, "Name": p.Name, "RejectedInspection": p.RejectedInspection, "Created": json.RawMessage(created), "Active": !p.Hidden && completed == "", "Completed": completed, "Setting": originalStage(p.Setting, batch), "Shipping": originalStage(p.Shipping, batch), "Generation": p.Generation, "Revision": p.Revision, "InfoRevision": p.InfoRevision, "ShippingDueDate": p.ShippingDueDate, "ShippingDueDates": p.ShippingDueDates, "DeliveryLots": p.DeliveryLots, "DeliveryGroup": p.DeliveryGroup, "ShippingDueManaged": p.ShippingDueManaged, "SuppliedMaterials": p.SuppliedMaterials, "SuppliedMaterialsColor": p.SuppliedMaterialsColor, "SuppliedMaterialsManaged": p.SuppliedMaterialsManaged, "DesignerID": p.DesignerID, "DesignerName": p.DesignerName, "DesignerPhone": p.DesignerPhone, "ClientNoteID": p.ClientID, "SpecialInstructions": p.SpecialInstructions, "AdditionalInstructions": p.AdditionalInstructions})
 		orders = append(orders, old)

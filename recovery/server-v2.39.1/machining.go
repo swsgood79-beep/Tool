@@ -185,7 +185,7 @@ func (a *App) actMachining(session Session, id, phase, action, runID string, rev
 	return a.actMachiningAs(machiningActor(&a.state, session), id, phase, action, runID, revision, quantity, false)
 }
 func (a *App) actMachiningAs(actor MachiningActor, id, phase, action, runID string, revision int64, quantity int, testOnly bool) error {
-	return a.commitAnnouncement(func(s *State) error {
+	return a.commitWithoutInspectionReport(machiningWork, func(s *State) error {
 		j := machiningFind(s, id)
 		if j == nil || testOnly && !j.Test {
 			return errors.New("가공 작업을 찾을 수 없습니다")
