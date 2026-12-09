@@ -28,7 +28,7 @@ func TestWorkerHeaderLoginBrowser(t *testing.T) {
 	}
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-worker-login-v1.4.201.cjs", srv.URL, a.state.Board, accountMemberPassword)
+	cmd := exec.Command("node", "audit/browser-worker-login-v1.4.202.cjs", srv.URL, a.state.Board, accountMemberPassword)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err = cmd.Run(); err != nil {
 		t.Fatal(err)
@@ -75,6 +75,17 @@ func TestWorkerMachiningShortcut199(t *testing.T) {
 	}
 	if w := call(a, "GET", "/", nil, allowed); w.Code != 303 || w.Header().Get("Location") != path {
 		t.Fatal("machining-only manager did not land on the public worker screen")
+	}
+	const workerLink = `class="button quiet" href="`
+	limited := call(a, "GET", "/machining-admin", nil, allowed)
+	owner := call(a, "GET", "/machining-admin", nil, adminCookie(a))
+	if limited.Code != 200 || !strings.Contains(limited.Body.String(), workerLink+path+`">작업자 화면</a>`) ||
+		strings.Contains(limited.Body.String(), `href="/">관리자 화면</a>`) {
+		t.Fatal("machining-only manager must see a worker link in place of the admin link")
+	}
+	if owner.Code != 200 || strings.Contains(owner.Body.String(), workerLink+path+`">작업자 화면</a>`) ||
+		!strings.Contains(owner.Body.String(), `href="/">관리자 화면</a>`) {
+		t.Fatal("owner navigation changed")
 	}
 	if w := call(a, "GET", "/team-menu", nil, allowed); w.Code != 200 ||
 		!strings.Contains(w.Body.String(), `href="`+path+`">작업자 화면</a>`) {

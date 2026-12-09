@@ -1,0 +1,7 @@
+=== RUN   TestWorkerHeaderLoginBrowser
+PASS: machining-only administrator can switch between worker and machining management without signing in again
+--- PASS: TestWorkerHeaderLoginBrowser (17.47s)
+=== RUN   TestWorkerMachiningShortcut199
+--- PASS: TestWorkerMachiningShortcut199 (0.08s)
+PASS
+ok  	wanryotalk-reconstructed-server	18.801s

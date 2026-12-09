@@ -234,7 +234,11 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 	if path == "/machining-admin/erp-settings" {
 		page = "erp-settings.html"
 	}
-	a.renderTemplate(w, templates, page, map[string]any{"CSRF": s.CSRF, "Name": actor.Name, "Account": actor.ID, "Admin": !machine && !ownerPreview, "Owner": s.AccountID == "", "ReadOnly": ownerPreview, "Saved": r.URL.Query().Get("saved") == "1", "BridgeEnabled": a.machiningBridgeEnabled(), "BridgeStatus": a.machiningBridgeStatus(), "NativeApp": nativeAdminAgent(r)})
+	view := map[string]any{"CSRF": s.CSRF, "Name": actor.Name, "Account": actor.ID, "Admin": !machine && !ownerPreview, "Owner": s.AccountID == "", "ReadOnly": ownerPreview, "Saved": r.URL.Query().Get("saved") == "1", "BridgeEnabled": a.machiningBridgeEnabled(), "BridgeStatus": a.machiningBridgeStatus(), "NativeApp": nativeAdminAgent(r)}
+	if path == "/machining-admin" && adminMenus(&a.state, s).machiningOnly() {
+		view["WorkerURL"] = "/work/" + a.state.Board
+	}
+	a.renderTemplate(w, templates, page, view)
 	return true
 }
 func machiningLastImport(s *State) *MachiningImport {
