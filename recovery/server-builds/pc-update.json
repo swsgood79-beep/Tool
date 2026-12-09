@@ -1,8 +1,8 @@
 {
-  "version": "1.4.185",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.185.zip",
-  "sha256": "fa038824e97371dcc8c47c1f604e76b2d88de14ff94204d7e0385024b54b3a1c",
-  "exe_sha256": "edd97eb41afb5d6e212b45a35bfda456ea8a4eca8c0a142b1601fd4345112599",
-  "bytes": 39494966,
-  "notes": "가공 작업 시작·완료 속도 개선 · 작업 상세창 우선 갱신"
+  "version": "1.4.186",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.186.zip",
+  "sha256": "478d7598c9f8ffc80dd37ba730ef60e17549ff4a8f728d3463edd598f2351767",
+  "exe_sha256": "357573f77cfb0d7471a5747c4c0ba2eedba54b41c018e48a7addaccf5e855096",
+  "bytes": 39500211,
+  "notes": "정상 재시작 후 같은 주소에서 브라우저 로그인 이어가기"
 }
