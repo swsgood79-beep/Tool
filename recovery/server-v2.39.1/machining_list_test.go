@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"testing"
+	"time"
 )
 
 func TestMachiningList175Browser(t *testing.T) {
@@ -41,11 +42,32 @@ func TestMachiningList175Browser(t *testing.T) {
 	if e := a.importMachining(machiningDraft(t, rows), MachiningActor{}); e != nil {
 		t.Fatal(e)
 	}
+	now := time.Date(2026, 12, 9, 10, 0, 0, 0, kst)
+	for i := range a.state.MachiningJobs {
+		j := &a.state.MachiningJobs[i]
+		cut := MachiningRun{ID: "list-cut", Quantity: j.Required, Started: now}
+		switch j.Order {
+		case "TEST-ORDER-004":
+			j.Cutting = []MachiningRun{cut}
+		case "TEST-ORDER-005", "TEST-ORDER-006", "TEST-ORDER-007":
+			cut.Completed = &now
+			j.Cutting = []MachiningRun{cut}
+			j.MillingFirst = []MachiningRun{{ID: "list-first", Quantity: j.Required, Started: now, Completed: &now}}
+			mill := MachiningRun{ID: "list-second", Quantity: j.Required, Started: now, Completed: &now}
+			if j.Order == "TEST-ORDER-005" {
+				mill.Quantity /= 2
+			}
+			if j.Order == "TEST-ORDER-007" {
+				mill.ReceiptAt = &now
+			}
+			j.Milling = []MachiningRun{mill}
+		}
+	}
 	before, _ := json.Marshal(a.state)
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.191.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.193.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
