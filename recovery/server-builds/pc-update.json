@@ -1,8 +1,8 @@
 {
-  "version": "1.4.192",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.192.zip",
-  "sha256": "7806f7df0a29fcc8d20effbeb9103350d12284de4319ede3bc05373f520d0773",
-  "exe_sha256": "adb9d7dbef27532f2bf27174cbf4e3008e5764ed50725301838fb871dcfa9456",
-  "bytes": 39520104,
-  "notes": "가공 작업 완료 보고서 품번 이름 및 공정별 열 제목 가운데 정렬"
+  "version": "1.4.193",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.193.zip",
+  "sha256": "d7e686dda45db9dff4be0110d65fc7a0fe7d7f20bb22b5253458e4f2a329f02c",
+  "exe_sha256": "870dde6e54e90bca1728ce723c63c469e0798487dcc8e82bcb4344571e72b195",
+  "bytes": 39524957,
+  "notes": "가공 작업 상태별 행 색상 · 가공 2차 완료 붉은색 강조"
 }
