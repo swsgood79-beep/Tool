@@ -284,15 +284,7 @@ func (a *App) adminPOST(w http.ResponseWriter, r *http.Request, session Session)
 		id := number(p[1])
 		switch p[2] {
 		case "read":
-			err = a.transaction(func(s *State) error {
-				for i := range s.Events {
-					if s.Events[i].ID == id {
-						s.Events[i].Unread = false
-						return nil
-					}
-				}
-				return errors.New("알림을 찾을 수 없습니다.")
-			})
+			err = a.markEventRead(id)
 			if err == nil {
 				jsonReply(w, map[string]any{"ok": true})
 				return true
@@ -816,4 +808,21 @@ func (a *App) csv(w http.ResponseWriter) {
 		c.Write(record)
 	}
 	c.Flush()
+}
+
+// Called under a.mu. An approval may already have marked this notification read.
+func (a *App) markEventRead(id int64) error {
+	for i, event := range a.state.Events {
+		if event.ID != id {
+			continue
+		}
+		if !event.Unread {
+			return nil
+		}
+		return a.saveTransaction(eventReadReceipt, func(s *State) error {
+			s.Events[i].Unread = false
+			return nil
+		})
+	}
+	return errors.New("알림을 찾을 수 없습니다.")
 }

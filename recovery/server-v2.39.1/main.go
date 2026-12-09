@@ -804,11 +804,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.storageHTTP(w, r, s) {
 		return
 	}
-	v := a.view(s.CSRF)
-	if !localRequest(r) || s.AccountID != "" {
-		v["MobileAdmin"] = true
-	}
 	if r.Method == "GET" {
+		v := a.view(s.CSRF)
+		if !localRequest(r) || s.AccountID != "" {
+			v["MobileAdmin"] = true
+		}
 		if a.integrationGET(w, r, v) {
 			return
 		}

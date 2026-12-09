@@ -92,15 +92,17 @@ func objectsByID(raw json.RawMessage, key string) map[string]map[string]json.Raw
 }
 
 // Preserve unknown original keys rather than rebuilding a lossy subset of HostData.
-func (a *App) projectOriginal(s *State) (map[string][]byte, error) {
+func (a *App) projectOriginal(s *State, scope transactionScope) (map[string][]byte, error) {
 	if s.LegacySnapshots == nil {
 		s.LegacySnapshots = map[string]json.RawMessage{}
 	}
 	if s.MaterializedPhotos == nil {
 		s.MaterializedPhotos = map[string]string{}
 	}
-	if err := a.normalizePhotos(s); err != nil {
-		return nil, err
+	if scope == generalChange {
+		if err := a.normalizePhotos(s); err != nil {
+			return nil, err
+		}
 	}
 	host, e := objectFor(*s, "projects-v2.dat")
 	if e != nil {
@@ -143,30 +145,35 @@ func (a *App) projectOriginal(s *State) (map[string][]byte, error) {
 				return nil, errors.New("검사 구분 없는 이전 완료 시각을 보존할 수 없습니다")
 			}
 		}
-		photos := append([]Photo{}, p.Photos...)
-		sourceIDs := []string{}
-		sourceRevision := int64(0)
-		if p.ClientID != "" {
-			for _, c := range s.ClientNotes {
-				if c.ID != p.ClientID {
-					continue
-				}
-				sourceRevision = c.Revision
-				p.SpecialInstructions = c.Text
-				for _, source := range selectedClientPhotos(*p, c) {
-					sourceIDs = append(sourceIDs, source.ID)
-					copy, e := a.materializeSourcePhoto(s, p.ID, source)
-					if e != nil {
-						return nil, e
+		if scope == generalChange {
+			photos := append([]Photo{}, p.Photos...)
+			sourceIDs := []string{}
+			sourceRevision := int64(0)
+			if p.ClientID != "" {
+				for _, c := range s.ClientNotes {
+					if c.ID != p.ClientID {
+						continue
 					}
-					photos = append(photos, copy)
+					sourceRevision = c.Revision
+					p.SpecialInstructions = c.Text
+					for _, source := range selectedClientPhotos(*p, c) {
+						sourceIDs = append(sourceIDs, source.ID)
+						copy, e := a.materializeSourcePhoto(s, p.ID, source)
+						if e != nil {
+							return nil, e
+						}
+						photos = append(photos, copy)
+					}
 				}
 			}
+			if len(photos) > 5 {
+				return nil, errors.New("원본 형식은 수주당 사진 5장까지 저장할 수 있습니다")
+			}
+			patch(old, map[string]any{"ClientSourceRevision": sourceRevision, "ClientPhotoIDs": sourceIDs, "Photos": photosProjection(photos)})
+		} else if len(old["Photos"]) == 0 {
+			return nil, errors.New("검사 저장에 필요한 기존 수주 사진 정보가 없습니다")
 		}
-		if len(photos) > 5 {
-			return nil, errors.New("원본 형식은 수주당 사진 5장까지 저장할 수 있습니다")
-		}
-		patch(old, map[string]any{"ID": p.ID, "Number": p.Number, "Name": p.Name, "RejectedInspection": p.RejectedInspection, "Created": json.RawMessage(created), "Active": !p.Hidden && completed == "", "Completed": completed, "Setting": originalStage(p.Setting, batch), "Shipping": originalStage(p.Shipping, batch), "Generation": p.Generation, "Revision": p.Revision, "InfoRevision": p.InfoRevision, "ShippingDueDate": p.ShippingDueDate, "ShippingDueDates": p.ShippingDueDates, "DeliveryLots": p.DeliveryLots, "DeliveryGroup": p.DeliveryGroup, "ShippingDueManaged": p.ShippingDueManaged, "SuppliedMaterials": p.SuppliedMaterials, "SuppliedMaterialsColor": p.SuppliedMaterialsColor, "SuppliedMaterialsManaged": p.SuppliedMaterialsManaged, "DesignerID": p.DesignerID, "DesignerName": p.DesignerName, "DesignerPhone": p.DesignerPhone, "ClientNoteID": p.ClientID, "ClientSourceRevision": sourceRevision, "ClientPhotoIDs": sourceIDs, "SpecialInstructions": p.SpecialInstructions, "AdditionalInstructions": p.AdditionalInstructions, "Photos": photosProjection(photos)})
+		patch(old, map[string]any{"ID": p.ID, "Number": p.Number, "Name": p.Name, "RejectedInspection": p.RejectedInspection, "Created": json.RawMessage(created), "Active": !p.Hidden && completed == "", "Completed": completed, "Setting": originalStage(p.Setting, batch), "Shipping": originalStage(p.Shipping, batch), "Generation": p.Generation, "Revision": p.Revision, "InfoRevision": p.InfoRevision, "ShippingDueDate": p.ShippingDueDate, "ShippingDueDates": p.ShippingDueDates, "DeliveryLots": p.DeliveryLots, "DeliveryGroup": p.DeliveryGroup, "ShippingDueManaged": p.ShippingDueManaged, "SuppliedMaterials": p.SuppliedMaterials, "SuppliedMaterialsColor": p.SuppliedMaterialsColor, "SuppliedMaterialsManaged": p.SuppliedMaterialsManaged, "DesignerID": p.DesignerID, "DesignerName": p.DesignerName, "DesignerPhone": p.DesignerPhone, "ClientNoteID": p.ClientID, "SpecialInstructions": p.SpecialInstructions, "AdditionalInstructions": p.AdditionalInstructions})
 		orders = append(orders, old)
 	}
 	events := []map[string]json.RawMessage{}

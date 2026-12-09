@@ -296,7 +296,7 @@ func (a *App) requestDelivery(id int64, lot, worker, form string) error {
 }
 func (a *App) approveDelivery(id int64, request int64, actors ...InspectionInspector) error {
 	var copies []Photo
-	err := a.transaction(func(s *State) error {
+	err := a.saveTransaction(inspectionDecision, func(s *State) error {
 		p := s.project(id)
 		if p == nil || p.Hidden || p.Setting.Completed == nil {
 			return errors.New("검사 가능한 수주를 확인하세요")

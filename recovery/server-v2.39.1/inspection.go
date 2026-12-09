@@ -70,7 +70,7 @@ func (a *App) approve(id int64, kind string, request int64, actors ...Inspection
 		return a.approveDelivery(id, request, actors...)
 	}
 	var copied []Photo
-	err := a.transaction(func(s *State) error {
+	err := a.saveTransaction(inspectionDecision, func(s *State) error {
 		p := s.project(id)
 		if p == nil || p.Hidden || p.LegacyCompleted || p.Shipping.Completed != nil {
 			return errors.New("검사 가능한 수주가 아닙니다.")

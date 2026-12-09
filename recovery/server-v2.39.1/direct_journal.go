@@ -123,7 +123,7 @@ func recoverDirect(dir string) error {
 	}
 	return os.RemoveAll(stage)
 }
-func (a *App) writeOriginalGroup(n *State) error {
+func (a *App) writeOriginalGroup(n *State, scope transactionScope) error {
 	if e := a.checkLegacySource(); e != nil {
 		return e
 	}
@@ -134,7 +134,7 @@ func (a *App) writeOriginalGroup(n *State) error {
 	for name, data := range a.state.LegacySnapshots {
 		oldPlainHashes[name] = digest(data)
 	}
-	plain, e := a.projectOriginal(n)
+	plain, e := a.projectOriginal(n, scope)
 	if e != nil {
 		return e
 	}

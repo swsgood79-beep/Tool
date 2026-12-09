@@ -340,13 +340,28 @@ func atomicFile(path string, b []byte) error {
 	}
 	return os.Rename(name, path)
 }
+
+// Inspection decisions and read receipts never edit project or client reference
+// photos. Shipping approval separately copies the relevant photos into its archive.
+type transactionScope int
+
+const (
+	generalChange transactionScope = iota
+	inspectionDecision
+	eventReadReceipt
+)
+
 func (a *App) persist(s *State) error {
+	return a.persistChange(s, generalChange)
+}
+
+func (a *App) persistChange(s *State, scope transactionScope) error {
 	oldEpoch := s.TeamReceiptEpoch
 	if s.TeamReceiptEpoch == "" || teamReceiptNamespaceRevoked(a.state, *s) {
 		s.TeamReceiptEpoch = token()
 	}
 	refreshAllDeliveries(s)
-	err := a.writeOriginalGroup(s)
+	err := a.writeOriginalGroup(s, scope)
 	if err != nil {
 		s.TeamReceiptEpoch = oldEpoch
 	}
@@ -355,6 +370,10 @@ func (a *App) persist(s *State) error {
 
 // Caller holds a.mu. Changes become visible only after durable state succeeds.
 func (a *App) transaction(fn func(*State) error) error {
+	return a.saveTransaction(generalChange, fn)
+}
+
+func (a *App) saveTransaction(scope transactionScope, fn func(*State) error) error {
 	if err := a.checkLegacySource(); err != nil {
 		return err
 	}
@@ -365,13 +384,19 @@ func (a *App) transaction(fn func(*State) error) error {
 	if e = fn(&n); e != nil {
 		return e
 	}
-	removedPhotos := pruneCancelledShippingRecords(&n)
-	if e = a.persist(&n); e != nil {
+	var removedPhotos []Photo
+	if scope != eventReadReceipt {
+		removedPhotos = pruneCancelledShippingRecords(&n)
+	}
+	if e = a.persistChange(&n, scope); e != nil {
 		return e
 	}
 	a.state = n
 	if len(removedPhotos) > 0 {
 		a.pruneCommunityPhotos(removedPhotos)
+	}
+	if scope == eventReadReceipt {
+		return nil
 	}
 	if a.reportAsync != nil {
 		a.queueDerivedReport()
