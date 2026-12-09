@@ -1,0 +1,26 @@
+{
+  "version": "1.4.196",
+  "release_commit": "d6d519c487210ff959be14dc08c2e91c9974c340",
+  "verified_utc": "2026-12-09T05:17:34.144172+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.195",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.196.zip",
+      "sha256": "eebbc773bcf311d0d662cd5ac14a18c857f246f2646c768435b41c412d619120",
+      "bytes": 39527278,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.196-App-v1.0.11.zip",
+      "sha256": "a05ca99597c0a376937ed0004426bbc0814777c779f5b9a7dc19e602893f7fb8",
+      "bytes": 38592620,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_quantity_verified": true,
+  "apk_changed": false,
+  "image": "machining second-stage quantity over total in PC and mobile"
+}
