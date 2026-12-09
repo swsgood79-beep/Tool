@@ -107,3 +107,33 @@ func TestDesktopTeamConfirmBoundsAtFractionalDPI(t *testing.T) {
 		}
 	}
 }
+
+func TestDesktopPopupCanConfirmWhileAnotherTaskHoldsAppLock(t *testing.T) {
+	a, _ := desktopConfirmFixture179(t)
+	event := a.desktopSnapshot().Events[0]
+	a.mu.Lock()
+	done := make(chan error, 1)
+	go func() { done <- a.confirmDesktopTeamNotice(event) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			a.mu.Unlock()
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		a.mu.Unlock()
+		t.Fatal("native confirmation waited for the busy application lock")
+	}
+	receipt, err := a.readTeamReceiptStore(event.receiptScope)
+	a.mu.Unlock()
+	if err != nil || len(receipt.Receipts) != 1 || !containsAccount(receipt.Receipts[0].ReadBy, "") {
+		t.Fatal("receipt wasn't durable before confirming", err)
+	}
+	reloaded, err := newApp(a.dir)
+	if err != nil || reloaded.desktopSnapshot().Unread != 0 {
+		t.Fatal("confirmation did not survive restart", err)
+	}
+	if desktopTeamConfirmTarget(event) != "/machining-admin" {
+		t.Fatal("confirmation opens the wrong destination")
+	}
+}

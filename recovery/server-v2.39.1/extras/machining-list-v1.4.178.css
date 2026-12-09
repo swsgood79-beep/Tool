@@ -61,3 +61,15 @@
 #machining-report-download{display:inline-block;background:#0757c9;color:#fff;padding:9px 13px;border-radius:7px;font-weight:700;text-decoration:none;margin-bottom:12px}#machining-report-download[hidden]{display:none}
 
 .machining-due span{display:block;white-space:nowrap}.machining-mobile-due{font-weight:600;color:var(--ml-text,#12243e);line-height:1.45}.work-reference-table{border-collapse:collapse;width:100%;table-layout:fixed}.work-reference-table th,.work-reference-table td{text-align:left;border:1px solid var(--work-border,#cad7e6);padding:7px 9px;overflow-wrap:anywhere;color:var(--work-secondary,#405675);background:var(--work-count-bg,#e6eef9)}.work-reference-table th{font-weight:800}.work-reference-table th:first-child{width:55%}.work-reference-table td{background:var(--work-info,#f7faff)}
+
+@media(min-width:700px){
+  #machining-app{width:100%;max-width:1600px}
+  #machining-app .machining-list-scroll{overflow-x:hidden;scrollbar-gutter:stable}
+  #machining-app .machining-flat-table{width:100%}
+  #machining-app .machining-flat-table th,
+  #machining-app .machining-flat-table td{padding-inline:8px}
+  #machining-app .machining-flat-table th{padding-right:12px}
+  #machining-app .machining-flat-table .machining-due span{white-space:normal}
+  #machining-app .machining-flat-table .machining-open{overflow-wrap:anywhere;padding-inline:5px}
+  #machining-app .machining-flat-table th:last-child .machining-resize{right:0}
+}

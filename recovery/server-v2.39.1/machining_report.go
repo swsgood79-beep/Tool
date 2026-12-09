@@ -89,7 +89,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		check(f.SetCellStr(sheet, start, text))
 		check(f.SetCellStyle(sheet, start, end, st))
 	}
-	widths := []float64{19, 15, 9, 22, 20, 20, 22, 14}
+	widths := []float64{18, 16, 9, 23, 20, 20, 23, 13}
 	photoWidth := 0
 	for i, width := range widths {
 		if i >= 4 {
@@ -115,27 +115,49 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		status = "테스트 · " + status
 	}
 	check(f.SetRowHeight(sheet, 3, 24))
-	merge("A3", "D3", status, label)
 	kindLabel := "일반 베이스 대표사진"
 	if machiningReportKind(j.Part) == "black" {
 		kindLabel = "흑색(#B) 최종 표면처리 참고사진"
 	}
 	merge("E3", "H3", kindLabel, section)
-	fields := []struct{ label, value string }{{"수주번호", j.Order}, {"프로젝트", j.Project}, {"발주번호", j.Purchase}, {"전체 품번", j.Part}, {"베이스 길이", machiningReportLength(j.Part)}, {"작업 수량", fmt.Sprintf("%d개", j.Required)}, {"완료 현황", status}, {"남은 수량", fmt.Sprintf("%d개", max(0, j.Required-machiningDone(j.Milling)))}, {"사진 구분", kindLabel}}
+	robots := []string{}
+	seenRobots := make(map[string]bool)
+	for _, source := range j.Sources {
+		robot := strings.TrimSpace(source.Robot)
+		if robot != "" && !seenRobots[robot] {
+			robots = append(robots, robot)
+			seenRobots[robot] = true
+		}
+	}
+	fields := []struct{ label, value string }{
+		{"수주번호", j.Order},
+		{"프로젝트", j.Project},
+		{"발주번호", j.Purchase},
+		{"로봇품번", strings.Join(robots, "\n")},
+		{"전체 품번", j.Part},
+		{"베이스 길이", machiningReportLength(j.Part)},
+		{"작업 수량", fmt.Sprintf("%d개", j.Required)},
+		{"완료 현황", status},
+		{"남은 수량", fmt.Sprintf("%d개", max(0, j.Required-machiningDone(j.Milling)))},
+		{"사진 구분", kindLabel},
+	}
+	const firstFieldRow = 4
+	lastFieldRow := firstFieldRow + len(fields) - 1
 	photoHeight := 0
 	for i, field := range fields {
-		row := i + 4
+		row := firstFieldRow + i
 		cell(fmt.Sprintf("A%d", row), field.label, label)
 		merge(fmt.Sprintf("B%d", row), fmt.Sprintf("D%d", row), field.value, body)
-		height := 22.0
-		if i == 1 || i == 3 {
-			height = 32
+		// Leave room for wrapped Korean text and long part numbers in the merged cell.
+		height := machiningReportFieldHeight(field.value, int(widths[1]+widths[2]+widths[3])-7)
+		if row == lastFieldRow {
+			check(f.SetRowHeight(sheet, row, max(30, height)))
+			continue
 		}
 		check(f.SetRowHeight(sheet, row, height))
-		// Match excelize's worksheet-to-drawing height conversion.
 		photoHeight += int(math.Ceil(4.0 / 3.4 * height))
 	}
-	merge("E4", "H12", "", body)
+	merge("E4", fmt.Sprintf("H%d", lastFieldRow-1), "", body)
 	fittedPhoto, err := machiningReportCoverPhoto(photo, photoWidth, photoHeight)
 	if err != nil {
 		return nil, err
@@ -144,31 +166,17 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		Extension: ".jpg", File: fittedPhoto,
 		Format: &excelize.GraphicOptions{AltText: kindLabel + " · 대표 참고사진", Name: "BASEReference", ScaleX: .5, ScaleY: .5, LockAspectRatio: true, Positioning: "twoCell"},
 	}))
-	merge("A13", "H14", machiningReferenceCaption, muted)
-	check(f.SetRowHeight(sheet, 13, 12))
-	check(f.SetRowHeight(sheet, 14, 12))
-	robots := []string{}
-	for _, source := range j.Sources {
-		seen := false
-		for _, r := range robots {
-			if r == source.Robot {
-				seen = true
-			}
-		}
-		if source.Robot != "" && !seen {
-			robots = append(robots, source.Robot)
-		}
-	}
-	merge("A15", "H15", "로봇품번: "+strings.Join(robots, " / "), body)
-	check(f.SetRowHeight(sheet, 15, float64(max(24, ((len([]rune(strings.Join(robots, " / ")))+80)/90)*17))))
-	check(f.SetRowHeight(sheet, 16, 5))
-	check(f.SetRowHeight(sheet, 17, 25))
-	check(f.SetRowHeight(sheet, 18, 25))
-	merge("A17", "H17", "공정별 작업 기록", section)
+	merge(fmt.Sprintf("E%d", lastFieldRow), fmt.Sprintf("H%d", lastFieldRow), machiningReferenceCaption, muted)
+	sectionRow := lastFieldRow + 2
+	headerRow := sectionRow + 1
+	check(f.SetRowHeight(sheet, lastFieldRow+1, 5))
+	check(f.SetRowHeight(sheet, sectionRow, 25))
+	check(f.SetRowHeight(sheet, headerRow, 25))
+	merge(fmt.Sprintf("A%d", sectionRow), fmt.Sprintf("H%d", sectionRow), "공정별 작업 기록", section)
 	headers := []string{"공정", "상태", "수량", "작업자", "시작 일시", "완료 일시", "입고 확인 일시", "비고"}
 	for i, v := range headers {
 		col, _ := excelize.ColumnNumberToName(i + 1)
-		cell(col+"18", v, label)
+		cell(fmt.Sprintf("%s%d", col, headerRow), v, label)
 	}
 	stamp := func(t *time.Time) string {
 		if t == nil {
@@ -185,7 +193,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	if lines == 3 {
 		height = 44
 	}
-	row := 19
+	row := headerRow + 1
 	for i, runs := range stages {
 		phase := []string{"절단", "가공 1차", "가공 2차"}[i]
 		if len(runs) == 0 {
@@ -232,7 +240,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("공정 누적 · 절단 %d개 / 가공 1차 %d개 / 가공 2차 %d개", machiningDone(j.Cutting), machiningFirstDone(&j), machiningDone(j.Milling)), summary)
 	check(f.SetRowHeight(sheet, row, 27))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
-	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$17:$18", sheet), Scope: sheet}))
+	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$%d:$%d", sheet, sectionRow, headerRow), Scope: sheet}))
 	if failure != nil {
 		return nil, failure
 	}
@@ -241,6 +249,37 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		return nil, err
 	}
 	return data.Bytes(), nil
+}
+
+func machiningReportFieldHeight(value string, lineWidth int) float64 {
+	lines := 0
+	for _, line := range strings.Split(value, "\n") {
+		textWidth := 0
+		lineCount := 1
+		for _, word := range strings.Fields(line) {
+			wordWidth := 0
+			for _, r := range word {
+				wordWidth++
+				if r > 127 {
+					wordWidth++
+				}
+			}
+			if textWidth > 0 && textWidth+1+wordWidth > lineWidth {
+				lineCount++
+				textWidth = 0
+			}
+			if textWidth > 0 {
+				textWidth++
+			}
+			textWidth += wordWidth
+			for textWidth > lineWidth {
+				lineCount++
+				textWidth -= lineWidth
+			}
+		}
+		lines += lineCount
+	}
+	return float64(min(409, max(22, lines*17+5)))
 }
 
 // Cover the photo cell without stretching the source or changing the saved

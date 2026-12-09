@@ -51,7 +51,7 @@ func TestMachiningReport176(t *testing.T) {
 	}
 	defer f.Close()
 	sheet := "가공 완료 보고서"
-	for cell, want := range map[string]string{"A3": "부분 완료", "B4": "TEST-ORDER", "B6": "TEST-PO", "B7": j.Part, "B8": "220 mm", "B11": "2개", "A11": "남은 수량", "A13": machiningReferenceCaption, "A19": "절단", "A20": "가공 1차", "A21": "가공 2차"} {
+	for cell, want := range map[string]string{"A3": "", "B4": "TEST-ORDER", "B6": "TEST-PO", "B8": j.Part, "B9": "220 mm", "B12": "2개", "A12": "남은 수량", "E13": machiningReferenceCaption, "A17": "절단", "A18": "가공 1차", "A19": "가공 2차"} {
 		got, e := f.GetCellValue(sheet, cell)
 		if e != nil || got != want {
 			t.Fatalf("%s got %q want %q: %v", cell, got, want, e)
@@ -62,7 +62,7 @@ func TestMachiningReport176(t *testing.T) {
 		t.Fatal("embedded image", err)
 	}
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(pics[0].File))
-	if err != nil || cfg.Width != 1216 || cfg.Height != 516 {
+	if err != nil || cfg.Width != 1216 || cfg.Height != 468 {
 		t.Fatalf("unexpected embedded cover size: %v, %v", cfg, err)
 	}
 	j.Milling = nil
@@ -135,7 +135,7 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 	}
 	job := MachiningJob{
 		Order: "TEST-001", Project: "베이스 가공", Purchase: "PO-001", Part: "AR050-S/P-0001-220L-V3",
-		Required: 5, Workflow: 2, Sources: []MachiningSource{{Robot: "AR050-PRN1-100-10N-N-V3"}},
+		Required: 5, Workflow: 2, Sources: []MachiningSource{{Robot: "AR050-PRN1-100-10N-N-V3"}, {Robot: "AR050-PRN1-100-10N-N-V3"}, {Robot: "AR050-PLN1-125-10B-L-EL-V3"}},
 		Cutting:      []MachiningRun{makeRun("cut", 5, first.Add(-5*time.Hour))},
 		MillingFirst: []MachiningRun{makeRun("first", 5, first.Add(-3*time.Hour))},
 		Milling:      []MachiningRun{makeRun("second-a", 2, first), makeRun("second-b", 3, second)},
@@ -160,9 +160,10 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 	defer book.Close()
 	sheet := "가공 완료 보고서"
 	for pos, want := range map[string]string{
-		"A3": "전량 완료", "B9": "5개", "B11": "0개", "A21": "가공 2차", "A22": "가공 2차", "C21": "2", "C22": "3",
-		"F21": "2026.12.08\n14:10:00", "F22": "2026.12.09\n11:30:00",
-		"A24": "공정 누적 · 절단 5개 / 가공 1차 5개 / 가공 2차 5개",
+		"A3": "", "A7": "로봇품번", "B7": "AR050-PRN1-100-10N-N-V3\nAR050-PLN1-125-10B-L-EL-V3",
+		"B10": "5개", "B11": "전량 완료", "B12": "0개", "E13": machiningReferenceCaption, "A19": "가공 2차", "A20": "가공 2차", "C19": "2", "C20": "3",
+		"F19": "2026.12.08\n14:10:00", "F20": "2026.12.09\n11:30:00",
+		"A22": "공정 누적 · 절단 5개 / 가공 1차 5개 / 가공 2차 5개",
 	} {
 		if got, err := book.GetCellValue(sheet, pos); err != nil || got != want {
 			t.Fatalf("%s: got %q, want %q, err=%v", pos, got, want, err)

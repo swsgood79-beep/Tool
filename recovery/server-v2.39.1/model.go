@@ -191,6 +191,8 @@ type App struct {
 	speechSynthesize           func(context.Context, string) ([]byte, error)
 	imports                    map[string]*ImportDraft
 	testMode                   bool
+	teamReceiptMu              sync.Mutex
+	teamReceiptScope           teamReceiptScope
 	mu                         sync.Mutex
 	state                      State
 	dir                        string
@@ -369,8 +371,13 @@ func (a *App) persistChange(s *State, scope transactionScope) error {
 	err := a.writeOriginalGroup(s, scope)
 	if err != nil {
 		s.TeamReceiptEpoch = oldEpoch
+		return err
 	}
-	return err
+	scopeNow := teamReceiptScopeFor(s)
+	a.teamReceiptMu.Lock()
+	a.teamReceiptScope = scopeNow
+	a.teamReceiptMu.Unlock()
+	return nil
 }
 
 // Caller holds a.mu. Changes become visible only after durable state succeeds.

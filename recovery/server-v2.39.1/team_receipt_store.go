@@ -20,8 +20,14 @@ type teamReceiptStore struct {
 	Receipts          []teamReceipt
 }
 
-func (a *App) readTeamReceiptStore() (teamReceiptStore, error) {
-	empty := teamReceiptStore{Version: 1, Board: digest([]byte(a.state.Board)), Generation: a.state.TeamReceiptEpoch}
+type teamReceiptScope struct{ Board, Generation string }
+
+func teamReceiptScopeFor(state *State) teamReceiptScope {
+	return teamReceiptScope{Board: digest([]byte(state.Board)), Generation: state.TeamReceiptEpoch}
+}
+
+func (a *App) readTeamReceiptStore(scope teamReceiptScope) (teamReceiptStore, error) {
+	empty := teamReceiptStore{Version: 1, Board: scope.Board, Generation: scope.Generation}
 	path := filepath.Join(a.dir, teamReceiptFilename)
 	info, err := os.Stat(path)
 	if os.IsNotExist(err) {
@@ -56,7 +62,7 @@ func (a *App) readTeamReceiptStore() (teamReceiptStore, error) {
 	return saved, nil
 }
 func (a *App) restoreTeamReceiptOverlay() error {
-	stored, err := a.readTeamReceiptStore()
+	stored, err := a.readTeamReceiptStore(teamReceiptScopeFor(&a.state))
 	if err != nil {
 		return err
 	}
@@ -81,10 +87,24 @@ func (a *App) restoreTeamReceiptOverlay() error {
 	return nil
 }
 
-// Caller holds App.mu. Persist this tiny receipt before updating the in-memory badge.
+// The web handler calls this with App.mu held, unlike the native popup.
 func (a *App) saveTeamReceipt(notice TeamNotice, account string) error {
+	scope := teamReceiptScopeFor(&a.state)
+	if err := a.storeTeamReceipt(scope, notice, account); err != nil {
+		return err
+	}
+	a.applyTeamReceipt(scope, notice, account)
+	return nil
+}
+
+func (a *App) storeTeamReceipt(scope teamReceiptScope, notice TeamNotice, account string) error {
+	a.teamReceiptMu.Lock()
+	defer a.teamReceiptMu.Unlock()
+	if scope != a.teamReceiptScope {
+		return errors.New("알림이 변경되었습니다. 알림 목록을 다시 확인해 주세요")
+	}
 	id, identity := notice.ID, teamReceiptIdentity(notice)
-	stored, err := a.readTeamReceiptStore()
+	stored, err := a.readTeamReceiptStore(scope)
 	if err != nil {
 		return err
 	}
@@ -121,13 +141,22 @@ func (a *App) saveTeamReceipt(notice TeamNotice, account string) error {
 	if err = atomicFile(filepath.Join(a.dir, teamReceiptFilename), protected); err != nil {
 		return err
 	}
+	return nil
+}
+
+// Caller holds App.mu. The protected receipt is already durable.
+func (a *App) applyTeamReceipt(scope teamReceiptScope, notice TeamNotice, account string) {
+	if scope != teamReceiptScopeFor(&a.state) {
+		return
+	}
 	for i := range a.state.TeamNotices {
 		n := &a.state.TeamNotices[i]
-		if n.ID == id && !containsAccount(n.ReadBy, account) {
+		if n.ID == notice.ID && !n.Withdrawn && containsAccount(n.Recipients, account) &&
+			!containsAccount(n.ReadBy, account) && teamReceiptIdentity(*n) == teamReceiptIdentity(notice) {
 			n.ReadBy = append(n.ReadBy, account)
+			return
 		}
 	}
-	return nil
 }
 
 func teamReceiptIdentity(n TeamNotice) string {

@@ -31,6 +31,9 @@ func (a *App) confirmDesktopTeamNotice(e desktopEvent) error {
 	if e.Machining == nil || e.ID <= 0 || e.ID != e.Machining.ID {
 		return errors.New("가공 완료 알림을 확인해 주세요")
 	}
+	if e.receiptScope != (teamReceiptScope{}) {
+		return a.confirmDesktopSnapshotNotice(e)
+	}
 	start := time.Now()
 	if err := a.lockTeamConfirmation(context.Background()); err != nil {
 		log.Printf("[team-confirm] wait timeout after %dms", time.Since(start).Milliseconds())
@@ -42,6 +45,34 @@ func (a *App) confirmDesktopTeamNotice(e desktopEvent) error {
 	err := a.acknowledgeTeamNotice(e.ID, Session{})
 	log.Printf("[team-confirm] lock_wait_ms=%d receipt_save_ms=%d success=%t", wait.Milliseconds(), time.Since(saved).Milliseconds(), err == nil)
 	return err
+}
+
+func (a *App) confirmDesktopSnapshotNotice(e desktopEvent) error {
+	n := *e.Machining
+	if n.Withdrawn || !containsAccount(n.Recipients, "") {
+		return errors.New("알림 확인 권한이 없습니다")
+	}
+	if err := a.storeTeamReceipt(e.receiptScope, n, ""); err != nil {
+		return err
+	}
+	if a.mu.TryLock() {
+		a.applyTeamReceipt(e.receiptScope, n, "")
+		a.mu.Unlock()
+	} else {
+		go func() {
+			a.mu.Lock()
+			defer a.mu.Unlock()
+			a.applyTeamReceipt(e.receiptScope, n, "")
+		}()
+	}
+	return nil
+}
+
+func desktopTeamConfirmTarget(e desktopEvent) string {
+	if e.Machining != nil && e.Machining.TestKind == "assembly" {
+		return ""
+	}
+	return "/machining-admin"
 }
 
 // A confirmation may wait for another save, but should return a retryable

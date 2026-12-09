@@ -76,5 +76,5 @@ async function confirm(go){
     if(saved&&!go)show();
   }
 }
-ack.addEventListener('click',()=>confirm(false));open.addEventListener('click',()=>confirm(true));dialog.addEventListener('cancel',e=>{e.preventDefault();if(saving)return;if(current)dismissed.add(current.ID);dialog.close();current=null});alertButton.addEventListener('click',()=>{nativeDesktop=false;dismissed.clear();show()});poll();setInterval(poll,3000);addEventListener('pagehide',()=>{try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old?.id===tab)localStorage.removeItem(leaseKey)}catch{}});
+ack.addEventListener('click',()=>confirm(current?.TestKind!=='assembly'));open.addEventListener('click',()=>confirm(true));dialog.addEventListener('cancel',e=>{e.preventDefault();if(saving)return;if(current)dismissed.add(current.ID);dialog.close();current=null});alertButton.addEventListener('click',()=>{nativeDesktop=false;dismissed.clear();show()});poll();setInterval(poll,3000);addEventListener('pagehide',()=>{try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old?.id===tab)localStorage.removeItem(leaseKey)}catch{}});
 })();

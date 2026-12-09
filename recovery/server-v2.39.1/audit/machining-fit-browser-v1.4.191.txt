@@ -1,0 +1,5 @@
+=== RUN   TestMachiningList175Browser
+PASS: machining grid fits desktop views, supports sorting and resizing, and preserves the mobile list
+--- PASS: TestMachiningList175Browser (46.23s)
+PASS
+ok  	wanryotalk-reconstructed-server	46.551s

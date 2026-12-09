@@ -1,0 +1,5 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: instant saving feedback, retry on server busy, and navigation to machining after saving
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (5.10s)
+PASS
+ok  	wanryotalk-reconstructed-server	5.423s

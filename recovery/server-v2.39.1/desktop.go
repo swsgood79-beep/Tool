@@ -8,6 +8,7 @@ import (
 )
 
 type desktopEvent struct {
+	receiptScope                                   teamReceiptScope
 	Machining                                      *TeamNotice `json:",omitempty"`
 	SpeechConfig                                   *TTSConfig
 	SpeechPreview                                  bool
@@ -90,10 +91,13 @@ func (a *App) desktopSnapshot() desktopView {
 			history = append(history, line)
 		}
 	}
+	receiptScope := teamReceiptScopeFor(&a.state)
 	for _, n := range a.state.TeamNotices {
 		if !n.Withdrawn && containsAccount(n.Recipients, "") && !containsAccount(n.ReadBy, "") {
 			v.Unread++
-			v.Events = append(v.Events, teamNoticeDesktop(n))
+			event := teamNoticeDesktop(n)
+			event.receiptScope = receiptScope
+			v.Events = append(v.Events, event)
 		}
 	}
 	sort.Slice(v.Events, func(i, j int) bool { return v.Events[i].ID < v.Events[j].ID })

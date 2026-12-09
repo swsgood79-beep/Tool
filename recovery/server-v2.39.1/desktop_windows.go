@@ -1054,6 +1054,9 @@ func (d *winDesktop) drainTeamConfirmResults() {
 						d.ConfirmedTeamNotices = map[int64]bool{}
 					}
 					d.ConfirmedTeamNotices[result.ID] = true
+					if target := desktopTeamConfirmTarget(p.Notice); target != "" {
+						d.open(target)
+					}
 					d.dismiss(result.Window)
 					d.applyDesktopSnapshot(d.Last)
 				}
