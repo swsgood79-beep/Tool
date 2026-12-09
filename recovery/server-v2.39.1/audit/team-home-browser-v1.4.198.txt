@@ -1,0 +1,8 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: alert opens pending receipts and recording receipt moves machining to completed
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (5.51s)
+=== RUN   TestTeamHome198Browser
+PASS: team shortcuts moved to home, unread badge works, public worker menu stays private
+--- PASS: TestTeamHome198Browser (5.99s)
+PASS
+ok  	wanryotalk-reconstructed-server	11.956s

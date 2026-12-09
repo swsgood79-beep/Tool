@@ -314,8 +314,13 @@ func (a *App) accountMarkup(s, name string, value any) string {
 	if u := adminAccount(&a.state, session.AccountID); u != nil {
 		label, username, owner = u.Name, u.Username, false
 	}
-	if owner && name == "admin.html" {
-		s = strings.Replace(s, "<main>", `<main><nav aria-label="ERP 자료 조회" style="margin:12px 0"><a class="button quiet" href="/machining-admin/erp-settings">ERP 연동 설정</a> <a class="button quiet" href="/machining-admin/certificates">ERP 검사성적서 엑셀</a> <a class="button quiet display-settings-link" href="/ui-display-settings">화면 꾸미기</a></nav>`, 1)
+	if name == "admin.html" {
+		toolbar := `<div class="team-home-toolbar">`
+		if owner {
+			toolbar += `<nav class="team-home-settings" aria-label="ERP 자료 조회"><a class="button quiet" href="/machining-admin/erp-settings">ERP 연동 설정</a> <a class="button quiet" href="/machining-admin/certificates">ERP 검사성적서 엑셀</a> <a class="button quiet display-settings-link" href="/ui-display-settings">화면 꾸미기</a></nav>`
+		}
+		toolbar += `<div id="team-home-menu"></div></div>`
+		s = strings.Replace(s, "<main>", "<main>"+toolbar, 1)
 	}
 	if owner || adminMenus(&a.state, session).Machining {
 		s = strings.Replace(s, "</body>", `<script defer src="/erp-settings-menu-v1.4.168.js"></script></body>`, 1)

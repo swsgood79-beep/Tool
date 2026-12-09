@@ -1,17 +1,53 @@
 (()=>{'use strict';const cfg=document.getElementById('team-admin-config');if(!cfg)return;const csrf=cfg.dataset.csrf,account=cfg.dataset.account;let notices=[],current=null,loading=false,saving=false,nativeDesktop=false,confirmationVersion=0;const dismissed=new Set();const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
-let pcButton;const menu=node('nav');menu.className='team-menu-cards';menu.setAttribute('aria-label','팀별 메뉴');const alertButton=node('button','가공 완료 알림 0');alertButton.id='team-alert-button';alertButton.type='button';alertButton.hidden=true;
-function menus(m){menu.replaceChildren();for(const [key,label,href]of [['Purchasing','구매팀 메뉴','/purchasing-admin'],['Production','생산팀 메뉴','/'],['Machining','가공팀 메뉴','/machining-admin']]){if(!m[key])continue;const a=node('a',label);a.href=href;menu.append(a)}if(m.Machining||notices.some(n=>n.TestKind==='assembly'))menu.append(alertButton);if(pcButton&&m.Machining)menu.append(pcButton);}
-menus({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
-function placeMenu(){const host=document.querySelector('.design-menu-links');if(host&&!host.contains(menu)){host.append(menu)}else if(!menu.isConnected){document.querySelector('main')?.prepend(menu)}}placeMenu();new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
+const homeMenu=document.getElementById('team-home-menu');
+const hasDesign=!!document.getElementById('alpha-design');
+const menu=node('nav');
+menu.className='team-menu-cards';
+menu.setAttribute('aria-label','팀별 메뉴');
+const alertButton=node('button');
+alertButton.id='team-alert-button';
+alertButton.type='button';
+alertButton.hidden=true;
+const links=[
+  ['Purchasing','구매팀 메뉴','/purchasing-admin'],
+  ['Production','생산팀 메뉴','/'],
+  ['Machining','가공팀 메뉴','/machining-admin']
+].map(([key,label,href])=>{
+  const link=node('a',label);
+  link.href=href;
+  menu.append(link);
+  return [key,link];
+});
+menu.append(alertButton);
+const notificationSettings=node('div');
+notificationSettings.className='team-notification-settings';
+function placeMenu(){
+  if(homeMenu&&!menu.isConnected)homeMenu.append(menu);
+  if(!hasDesign&&!homeMenu&&!menu.isConnected)document.querySelector('main')?.prepend(menu);
+  const settings=document.querySelector('.design-menu-links');
+  if(settings&&!settings.contains(notificationSettings))settings.append(notificationSettings);
+}
 const dialog=node('dialog');dialog.id='team-alert-dialog';const title=node('h2');title.className='team-alert-title';const body=node('div');body.className='team-alert-body';const content=node('div'),error=node('p');error.id='team-alert-error';error.setAttribute('role','status');const actions=node('div');actions.className='team-alert-actions';const ack=node('button','확인'),open=node('button','가공팀 메뉴 보기');ack.className='team-alert-confirm';ack.type=open.type='button';actions.append(ack,open);body.append(content,error,actions);const dismiss=node('button','×');dismiss.className='team-alert-dismiss';dismiss.type='button';dismiss.setAttribute('aria-label','알림 닫기');dismiss.addEventListener('click',()=>{if(current)dismissed.add(current.ID);dialog.close();current=null});dialog.append(title,dismiss,body);document.body.append(dialog);
-pcButton=node('button','PC 팝업 알림 켜기');pcButton.className='team-pc-notifications';pcButton.type='button';pcButton.addEventListener('click',async()=>{if(!('Notification'in window)){alert('이 브라우저는 PC 알림을 지원하지 않습니다. 화면 내 완료 알림은 계속 표시됩니다.');return}let result='denied';try{result=await Notification.requestPermission()}catch{}pcButton.textContent=result==='granted'?'PC 팝업 알림 켜짐':'화면 내 알림 사용';});const notified=new Set();
+const pcButton=node('button','PC 팝업 알림 켜기');pcButton.className='team-pc-notifications';pcButton.type='button';pcButton.addEventListener('click',async()=>{if(!('Notification'in window)){alert('이 브라우저는 PC 알림을 지원하지 않습니다. 화면 내 완료 알림은 계속 표시됩니다.');return}let result='denied';try{result=await Notification.requestPermission()}catch{}pcButton.textContent=result==='granted'?'PC 팝업 알림 켜짐':'화면 내 알림 사용';});
+if(hasDesign||homeMenu)notificationSettings.append(pcButton);
+else menu.append(pcButton);
+placeMenu();
+if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
+updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
+const notified=new Set();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
 function show(){if(!notices.length||dialog.open)return;if(nativeDesktop&&!new URL(location.href).searchParams.has('notice'))return;if(!leader)return;current=notices.find(n=>String(n.ID)===new URL(location.href).searchParams.get('notice'))||notices.find(n=>!dismissed.has(n.ID));if(!current)return;const full=current.Required>0&&current.Completed>=current.Required;dialog.dataset.completion=full?'full':'partial';title.textContent=(current.TestKind==='assembly'?'조립 알림 테스트':(current.Test?'테스트 · ':'')+current.Phase+' · '+(full?'전량 완료':'일부 완료'));content.replaceChildren();const quantity=node('p','이번 완료 '+current.Quantity+'개');quantity.className='team-alert-quantity';content.append(quantity);const progress=node('div');progress.className='team-alert-metrics';progress.append(node('p','누적 완료 '+current.Completed+'/'+current.Required+'개'),node('p','남음 '+Math.max(0,current.Required-current.Completed)+'개'));content.append(progress);const part=node('p',current.Part);part.className='team-alert-part';content.append(part);const meta=node('dl');meta.className='team-alert-meta';for(const [label,value]of [['수주',current.Order],['프로젝트',current.Project],['작업자',current.Worker],['발주번호',current.Purchase||'확인 필요']])meta.append(node('dt',label),node('dd',value));content.append(meta);open.textContent=current.TestKind==='assembly'?'조립 화면 보기':'가공팀 메뉴 보기';error.textContent='';dialog.showModal();}
-function updateAlertBadge(menusState) {
-  const assembly = notices.some(n => n.TestKind === 'assembly');
-  menus(menusState);
-  alertButton.hidden = !menusState.Machining && !assembly;
-  alertButton.textContent = (assembly ? '테스트 알림 ' : '가공 완료 알림 ') + notices.length;
+function updateAlertBadge(menusState){
+  const assembly=notices.some(n=>n.TestKind==='assembly');
+  for(const [key,link] of links)link.hidden=!menusState[key];
+  pcButton.hidden=!menusState.Machining;
+  notificationSettings.hidden=!menusState.Machining;
+  const label=(assembly?'테스트 알림 ':'가공 완료 알림 ')+notices.length;
+  alertButton.hidden=(!menusState.Machining&&!assembly)||(!!homeMenu&&notices.length===0);
+  alertButton.textContent=homeMenu?String(notices.length):label;
+  alertButton.setAttribute('aria-label',label);
+  alertButton.title=label;
+  menu.hidden=alertButton.hidden&&links.every(([,link])=>link.hidden)&&pcButton.hidden;
 }
 async function poll(){
   if(loading||saving)return;

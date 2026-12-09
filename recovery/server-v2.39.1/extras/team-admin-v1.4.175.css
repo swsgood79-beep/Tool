@@ -3,3 +3,56 @@
 @media(max-width:600px){.team-pc-notifications{display:none}}
 
 #team-alert-dialog{position:relative;width:500px;max-height:90dvh;overflow:auto;border:5px solid #ff9800;background:#943600;color:#fff;border-radius:16px;box-shadow:0 15px 60px #0007}#team-alert-dialog[data-completion=full]{background:#00623e;border-color:#a5ef00}#team-alert-dialog .team-alert-title{background:#071e42;color:#fff;font-size:23px;padding:17px 48px 17px 18px}#team-alert-dialog .team-alert-dismiss{position:absolute;top:8px;right:9px;background:#071e42;color:#fff;border:0;font-size:27px;padding:4px;min-width:34px;min-height:34px}#team-alert-dialog .team-alert-body{padding:18px}#team-alert-dialog .team-alert-quantity{font-size:36px;font-weight:800;margin:2px 0 15px;line-height:1.3}#team-alert-dialog .team-alert-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}#team-alert-dialog .team-alert-metrics p{background:#071e42;color:#fff;padding:12px 8px;margin:0;border-radius:8px;font-size:18px;font-weight:800;text-align:center}#team-alert-dialog .team-alert-metrics p:last-child{color:#e0ff00}#team-alert-dialog .team-alert-part{font-size:20px;font-weight:800;padding:10px;background:#0003;border-radius:6px;overflow-wrap:anywhere}#team-alert-dialog .team-alert-meta{display:grid;grid-template-columns:78px minmax(0,1fr);gap:9px;margin:14px 0;font-size:16px;color:#fff}#team-alert-dialog .team-alert-meta dt{font-weight:800}#team-alert-dialog .team-alert-meta dd{margin:0;overflow-wrap:anywhere}#team-alert-dialog .team-alert-actions button{min-height:48px;font-size:16px;font-weight:800;background:#071e42;color:#fff;border:1px solid #fff}#team-alert-dialog .team-alert-actions .team-alert-confirm{background:#e2e7ed;color:#071e42;border-color:#e2e7ed}#team-alert-dialog #team-alert-error{color:#fff3a0;font-weight:700}@media(max-width:600px){#team-alert-dialog .team-alert-title{font-size:19px}#team-alert-dialog .team-alert-quantity{font-size:30px}#team-alert-dialog .team-alert-metrics p{font-size:14px}#team-alert-dialog .team-alert-meta{font-size:14px}#team-alert-dialog .team-alert-actions button{font-size:14px}}
+
+
+.team-home-toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 12px;
+  margin:12px 0;
+}
+.team-home-settings {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px;
+}
+#team-home-menu {
+  margin-inline-start:auto;
+  min-width:0;
+}
+#team-home-menu .team-menu-cards {
+  justify-content:flex-end;
+  align-items:center;
+  margin:0;
+  gap:6px;
+}
+#team-home-menu .team-menu-cards a {
+  padding:8px 10px;
+  font-size:13px;
+}
+#team-home-menu #team-alert-button {
+  min-width:32px;
+  min-height:32px;
+  padding:4px 7px;
+  border-radius:18px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.team-menu-cards[hidden], .team-menu-cards [hidden], .team-notification-settings[hidden] {
+  display:none!important;
+}
+.team-notification-settings {
+  padding:8px 12px;
+}
+html[data-alpha-theme=light] #team-home-menu .team-menu-cards a {
+  background:#f0f6ff;
+  color:#075bc4;
+}
+html[data-alpha-theme=dark] #team-home-menu .team-menu-cards a {
+  background:#263750;
+  color:#a6caff;
+  border-color:#4a637d;
+}
