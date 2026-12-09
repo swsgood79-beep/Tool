@@ -1,0 +1,26 @@
+{
+  "version": "1.4.199",
+  "release_commit": "188b44cc2ea12d0245b6cde59a29733263956604",
+  "verified_utc": "2026-12-09T05:46:17.541605+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.199",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.199.zip",
+      "sha256": "1e3aa2f94ab5304c1f03bb565d6e1be6553dfade6619b02f2ea3257019fa2a46",
+      "bytes": 39524959,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.199-App-v1.0.11.zip",
+      "sha256": "80d265aceac06c5ecb51e94222161a49307599c411c8a507472f4eca3d8c12cd",
+      "bytes": 38827132,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_layout_verified": true,
+  "apk_changed": false,
+  "image": "worker machining shortcut and machining popup and detail"
+}
