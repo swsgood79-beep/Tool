@@ -28,7 +28,7 @@ func TestWorkerHeaderLoginBrowser(t *testing.T) {
 	}
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-worker-login-v1.4.184.cjs", srv.URL, a.state.Board, accountMemberPassword)
+	cmd := exec.Command("node", "audit/browser-worker-login-v1.4.201.cjs", srv.URL, a.state.Board, accountMemberPassword)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err = cmd.Run(); err != nil {
 		t.Fatal(err)
@@ -72,6 +72,13 @@ func TestWorkerMachiningShortcut199(t *testing.T) {
 	}
 	if w := call(a, "GET", "/machining-admin", nil, denied); w.Code != 403 {
 		t.Fatal("management permissions changed")
+	}
+	if w := call(a, "GET", "/", nil, allowed); w.Code != 303 || w.Header().Get("Location") != path {
+		t.Fatal("machining-only manager did not land on the public worker screen")
+	}
+	if w := call(a, "GET", "/team-menu", nil, allowed); w.Code != 200 ||
+		!strings.Contains(w.Body.String(), `href="`+path+`">작업자 화면</a>`) {
+		t.Fatal("team menu missing worker shortcut")
 	}
 	if os.Getenv("WORKER199_BROWSER") != "1" {
 		return

@@ -1,0 +1,8 @@
+=== RUN   TestWorkerHeaderLoginBrowser
+PASS: machining-only administrator signs in to worker home and can open machining management
+--- PASS: TestWorkerHeaderLoginBrowser (18.04s)
+=== RUN   TestWorkerMachiningShortcut199
+PASS: authorized machining shortcut is visible in worker headers only for permitted managers
+--- PASS: TestWorkerMachiningShortcut199 (8.70s)
+PASS
+ok  	wanryotalk-reconstructed-server	27.027s

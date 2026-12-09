@@ -8,6 +8,10 @@ import (
 
 type AdminMenus struct{ Purchasing, Production, Machining bool }
 
+func (m AdminMenus) machiningOnly() bool {
+	return m.Machining && !m.Purchasing && !m.Production
+}
+
 func managerAccount(s *State, session Session) bool {
 	if session.AccountID == "" {
 		return true
@@ -58,7 +62,11 @@ func (a *App) teamPermissionCheck(w http.ResponseWriter, r *http.Request, s Sess
 			return true
 		}
 		if r.Method == "GET" && (p == "/" || p == "/mobile-admin") {
-			http.Redirect(w, r, "/team-menu", 303)
+			target := "/team-menu"
+			if p == "/" && m.machiningOnly() {
+				target = "/work/" + a.state.Board
+			}
+			http.Redirect(w, r, target, http.StatusSeeOther)
 			return false
 		}
 	}
@@ -83,6 +91,9 @@ func (a *App) teamHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 		return true
 	}
 	v := map[string]any{"CSRF": s.CSRF, "Menus": m, "Name": nativeAccountLabel(&a.state, s.AccountID), "Purchasing": r.URL.Path == "/purchasing-admin", "Calls": a.state.PurchasingCalls}
+	if r.URL.Path == "/team-menu" && m.machiningOnly() {
+		v["WorkerURL"] = "/work/" + a.state.Board
+	}
 	a.renderTemplate(w, templates, "team-menu.html", v)
 	return true
 }

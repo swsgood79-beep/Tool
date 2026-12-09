@@ -80,7 +80,7 @@ func init() {
 		panic(err)
 	}
 	const originalWorkEntry = `<span class="muted{{if .MobileAdminEnabled}} mobile-admin-entry{{end}}">{{if .MobileAdminEnabled}}<a class="mobile-admin-link" href="/mobile-admin">관리자 모드</a>{{else}}검사 신청{{end}}</span>`
-	const workLoginEntry = `{{if .WorkerLoginAvailable}}<a class="mobile-admin-link worker-login-button" href="{{if .WorkerSignedIn}}/{{else}}/login{{end}}" target="_top">{{if .WorkerSignedIn}}내 업무{{else}}로그인{{end}}</a>{{if .WorkerMachiningAdmin}}<a class="worker-login-button worker-machining-admin-button" href="/machining-admin" target="_top">가공팀 관리</a>{{end}}{{end}}`
+	const workLoginEntry = `{{if .WorkerLoginAvailable}}<a class="mobile-admin-link worker-login-button" href="{{if .WorkerSignedIn}}{{.WorkerAccountURL}}{{else}}/login{{end}}" target="_top">{{if .WorkerSignedIn}}내 업무{{else}}로그인{{end}}</a>{{if .WorkerMachiningAdmin}}<a class="worker-login-button worker-machining-admin-button" href="/machining-admin" target="_top">가공팀 관리</a>{{end}}{{end}}`
 	workMarkup := strings.Replace(string(workTemplate), originalWorkEntry, workLoginEntry, 1)
 	workMarkup = strings.Replace(workMarkup, "</head>", `<link rel="stylesheet" href="/worker-login-v1.4.184.css?v=199"></head>`, 1)
 	templates = template.Must(templates.Parse(workMarkup))

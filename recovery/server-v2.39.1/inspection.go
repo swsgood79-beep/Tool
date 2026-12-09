@@ -203,7 +203,12 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 				v["WorkerLoginAvailable"] = localRequest(r) || a.state.Integration.MobileEnabled
 				session, signedIn := a.session(r)
 				v["WorkerSignedIn"] = signedIn
-				v["WorkerMachiningAdmin"] = signedIn && adminMenus(&a.state, session).Machining
+				menus := adminMenus(&a.state, session)
+				v["WorkerMachiningAdmin"] = signedIn && menus.Machining
+				v["WorkerAccountURL"] = "/"
+				if signedIn && menus.machiningOnly() {
+					v["WorkerAccountURL"] = "/team-menu"
+				}
 
 				if r.URL.Query().Get("design-tab") == "calendar" {
 					v["InitialDesignTab"] = "calendar"
