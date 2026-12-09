@@ -1,8 +1,8 @@
 {
-  "version": "1.4.200",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.200.zip",
-  "sha256": "c707f116ff637971331d17be6caa8c586c73e6b6b8d19ef7aeb4bd2a00889f7e",
-  "exe_sha256": "d3385e2f709bc871cb39fb69b7ad7ba7d8870d6d2773bc4c6ce23a2b154234fd",
-  "bytes": 39524967,
-  "notes": "가공 작업 상세에 ERP 입고 처리 확인 버튼만 표시"
+  "version": "1.4.201",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.201.zip",
+  "sha256": "c17c8fe86ad65d432293d39d2570eeb568fa988e2e7653683ce381e6cb76e118",
+  "exe_sha256": "bd37caabb3d37c33a7443b53e6bacfd5a57436657770b6f6971237fbfae23a6e",
+  "bytes": 39525939,
+  "notes": "가공 관리만 허용한 관리자 로그인 후 작업자 화면 열기"
 }
