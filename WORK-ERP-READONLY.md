@@ -500,3 +500,4 @@ PC182 정식공개검증완료 releasec82ea73: updaterHEAD고정manifest·공개
 PC183 작업 브랜치: 관리자 휴대폰 검사완료/자동읽음 저장의 무관한 참고사진 접근 및 중복 읽음 저장 제거. 검증·배포 추적은 audit/RECOVERY-V1.4.183.md.
 PC183 정식 배포 fe94af4. 원본/배포 소스 재빌드 일치, Windows/source ZIP 공개 다운로드 검증. 검사자·완료시각·관련 출하사진 보관 및 재시작 검증. 실기기 속도 미측정. 회사 PC 업데이트 확인에서 1.4.183 적용. audit/PUBLIC-PC-v1.4.183.json.
 PC184 작업 브랜치: PC/모바일 작업 화면 상단 로그인, 기존 구매·가공·관리자 권한 사용. 검증은 audit/RECOVERY-V1.4.184.md.
+PC184 정식 배포 3acfa86. PC·모바일 우측 상단 로그인과 조립 공용 수주, 기존 계정별 접근 검증. Go 전체·race·모바일 Chromium·양 OS vet·Windows/source 재빌드 일치 및 공개 업데이트/다운로드 확인. 가상 자료 검증, 회사 기기는 미실행. audit/PUBLIC-PC-v1.4.184.json.
