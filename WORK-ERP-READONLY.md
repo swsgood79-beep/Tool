@@ -560,3 +560,4 @@ PC204 정식 배포 cd5bc74. 공개 업데이트와 Windows·복구 소스 다�
 PC204 별도 가공 알림 설치 파일. 기존 PC204의 동일 실행 파일을 사용자별 가공 알림 전용으로 설치하고 Windows 로그인 자동 실행을 등록. 설치 파일 두 번 빌드 후 SHA-256 일치, Wine 10.0 설치·첫 실행·재설치 단일 창·제거·연결 데이터 보존 확인. 회사 PC 재부팅 및 실제 계정 연결 미확인. 기존 서버 PC 자동 업데이트와 Windows ZIP은 PC204 그대로 제공. recovery/server-v2.39.1/docs/machining-pc-installer/README.md.
 
 PC205 작업 브랜치: 가공 작업 관리의 수주번호 열을 ERP 발주번호 열로 변경하고 검색·정렬에 반영. 2차/전체 열 제목을 수량으로 변경. audit/RECOVERY-V1.4.205.md.
+PC205 정식 배포 027a11f. 합성 자료로 발주번호 표시·정렬·검색, 완료/전체 수량과 입고 확인 화면을 확인. Go 전체·관련 race·양 OS vet·Chromium·Windows/source 빌드 일치 및 공개 업데이트·다운로드 검증. 회사 PC 미검증. audit/PUBLIC-PC-v1.4.205.json.

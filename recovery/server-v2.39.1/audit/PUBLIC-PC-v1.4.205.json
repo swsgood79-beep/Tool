@@ -1,0 +1,26 @@
+{
+  "version": "1.4.205",
+  "release_commit": "027a11f4a19c444c661b62d25cb9b13edc53d2d5",
+  "verified_utc": "2026-12-09T07:08:43.534231+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.205",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.205.zip",
+      "sha256": "226237ef7a123dd6411ff13b9b7b81e464eeabd1f0759ca500968daee278f8d9",
+      "bytes": 39553631,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.205-App-v1.0.11.zip",
+      "sha256": "977e7e42c4b4eba7948ce0fe3b4f1410f72ef70311c14fb0e98e96b044ea4efd",
+      "bytes": 38852931,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_admin_grid_verified": true,
+  "apk_changed": false,
+  "image": "Machining administration grid with purchase number and quantity"
+}
