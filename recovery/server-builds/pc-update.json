@@ -1,8 +1,8 @@
 {
-  "version": "1.4.204",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.204.zip",
-  "sha256": "3a56e65e396aa6f6091c2190c0b5a86f12619e3379b3a2d99ff4ba63edfb5416",
-  "exe_sha256": "bdd4cc94881bfa50996974e58917dfec21730c02b470de636b05d15d3f443fbe",
-  "bytes": 39553743,
-  "notes": "브라우저를 닫아도 받는 개인 관리자 가공 PC 알림"
+  "version": "1.4.205",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.205.zip",
+  "sha256": "226237ef7a123dd6411ff13b9b7b81e464eeabd1f0759ca500968daee278f8d9",
+  "exe_sha256": "e607415d26ff9e68d778bdd9dad4db0f02b2f2c3ca8ad1cbafe73c213643ab0f",
+  "bytes": 39553631,
+  "notes": "가공 작업 관리 목록에 발주번호와 수량 표시"
 }

@@ -134,6 +134,7 @@ ccb418a72539872026efcfa185727ec8fc309d6fa7eb76f0b65e4c20b03f6ce7  audit/PUBLIC-P
 1d38e8a23668e4e5af2a2edf31d1b2296a2fee199c947bcf5fd3cee3b596c469  audit/PUBLIC-PC-v1.4.201.json
 f9d01d3be0553572b94c6e3b4a33e363973091b9125ed630c3820071061ee7aa  audit/PUBLIC-PC-v1.4.202.json
 34488d26bd2ec45c48fd8ebbf807c2e0e5da4fd85a77a5e1443d4fa6eff95176  audit/PUBLIC-PC-v1.4.203.json
+b97d7b6a5d145186697b1ccece1ca997e7dbd2782c6a511e7521a429a8a4fe44  audit/PUBLIC-PC-v1.4.204.json
 d49aece96533e67f868d6e0a6b846c31ee87fe2dd8cbac83c78b5ab54837db72  audit/RECOVERY-INSPECTION-TIME.md
 6d4f2f93263699c7d2ed7346f6d57181072bbe885d373e3fbcc9d9c8a645c1bf  audit/RECOVERY-V0.2.md
 8932e1200da6cd1ca7d92261c001fd6018ff2902e6d5464da1049345931bd7b0  audit/RECOVERY-V1.0.md
@@ -258,6 +259,7 @@ e4f786c70ce4752314889cf08d1871470433d49d575d4a7dd7769ead6171ac32  audit/RECOVERY
 0c9f5bef33e1c0b4978fff51fda55da96ad6d22af1c5c6cb82c102323b12fa3a  audit/RECOVERY-V1.4.202.md
 bca16715e3b65f06496389cd8ac6cf3931ceaa0636f8250d6d341b22f6a2b308  audit/RECOVERY-V1.4.203.md
 2956c9e69d8df72c2f334360ae143f57a31c785db50116adabb98141aa180c7d  audit/RECOVERY-V1.4.204.md
+c41f168f9dd2d6d0fc6eb921ba8d88627e050322043828741823325906bbb2d2  audit/RECOVERY-V1.4.205.md
 cdfdd109b8fcd73ec0aec63367b36e684b497f53ff8814f3374954bb4b14d6ca  audit/RECOVERY-V1.4.21.md
 b93698b58c584221141a432ea518987216f6eebfaf4ed3e302fe634a29076ee2  audit/RECOVERY-V1.4.22.md
 5c6f108247dcefb49ff69318bb553b3120d0ed8fc9ad4c236a43c426083f10ae  audit/RECOVERY-V1.4.23.md
@@ -676,6 +678,7 @@ ff30b411ecf25c95e07616aca5cb8251578b3e96a9a310d3f4b8dd459f574636  audit/browser-
 ff30b411ecf25c95e07616aca5cb8251578b3e96a9a310d3f4b8dd459f574636  audit/browser-machining-list-v1.4.195.json
 731065fea9c77d036a8af51fdd9f854fb928dd0bcd5597b48bf5e7216079591a  audit/browser-machining-list-v1.4.196.cjs
 441d2025a89ed506b0e3471288a54ce611b6fbf86efd589486a5f2ffa33172c7  audit/browser-machining-list-v1.4.197.cjs
+7469debf49cd0cc0479de513785071a88b259cd6495136f09459978ce6e48f02  audit/browser-machining-list-v1.4.205.cjs
 16793026508ba0fd14d991699964879867ab6081715ce72e17c4a34ce0b7372e  audit/browser-machining-missing-db-v1.4.110.cjs
 6fbaebecf484d5fefa15c1c0f812ce0c73ba474ff2cff86711adc221aa2af1c3  audit/browser-machining-missing-db-v1.4.110.json
 70fe65949e61f7dddf643327ed86c288749738137a1ceaec4df20ed50d5b2c7e  audit/browser-machining-missing-db-v1.4.111.cjs
@@ -1199,6 +1202,7 @@ eebbb54fc7e7fe22cc3a0af1b45ee6e700b2a49d7326aaf0b9abb036110fa77c  audit/build-ma
 56a3a3de96000fc607e66d14d2ee61177e45294db49feb4287a834e5d7b47972  audit/build-manifest-v1.4.202.json
 966676efcf8a10a7be6413d02b980fcd197f55b83687c9eddc8d7b78d5d4eb7e  audit/build-manifest-v1.4.203.json
 9cf81957edec3751878923bafcb0ba8df5de2ad11baa5c916f76af2225509d6a  audit/build-manifest-v1.4.204.json
+189ebf95aadbf5efe37258da5d30f57b3fc9683ee94d5f6e8ecfffda3abab0ba  audit/build-manifest-v1.4.205.json
 326085b17a8ff42a2f48ed953748624bd9bd2688d67e8b618ed9be761f373575  audit/build-manifest-v1.4.21.json
 782dd684d223ea3ceed6aff7ff95dde1417b0c5925b8b9267e8e3ec7726de9d6  audit/build-manifest-v1.4.22.json
 fe2936402fd6b4d7d0576b47f42c3a16af44d2a3c67d15aa226ff06d62b34ad8  audit/build-manifest-v1.4.23.json
@@ -1411,6 +1415,7 @@ e8fca49ece268e1e762227ee2d905a8c0ea6e611f400b9a1a5cf3a8f78ca46c6  audit/go-full-
 61163a280bed886c554a54bd65a2b86920cf56cb733c17a36cefcfb7f3e170e3  audit/go-full-v1.4.202.txt
 dfe926fd90c222a5dbe0f71a6fb9d9b3561fe5481151101013f84a23110cc96e  audit/go-full-v1.4.203.txt
 f111e6648c11afb7924f1bfeb5ba18f488cf0093e50e8c4039cc9070010edf7b  audit/go-full-v1.4.204.txt
+4d838d1f4f8adbc271c704c8eea82baa77722643d294a48d9617f93e94a44ae2  audit/go-full-v1.4.205.txt
 e399f59d6bb7722cfe26e4150aafc0245e90f0a14cc1d6f88e99b50ede41a42d  audit/go-machining-bridge-v1.4.106.txt
 9b2dcf3a1b399e76e008aa1a682557cf1b92e5098142e4d6f719be00017f6798  audit/go-machining-stages-v1.4.109.txt
 ede59638e820805a77bc97e6ce12c1bcbbf54e4149f04a3c8a79b8f19f7aaed7  audit/go-managed-erp-v1.4.107.txt
@@ -1497,6 +1502,7 @@ ea24b229ed9e7a595f5487afe6a32155b697b7d5eb10ec5aee9abb6caf1bd6f4  audit/go-race-
 6e520d70f592758221d97ca6a06cb4d99f033c5e56abbb83dec827471cd7cdb2  audit/go-race-v1.4.202.txt
 d3169c01ade3200e7b8d821ff22e5ce284e57b52efa4c934a47a04005e539528  audit/go-race-v1.4.203.txt
 784dc31753b03567a8c8aa9b1bbc5ebbd40bd9c461a8cb0e63fb6aea51ed7010  audit/go-race-v1.4.204.txt
+5bfe13a79b8cca9a1377e5af22f2f87f67c0fa935ca4e771c34980f0712ac9d7  audit/go-race-v1.4.205.txt
 b09068f0a327992078647e67ddf607c4cab7c48fb0618bdca54cf905d6ec371c  audit/go-test-final-v1.4.100.txt
 95e7f750b0d7a5995260d9685ef83940633a0420539b0f248232bc8aa26e33ea  audit/go-test-final-v1.4.102.txt
 6aa83556d756fcace09c3f3bc72d463b59ca09bf5b37b5b4a8653c0bc0b82679  audit/go-test-final-v1.4.103.txt
@@ -1716,6 +1722,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-l
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.202.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.203.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.204.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.205.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.76.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.77.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.78.txt
@@ -1844,6 +1851,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-w
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.202.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.203.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.204.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.205.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.76.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.77.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.78.txt
@@ -1883,6 +1891,7 @@ d1dd9b74fa60ce58c608908ec18387b8a84567c3d3b251d558be88025ec8addb  audit/inspecto
 7440953eb46f014b4575f83bb726653ab820e23b3cfaa5f1a4a99c216455c151  audit/internet-auto-tests-v1.4.89.txt
 86263ea3ce5d0cd13fa486f2e831fb3be9d77ec296ee5e708b36c853fa1da1f2  audit/like-targeted-v1.4.140.txt
 301eecff9bbbc22d6ed98711f8f83d2cff16373ccee674290abf8fa80b3aa1d3  audit/live-place-v1.4.160.json
+b7218ea7ceb8068d9947f2be7786bc189a6219d3732f4bbc12131e7299f8371f  audit/machining-admin-purchase-v1.4.205.png
 d998884024f40bfd05309c4270b22b32739b40b5c24503f1a98e17ee065761c2  audit/machining-browser-v1.4.103.txt
 0cef4d6984825909f1fdfd1ca09207eb2b9b5e4907b6ae7114f84f0e1b60bfcb  audit/machining-browser-v1.4.104.txt
 5069852fab6659f49abcef1e01ffbb03573fc2f9d2410e525ff0bd614bd9c047  audit/machining-browser-v1.4.168.txt
@@ -1898,6 +1907,7 @@ fe91d64a7b1e808cdfba19a9fbc85128e56709045cb37922e321e9243e9834b9  audit/machinin
 94aa13d1bb517f19671e61d909eed511109202ad9aee152e671dcc46f21bae4a  audit/machining-browser-v1.4.178.txt
 7acf8f42c1790bb4486be4293de7ad6e6050ef2f7bc0f25732c8b68e5eb8c8de  audit/machining-fit-browser-v1.4.191.txt
 561f6489839b5a73a431cfe27bd6532afb6771a132f196608ff0d00df41b6636  audit/machining-layout-browser-v1.4.199.txt
+e138176e169eb2a127f1cd362337941bc16d26e234fb63be9db308d8afd39bd1  audit/machining-list-browser-v1.4.205.txt
 6444f0a63dc5a81bb9561156455aab2263b012a5483ea79b711db0bc84c17e47  audit/machining-pc-connection-v1.4.204.txt
 0bb6111f03fcab25583f8f6d3f80cc4032fa3a8d0c614b9ba916f847bdfa2383  audit/machining-quantity-browser-v1.4.196.txt
 ce89621b39b2717e25b2febd27e1bad9448c19387a63abe92823bfcef4925839  audit/machining-receipt-browser-v1.4.195.txt
@@ -2056,6 +2066,7 @@ f9350a5029c7cd00dbffbe10e5b7d70794fdee6a8f95cc1c71926bf6a59c4565  audit/package-
 74e8eacb4b1c931c05eeb2e58e9620187f8d891355478c205bdf805036a4c62c  audit/package-pc-v1.4.202.py
 a6b25cf8f8f35438c8a15be673503de972c83e68772eee07f40aa9c22ff4e350  audit/package-pc-v1.4.203.py
 57f92d5e9b14c3170c029967e2ecdd1c3175c3f27399d8683b15be9d13f7ba71  audit/package-pc-v1.4.204.py
+fcbae70c7ecf0996862740f028cc5521c32316bf910f5584bf2a99ba9c6034f0  audit/package-pc-v1.4.205.py
 ab06f6d65db07aa1f22f426ba81f67830eef4e8445ac799db8388a76b8bf9f4b  audit/package-pc-v1.4.80.py
 643e330d03db0a60edb704b44c90f50348daac494395c0dd9848a677cef4c3c9  audit/package-pc-v1.4.81.py
 ddf7564d72d08d23b20a8829831570fb7e0277c24084608ab2d1f7c425b99a48  audit/package-pc-v1.4.82.py
@@ -2165,7 +2176,6 @@ c0b9482733777c12ad7ebf65eee8474d04761f1165f169d1f0654a4a417bdbcd  audit/package-
 86cdbf05a414dd523b6dbdf3d2c4261b4960e68e8e6c8f84c4f1fe00275eb013  audit/pages-talk-reader-v1.4.47.json
 c8600509e9e9ef369df45ae41dffbab82cd0740590cf8cc2287c6fd48aeb42d2  audit/pages-worker-app-v1.4.61.json
 a8f41383d6b789ac3958aa68b4642e8f1d638421090faf7b9f28fb16e7c2c019  audit/pages-worker-app-v1.4.63.json
-26bb14f7cdb80adbdc17363e292e7b2d4a6cd40761faaba21f3d0f64fd8cfbef  audit/pc-machining-alert-connection-v1.4.204.png
 3ad47897fa20ccd094cb2b5c8158b31e0f11926adceaa4c0888e36ee498f9ce8  audit/pc-update-race-v1.4.86.txt
 9c146ec84d3b4fb5e6ff9ac478c23301e83e20dfbef1f6e813251353adde5879  audit/pc-update-responsive-v1.4.135.txt
 de6313f701f4c7dc63ba3ebd57b3342d4180352571028d35d81a2165737c3ccf  audit/pc-update-tests-v1.4.86.txt
@@ -2385,6 +2395,7 @@ bb8ec60356e643192597c2731a865669b704b23d10efc056de2490ad40e73fdd  audit/verify-s
 976aa25192e141427d4b5caed4fed00c3efba521e23b9b012e42f7544fcbda3e  audit/verify-source-pc-v1.4.202.py
 fbcb3334ef883bc47cd636befe8c8af0a8dea222cb2d2143a195f489999831b7  audit/verify-source-pc-v1.4.203.py
 d9a8af39aa07d4870fc271a2324eeba45b6982c6306d55371236ef6860dbb635  audit/verify-source-pc-v1.4.204.py
+f56ca2b41a563a5d4fa6e952c46e7289417543b9e5b1a381d82c2db1910e2c49  audit/verify-source-pc-v1.4.205.py
 7c729cb954620eb96a09178239e697541a3e03a0551af3372a21b7563d2836be  audit/verify-source-pc-v1.4.80.py
 8fc06cceda76f2c6bcad04dee39514132cdfdd47b110cc1029696bf68cdaf597  audit/verify-source-pc-v1.4.81.py
 7303129a0fd6d570249d527d92b0497fc56c5b315c6d4f047b68e717fa5b0147  audit/verify-source-pc-v1.4.82.py
@@ -2508,6 +2519,10 @@ f630484e6e6c6c3bf859fa45e50ddffc40ec765b21be3cd75e0b3da57aa6c2d8  display_prefer
 32313800857cae0018a1c233717ead61a1ab70788b99da7bed2d37d125494ec8  docs/licenses/fix-webm-duration-MIT.txt
 56f367c705010177a1681b61483f03a21f1333a79765b2a5f149382784199566  docs/licenses/fix-webm-duration-source.json
 14a34c4db2d21bf9cf80d028b802cd22fed9bf597a6c2db7ce30ee6ffd04967a  docs/licenses/go-json-experiment-BSD.txt
+991a225f1e99015f1b8c30830224fd54af08de63ac1fff79b4ada2be129f6ae4  docs/machining-pc-installer/README.md
+c167da52acb18f9b9db62db74780908bc4bdb18a37f5b6bed5d9a3b0d9e2d160  docs/machining-pc-installer/build.py
+d3fb00c72b4acbabd913ba54cffe10781b319a71a3f31c8c2f75266942b1ff33  docs/machining-pc-installer/setup-wine.png
+7aa82bbafef986db921120704812879e36d22509a826e15fad9cbb2e9c026dbb  docs/machining-pc-installer/setup.nsi
 10e85366c8ae524c51fe1605f611772a6bd1db009ef1784a576aebe7104ce07c  duplicate_order.go
 60c12e676e050d994faa9aa0b1068374d5b6a4b16734aefcf85445695011744c  duplicate_order_test.go
 33780b65e8bcad73e1616cd6f637e25119be2f42a1ba18af652ccf3899274414  embedded/README.md
@@ -2666,8 +2681,8 @@ a4b8555cef15f3a5912dbd8230888a7c42f9ce749c6ab5340ddad90398c8c739  extras/machini
 e70a825ddc3a790e4022e4d086340b2a168b30b9201a00357595ccfdab44392b  extras/machining-v1.4.175.js
 1acfc72eedee81791c9ddc51f91203512856596f0bb97ecd3c2cca51ba52fc3f  extras/machining-v1.4.176.js
 7b5f400bca2a5b61db817bc4f4557728195a3839c466ce9365b7c7f93ff3cccf  extras/machining-v1.4.177.js
-c4a0b131f9c5866a2f8edeac400bab1817f5a37aa59f4898317f5a92e902901d  extras/machining-v1.4.178.js
-3656b651fc62cfd62c2d4440461bcd2e5f93be858d19b935cbe654edb3a8aa8b  extras/machining.html
+2d0adbf23e97a82653bee56e0cfc632cdeb0b625a24ec2e4e397508903e471f1  extras/machining-v1.4.178.js
+2f2d0da4260b96abc71cc061181c92fcd1878bc2a612301be9f95c97286dc900  extras/machining.html
 7e707f9206aeaa0ae16032d9c86fb3c2edab30fc4310c3b12bd4edcc55c08af5  extras/manual-edit-v1.4.139.html
 e0fc889a57965a21970c3da6e1b7db0481f99191a7efc25763f861bb6c465314  extras/manuals-v1.4.100.css
 83e387d18e6e14ce3ed4b4a0d7ffbb2abcf59b7c01de124e06496cbaa799cdd4  extras/manuals-v1.4.97.js
@@ -2962,7 +2977,7 @@ c1c7d4085419ceca1049541bb63181861a3bab00bb9374925125687243782271  machining_comp
 55753f5b6a0e598af65c0c0bea6f3b7f9e44936837968cc80b02f6b3dca0fc85  machining_http.go
 1b42cddeafa0a08760446a2649c2112aefcc1c48e2617a54e37971284ef9bab7  machining_import.go
 658cc583aada27bb07ac7bac8dfac76fe4c363f98044325a451e69793f23623a  machining_lab.go
-4ddfd0d7d8f8b463750cfd1f8ff13de14d197bc322c0b4f7e8672975d8456dc8  machining_list_test.go
+ae904f242fc265c568cba615465bbc8717f93a42ebb38fa97093427cec67f0dd  machining_list_test.go
 20f5f3d711a57b32d668a947d89656851fd9133b6693d7171884a9cbccc6c537  machining_manage_browser_test.go
 33a4692e5367da4ef1b4d4841354d3575a3e1294595b92501f530ae9c528f804  machining_manage_test.go
 1f4eeabb80594b0b4b2157f427bd3f53deb33deba7cc6fa4e2b37b18efeb195b  machining_pc_alert.go
@@ -3068,7 +3083,7 @@ aa437039c65e8a4aa62210427b90011e6ce9234e9341deeff844e9bcee175d86  performance176
 0074e3e226c1892a6a52e79bad92ac7f53234d92072fbb01b7d199d314934965  performance179_browser_test.go
 6082b5d2c373dd0537bc64a8eeb005c8921592dc6d7142d599011d4888f4fec6  platform_linux.go
 ba6a3e79a1bda871bbe5a38c93287db9c0d2268dd43f880726794429e17af00c  platform_windows.go
-9ae5c94e45d0a67388d7f14faabe7ed2c7294bebdcce1592a4547c2471c460de  production.go
+f3b93f0e4c69645a74b1dd23ab7e0e7f26ecd446d45239cd50acb96de9278648  production.go
 b49443054ce6547a846da900dcc3a2d0468cc345d4f170dc8041eb6e16a5861c  production_test.go
 6532a8f10ed62d6d661b4da34d90d7009697851d72fdba636af04e75f6dce3ec  project_info_layout_test.go
 74b315673f2367c14218922e44fb6e460aa29e45fa7fcf4767f67e0ec75ebc50  promote-test-to-production.cmd
