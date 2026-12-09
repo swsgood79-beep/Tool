@@ -172,7 +172,7 @@
 .work-detail-actions:not(:has(> :not([hidden]))) {display:none}
 .work-detail-actions #machining-report-download {margin-bottom:0}
 #machining-cancel-all {margin-inline-start:auto}
-.work-item-info.has-pending-receipts {
+.work-item-info.has-receipt-actions {
   grid-template-columns:minmax(0,1fr) minmax(140px,185px) 95px;
 }
 .work-item-info #detail-receipts {
@@ -188,15 +188,15 @@
   white-space:normal;
 }
 @media (max-width:699px) {
-  .work-item-info.has-pending-receipts {
+  .work-item-info.has-receipt-actions {
     grid-template-columns:minmax(0,1fr) minmax(135px,165px) 70px;
   }
 }
 @media (max-width:590px) {
-  .work-item-info.has-pending-receipts {
+  .work-item-info.has-receipt-actions {
     grid-template-columns:minmax(0,1fr) 70px;
   }
-  .work-item-info.has-pending-receipts .work-item-main {
+  .work-item-info.has-receipt-actions .work-item-main {
     grid-column:1/-1;
   }
 }

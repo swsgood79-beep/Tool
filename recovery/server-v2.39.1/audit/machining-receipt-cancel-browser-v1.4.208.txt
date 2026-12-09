@@ -1,0 +1,13 @@
+=== RUN   TestMachiningBrowser
+Machining browser cases: 11
+--- PASS: TestMachiningBrowser (22.46s)
+=== RUN   TestMachiningCancelAfterReceiptBrowser
+PASS: received work and all three stages can be cancelled without a reason or new cancellation history
+--- PASS: TestMachiningCancelAfterReceiptBrowser (4.44s)
+=== RUN   TestMachiningReceiptCancelPreservesWorkAndOtherReceipts
+--- PASS: TestMachiningReceiptCancelPreservesWorkAndOtherReceipts (0.17s)
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: cancelling a batch receipt returns only its quantity to the receipt queue and preserves machining completion
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (7.81s)
+PASS
+ok  	wanryotalk-reconstructed-server	35.799s

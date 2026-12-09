@@ -281,20 +281,32 @@ func (a *App) machiningAdminAction(session Session, id, action, runID string, re
 		if j == nil || j.Revision != revision {
 			return errors.New("작업 정보가 변경됐습니다. 다시 확인해 주세요")
 		}
-		now := time.Now()
-		if action == "receipt" {
+		switch action {
+		case "receipt", "receipt-cancel":
 			for i := range j.Milling {
 				r := &j.Milling[i]
-				if r.ID == runID && r.Completed != nil && r.ReceiptAt == nil {
+				if r.ID != runID || r.Completed == nil {
+					continue
+				}
+				if action == "receipt-cancel" {
+					if r.ReceiptAt == nil {
+						return errors.New("이미 입고 확인이 취소되었거나 확인 전인 작업입니다")
+					}
+					r.ReceiptAt, r.ReceiptBy = nil, nil
+					refreshMachiningSourceMatch(j)
+				} else {
+					if r.ReceiptAt != nil {
+						return errors.New("이미 입고 확인한 작업입니다")
+					}
+					now := time.Now()
 					r.ReceiptAt = &now
 					r.ReceiptBy = &actor
-					j.Revision++
-					return nil
 				}
+				j.Revision++
+				return nil
 			}
-			return errors.New("입고 확인할 완료 작업을 찾을 수 없습니다")
-		}
-		if action == "quantity" {
+			return errors.New("해당 가공 완료 작업을 찾을 수 없습니다")
+		case "quantity":
 			min := machiningDone(j.Cutting)
 			if r := machiningActive(j.Cutting); r != nil {
 				min += r.Quantity
@@ -303,13 +315,14 @@ func (a *App) machiningAdminAction(session Session, id, action, runID string, re
 				return errors.New("수량은 이미 시작·완료한 절단 수량 이상이어야 합니다")
 			}
 			// Retain every deliberate correction, rather than silently rewriting totals.
-			s.MachiningAdjustments = append(s.MachiningAdjustments, MachiningAdjustment{JobID: id, Before: j.Required, After: quantity, At: now, Actor: actor})
+			s.MachiningAdjustments = append(s.MachiningAdjustments, MachiningAdjustment{JobID: id, Before: j.Required, After: quantity, At: time.Now(), Actor: actor})
 			j.Required = quantity
 			j.SourceChanged = false
 			j.Revision++
 			return nil
+		default:
+			return errors.New("관리 요청을 확인해 주세요")
 		}
-		return errors.New("관리 요청을 확인해 주세요")
 	})
 }
 

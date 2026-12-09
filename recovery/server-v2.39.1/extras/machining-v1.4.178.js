@@ -124,20 +124,27 @@ cancelAll.onclick = () => openAction({j:job,action:'stage-cancel-all'});
 const body=$('#detail-rows');body.replaceChildren();for(const j of items){const tr=node('tr'),part=node('td');for(const robot of robots(j))part.append(node('span',robot,'robot-code'));part.append(node('span',j.Part,'part-code'),node('div','발주 '+j.Purchase,'source-meta'));const dues=[...new Set((j.Sources||[]).map(s=>s.Due).filter(Boolean))];if(dues.length)part.append(node('div','납기 '+dues.join(' / '),'source-meta'));if(credit(j,false)>0)part.append(node('small','기존 가공 '+credit(j,false)+'개 · 기록 유지','source-meta'));if(j.Missing)part.append(node('small','최근 ERP 목록에서 제외됨 · 기록 유지','warn'));if(j.SourceChanged)part.append(node('small','ERP 미입고 수량 변경 · 관리자 확인 필요','warn'));if(admin){const adjust=node('button','수량 수정','quiet');adjust.type='button';adjust.style.cssText='font-size:10px;min-height:26px;padding:3px 6px;margin-top:6px';adjust.addEventListener('click',()=>openAction({j,action:'quantity',available:1000000}));part.append(adjust);}const itemInfo=node('section',undefined,'work-item-info'),main=node('div',undefined,'work-item-main'),length=baseLength(j.Part);main.append(node('span','길이 '+(length===null?'미확인':length+' mm'),'work-length'),node('strong',j.Part,'work-part'));for(const robot of robots(j))main.append(node('span',robot,'work-robot'));main.append(referenceInfo(j));if(admin){const adjust=part.querySelector('button');if(adjust)main.append(adjust)}for(const warning of part.querySelectorAll('.warn'))main.append(node('p',warning.textContent,'warn'));const quantity=node('div',undefined,'work-item-quantity');quantity.append(node('small','작업 수량'),node('strong',j.Required+'개'));itemInfo.append(main);if(receiptSection)itemInfo.append(receiptSection);itemInfo.append(quantity);info.append(itemInfo);const qty=node('td');qty.append(node('span',String(j.Required),'qty'));tr.append(part,qty,phaseCell(j,'cutting'),phaseCell(j,'milling1'),phaseCell(j,'milling2'));body.append(tr);}
 const history=$('#history-rows');history.replaceChildren();receiptRows?.replaceChildren();
 if(admin)for(const j of items){
-const pendingReceiptCount=runs(j,'milling2').filter(r=>r.Completed&&!r.ReceiptAt).length;
+const completedRuns=runs(j,'milling2').filter(r=>r.Completed);
+const confirmedCount=completedRuns.filter(r=>r.ReceiptAt).length;
+const pendingReceiptCount=completedRuns.length-confirmedCount;
+let receiptIndex=0,confirmedIndex=0;
 for(const p of ['cutting','milling1','milling2'])for(const r of runs(j,p)){const h=node('div',undefined,'history-item');h.append(node('b',j.Part+' · '+(p==='milling2'&&legacy(j,r)?'기존 가공':phaseName(p))+' '+(r.QuantityOnComplete&&!r.Completed?'수량 입력 전':r.Quantity+'개')),node('div',r.StartedBy.Name+' · '+fmt(r.Started)+' 시작'),node('div',r.Completed?(r.CompletedBy?.Name||'')+' · '+fmt(r.Completed)+' 완료':'진행 중'));if(r.ReceiptAt)h.append(node('div','ERP 입고 확인: '+r.ReceiptBy?.Name+' · '+fmt(r.ReceiptAt)));history.append(h);
-if(receiptRows&&p==='milling2'&&r.Completed&&!r.ReceiptAt){
-  const label=pendingReceiptCount>1?'ERP 입고 처리 확인 · '+(receiptRows.childElementCount+1)+'번째 '+r.Quantity+'개':'ERP 입고 처리 확인';
-  const button=node('button',label);
+if(receiptRows&&p==='milling2'&&r.Completed){
+  const received=!!r.ReceiptAt;
+  const label=received?'ERP 입고 확인 취소':'ERP 입고 처리 확인';
+  const count=received?confirmedCount:pendingReceiptCount;
+  const index=received?++confirmedIndex:++receiptIndex;
+  const button=node('button',count>1?label+' · '+index+'번째 '+r.Quantity+'개':label,received?'quiet':undefined);
   button.type='button';
-  button.addEventListener('click',()=>openAction({j,action:'receipt',run:r}));
+  if(received)button.title='입고 확인 '+fmt(r.ReceiptAt)+' · '+r.Quantity+'개';
+  button.addEventListener('click',()=>openAction({j,action:received?'receipt-cancel':'receipt',run:r}));
   receiptRows.append(button);
 }}
 for(const edit of j.Corrections||[]){const h=node('div',undefined,'history-item');h.append(node('b',phaseName(edit.Phase)+' · 관리자 '+(edit.Action==='stage-cancel'?'취소':'수량 정정')),node('div','기존 '+edit.Before.Quantity+'개'+(edit.After?' → '+edit.After.Quantity+'개':'')),node('div',edit.Actor.Name+' · '+fmt(edit.At)),node('div','사유 '+edit.Reason));history.append(h)}
 }if(!history.children.length)history.append(node('p','아직 시작한 작업이 없습니다.','muted'));if(receiptSection){
-  const hasPendingReceipts=receiptRows.childElementCount>0;
-  receiptSection.hidden=!hasPendingReceipts;
-  receiptSection.parentElement.classList.toggle('has-pending-receipts',hasPendingReceipts);
+  const hasReceiptActions=receiptRows.childElementCount>0;
+  receiptSection.hidden=!hasReceiptActions;
+  receiptSection.parentElement.classList.toggle('has-receipt-actions',hasReceiptActions);
 }}
 // While the dialog covers the list, refresh just the visible work. Rebuild
 // the list once on close so it reflects the latest saved phase and quantities.
@@ -163,11 +170,14 @@ function openAction(data){
   const {j,p,action,run,available}=data;
   const cancelAll=action==='stage-cancel-all';
   const receive=action==='receipt';
+  const cancelReceipt=action==='receipt-cancel';
   const adjust=action==='quantity';
-  $('#action-title').textContent=cancelAll?'전 공정 전체 취소':adjust?'작업 수량 수정':receive?'ERP 입고 처리 확인':phaseName(p)+' '+(action==='start'?'시작':'완료');
+  $('#action-title').textContent=cancelAll?'전 공정 전체 취소':adjust?'작업 수량 수정':receive?'ERP 입고 처리 확인':cancelReceipt?'ERP 입고 확인 취소':phaseName(p)+' '+(action==='start'?'시작':'완료');
   let description;
   if(cancelAll){
     description='수주 '+j.Order+' · 발주 '+(j.Purchase||'미등록')+'\n절단·가공 1차·가공 2차의 작업과 알파의 입고 확인을 모두 취소합니다. 이 작업은 절단 대기로 돌아가며 ERP 입고는 그대로입니다.';
+  }else if(cancelReceipt){
+    description=run.Quantity+'개 · '+fmt(run.ReceiptAt)+'에 확인한 입고를 취소하시겠어요? 알파에서 입고 확인 필요로 돌아갑니다. 가공 완료 기록은 보관됩니다.';
   }else if(receive){
     description=run.Quantity+'개를 ERP에서 입고 처리하셨나요? 이 버튼은 ERP를 수정하지 않습니다.';
   }else if(adjust){
@@ -176,7 +186,7 @@ function openAction(data){
     description=action==='start'?'작업할 수량을 확인해 주세요.':run.Quantity+'개를 완료합니다. 현재 시간이 기록됩니다.';
   }
   $('#action-description').textContent=j.Part+'\n'+description;
-  $('#action-confirm').textContent=cancelAll?'전 공정 취소':'확인';
+  $('#action-confirm').textContent=cancelAll?'전 공정 취소':cancelReceipt?'입고 확인 취소':'확인';
   const needs=action==='start'||adjust;
   $('#quantity-label').hidden=!needs;
   const input=$('#action-quantity');
@@ -185,7 +195,7 @@ function openAction(data){
   input.value=adjust?j.Required:available||1;
   $('#action-error').textContent='';
   actionDialog.showModal();
-  if(cancelAll)$('#action-cancel').focus();
+  if(cancelAll||cancelReceipt)$('#action-cancel').focus();
 }
 $('#action-form').addEventListener('submit',async e=>{e.preventDefault();if(!pending||busy)return;busy=true;writeRevision++;let updated=false;$('#action-confirm').disabled=true;try{const {j,p,action,run}=pending,body=new URLSearchParams({csrf,id:j.ID,phase:p||'',action,run:run?.ID||'',revision:String(j.Revision),quantity:$('#action-quantity').value});const r=await fetch(admin?'/machining-admin/action':'/machining/action',{method:'POST',body});const result=await r.json();if(!r.ok||!result.ok)throw new Error(result.error||'저장하지 못했습니다. 다시 확인해 주세요.');actionDialog.close();pending=null;message('');updated=applySavedJob(result.job);}catch(err){$('#action-error').textContent=err.message;}finally{busy=false;$('#action-confirm').disabled=false;if(!actionDialog.open&&!updated)refresh();}});
 $('#action-cancel').addEventListener('click',()=>{if(!busy)actionDialog.close();});actionDialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});

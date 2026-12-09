@@ -50,7 +50,7 @@ func TestTeamAlertConfirmationFeedbackBrowser(t *testing.T) {
 	cookie := adminCookie(a)
 	server := httptest.NewServer(a)
 	defer server.Close()
-	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.200.cjs", server.URL, cookie.Name, cookie.Value)
+	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.208.cjs", server.URL, cookie.Name, cookie.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
