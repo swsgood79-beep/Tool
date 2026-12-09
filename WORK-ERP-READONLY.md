@@ -498,3 +498,4 @@ PC182 최종Go67.965초/race14.203초/Chrome17.607초/단위속도3.961초/양OS
 
 PC182 정식공개검증완료 releasec82ea73: updaterHEAD고정manifest·공개Windows/source ZIP SHA·EXE재빌드동일·합성확인0/테스트알림PNG확인. PUBLIC-PC-v1.4.182.json. 확인전체State원본파일저장제거→DPAPI작은receipt atomic저장후ReadBy갱신. Namespace/notice fingerprint로복원분리·일반checkpoint stable,두형식백업/재시작·실패보존·3초잠금대기·timer결과수신fallback통과. Go67.965초/race14.203초/Chrome17.607초/양OSvetWindows/source일치. Linux1200job34.231ms→0.757ms(회사Windows아님),실제회사디스크/마우스응답시간미측정. 기존PC업데이트확인182후가공알림바로테스트하기로현장확인. 수주/작업원문·계정권한·ERP읽기전용·APK불변.
 PC183 작업 브랜치: 관리자 휴대폰 검사완료/자동읽음 저장의 무관한 참고사진 접근 및 중복 읽음 저장 제거. 검증·배포 추적은 audit/RECOVERY-V1.4.183.md.
+PC183 정식 배포 fe94af4. 원본/배포 소스 재빌드 일치, Windows/source ZIP 공개 다운로드 검증. 검사자·완료시각·관련 출하사진 보관 및 재시작 검증. 실기기 속도 미측정. 회사 PC 업데이트 확인에서 1.4.183 적용. audit/PUBLIC-PC-v1.4.183.json.
