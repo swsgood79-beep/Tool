@@ -87,9 +87,6 @@ func TestMachiningCorrection175(t *testing.T) {
 		t.Fatal(e)
 	}
 	j = machiningFind(&a.state, id)
-	if e := a.correctMachining(session, id, "milling2", run.ID, "stage-cancel", "취소", j.Revision, 0); e == nil {
-		t.Fatal("receipt undo allowed")
-	}
 	receipt := j.Milling[0].ReceiptAt
 	if e := a.correctMachining(session, id, "milling2", run.ID, "stage-quantity", "입고 확인 후 정정", j.Revision, 2); e != nil {
 		t.Fatal(e)
@@ -99,11 +96,26 @@ func TestMachiningCorrection175(t *testing.T) {
 	if j.Milling[0].Quantity != 2 || j.Milling[0].ReceiptAt != nil || lastEdit.Before.ReceiptAt == nil || !lastEdit.Before.ReceiptAt.Equal(*receipt) {
 		t.Fatal("original receipt should be audited and the corrected quantity should await receipt")
 	}
+	if e := a.machiningAdminAction(session, id, "receipt", run.ID, j.Revision, 0); e != nil {
+		t.Fatal(e)
+	}
+	j = machiningFind(&a.state, id)
+	beforeCancel := string(jsonRaw(j.Corrections))
+	if e := a.correctMachining(session, id, "milling2", run.ID, "stage-cancel", "", j.Revision, 0); e != nil {
+		t.Fatal(e)
+	}
+	j = machiningFind(&a.state, id)
+	if len(j.Milling) != 0 || string(jsonRaw(j.Corrections)) != beforeCancel {
+		t.Fatal("cancelled work still active or new correction history added")
+	}
+	if e := a.actMachining(worker, id, "milling2", "start", "", j.Revision, 0); e != nil {
+		t.Fatal("cancelled quantity cannot be restarted", e)
+	}
 	restored, e := newApp(a.dir)
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(machiningFind(&restored.state, id).Corrections) != 4 {
+	if len(machiningFind(&restored.state, id).Corrections) != 3 {
 		t.Fatal("audit persistence")
 	}
 }

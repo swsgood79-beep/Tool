@@ -20,8 +20,8 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 		return errors.New("가공 관리 권한이 필요합니다")
 	}
 	reason = strings.TrimSpace(reason)
-	if reason == "" || len([]rune(reason)) > 300 {
-		return errors.New("수정·취소 사유를 300자 이내로 입력해 주세요")
+	if action == "stage-quantity" && (reason == "" || len([]rune(reason)) > 300) {
+		return errors.New("수량 정정 사유를 300자 이내로 입력해 주세요")
 	}
 	return a.commitAnnouncement(func(s *State) error {
 		j := machiningFind(s, id)
@@ -54,9 +54,6 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 		}
 		index := len(*runs) - 1
 		r := &(*runs)[index]
-		if r.ReceiptAt != nil && action == "stage-cancel" {
-			return errors.New("입고 확인한 작업은 수량 정정만 할 수 있습니다")
-		}
 		// Legacy cross-stage credit cannot be safely rewritten as a modern second stage.
 		if phase == "milling2" && machiningLegacy(j, r.ID) {
 			return errors.New("기존 공정 이력이 연결된 작업은 직접 수정할 수 없습니다")
@@ -87,7 +84,9 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 		for i := range s.TeamNotices {
 			n := &s.TeamNotices[i]
 			if n.JobID == id && n.RunID == runID && !n.Withdrawn {
-				audit.Notices = append(audit.Notices, *n)
+				if audit.After != nil {
+					audit.Notices = append(audit.Notices, *n)
+				}
 				n.Withdrawn = true
 			}
 		}
@@ -95,7 +94,9 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 			machiningCompletionNotice(s, j, phase, *audit.After, audit.At)
 			s.TeamNotices[len(s.TeamNotices)-1].Phase = "가공 2차 정정"
 		}
-		j.Corrections = append(j.Corrections, audit)
+		if audit.After != nil {
+			j.Corrections = append(j.Corrections, audit)
+		}
 		j.Revision++
 		return nil
 	})
