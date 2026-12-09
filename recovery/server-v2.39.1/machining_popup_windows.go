@@ -51,7 +51,8 @@ func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
 		}
 	}
 	drawText(dc, when, winRect{s(18), r.Bottom - s(49), r.Right - s(170), r.Bottom - s(20)}, cWhite, d.Font, 0x20|4)
-	roundedFill(dc, winRect{r.Right - s(166), r.Bottom - s(59), r.Right - s(20), r.Bottom - s(17)}, navy, cWhite, s(8))
+	bounds := d.teamConfirmBounds(r)
+	roundedFill(dc, winRect{int32(bounds.left), int32(bounds.top), int32(bounds.right), int32(bounds.bottom)}, navy, cWhite, s(8))
 	drawText(dc, label, winRect{r.Right - s(160), r.Bottom - s(54), r.Right - s(26), r.Bottom - s(21)}, cWhite, d.Bold, 0x20|1|4)
 }
 
@@ -63,4 +64,8 @@ func machiningPopupWindow(d *winDesktop, id int64) uintptr {
 		}
 	}
 	return 0
+}
+
+func (d *winDesktop) teamConfirmBounds(client winRect) teamConfirmRect {
+	return desktopTeamConfirmBounds(int(client.Right), int(client.Bottom), func(dp int) int { return int(d.px(dp)) })
 }

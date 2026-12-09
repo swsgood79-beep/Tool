@@ -94,18 +94,16 @@ func TestDesktopTeamConfirmGuards179(t *testing.T) {
 		})
 	}
 }
-func TestDesktopTeamConfirmHit179(t *testing.T) {
-	e := desktopEvent{Machining: &TeamNotice{}}
-	if !desktopTeamConfirmHit(e, 320, 420, 420, 456) {
-		t.Fatal("confirm button not recognized")
-	}
-	for _, p := range [][2]int{{20, 200}, {400, 20}, {5, 430}, {320, 455}} {
-		if desktopTeamConfirmHit(e, p[0], p[1], 420, 456) {
-			t.Fatal("body/close/margin confirmed", p)
+func TestDesktopTeamConfirmBoundsAtFractionalDPI(t *testing.T) {
+	for _, scale := range []float64{1, 1.25, 1.5, 1.75, 2} {
+		pixels := func(dp int) int { return int(float64(dp) * scale) }
+		w, h := pixels(420), pixels(456)
+		bounds := desktopTeamConfirmBounds(w, h, pixels)
+		if !bounds.contains(bounds.left, bounds.top) || !bounds.contains(bounds.right-1, bounds.bottom-1) {
+			t.Fatal("painted confirm button is not fully clickable", scale)
 		}
-	}
-	e.Machining = nil
-	if desktopTeamConfirmHit(e, 320, 420, 420, 456) {
-		t.Fatal("inspection ack intercepted")
+		if bounds.contains(bounds.right, bounds.bottom) || bounds.contains(bounds.left-1, bounds.top) || bounds.contains(w-pixels(30), pixels(25)) {
+			t.Fatal("activated confirm in the margin or close button", scale)
+		}
 	}
 }

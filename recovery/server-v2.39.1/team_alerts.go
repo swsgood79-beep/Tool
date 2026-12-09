@@ -68,6 +68,33 @@ func teamNoticeVisible(s *State, n TeamNotice, session Session) bool {
 func teamNoticeDesktop(n TeamNotice) desktopEvent {
 	return desktopEvent{Machining: &n, ID: n.ID, Title: n.Phase + " 완료", Order: n.Order, Project: n.Project, Worker: n.Worker, Note: fmt.Sprintf("%s · 이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개", n.Part, n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed)) + " · 발주 " + n.Purchase, When: n.At.In(kst).Format("01.02 15:04"), Target: "/team-menu?notice=" + fmtID(n.ID)}
 }
+
+// Handle the exact receipt POST before routes that take a blocking App lock.
+func (a *App) teamAlertConfirmHTTP(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path != "/team-alerts" || r.Method != "POST" {
+		return false
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "알림 확인 요청을 확인해 주세요", http.StatusBadRequest)
+		return true
+	}
+	if err := a.lockTeamConfirmation(r.Context()); err != nil {
+		http.Error(w, "다른 작업을 저장 중입니다. 잠시 후 다시 확인해 주세요.", http.StatusServiceUnavailable)
+		return true
+	}
+	defer a.mu.Unlock()
+	if !localRequest(r) && !requestMatchesTunnel(r, a.state.Integration.Connection.PublicURL) {
+		http.Error(w, "허용하지 않는 접속 주소 또는 출처", http.StatusForbidden)
+		return true
+	}
+	session, ok := a.admin(w, r)
+	if ok {
+		a.teamAlertsHTTP(w, r, session)
+	}
+	return true
+}
+
 func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 	if r.URL.Path != "/team-alerts" {
 		return false

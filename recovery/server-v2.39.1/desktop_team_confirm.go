@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"log"
 	"time"
@@ -31,13 +32,9 @@ func (a *App) confirmDesktopTeamNotice(e desktopEvent) error {
 		return errors.New("가공 완료 알림을 확인해 주세요")
 	}
 	start := time.Now()
-	deadline := start.Add(3 * time.Second)
-	for !a.mu.TryLock() {
-		if time.Now().After(deadline) {
-			log.Printf("[team-confirm] wait timeout after %dms", time.Since(start).Milliseconds())
-			return errTeamConfirmBusy
-		}
-		time.Sleep(10 * time.Millisecond)
+	if err := a.lockTeamConfirmation(context.Background()); err != nil {
+		log.Printf("[team-confirm] wait timeout after %dms", time.Since(start).Milliseconds())
+		return err
 	}
 	defer a.mu.Unlock()
 	wait := time.Since(start)
@@ -46,6 +43,39 @@ func (a *App) confirmDesktopTeamNotice(e desktopEvent) error {
 	log.Printf("[team-confirm] lock_wait_ms=%d receipt_save_ms=%d success=%t", wait.Milliseconds(), time.Since(saved).Milliseconds(), err == nil)
 	return err
 }
-func desktopTeamConfirmHit(e desktopEvent, x, y, width, height int) bool {
-	return e.Machining != nil && x >= width-166 && x <= width-20 && y >= height-59 && y <= height-17
+
+// A confirmation may wait for another save, but should return a retryable
+// result rather than block indefinitely before reaching its receipt store.
+func (a *App) lockTeamConfirmation(ctx context.Context) error {
+	wait, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	ticker := time.NewTicker(10 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		if wait.Err() != nil {
+			return errTeamConfirmBusy
+		}
+		if a.mu.TryLock() {
+			if wait.Err() != nil {
+				a.mu.Unlock()
+				return errTeamConfirmBusy
+			}
+			return nil
+		}
+		select {
+		case <-wait.Done():
+			return errTeamConfirmBusy
+		case <-ticker.C:
+		}
+	}
+}
+
+type teamConfirmRect struct{ left, top, right, bottom int }
+
+func desktopTeamConfirmBounds(width, height int, pixels func(int) int) teamConfirmRect {
+	return teamConfirmRect{width - pixels(166), height - pixels(59), width - pixels(20), height - pixels(17)}
+}
+
+func (r teamConfirmRect) contains(x, y int) bool {
+	return x >= r.left && y >= r.top && x < r.right && y < r.bottom
 }

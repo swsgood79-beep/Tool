@@ -29,6 +29,10 @@ func (a *App) allowedRequest(r *http.Request) bool {
 	a.mu.Lock()
 	raw := a.state.Integration.Connection.PublicURL
 	a.mu.Unlock()
+	return requestMatchesTunnel(r, raw)
+}
+
+func requestMatchesTunnel(r *http.Request, raw string) bool {
 	u, e := url.Parse(raw)
 	if e != nil || raw == "" || r.Host != u.Host {
 		return false

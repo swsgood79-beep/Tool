@@ -943,7 +943,7 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 			x, y := int32(int16(l&0xffff)), int32(int16(l>>16))
 			if x >= r.Right-d.px(38) && y < d.px(53) {
 				d.dismiss(h)
-			} else if p.Notice.Machining != nil && desktopTeamConfirmHit(p.Notice, int(float64(x)/d.Scale), int(float64(y)/d.Scale), int(float64(r.Right)/d.Scale), int(float64(r.Bottom)/d.Scale)) {
+			} else if p.Notice.Machining != nil && d.teamConfirmBounds(r).contains(int(x), int(y)) {
 				if !p.Saving {
 					p.Saving = true
 					p.ConfirmError = ""

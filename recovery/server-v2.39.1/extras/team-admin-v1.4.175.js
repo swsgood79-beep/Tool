@@ -1,4 +1,4 @@
-(()=>{'use strict';const cfg=document.getElementById('team-admin-config');if(!cfg)return;const csrf=cfg.dataset.csrf,account=cfg.dataset.account;let notices=[],current=null,loading=false,saving=false,nativeDesktop=false;const dismissed=new Set();const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+(()=>{'use strict';const cfg=document.getElementById('team-admin-config');if(!cfg)return;const csrf=cfg.dataset.csrf,account=cfg.dataset.account;let notices=[],current=null,loading=false,saving=false,nativeDesktop=false,confirmationVersion=0;const dismissed=new Set();const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
 let pcButton;const menu=node('nav');menu.className='team-menu-cards';menu.setAttribute('aria-label','팀별 메뉴');const alertButton=node('button','가공 완료 알림 0');alertButton.id='team-alert-button';alertButton.type='button';alertButton.hidden=true;
 function menus(m){menu.replaceChildren();for(const [key,label,href]of [['Purchasing','구매팀 메뉴','/purchasing-admin'],['Production','생산팀 메뉴','/'],['Machining','가공팀 메뉴','/machining-admin']]){if(!m[key])continue;const a=node('a',label);a.href=href;menu.append(a)}if(m.Machining||notices.some(n=>n.TestKind==='assembly'))menu.append(alertButton);if(pcButton&&m.Machining)menu.append(pcButton);}
 menus({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
@@ -7,7 +7,74 @@ const dialog=node('dialog');dialog.id='team-alert-dialog';const title=node('h2')
 pcButton=node('button','PC 팝업 알림 켜기');pcButton.className='team-pc-notifications';pcButton.type='button';pcButton.addEventListener('click',async()=>{if(!('Notification'in window)){alert('이 브라우저는 PC 알림을 지원하지 않습니다. 화면 내 완료 알림은 계속 표시됩니다.');return}let result='denied';try{result=await Notification.requestPermission()}catch{}pcButton.textContent=result==='granted'?'PC 팝업 알림 켜짐':'화면 내 알림 사용';});const notified=new Set();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
 function show(){if(!notices.length||dialog.open)return;if(nativeDesktop&&!new URL(location.href).searchParams.has('notice'))return;if(!leader)return;current=notices.find(n=>String(n.ID)===new URL(location.href).searchParams.get('notice'))||notices.find(n=>!dismissed.has(n.ID));if(!current)return;const full=current.Required>0&&current.Completed>=current.Required;dialog.dataset.completion=full?'full':'partial';title.textContent=(current.TestKind==='assembly'?'조립 알림 테스트':(current.Test?'테스트 · ':'')+current.Phase+' · '+(full?'전량 완료':'일부 완료'));content.replaceChildren();const quantity=node('p','이번 완료 '+current.Quantity+'개');quantity.className='team-alert-quantity';content.append(quantity);const progress=node('div');progress.className='team-alert-metrics';progress.append(node('p','누적 완료 '+current.Completed+'/'+current.Required+'개'),node('p','남음 '+Math.max(0,current.Required-current.Completed)+'개'));content.append(progress);const part=node('p',current.Part);part.className='team-alert-part';content.append(part);const meta=node('dl');meta.className='team-alert-meta';for(const [label,value]of [['수주',current.Order],['프로젝트',current.Project],['작업자',current.Worker],['발주번호',current.Purchase||'확인 필요']])meta.append(node('dt',label),node('dd',value));content.append(meta);open.textContent=current.TestKind==='assembly'?'조립 화면 보기':'가공팀 메뉴 보기';error.textContent='';dialog.showModal();}
-async function poll(){if(loading||saving)return;loading=true;try{leader=claim();const r=await fetch('/team-alerts',{cache:'no-store'});if(!r.ok){if(r.status===401||r.status===403){notices=[];dialog.close();alertButton.hidden=true}return}const d=await r.json();nativeDesktop=!!d.native_desktop;notices=d.notices||[];menus(d.menus);if(leader&&!nativeDesktop&&'Notification'in window&&Notification.permission==='granted'){for(const n of notices.slice(0,1)){if(notified.has(n.ID))continue;notified.add(n.ID);try{const os=new Notification(n.Phase+' 완료',{body:n.Project+' · '+n.Worker+' · '+n.Quantity+'개 완료',tag:'alpha-team-'+account+'-'+n.ID});os.onclick=()=>{window.focus();show();os.close()};}catch{}}}alertButton.hidden=!d.menus.Machining&&!notices.some(n=>n.TestKind==='assembly');alertButton.textContent=(notices.some(n=>n.TestKind==='assembly')?'테스트 알림 ':'가공 완료 알림 ')+notices.length;if(current&&!notices.some(n=>n.ID===current.ID)){dialog.close();current=null}show();}catch{}finally{loading=false}}
-async function confirm(go){if(saving||!current)return;const next=current.TestKind==='assembly'?'/':'/machining-admin';saving=true;ack.disabled=open.disabled=true;try{const r=await fetch('/team-alerts',{method:'POST',body:new URLSearchParams({csrf,id:String(current.ID)})});if(!r.ok)throw Error('알림 확인을 저장하지 못했습니다. 다시 눌러 주세요.');dialog.close();current=null;if(go){location.href=next;return}}catch(e){error.textContent=e.message}finally{saving=false;ack.disabled=open.disabled=false;await poll()}}
-ack.addEventListener('click',()=>confirm(false));open.addEventListener('click',()=>confirm(true));dialog.addEventListener('cancel',e=>{e.preventDefault();if(current)dismissed.add(current.ID);dialog.close();current=null});alertButton.addEventListener('click',()=>{nativeDesktop=false;dismissed.clear();show()});poll();setInterval(poll,3000);addEventListener('pagehide',()=>{try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old?.id===tab)localStorage.removeItem(leaseKey)}catch{}});
+function updateAlertBadge(menusState) {
+  const assembly = notices.some(n => n.TestKind === 'assembly');
+  menus(menusState);
+  alertButton.hidden = !menusState.Machining && !assembly;
+  alertButton.textContent = (assembly ? '테스트 알림 ' : '가공 완료 알림 ') + notices.length;
+}
+async function poll(){
+  if(loading||saving)return;
+  loading=true;
+  const version=confirmationVersion;
+  try{
+    leader=claim();
+    const r=await fetch('/team-alerts',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(version!==confirmationVersion||saving)return;
+    if(!r.ok){if(r.status===401||r.status===403){notices=[];dialog.close();alertButton.hidden=true}return}
+    const d=await r.json();
+    if(version!==confirmationVersion||saving)return;
+    nativeDesktop=!!d.native_desktop;
+    notices=d.notices||[];
+    if(leader&&!nativeDesktop&&'Notification'in window&&Notification.permission==='granted'){
+      for(const n of notices.slice(0,1)){
+        if(notified.has(n.ID))continue;
+        notified.add(n.ID);
+        try{
+          const os=new Notification(n.Phase+' 완료',{body:n.Project+' · '+n.Worker+' · '+n.Quantity+'개 완료',tag:'alpha-team-'+account+'-'+n.ID});
+          os.onclick=()=>{window.focus();show();os.close()};
+        }catch{}
+      }
+    }
+    updateAlertBadge(d.menus);
+    if(current&&!notices.some(n=>n.ID===current.ID)){dialog.close();current=null}
+    show();
+  }catch{}finally{loading=false;}
+}
+async function confirm(go){
+  if(saving||!current)return;
+  const next=current.TestKind==='assembly'?'/':'/machining-admin';
+  saving=true;
+  confirmationVersion++;
+  ack.disabled=open.disabled=dismiss.disabled=true;
+  const label=ack.textContent;
+  ack.textContent='확인 저장 중…';
+  error.textContent='';
+  dialog.setAttribute('aria-busy','true');
+  let saved=false;
+  try{
+    const r=await fetch('/team-alerts',{
+      method:'POST',body:new URLSearchParams({csrf,id:String(current.ID)}),signal:AbortSignal.timeout(10000)
+    });
+    if(r.status===401||r.status===403)throw Error('관리자 로그인과 알림 권한을 확인해 주세요.');
+    if(r.status===503)throw Error('다른 작업을 저장 중입니다. 잠시 후 다시 확인해 주세요.');
+    if(!r.ok)throw Error('알림 확인을 저장하지 못했습니다. 다시 눌러 주세요.');
+    const data=await r.json();
+    notices=data.notices||[];
+    updateAlertBadge(data.menus);
+    dialog.close();
+    current=null;
+    saved=true;
+    if(go)location.href=next;
+  }catch(e){
+    error.textContent=e.name==='TimeoutError'?'서버 응답을 기다리다 시간이 지났습니다. 다시 확인해 주세요.':e.message;
+  }finally{
+    saving=false;
+    ack.disabled=open.disabled=dismiss.disabled=false;
+    ack.textContent=label;
+    dialog.removeAttribute('aria-busy');
+    if(saved&&!go)show();
+  }
+}
+ack.addEventListener('click',()=>confirm(false));open.addEventListener('click',()=>confirm(true));dialog.addEventListener('cancel',e=>{e.preventDefault();if(saving)return;if(current)dismissed.add(current.ID);dialog.close();current=null});alertButton.addEventListener('click',()=>{nativeDesktop=false;dismissed.clear();show()});poll();setInterval(poll,3000);addEventListener('pagehide',()=>{try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old?.id===tab)localStorage.removeItem(leaseKey)}catch{}});
 })();
