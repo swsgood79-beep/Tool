@@ -1,0 +1,5 @@
+=== RUN   TestMachiningERPRange194
+PASS: owner changes ERP dates, worker sees the new range, and disabled sync is labeled
+--- PASS: TestMachiningERPRange194 (6.96s)
+PASS
+ok  	wanryotalk-reconstructed-server	8.083s

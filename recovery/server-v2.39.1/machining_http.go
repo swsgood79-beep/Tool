@@ -58,12 +58,18 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		return true
 	}
 	if path == "/machining/status" && r.Method == "GET" {
-		jsonReply(w, map[string]any{"jobs": machiningSorted(&a.state), "unreceived": machiningUnreceived(&a.state), "last_import": machiningLastImport(&a.state), "bridge_status": func() string {
-			if machine {
-				return ""
-			}
-			return a.machiningBridgeStatus()
-		}()})
+		cfg := a.erpDBSyncConfig()
+		reply := map[string]any{
+			"jobs":          machiningSorted(&a.state),
+			"unreceived":    machiningUnreceived(&a.state),
+			"last_import":   machiningLastImport(&a.state),
+			"erp_query":     map[string]any{"from": cfg.From, "to": cfg.To, "enabled": cfg.Enabled},
+			"bridge_status": "",
+		}
+		if !machine {
+			reply["bridge_status"] = a.machiningBridgeStatus()
+		}
+		jsonReply(w, reply)
 		return true
 	}
 	if r.Method == "POST" {

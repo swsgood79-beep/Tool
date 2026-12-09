@@ -128,3 +128,14 @@
     --ml-status-text:#baf2d9;
   }
 }
+
+.machining-erp-period {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  margin:0 0 14px;
+  color:inherit;
+  font-size:14px;
+}
+#machining-erp-period {font-variant-numeric:tabular-nums}
