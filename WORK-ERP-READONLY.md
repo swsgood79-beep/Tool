@@ -537,3 +537,4 @@ PC197 작업 브랜치: 가공 목록 전체·대기·진행·입고 확인 필�
 PC197 정식 배포 cf29aee. 가공 목록 순서 및 입고 확인 후 완료 분류. ERP 미조회 완료 기록은 완료 탭에 포함. 실제 Chromium 확인 동작, Go 전체/race, 양 OS vet, Windows/source 빌드 및 공개 다운로드 검증. audit/PUBLIC-PC-v1.4.197.json.
 
 PC198 작업 브랜치: 전체 메뉴의 팀 버튼을 관리자 홈으로 이동, 가공 미확인 숫자 배지, 공용 작업자 메뉴 유지. audit/RECOVERY-V1.4.198.md.
+PC198 정식 배포 501b138. 관리자 홈 상단 팀 바로가기 및 미확인 가공 숫자 배지. 공용 작업자 메뉴와 계정 권한 유지. Chromium, Go 전체/race, Windows/source 빌드, 공개 업데이트 및 다운로드 검증. audit/PUBLIC-PC-v1.4.198.json.
