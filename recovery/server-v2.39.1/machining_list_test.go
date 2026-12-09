@@ -45,24 +45,25 @@ func TestMachiningList175Browser(t *testing.T) {
 	now := time.Date(2026, 12, 9, 10, 0, 0, 0, kst)
 	for i := range a.state.MachiningJobs {
 		j := &a.state.MachiningJobs[i]
-		if j.Order == "TEST-ORDER-005" || j.Order == "TEST-ORDER-006" || j.Order == "TEST-ORDER-007" {
+		if j.Order == "TEST-ORDER-005" || j.Order == "TEST-ORDER-006" || j.Order == "TEST-ORDER-007" || j.Order == "TEST-ORDER-008" {
 			j.Required = 5
 		}
 		cut := MachiningRun{ID: "list-cut", Quantity: j.Required, Started: now}
 		switch j.Order {
 		case "TEST-ORDER-004":
 			j.Cutting = []MachiningRun{cut}
-		case "TEST-ORDER-005", "TEST-ORDER-006", "TEST-ORDER-007":
+		case "TEST-ORDER-005", "TEST-ORDER-006", "TEST-ORDER-007", "TEST-ORDER-008":
 			cut.Completed = &now
 			j.Cutting = []MachiningRun{cut}
 			j.MillingFirst = []MachiningRun{{ID: "list-first", Quantity: j.Required, Started: now, Completed: &now}}
 			mill := MachiningRun{ID: "list-second", Quantity: j.Required, Started: now, Completed: &now}
-			if j.Order == "TEST-ORDER-005" {
+			if j.Order == "TEST-ORDER-005" || j.Order == "TEST-ORDER-008" {
 				mill.Quantity /= 2
 			}
-			if j.Order == "TEST-ORDER-007" {
+			if j.Order == "TEST-ORDER-007" || j.Order == "TEST-ORDER-008" {
 				mill.ReceiptAt = &now
 			}
+			j.Missing = j.Order == "TEST-ORDER-007"
 			j.Milling = []MachiningRun{mill}
 		}
 	}
@@ -70,7 +71,7 @@ func TestMachiningList175Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.196.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.197.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)

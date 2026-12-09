@@ -1,0 +1,8 @@
+=== RUN   TestMachiningList175Browser
+PASS: tabs follow machining workflow and completed rows include archived ERP items
+--- PASS: TestMachiningList175Browser (12.66s)
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: alert opens pending receipts and recording receipt moves machining to completed
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (7.19s)
+PASS
+ok  	wanryotalk-reconstructed-server	20.130s

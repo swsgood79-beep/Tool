@@ -532,3 +532,5 @@ PC195 정식 배포 e96031a. 입고 확인 필요 탭, 미확인 수량, 가공 
 
 PC196 작업 브랜치: 가공 목록의 수량을 2차 완료/전체로 표시. audit/RECOVERY-V1.4.196.md.
 PC196 정식 배포 d6d519c. 가공 목록 2차 완료/전체 수량 표시와 PC195 입고 확인 필요 흐름 포함. Chromium PC·모바일, Go 전체/race, 양 OS vet, Windows/source 빌드 일치 및 공개 다운로드 검증. audit/PUBLIC-PC-v1.4.196.json.
+
+PC197 작업 브랜치: 가공 목록 전체·대기·진행·입고 확인 필요·완료 순서, 전량 가공 및 ERP 입고 확인 후 완료 분류, 제외된 완료 품목 통합. audit/RECOVERY-V1.4.197.md.
