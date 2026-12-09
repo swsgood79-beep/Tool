@@ -1,8 +1,8 @@
 {
-  "version": "1.4.188",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.188.zip",
-  "sha256": "088a59d92a6d3ee5752b80968f0dd372c1515dcfc6b05d212653f7ed7bf093a2",
-  "exe_sha256": "e3f750d5cd5b0f8c5dabda21d4d20f0540670f0539aa7bb31e571f7d5c4ad358",
-  "bytes": 39511730,
-  "notes": "업데이트 후 PC 브라우저 자동 재접속 · 가공 입고 후 수량 정정 · 보고서 정리"
+  "version": "1.4.189",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.189.zip",
+  "sha256": "5e2cc078063e60df47f62f86deb5b895254d8fd5799fea6a72c58101c503cb40",
+  "exe_sha256": "5455b307d470c35669541e33361aeafe6ab3ee49da98e40b2c8c29fef410aa84",
+  "bytes": 39513582,
+  "notes": "가공 알림 확인 즉시 반응 · 저장 대기 및 미확인 개수 갱신"
 }
