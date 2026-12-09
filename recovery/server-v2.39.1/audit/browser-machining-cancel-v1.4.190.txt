@@ -1,0 +1,5 @@
+=== RUN   TestMachiningCancelAfterReceiptBrowser
+PASS: received work and all three stages can be cancelled without a reason or new cancellation history
+--- PASS: TestMachiningCancelAfterReceiptBrowser (2.71s)
+PASS
+ok  	wanryotalk-reconstructed-server	3.398s
