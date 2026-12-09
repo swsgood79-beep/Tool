@@ -1,0 +1,5 @@
+=== RUN   TestMachiningList175Browser
+PASS: admin purchase-number display, search and sorting; machining quantities and workflow
+--- PASS: TestMachiningList175Browser (8.92s)
+PASS
+ok  	wanryotalk-reconstructed-server	9.399s

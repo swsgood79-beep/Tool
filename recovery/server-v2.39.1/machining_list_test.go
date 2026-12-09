@@ -32,6 +32,8 @@ func TestMachiningList175Browser(t *testing.T) {
 		due := []string{"2026-12-15", "2026-12-09", "", "2026-12-12", "2026-12-10"}[i%5]
 		rows = append(rows, []any{due, fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), fmt.Sprintf("시험 프로젝트 %d", i%3), "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
 	}
+	// The first purchase and order numbers sort in different directions.
+	rows[0][1], rows[1][1] = rows[1][1], rows[0][1]
 	// Multiple real source robots for one job must wrap, not widen the whole grid.
 	for i := 0; i < 4; i++ {
 		extra := append([]any(nil), rows[0]...)
@@ -71,7 +73,7 @@ func TestMachiningList175Browser(t *testing.T) {
 	srv := httptest.NewServer(a)
 	defer srv.Close()
 	cfg := map[string]any{"worker": map[string]string{"name": worker.Name, "value": worker.Value}, "admin": map[string]string{"name": owner.Name, "value": owner.Value}}
-	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.197.cjs", srv.URL, string(jsonRaw(cfg)))
+	cmd := exec.Command("node", "audit/browser-machining-list-v1.4.205.cjs", srv.URL, string(jsonRaw(cfg)))
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if e := cmd.Run(); e != nil {
 		t.Fatal(e)
