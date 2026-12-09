@@ -519,3 +519,4 @@ PC191 작업 브랜치: 가공 PC 목록 가로 맞춤, Windows 2차 알림 독�
 PC191 정식 배포 35e15b0. PC 가공 목록 가로 맞춤, 2차 알림 확인 후 자동 이동 및 독립 읽음 저장, 작업 완료 XLSX 레이아웃 수정. 전체 Go·race·Chromium·양 OS vet·Windows 교차 빌드·소스 재빌드 일치와 공개 다운로드 검증. 회사 Windows 팝업과 Excel 출력은 미실행. audit/PUBLIC-PC-v1.4.191.json.
 
 PC192 작업 브랜치: 가공 완료 보고서의 ‘로봇 품번’·‘베이스 품번’ 표기 및 공정별 작업 기록 열 제목 8개 가운데 정렬. audit/RECOVERY-V1.4.192.md.
+PC192 정식 배포 a57e598. 품번 표기와 공정표 열 제목 가운데 정렬을 생성 XLSX에서 확인. 전체 Go, 관련 race, 양 OS vet, Windows 교차 빌드, 소스 재빌드 일치 및 공개 다운로드 검증. audit/PUBLIC-PC-v1.4.192.json.

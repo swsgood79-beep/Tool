@@ -1,0 +1,26 @@
+{
+  "version": "1.4.192",
+  "release_commit": "a57e5986f98864cc8b1b99d1177d114ab49e0c54",
+  "verified_utc": "2026-12-09T04:49:22.932078+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.192",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.192.zip",
+      "sha256": "7806f7df0a29fcc8d20effbeb9103350d12284de4319ede3bc05373f520d0773",
+      "bytes": 39520104,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.192-App-v1.0.11.zip",
+      "sha256": "959c3ef4a6649ba2dc1f9c019cb7a108ababd504963a3267b80807aaf0eaed72",
+      "bytes": 38468799,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_report_layout_verified": true,
+  "apk_changed": false,
+  "image": "synthetic report preview rendered from the generated workbook"
+}
