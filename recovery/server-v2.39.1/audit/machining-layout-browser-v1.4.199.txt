@@ -1,0 +1,8 @@
+=== RUN   TestTeamAlertConfirmationFeedbackBrowser
+PASS: machining alert headline, detail receipt placement, and receipt recording flow
+--- PASS: TestTeamAlertConfirmationFeedbackBrowser (9.80s)
+=== RUN   TestWorkerMachiningShortcut199
+PASS: authorized machining shortcut is visible in worker headers only for permitted managers
+--- PASS: TestWorkerMachiningShortcut199 (8.50s)
+PASS
+ok  	wanryotalk-reconstructed-server	19.426s

@@ -26,14 +26,19 @@ func TestTeamAlertConfirmationReturnsRetryWhenSaveBusy(t *testing.T) {
 }
 
 func TestTeamAlertConfirmationFeedbackBrowser(t *testing.T) {
-	if os.Getenv("ALERT197_BROWSER") != "1" {
+	if os.Getenv("ALERT199_BROWSER") != "1" {
 		t.Skip("optional Chromium")
 	}
 	a, _ := desktopConfirmFixture179(t)
+	a.state.TeamNotices[0].Order = "TEST-ORDER-199"
+	a.state.TeamNotices[0].Project = "가공 알림 시험 프로젝트"
+	a.state.MachiningJobs[0].Order = a.state.TeamNotices[0].Order
+	a.state.MachiningJobs[0].Project = a.state.TeamNotices[0].Project
+	a.state.MachiningJobs[0].Part = a.state.TeamNotices[0].Part
 	cookie := adminCookie(a)
 	server := httptest.NewServer(a)
 	defer server.Close()
-	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.197.cjs", server.URL, cookie.Name, cookie.Value)
+	cmd := exec.Command("node", "audit/browser-alert-feedback-v1.4.199.cjs", server.URL, cookie.Name, cookie.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)

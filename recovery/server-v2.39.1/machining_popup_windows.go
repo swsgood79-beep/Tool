@@ -2,7 +2,10 @@
 
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
 	s := d.px
@@ -25,14 +28,35 @@ func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
 	fill(dc, winRect{s(8), s(8), r.Right - s(8), s(54)}, navy)
 	drawText(dc, title, winRect{s(18), s(15), r.Right - s(46), s(48)}, cWhite, d.Bold, 0x20|4|0x8000)
 	drawText(dc, "×", winRect{r.Right - s(42), s(15), r.Right - s(15), s(46)}, cWhite, d.Bold, 0x20|1|4)
-	drawText(dc, fmt.Sprintf("이번 완료 %d개", n.Quantity), winRect{s(18), s(65), r.Right - s(18), s(107)}, cWhite, d.Large, 0x20|4)
-	fill(dc, winRect{s(16), s(117), r.Right - s(16), s(157)}, navy)
-	drawText(dc, fmt.Sprintf("누적 %d/%d개 · 남음 %d개", n.Completed, n.Required, max(0, n.Required-n.Completed)), winRect{s(24), s(120), r.Right - s(24), s(153)}, colorref(224, 255, 0), d.Bold, 0x20|4)
-	drawText(dc, n.Part, winRect{s(18), s(169), r.Right - s(18), s(220)}, cWhite, d.Bold, 0x10|0x8000)
-	for _, field := range []struct {
+	quantity := fmt.Sprintf("이번 완료 %d개", n.Quantity)
+	progress := fmt.Sprintf("누적 %d/%d개 · 남음 %d개", n.Completed, n.Required, max(0, n.Required-n.Completed))
+	type popupField struct {
 		label, value string
 		y, h         int
-	}{{"수주", n.Order, 230, 28}, {"프로젝트", n.Project, 264, 45}, {"작업자", n.Worker, 316, 28}, {"발주번호", n.Purchase, 350, 28}} {
+	}
+	fields := []popupField{{"작업자", n.Worker, 321, 28}, {"발주번호", n.Purchase, 353, 28}}
+	if n.TestKind == "assembly" {
+		drawText(dc, quantity, winRect{s(18), s(65), r.Right - s(18), s(107)}, cWhite, d.Large, 0x20|4)
+		fill(dc, winRect{s(16), s(117), r.Right - s(16), s(157)}, navy)
+		drawText(dc, progress, winRect{s(24), s(120), r.Right - s(24), s(153)}, colorref(224, 255, 0), d.Bold, 0x20|4)
+		drawText(dc, n.Part, winRect{s(18), s(169), r.Right - s(18), s(220)}, cWhite, d.Bold, 0x10|0x8000)
+		fields = []popupField{{"수주", n.Order, 230, 28}, {"프로젝트", n.Project, 264, 45}, {"작업자", n.Worker, 316, 28}, {"발주번호", n.Purchase, 350, 28}}
+	} else {
+		order, project := strings.TrimSpace(n.Order), strings.TrimSpace(n.Project)
+		if order == "" {
+			order = "수주번호 확인 필요"
+		}
+		if project == "" {
+			project = "프로젝트명 확인 필요"
+		}
+		drawText(dc, order, winRect{s(18), s(63), r.Right - s(18), s(98)}, cWhite, d.Large, 0x20|4|0x8000|0x800)
+		drawText(dc, project, winRect{s(18), s(101), r.Right - s(18), s(180)}, cWhite, d.Large, 0x10|0x8000|0x800)
+		fill(dc, winRect{s(16), s(187), r.Right - s(16), s(251)}, navy)
+		drawText(dc, quantity, winRect{s(24), s(190), r.Right - s(24), s(218)}, cWhite, d.Bold, 0x20|4)
+		drawText(dc, progress, winRect{s(24), s(220), r.Right - s(24), s(248)}, colorref(224, 255, 0), d.Bold, 0x20|4)
+		drawText(dc, n.Part, winRect{s(18), s(263), r.Right - s(18), s(313)}, cWhite, d.Bold, 0x10|0x8000|0x800)
+	}
+	for _, field := range fields {
 		value := field.value
 		if value == "" {
 			value = "확인 필요"

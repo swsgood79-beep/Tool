@@ -20,3 +20,16 @@ header a.worker-login-button:hover,
 .design-header a.worker-login-button:hover {
   background: #064694;
 }
+
+
+header a.worker-machining-admin-button,
+.design-header a.worker-machining-admin-button {
+  margin-inline-start: 0;
+}
+@media (max-width:600px) {
+  header:has(.worker-machining-admin-button) a.worker-login-button,
+  .design-header:has(.worker-machining-admin-button) a.worker-login-button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}

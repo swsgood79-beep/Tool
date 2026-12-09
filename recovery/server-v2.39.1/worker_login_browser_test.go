@@ -53,3 +53,34 @@ func TestWorkerLoginEntryRespectsRemoteAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestWorkerMachiningShortcut199(t *testing.T) {
+	a := fixture(t)
+	teamManager(t, a, "shortcut-allowed", &AdminMenus{Machining: true})
+	teamManager(t, a, "shortcut-denied", &AdminMenus{Production: true})
+	allowed := memberInspectorCookie(a, "shortcut-allowed")
+	denied := memberInspectorCookie(a, "shortcut-denied")
+	path := "/work/" + a.state.Board
+	const shortcut = `class="worker-login-button worker-machining-admin-button" href="/machining-admin"`
+	guest := call(a, "GET", path, nil)
+	manager := call(a, "GET", path, nil, allowed)
+	other := call(a, "GET", path, nil, denied)
+	if guest.Code != 200 || manager.Code != 200 || other.Code != 200 ||
+		strings.Contains(guest.Body.String(), shortcut) ||
+		!strings.Contains(manager.Body.String(), shortcut) || strings.Contains(other.Body.String(), shortcut) {
+		t.Fatal("machining shortcut should only appear for a permitted manager")
+	}
+	if w := call(a, "GET", "/machining-admin", nil, denied); w.Code != 403 {
+		t.Fatal("management permissions changed")
+	}
+	if os.Getenv("WORKER199_BROWSER") != "1" {
+		return
+	}
+	srv := httptest.NewServer(a)
+	defer srv.Close()
+	cmd := exec.Command("node", "audit/browser-worker-machining-v1.4.199.cjs", srv.URL, path, allowed.Name, allowed.Value, denied.Value)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+}

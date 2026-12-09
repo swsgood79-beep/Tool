@@ -12,7 +12,12 @@
  function route(tab){const target=new URL(isAdmin?'/':meta.dataset.workerUrl||location.pathname,location.origin);if(!isAdmin)target.searchParams.set('entry','skip');target.searchParams.set('design-tab',tab);return target.pathname+target.search}
  const classicBar=node('aside','design-classic-bar');classicBar.append(node('span','','알파 새 디자인'));classicBar.append(action('새 디자인 사용',()=>setDesign(true),'design-blue'));body.prepend(classicBar);
  const header=node('div','design-header design-only'),brand=node('a','design-brand');brand.href=isAdmin?'/':meta.dataset.workerUrl||'#';brand.append(node('span','design-logo','α'),node('b','','알파'),node('small','',isAdmin?'관리자':'작업자'));
- const restore=action('기존 화면',()=>setDesign(false),'design-restore');header.append(brand);const modeSource=document.querySelector(isAdmin?'header .header-worker-link':'header .mobile-admin-link');if(modeSource){const mode=modeSource.matches('.worker-login-button')?modeSource.cloneNode(true):node('a','design-mode-switch',isAdmin?'작업자 ↗':'관리자 ↗');mode.href=modeSource.getAttribute('href');header.append(mode)}body.prepend(header);
+ const restore=action('기존 화면',()=>setDesign(false),'design-restore');header.append(brand);const modeSource=document.querySelector(isAdmin?'header .header-worker-link':'header .mobile-admin-link');if(modeSource){const mode=modeSource.matches('.worker-login-button')?modeSource.cloneNode(true):node('a','design-mode-switch',isAdmin?'작업자 ↗':'관리자 ↗');mode.href=modeSource.getAttribute('href');header.append(mode)}
+ if(isWork){
+  const manage=document.querySelector('header .worker-machining-admin-button');
+  if(manage)header.append(manage.cloneNode(true));
+ }
+ body.prepend(header);
  const menu=node('section','design-menu design-only');menu.setAttribute('aria-label','전체 메뉴');menu.append(node('h1','','전체'));
  const profile=node('div','design-profile');profile.append(node('span','design-logo','α'));const profileText=node('div');profileText.append(node('b','',isAdmin?'알파 관리자':'알파 작업자'),node('p','','필요한 메뉴를 한곳에서 확인하세요'));profile.append(profileText);menu.append(profile);
  function menuGroup(title,links){if(!links.length)return;const group=node('section','design-menu-group'),box=node('div','design-menu-links');group.append(node('h2','',title));for(const item of links){const link=node(item.fn?'button':'a','design-menu-link');if(item.fn){link.type='button';link.addEventListener('click',item.fn)}else link.href=item.href;link.append(icon(item.icon||'menu'),node('span','',item.text),icon('arrow'));box.append(link)}group.append(box);menu.append(group)}

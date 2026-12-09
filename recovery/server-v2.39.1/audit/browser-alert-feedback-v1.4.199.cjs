@@ -1,0 +1,66 @@
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const {setTimeout: delay} = require('node:timers/promises');
+
+(async () => {
+  const [origin,name,value] = process.argv.slice(2);
+  const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  try {
+    const context = await browser.newContext({viewport:{width:1100,height:800}});
+    await context.addCookies([{name,value,url:origin}]);
+    const page = await context.newPage();
+    let fail = true;
+    await page.route('**/team-alerts', async route => {
+      if (route.request().method() === 'GET') {
+        return route.continue();
+      }
+      await delay(900);
+      if (fail) return route.fulfill({status:503,body:'Synthetic server busy'});
+      return route.continue();
+    });
+    await page.goto(origin+'/');
+    const dialog = page.locator('#team-alert-dialog');
+    const confirm = dialog.getByRole('button',{name:'확인',exact:true});
+    await dialog.locator('.team-alert-order').getByText('TEST-ORDER-199').waitFor();
+    await dialog.locator('.team-alert-project').getByText('가공 알림 시험 프로젝트').waitFor();
+    await dialog.locator('.team-alert-machining-metrics').getByText('이번 완료 8개').waitFor();
+    assert.equal(await dialog.locator('.team-alert-meta').getByText('TEST-ORDER-199').count(),0);
+    await page.screenshot({path:'audit/machining-alert-headline-v1.4.199.png'});
+    await confirm.click();
+    await dialog.getByRole('button',{name:'확인 저장 중…',exact:true}).waitFor();
+    await dialog.getByText('다른 작업을 저장 중입니다. 잠시 후 다시 확인해 주세요.').waitFor();
+    assert(await confirm.isEnabled());
+    fail = false;
+    await confirm.click();
+    await page.waitForURL(origin+'/machining-admin?filter=receipt');
+    await page.waitForFunction(() => document.querySelector('[data-filter=receipt]')?.getAttribute('aria-pressed') === 'true');
+    await page.locator('#machining-orders .machining-receipt-needed').getByText('입고 확인 필요 · 8개').waitFor();
+    await page.waitForFunction(()=>document.getElementById('team-alert-button')?.textContent==='가공 완료 알림 0');
+    await page.locator('#machining-orders .machining-open').click();
+    const details=page.locator('#machining-detail');
+    const receipt=details.locator('#detail-receipts');
+    const quantity=details.locator('.work-item-quantity');
+    const cancel=details.locator('#machining-cancel-all');
+    const actions=details.locator('.work-detail-actions');
+    const assertPositions=async()=>{
+      const [r,q,c,a]=await Promise.all([receipt,quantity,cancel,actions].map(e=>e.boundingBox()));
+      assert(r.x+r.width<=q.x && Math.abs(r.y-q.y)<=2);
+      assert(a.x+a.width-(c.x+c.width)<5);
+    };
+    await assertPositions();
+    await page.screenshot({path:'audit/machining-detail-receipt-v1.4.199.png'});
+    await page.setViewportSize({width:390,height:850});
+    await assertPositions();
+    assert(await details.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await receipt.getByRole('button', {name:'ERP 입고 처리 확인'}).click();
+    await page.locator('#action-confirm').click();
+    await page.waitForFunction(() => !document.getElementById('machining-action')?.open);
+    await page.locator('#machining-detail .close').click();
+    await page.getByRole('button',{name:'입고 확인 필요 0',exact:true}).waitFor();
+    await page.getByRole('button',{name:'완료 1',exact:true}).click();
+    await page.locator('#machining-orders .machining-status').getByText('입고 확인 완료').waitFor();
+    console.log('PASS: machining alert headline, detail receipt placement, and receipt recording flow');
+  } finally {
+    await browser.close();
+  }
+})().catch(error=>{console.error(error);process.exit(1);});

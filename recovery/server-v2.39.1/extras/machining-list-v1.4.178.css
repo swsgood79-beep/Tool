@@ -52,7 +52,7 @@
 #machining-detail .work-table th:nth-child(3){background:#0757c9}#machining-detail .work-table th:nth-child(4){background:#9a4500}#machining-detail .work-table th:nth-child(5){background:#6e28a8}
 #machining-detail .phase-cell:nth-child(3){--phase-bg:#edf5ff;--phase-border:#97bff5;--phase-action:#0757c9}#machining-detail .phase-cell:nth-child(4){--phase-bg:#fff3e5;--phase-border:#e0b27d;--phase-action:#9a4500}#machining-detail .phase-cell:nth-child(5){--phase-bg:#f6edff;--phase-border:#c2a1e0;--phase-action:#6e28a8}
 #machining-detail .phase-cell button{display:block;max-width:170px;width:100%;min-height:45px;padding:8px 6px;margin:0 auto 7px;background:var(--phase-action);color:white;border:0;border-radius:7px;font-size:18px;font-weight:800}#machining-detail .phase-cell button.complete{background:#08773d}#machining-detail .phase-cell button:disabled{background:#64748b;color:#fff;cursor:default}#machining-detail .phase-cell .muted{display:block;font-size:17px;font-weight:700;color:var(--phase-muted,#40516a);background:var(--phase-wait,#e0e6ee);padding:9px 4px;border-radius:6px}#machining-detail .phase-cell .done{display:block;font-size:20px;font-weight:800;color:var(--phase-done,#086439)}#machining-detail .phase-cell .badge{display:block;background:var(--phase-wait,#e0e6ee);color:var(--phase-text,#192d49);font-size:17px;font-weight:700;padding:7px 2px}#machining-detail .phase-cell small{font-size:13px;line-height:1.5;color:var(--phase-muted,#40516a);margin-top:8px}#machining-detail .phase-cell .remaining{font-weight:800;color:var(--phase-text,#192d49)}#machining-detail .phase-cell .completion-quantity{width:100%;max-width:170px;min-height:44px;font-size:18px;border:2px solid var(--phase-action);border-radius:6px;background:var(--phase-input,#fff);color:var(--phase-text,#192d49);padding:6px;margin-bottom:8px}
-#detail-history{margin-top:16px;border:1px solid var(--work-border,#cad7e6);border-radius:7px;padding:10px}#detail-history summary{font-weight:700;font-size:14px}#detail-receipts{margin-top:18px}#detail-receipts h3{font-size:16px}
+#detail-history{margin-top:16px;border:1px solid var(--work-border,#cad7e6);border-radius:7px;padding:10px}#detail-history summary{font-weight:700;font-size:14px}
 @media(max-width:699px){#machining-detail .dialog-head h2{font-size:18px}.work-item-info{grid-template-columns:minmax(0,1fr) 70px;padding:10px;gap:8px}.work-part{font-size:16px}.work-robot{font-size:12px}.work-item-quantity strong{font-size:23px}.work-item-quantity small{font-size:11px}.work-length{font-size:16px}#machining-detail .work-table{border-spacing:4px 0}#machining-detail .work-table th{font-size:14px;padding:12px 2px;white-space:normal}#machining-detail .work-table td{padding:12px 4px;height:150px;font-size:14px}#machining-detail .phase-cell .muted,#machining-detail .phase-cell .badge{font-size:13px;padding:8px 2px}#machining-detail .phase-cell button{font-size:16px;min-height:44px;padding:7px 2px}#machining-detail .phase-cell small{font-size:11px}#machining-detail .phase-cell .completion-quantity{font-size:16px;padding:4px 1px}#machining-detail .phase-cell .completion-quantity::placeholder{font-size:11px}}
 @media(prefers-color-scheme:dark){#machining-detail{--work-info:#233247;--work-border:#4d6280;--work-secondary:#c1d1e7;--work-count-bg:#30445f;--work-length-bg:#123f3b;--work-length:#a2eddf;--phase-text:#edf4ff;--phase-muted:#d0def1;--phase-wait:#3d4d64;--phase-done:#8ce2b1;--phase-input:#182335}#machining-detail .phase-cell:nth-child(3){--phase-bg:#1b314d;--phase-border:#6596d9}#machining-detail .phase-cell:nth-child(4){--phase-bg:#3c2d21;--phase-border:#bf8b54}#machining-detail .phase-cell:nth-child(5){--phase-bg:#332344;--phase-border:#a783c8}}
 
@@ -160,4 +160,57 @@
 .machining-flat-table .machining-quantity {
   font-variant-numeric:tabular-nums;
   font-weight:700;
+}
+
+.work-detail-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+.work-detail-actions:not(:has(> :not([hidden]))) {display:none}
+.work-detail-actions #machining-report-download {margin-bottom:0}
+#machining-cancel-all {margin-inline-start:auto}
+.work-item-info.has-pending-receipts {
+  grid-template-columns:minmax(0,1fr) minmax(140px,185px) 95px;
+}
+.work-item-info #detail-receipts {
+  align-self:start;
+  min-width:0;
+  padding:8px;
+  border:1px solid var(--work-border,#cad7e6);
+  border-radius:8px;
+  background:var(--work-count-bg,#e6eef9);
+}
+.work-item-info #detail-receipts h3 {
+  margin:0 0 7px;
+  font-size:14px;
+}
+.work-item-info #receipt-rows {
+  display:grid;
+  gap:6px;
+}
+.work-item-info .receipt-row {
+  margin:0;
+  padding:6px 0;
+  border:0;
+  border-top:1px solid var(--work-border,#cad7e6);
+}
+.work-item-info .receipt-row button {
+  width:100%;
+  white-space:normal;
+}
+@media (max-width:699px) {
+  .work-item-info.has-pending-receipts {
+    grid-template-columns:minmax(0,1fr) minmax(135px,165px) 70px;
+  }
+}
+@media (max-width:590px) {
+  .work-item-info.has-pending-receipts {
+    grid-template-columns:minmax(0,1fr) 70px;
+  }
+  .work-item-info.has-pending-receipts .work-item-main {
+    grid-column:1/-1;
+  }
 }

@@ -36,7 +36,51 @@ if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{su
 updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
 const notified=new Set();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
-function show(){if(!notices.length||dialog.open)return;if(nativeDesktop&&!new URL(location.href).searchParams.has('notice'))return;if(!leader)return;current=notices.find(n=>String(n.ID)===new URL(location.href).searchParams.get('notice'))||notices.find(n=>!dismissed.has(n.ID));if(!current)return;const full=current.Required>0&&current.Completed>=current.Required;dialog.dataset.completion=full?'full':'partial';title.textContent=(current.TestKind==='assembly'?'조립 알림 테스트':(current.Test?'테스트 · ':'')+current.Phase+' · '+(full?'전량 완료':'일부 완료'));content.replaceChildren();const quantity=node('p','이번 완료 '+current.Quantity+'개');quantity.className='team-alert-quantity';content.append(quantity);const progress=node('div');progress.className='team-alert-metrics';progress.append(node('p','누적 완료 '+current.Completed+'/'+current.Required+'개'),node('p','남음 '+Math.max(0,current.Required-current.Completed)+'개'));content.append(progress);const part=node('p',current.Part);part.className='team-alert-part';content.append(part);const meta=node('dl');meta.className='team-alert-meta';for(const [label,value]of [['수주',current.Order],['프로젝트',current.Project],['작업자',current.Worker],['발주번호',current.Purchase||'확인 필요']])meta.append(node('dt',label),node('dd',value));content.append(meta);open.textContent=current.TestKind==='assembly'?'조립 화면 보기':'가공팀 메뉴 보기';error.textContent='';dialog.showModal();}
+function show(){
+  if(!notices.length||dialog.open)return;
+  const requested=new URL(location.href).searchParams.get('notice');
+  if(nativeDesktop&&!requested||!leader)return;
+  current=notices.find(n=>String(n.ID)===requested)||notices.find(n=>!dismissed.has(n.ID));
+  if(!current)return;
+
+  const assembly=current.TestKind==='assembly';
+  const full=current.Required>0&&current.Completed>=current.Required;
+  dialog.dataset.completion=full?'full':'partial';
+  title.textContent=assembly?'조립 알림 테스트':(current.Test?'테스트 · ':'')+current.Phase+' · '+(full?'전량 완료':'일부 완료');
+  content.replaceChildren();
+
+  const quantity=node('p','이번 완료 '+current.Quantity+'개');
+  const progress=node('div');
+  progress.className='team-alert-metrics';
+  const metaFields=[];
+  if(assembly){
+    quantity.className='team-alert-quantity';
+    content.append(quantity);
+    metaFields.push(['수주',current.Order],['프로젝트',current.Project]);
+  }else{
+    const order=node('p',current.Order?.trim()||'수주번호 확인 필요');
+    order.className='team-alert-order';
+    const project=node('p',current.Project?.trim()||'프로젝트명 확인 필요');
+    project.className='team-alert-project';
+    content.append(order,project);
+    progress.classList.add('team-alert-machining-metrics');
+    progress.append(quantity);
+  }
+  progress.append(node('p','누적 완료 '+current.Completed+'/'+current.Required+'개'),node('p','남음 '+Math.max(0,current.Required-current.Completed)+'개'));
+  content.append(progress);
+  const part=node('p',current.Part);
+  part.className='team-alert-part';
+  content.append(part);
+
+  const meta=node('dl');
+  meta.className='team-alert-meta';
+  metaFields.push(['작업자',current.Worker],['발주번호',current.Purchase||'확인 필요']);
+  for(const [label,value] of metaFields)meta.append(node('dt',label),node('dd',value));
+  content.append(meta);
+  open.textContent=assembly?'조립 화면 보기':'가공팀 메뉴 보기';
+  error.textContent='';
+  dialog.showModal();
+}
 function updateAlertBadge(menusState){
   const assembly=notices.some(n=>n.TestKind==='assembly');
   for(const [key,link] of links)link.hidden=!menusState[key];

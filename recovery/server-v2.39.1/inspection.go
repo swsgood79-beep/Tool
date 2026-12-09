@@ -201,7 +201,9 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 				v := view()
 				v["EntryGate"] = false // Open the order list immediately; no door animation.
 				v["WorkerLoginAvailable"] = localRequest(r) || a.state.Integration.MobileEnabled
-				_, v["WorkerSignedIn"] = a.session(r)
+				session, signedIn := a.session(r)
+				v["WorkerSignedIn"] = signedIn
+				v["WorkerMachiningAdmin"] = signedIn && adminMenus(&a.state, session).Machining
 
 				if r.URL.Query().Get("design-tab") == "calendar" {
 					v["InitialDesignTab"] = "calendar"
