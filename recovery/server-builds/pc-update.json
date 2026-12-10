@@ -1,8 +1,8 @@
 {
-  "version": "1.4.214",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.214.zip",
-  "sha256": "f1067e43cffc5dafed7485b19bcb6b579ef9050c75ca4c71cc28b1fa95e1e941",
-  "exe_sha256": "ecb8ba5df69f02dab7b2cbfb6daf432d7e1ade1e53d7fda61519f1a16dd575ca",
-  "bytes": 39577909,
-  "notes": "가공 완료 알림 PC에서만 받기"
+  "version": "1.4.215",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.215.zip",
+  "sha256": "a02f14e74bede6cee99c64883889ce0bd42dc05102cec43cddcf0541fd31eb96",
+  "exe_sha256": "bedf90cadc9751f9397c5e5270ca9688894169f160ab3f93ef67335a944d9eb1",
+  "bytes": 39582310,
+  "notes": "수주 휴지통 및 사진·내용 복원"
 }
