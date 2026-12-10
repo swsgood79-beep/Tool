@@ -1,0 +1,26 @@
+{
+  "version": "1.4.216",
+  "release_commit": "cc8c81ef27c2d33a0f1c26d4821dc0344b10b23f",
+  "verified_utc": "2026-12-10T05:06:41.754314+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.216",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.216.zip",
+      "sha256": "6a44e04eb6630c13aa3530479665c24696ae18eb57f4639b280218a1371de620",
+      "bytes": 39582286,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.216-App-v1.0.11.zip",
+      "sha256": "f6231844678bc737a0dc154a15f6b1f03fc6ebd5377cfbd371304e6c3a9f4d63",
+      "bytes": 39107096,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_admin_shipping_upload_verified": true,
+  "apk_changed": false,
+  "image": "Administrator shipment photo upload form after inspection"
+}
