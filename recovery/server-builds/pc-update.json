@@ -1,8 +1,8 @@
 {
-  "version": "1.4.220",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.220.zip",
-  "sha256": "0173d650f155dc9fe016815b732e09bf613fecc176205f9f6a2e9f4798a35b0d",
-  "exe_sha256": "9f9eabfe79f1b7e55b6537e7dec006768807ce1452e46b7683aba5fde61725e8",
-  "bytes": 39582312,
-  "notes": "가공 목록 기존 표 스타일 복원 및 흑색 배지 표시"
+  "version": "1.4.221",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.221.zip",
+  "sha256": "f396ff24a901e4d64714d974d87348af91d7a0e28ed190222eceadd4a4fb2efe",
+  "exe_sha256": "fbfffe4021522468ae98a7c1f62ea87b2f2962c864ed091d2d6c32484d711881",
+  "bytes": 39582299,
+  "notes": "PC 가공 목록 가로폭 확장 및 품번·프로젝트 열 확대"
 }
