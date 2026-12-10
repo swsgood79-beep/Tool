@@ -1,0 +1,27 @@
+{
+  "version": "1.4.226",
+  "release_commit": "8f5e05d561177a292b88390cc53d2a0146aa43f5",
+  "verified_utc": "2026-12-10T10:01:56.468362+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.226",
+  "refs_heads_manifest_version": "1.4.226",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.226.zip",
+      "sha256": "05a9d534a71a2f149ba4fb006a38a0e68602d2790176c8c59fec2538966c7935",
+      "bytes": 39595576,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.226-App-v1.0.11.zip",
+      "sha256": "964fcdc8abe5ae5063f49d917ab0975841cd64664e917366929092c8d20415a6",
+      "bytes": 39310450,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "machining_report_process_photos_and_receipts_verified": true,
+  "apk_changed": false,
+  "image": "Machining completion report with equipment photos and ERP receipt records"
+}
