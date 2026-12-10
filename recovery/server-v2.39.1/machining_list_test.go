@@ -118,3 +118,42 @@ func TestMachiningMobileProjectBrowser213(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMachiningBlackFinishBrowser218(t *testing.T) {
+	if os.Getenv("BLACK218_BROWSER") != "1" {
+		t.Skip("optional Chromium synthetic list")
+	}
+	a := fixture(t)
+	admin := adminCookie(a)
+	worker, _ := machiningWorker(t, a, "black-finish-worker")
+	now := time.Now()
+	for i, suffix := range []string{"", "#B", "#BL", "#BT", "#N", "#b"} {
+		part := fmt.Sprintf("TEST-BASE-%dL-V3%s", 220+i*10, suffix)
+		job := MachiningJob{
+			ID: token(), Order: fmt.Sprintf("TEST-218-%d", i), Part: part, Project: "가상 가공 시험",
+			Required: 2, Workflow: 2, Revision: 1,
+			Sources: []MachiningSource{{Due: "2026-12-14", Part: part}},
+		}
+		switch suffix {
+		case "#BL", "#N":
+			job.Milling = []MachiningRun{{ID: token(), Quantity: 2, Started: now, Completed: &now}}
+		case "#BT", "#b":
+			job.MillingFirst = []MachiningRun{{ID: token(), Started: now}}
+		case "":
+			job.Project = "프로젝트 #B 대조"
+			job.Sources[0].Robot = "TEST-ROBOT#B"
+		}
+		a.state.MachiningJobs = append(a.state.MachiningJobs, job)
+	}
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cookies := map[string]map[string]string{
+		"admin":  {"name": admin.Name, "value": admin.Value},
+		"worker": {"name": worker.Name, "value": worker.Value},
+	}
+	cmd := exec.Command("node", "audit/browser-machining-black-finish-v1.4.218.cjs", server.URL, string(jsonRaw(cookies)))
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+}

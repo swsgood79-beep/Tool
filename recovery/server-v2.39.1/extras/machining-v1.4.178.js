@@ -123,7 +123,28 @@ columnLabels.forEach((defaultLabel,index)=>{
 });head.append(hr);table.append(head);
 const body=node('tbody');for(const j of items){const tr=node('tr');tr.addEventListener('click',e=>{if(compact()&&!e.target.closest('button,input,a'))openSummary(j)});tr.dataset.job=j.ID;const jobState=state(j);tr.dataset.state=jobState;const rowStatus=jobState==='done'?'received':jobState==='receipt'?'done':jobState;tr.dataset.rowStatus=rowStatus;
 const length=baseLength(j.Part),len=node('td',length===null?'미확인':String(length),'machining-length');tr.append(len);
-const partCell=node('td',undefined,'machining-part');if(compact()){const link=node('button',j.Part,'machining-part-link');link.type='button';link.setAttribute('aria-label',j.Part+' 상세 보기');link.addEventListener('click',()=>openSummary(j));partCell.append(link);partCell.append(admin?node('small','납기 '+dueText(j),'machining-mobile-due'):mobileProjectLine(j))}else partCell.textContent=j.Part;const dueCell=node('td',undefined,'machining-due');for(const text of [...new Set(dueRows(j).map(r=>r.text))])dueCell.append(node('span',text));const completed=done(runs(j,'milling2'));
+const partCell=node('td',undefined,'machining-part');
+const blackFinish=/#B/i.test(j.Part);
+const isCompact=compact();
+let part=node('span',j.Part);
+if(isCompact){
+  part=node('button',j.Part,'machining-part-link');
+  part.type='button';
+  part.setAttribute('aria-label',j.Part+' 상세 보기');
+  part.addEventListener('click',()=>openSummary(j));
+}
+if(blackFinish){
+  tr.dataset.blackFinish='';
+  const label=node('div',undefined,'machining-black-finish-label');
+  label.append(part,node('span','흑색','machining-black-finish-badge'));
+  partCell.append(label);
+}else if(isCompact){
+  partCell.append(part);
+}else{
+  partCell.textContent=j.Part;
+}
+if(isCompact)partCell.append(admin?node('small','납기 '+dueText(j),'machining-mobile-due'):mobileProjectLine(j));
+const dueCell=node('td',undefined,'machining-due');for(const text of [...new Set(dueRows(j).map(r=>r.text))])dueCell.append(node('span',text));const completed=done(runs(j,'milling2'));
 const quantity=node('td',completed+'/'+j.Required,'machining-quantity');
 quantity.title='가공 2차 완료 '+completed+'개 / 전체 '+j.Required+'개';
 tr.append(partCell,quantity,dueCell);

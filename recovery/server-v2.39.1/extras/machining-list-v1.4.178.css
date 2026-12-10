@@ -237,3 +237,48 @@
 .machining-mobile-meta > small {
   font-size:inherit;
 }
+
+.machining-flat-table {
+  --ml-black-finish-bg:#d8dde6;
+  --ml-black-finish-hover:#cdd5e2;
+  --ml-black-finish-part:#1053a2;
+  --ml-black-finish-border:#586475;
+}
+.machining-flat-table tbody tr[data-black-finish] > td:not(.machining-length) {
+  background:var(--ml-black-finish-bg);
+}
+.machining-flat-table tbody tr[data-black-finish]:hover > td:not(.machining-length) {
+  background:var(--ml-black-finish-hover);
+}
+.machining-flat-table tr[data-black-finish] .machining-part {
+  color:var(--ml-black-finish-part);
+}
+.machining-black-finish-label {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  column-gap:6px;
+}
+.machining-black-finish-label .machining-part-link {
+  width:auto;
+  max-width:100%;
+}
+.machining-black-finish-badge {
+  padding:1px 5px;
+  border:1px solid var(--ml-black-finish-border);
+  border-radius:4px;
+  background:#282f39;
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+  white-space:nowrap;
+}
+@media (prefers-color-scheme:dark) {
+  .machining-flat-table {
+    --ml-black-finish-bg:#354153;
+    --ml-black-finish-hover:#414e61;
+    --ml-black-finish-part:#eff5ff;
+    --ml-black-finish-border:#c8d0da;
+  }
+}
