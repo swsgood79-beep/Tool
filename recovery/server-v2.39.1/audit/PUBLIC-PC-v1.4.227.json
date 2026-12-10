@@ -1,0 +1,27 @@
+{
+  "version": "1.4.227",
+  "release_commit": "664a09be62a4f9b5dbc7479cecd48b8cfc994f96",
+  "verified_utc": "2026-12-10T10:08:03.903719+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.227",
+  "refs_heads_manifest_version": "1.4.227",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.227.zip",
+      "sha256": "fbef0c9ec784861f634f6b48434da4aa90f1fda6f50e5a184a518af308cc1f01",
+      "bytes": 39999233,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.227-App-v1.0.11.zip",
+      "sha256": "51b1064904d1d9c9539e166b16b21993e220074f18443931dd93ac88cfd14b3c",
+      "bytes": 39734146,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "machining_report_common_photos_and_receipts_verified": true,
+  "apk_changed": false,
+  "image": "Machining completion report with replaceable shared reference photos"
+}
