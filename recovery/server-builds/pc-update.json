@@ -1,8 +1,8 @@
 {
-  "version": "1.4.218",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.218.zip",
-  "sha256": "d4a35e03a47eddf45adb53964ac2ba35a14aa4ce5c819f2f14e4805cd854ae6d",
-  "exe_sha256": "d3a039363089517738aa0f2ee687d2ca671e609e4bdedc1f36c342f272b0db58",
-  "bytes": 39582614,
-  "notes": "가공 목록 흑색 품번 강조"
+  "version": "1.4.219",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.219.zip",
+  "sha256": "38e167b20a8f0cd0231bfbffbb8fec236968140deb2b81de02aaaeaf47f4f16e",
+  "exe_sha256": "08cbb0abcb81fe397d94dfd7d9d7b2abbcc777d414e29d89238148748d858ca4",
+  "bytes": 39585225,
+  "notes": "가공 목록 흑색 행 구분선 대비 개선"
 }
