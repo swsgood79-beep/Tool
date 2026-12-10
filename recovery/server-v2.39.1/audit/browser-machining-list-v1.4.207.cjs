@@ -36,7 +36,7 @@ const path = require('node:path');
           await page.setViewportSize({width:1920,height:930});
           await assertFits();
           const wide = await scroll.boundingBox();
-          assert(wide.width >= 1670 && wide.width <= 1690);
+          assert(wide.width >= 1710 && wide.width <= 1730);
           assert(Math.abs(wide.x - (1920 - wide.x - wide.width)) <= 16);
           await page.setViewportSize({width:1696,height:930});
           await assertFits();

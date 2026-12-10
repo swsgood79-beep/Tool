@@ -43,7 +43,7 @@ function rememberGrid(){try{localStorage.setItem(storageKey,JSON.stringify({widt
 // Saved widths remain preferences. On PC they share the available pixels so
 // expanding one column keeps the rightmost action within the viewport.
 const desktopColumnMinimums=[58,82,38,60,62,72,91,82,76];
-const desktopPreferredWidths=[86,372,62,96,122,112,325,525,94];
+const desktopPreferredWidths=[86,384,62,96,122,112,325,537,94];
 function applyTableWidths(wrap,table){
   const desktop=!mobileMedia.matches;
   const total=widths.reduce((sum,width)=>sum+width,0);

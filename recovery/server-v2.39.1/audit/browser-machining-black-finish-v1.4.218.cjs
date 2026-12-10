@@ -49,12 +49,27 @@ const cookies = JSON.parse(rawCookies);
         await link.click();
         assert.match(await page.locator('#summary-part').innerText(), /#B$/);
         await page.locator('#summary-close').click();
+      } else {
+        const labels = rows.locator('.machining-black-finish-label');
+        const measurements = () => labels.evaluateAll(labels => labels.map(label => {
+          const [part, badge] = label.children;
+          const text = document.createRange();
+          text.selectNodeContents(part);
+          return {
+            lines: text.getClientRects().length,
+            badgeBesidePart: badge.getBoundingClientRect().left >= part.getBoundingClientRect().right - 1,
+            badgeFits: badge.getBoundingClientRect().right <= label.getBoundingClientRect().right + 1
+          };
+        }));
+        await page.setViewportSize({width:1760,height:900});
+        assert((await measurements()).every(item => item.lines === 1 && item.badgeBesidePart && item.badgeFits));
+        await page.setViewportSize({width:1024,height:900});
+        assert((await measurements()).every(item => item.badgeBesidePart && item.badgeFits));
+        assert(await list.locator('.machining-list-scroll').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
       }
-      await page.mouse.move(0, 0);
-      await list.screenshot({ path: `audit/machining-black-finish-${colorScheme}-${width}-v1.4.220.png` });
       await context.close();
     }
-    console.log('PASS: black-finish badges preserve original row styling in desktop and mobile light and dark modes.');
+    console.log('PASS: desktop black-finish badges stay alongside part numbers without horizontal scrolling.');
   } finally {
     await browser.close();
   }

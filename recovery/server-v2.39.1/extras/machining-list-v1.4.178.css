@@ -62,7 +62,7 @@
 .machining-due span{display:block;white-space:nowrap}.machining-mobile-due{font-weight:600;color:var(--ml-text,#12243e);line-height:1.45}.work-reference-table{border-collapse:collapse;width:100%;table-layout:fixed}.work-reference-table th,.work-reference-table td{text-align:left;border:1px solid var(--work-border,#cad7e6);padding:7px 9px;overflow-wrap:anywhere;color:var(--work-secondary,#405675);background:var(--work-count-bg,#e6eef9)}.work-reference-table th{font-weight:800}.work-reference-table th:first-child{width:55%}.work-reference-table td{background:var(--work-info,#f7faff)}
 
 @media(min-width:700px){
-  #machining-app{width:100%;max-width:1720px}
+  #machining-app{width:100%;max-width:1760px}
   #machining-app .machining-list-scroll{overflow-x:hidden;scrollbar-gutter:stable}
   #machining-app .machining-flat-table{width:100%}
   #machining-app .machining-flat-table th,
@@ -257,6 +257,17 @@
   font-weight:700;
   line-height:1.4;
   white-space:nowrap;
+}
+@media (min-width:700px) {
+  .machining-black-finish-label {
+    flex-wrap:nowrap;
+  }
+  .machining-black-finish-label > :first-child {
+    min-width:0;
+  }
+  .machining-black-finish-badge {
+    flex:none;
+  }
 }
 @media (prefers-color-scheme:dark) {
   .machining-black-finish-badge {
