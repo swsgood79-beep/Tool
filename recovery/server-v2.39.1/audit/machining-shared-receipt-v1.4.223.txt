@@ -1,0 +1,9 @@
+=== RUN   TestMachiningPCPairUnreadAndAuthorization
+--- PASS: TestMachiningPCPairUnreadAndAuthorization (0.09s)
+=== RUN   TestMachiningReceiptClearsSharedAlerts
+--- PASS: TestMachiningReceiptClearsSharedAlerts (0.10s)
+=== RUN   TestMachiningReceiptClosesOtherBrowserAlert
+PASS: shared ERP receipt clears an open alert and prevents it from replaying after reload.
+--- PASS: TestMachiningReceiptClosesOtherBrowserAlert (6.76s)
+PASS
+ok  	wanryotalk-reconstructed-server	7.661s
