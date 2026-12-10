@@ -86,3 +86,35 @@ func TestMachiningList175Browser(t *testing.T) {
 		t.Fatal("list navigation mutated state")
 	}
 }
+
+func TestMachiningMobileProjectBrowser213(t *testing.T) {
+	if os.Getenv("LIST175_BROWSER") != "1" {
+		t.Skip("optional Chromium synthetic list")
+	}
+	a := fixture(t)
+	worker, _ := machiningWorker(t, a, "mobile-project-worker")
+	projects := []string{
+		"시험 프로젝트 1축",
+		"이름이 아주 긴 모바일 표시 확인용 가공 프로젝트 123축 (추가 메모)",
+		"축 수가 없는 테스트 프로젝트",
+		"",
+	}
+	for i, project := range projects {
+		part := fmt.Sprintf("TEST-S/P-0001-%dL-V3", 220+i*10)
+		a.state.MachiningJobs = append(a.state.MachiningJobs, MachiningJob{
+			ID: token(), Order: fmt.Sprintf("TEST-213-%d", i), Part: part, Project: project,
+			Required: 5, Workflow: 2, Revision: 1,
+			Sources: []MachiningSource{{Due: "2026-12-14", Part: part}},
+		})
+	}
+	a.state.MachiningJobs[1].Sources = append(a.state.MachiningJobs[1].Sources,
+		MachiningSource{Due: "2026-12-17", Part: a.state.MachiningJobs[1].Part})
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cmd := exec.Command("node", "audit/browser-machining-mobile-project-v1.4.213.cjs",
+		server.URL, worker.Name, worker.Value, projects[1])
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+}

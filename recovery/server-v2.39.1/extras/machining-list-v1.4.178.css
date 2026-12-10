@@ -202,3 +202,38 @@
 }
 
 .machining-flat-table .machining-erp-excluded { color:var(--ml-text,#12243e); font-weight:400; }
+
+.machining-mobile-meta {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  min-width:0;
+  font-size:11px;
+  line-height:1.45;
+}
+.machining-mobile-meta .machining-mobile-due {
+  flex:none;
+  max-width:52%;
+}
+.machining-mobile-meta .machining-mobile-project {
+  display:flex;
+  align-items:baseline;
+  gap:3px;
+  min-width:0;
+  font-weight:500;
+  color:var(--ml-text,#12243e);
+}
+.machining-mobile-meta .machining-mobile-due,
+.machining-mobile-project-name {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.machining-mobile-project-count {
+  flex:none;
+  white-space:nowrap;
+}
+.machining-mobile-meta > small {
+  font-size:inherit;
+}

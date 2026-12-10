@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
         await rows.last().waitFor();
         const admin = role === 'admin';
         const quantityHeader = page.locator('#machining-orders [data-sort=quantity]');
-        assert.equal(await quantityHeader.textContent(), admin ? '수량' : '2차/전체');
+        assert.equal(await quantityHeader.textContent(), admin || width < 700 ? '수량' : '2차/전체');
         if (admin) {
           const list = page.locator('#machining-orders');
           const purchase = list.locator('[data-sort=purchase]');
