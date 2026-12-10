@@ -1,0 +1,8 @@
+=== RUN   TestMachiningList175Browser
+PASS: centered desktop lists fit without horizontal scrolling and ERP filters retain the applicable rows
+--- PASS: TestMachiningList175Browser (10.80s)
+=== RUN   TestMachiningMobileProjectBrowser213
+PASS: mobile project, axis count, quantity heading and length sorting.
+--- PASS: TestMachiningMobileProjectBrowser213 (3.91s)
+PASS
+ok  	wanryotalk-reconstructed-server	15.312s
