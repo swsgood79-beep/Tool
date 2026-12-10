@@ -1,0 +1,26 @@
+{
+  "version": "1.4.210",
+  "release_commit": "e3d3ab8ee221c9b7a78012de23c4c8214cde52c2",
+  "verified_utc": "2026-12-10T01:30:51.335666+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.210",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.210.zip",
+      "sha256": "5fa73ae01f8645068282119a429954caec4b2d97fdf14c994e7d67cced7c81ec",
+      "bytes": 39559038,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.210-App-v1.0.11.zip",
+      "sha256": "f89db941b9ef6886817be0622d4042fea63b6bb8aee6c86aa6b1d29f2a304c94",
+      "bytes": 38943155,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_account_edit_delete_verified": true,
+  "apk_changed": false,
+  "image": "Representative account edit and delete controls"
+}
