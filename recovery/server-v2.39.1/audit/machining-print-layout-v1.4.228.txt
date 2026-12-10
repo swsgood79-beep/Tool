@@ -1,0 +1,10 @@
+=== RUN   TestMachiningReport176
+--- PASS: TestMachiningReport176 (0.42s)
+=== RUN   TestMachiningReportHTTP176
+--- PASS: TestMachiningReportHTTP176 (0.56s)
+=== RUN   TestMachiningReportPrintSplitBatches
+--- PASS: TestMachiningReportPrintSplitBatches (0.14s)
+=== RUN   TestMachiningReportProcessPhotosAndReceiptRows
+--- PASS: TestMachiningReportProcessPhotosAndReceiptRows (1.36s)
+PASS
+ok  	wanryotalk-reconstructed-server	3.715s
