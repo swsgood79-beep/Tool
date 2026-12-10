@@ -1,8 +1,8 @@
 {
-  "version": "1.4.219",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.219.zip",
-  "sha256": "38e167b20a8f0cd0231bfbffbb8fec236968140deb2b81de02aaaeaf47f4f16e",
-  "exe_sha256": "08cbb0abcb81fe397d94dfd7d9d7b2abbcc777d414e29d89238148748d858ca4",
-  "bytes": 39585225,
-  "notes": "가공 목록 흑색 행 구분선 대비 개선"
+  "version": "1.4.220",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.220.zip",
+  "sha256": "0173d650f155dc9fe016815b732e09bf613fecc176205f9f6a2e9f4798a35b0d",
+  "exe_sha256": "9f9eabfe79f1b7e55b6537e7dec006768807ce1452e46b7683aba5fde61725e8",
+  "bytes": 39582312,
+  "notes": "가공 목록 기존 표 스타일 복원 및 흑색 배지 표시"
 }
