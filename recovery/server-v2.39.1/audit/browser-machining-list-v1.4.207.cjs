@@ -36,7 +36,8 @@ const path = require('node:path');
           await page.setViewportSize({width:1920,height:930});
           await assertFits();
           const wide = await scroll.boundingBox();
-          assert(wide.width >= 1860 && wide.x <= 25);
+          assert(wide.width >= 1670 && wide.width <= 1690);
+          assert(Math.abs(wide.x - (1920 - wide.x - wide.width)) <= 16);
           await page.setViewportSize({width:1696,height:930});
           await assertFits();
           const sample = rows.filter({hasText:'TEST-BASE-465L-V3-LONG-PART-2026'});
@@ -125,7 +126,7 @@ const path = require('node:path');
         await context.close();
       }
     }
-    console.log('PASS: wide desktop lists fit without horizontal scrolling and ERP filters retain the applicable rows');
+    console.log('PASS: centered desktop lists fit without horizontal scrolling and ERP filters retain the applicable rows');
   } finally {
     await browser.close();
   }
