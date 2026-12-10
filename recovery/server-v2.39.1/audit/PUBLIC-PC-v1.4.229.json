@@ -1,0 +1,27 @@
+{
+  "version": "1.4.229",
+  "release_commit": "22870b7574bae63495a58f37a350cb4cbcfe30f0",
+  "verified_utc": "2026-12-10T10:22:59.101454+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.229",
+  "refs_heads_manifest_version": "1.4.229",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.229.zip",
+      "sha256": "b534382bef51af5ce1524d208bfc1407c93f4b66d39b890edf98f8264c29742b",
+      "bytes": 39999684,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.229-App-v1.0.11.zip",
+      "sha256": "17662f21340edd99d76d8b6a00db7aac088efaece0599da0b2b219fc47805636",
+      "bytes": 39776205,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "machining_report_print_layout_verified": true,
+  "apk_changed": false,
+  "image": "Machining completion report with a fuller one-page A4 layout"
+}
