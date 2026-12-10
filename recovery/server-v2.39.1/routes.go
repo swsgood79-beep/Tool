@@ -117,7 +117,7 @@ func (a *App) adminGET(w http.ResponseWriter, r *http.Request, v map[string]any)
 			v["AdminInfo"] = true
 			a.render(w, "project-info.html", v)
 		case "delete":
-			a.render(w, "project-delete.html", v)
+			a.render(w, "project-trash-confirm.html", v)
 		case "photos":
 			if len(p) == 4 {
 				a.photo(w, r, pv.Photos, p[3])
@@ -673,32 +673,6 @@ func (a *App) photo(w http.ResponseWriter, r *http.Request, photos []Photo, id s
 		}
 	}
 	http.NotFound(w, r)
-}
-func (a *App) deleteProject(r *http.Request, id int64) error {
-	if r.FormValue("confirm") != "1" {
-		return errors.New("삭제 확인이 필요합니다.")
-	}
-	return a.transaction(func(s *State) error {
-		found := false
-		for i, p := range s.Projects {
-			if p.ID == id {
-				s.Projects = append(s.Projects[:i], s.Projects[i+1:]...)
-				found = true
-				break
-			}
-		}
-		if !found {
-			return errors.New("수주를 찾을 수 없습니다.")
-		}
-		events := []Event{}
-		for _, e := range s.Events {
-			if e.ProjectID != id || !e.Pending {
-				events = append(events, e)
-			}
-		}
-		s.Events = events
-		return nil
-	})
 }
 func (a *App) editRecord(r *http.Request, id int64) error {
 	return a.transaction(func(s *State) error {

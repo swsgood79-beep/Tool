@@ -478,6 +478,11 @@ func (a *App) pruneCommunityPhotos(candidates []Photo) {
 			used[p.ID] = true
 		}
 	}
+	for _, entry := range a.state.DeletedProjects {
+		for _, p := range entry.Project.Photos {
+			used[p.ID] = true
+		}
+	}
 	for _, n := range a.state.ClientNotes {
 		for _, p := range n.Photos {
 			used[p.ID] = true

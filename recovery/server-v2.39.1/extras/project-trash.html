@@ -1,0 +1,22 @@
+{{define "project-trash.html"}}
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수주 휴지통 · 알파</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><span class="brand"><span class="mark">α</span> 알파작업완료확인 프로그램</span><a href="/">관리자 화면으로</a></header>
+<main class="narrow">
+<h1>수주 휴지통</h1>
+{{if .Error}}<p class="notice" role="alert">{{.Error}}</p>{{end}}
+{{range .Orders}}
+<section class="card">
+<span class="pill">수주 {{.Number}}</span>
+<h2>{{.Name}}</h2>
+<p>삭제 {{.Deleted}} · 수주 사진 {{len .Photos}}장</p>
+<form method="post" action="/projects/trash">
+<input type="hidden" name="csrf" value="{{$.CSRF}}">
+<input type="hidden" name="id" value="{{.ID}}">
+<input type="hidden" name="revision" value="{{.Revision}}">
+<button type="submit">수주 복원</button>
+</form>
+</section>
+{{else}}<p class="card">휴지통에 보관된 수주가 없습니다.</p>{{end}}
+</main></body></html>
+{{end}}

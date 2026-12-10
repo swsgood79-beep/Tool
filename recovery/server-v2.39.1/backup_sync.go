@@ -54,60 +54,15 @@ func (a *App) portable(s State) ([]byte, error) {
 	}
 	manifest := PortableManifest{Version: 1, Format: "wanryotalk-reconstructed-v2", BoxID: s.Integration.Backup.Key.BoxID, Created: time.Now().UTC().Format(time.RFC3339), State: s, Checksums: map[string]string{}}
 	entries := map[string][]byte{}
-	for _, p := range s.MachiningReportPhotos {
-		entries["photos/"+p.ID] = nil
-	}
-	for _, p := range s.Projects {
-		for _, ph := range p.Photos {
-			entries["photos/"+ph.ID] = nil
-		}
-	}
-	for _, c := range s.ClientNotes {
-		for _, ph := range c.Photos {
-			entries["photos/"+ph.ID] = nil
-		}
-	}
-	for _, n := range s.Announcements {
-		for _, ph := range n.Photos {
-			entries["photos/"+ph.ID] = nil
-		}
-	}
-	for _, ph := range manualParts(s) {
-		entries["photos/"+ph.ID] = nil
-	}
-	for _, post := range s.Community {
-		for _, ph := range post.Photos {
-			entries["photos/"+ph.ID] = nil
-		}
-	}
-	for _, record := range s.ShippingRecords {
-		for _, ph := range shippingStoredAssets(record) {
-			entries["photos/"+ph.ID] = nil
-		}
-	}
 	var assetBytes int64
-	for name := range entries {
-		id := strings.TrimPrefix(name, "photos/")
+	for _, photo := range backupAssets(s) {
+		id := photo.ID
+		name := "photos/" + id
 		if !validPhotoID.MatchString(id) {
 			return nil, errors.New("백업 사진 식별정보 오류")
 		}
 		p := filepath.Join(a.dir, "photos", id)
-		legacy := false
-		for _, o := range s.Projects {
-			for _, ph := range o.Photos {
-				if ph.ID == id && ph.Legacy {
-					legacy = true
-				}
-			}
-		}
-		for _, c := range s.ClientNotes {
-			for _, ph := range c.Photos {
-				if ph.ID == id && ph.Legacy {
-					legacy = true
-				}
-			}
-		}
-		if legacy {
+		if photo.Legacy {
 			p = filepath.Join(a.dir, "project-photos", id+".dat")
 		}
 		if st, err := os.Stat(p); err == nil {
@@ -356,7 +311,7 @@ func (a *App) maybeBackup(ctx context.Context) {
 	}
 }
 func (a *App) restorePortable(key RecoveryKey, encrypted []byte) error {
-	if len(a.state.MachiningReportPhotos) > 0 || len(a.state.MachiningTestRecipients) > 0 || len(a.state.AssemblyTestRecipients) > 0 || len(a.state.MachiningResets) > 0 || len(a.state.MachiningJobs) > 0 || len(a.state.MachiningImports) > 0 || len(a.state.MachiningAdjustments) > 0 || len(a.state.Manuals) > 0 || len(a.state.PurchasingCalls) > 0 || len(a.state.AdminAccounts) > 0 || len(a.state.ShippingRecords) > 0 || len(a.state.Community) > 0 || len(a.state.Announcements) > 0 || len(a.state.Projects) > 0 || len(a.state.Events) > 0 || len(a.state.Designers) > 0 || len(a.state.ClientNotes) > 0 || a.state.Integration.Phone.Subscription != nil {
+	if len(a.state.DeletedProjects) > 0 || len(a.state.MachiningReportPhotos) > 0 || len(a.state.MachiningTestRecipients) > 0 || len(a.state.AssemblyTestRecipients) > 0 || len(a.state.MachiningResets) > 0 || len(a.state.MachiningJobs) > 0 || len(a.state.MachiningImports) > 0 || len(a.state.MachiningAdjustments) > 0 || len(a.state.Manuals) > 0 || len(a.state.PurchasingCalls) > 0 || len(a.state.AdminAccounts) > 0 || len(a.state.ShippingRecords) > 0 || len(a.state.Community) > 0 || len(a.state.Announcements) > 0 || len(a.state.Projects) > 0 || len(a.state.Events) > 0 || len(a.state.Designers) > 0 || len(a.state.ClientNotes) > 0 || a.state.Integration.Phone.Subscription != nil {
 		return errors.New("자료가 없는 새 복구 서버에서만 복원할 수 있습니다")
 	}
 	m, entries, e := decodePortable(encrypted, key)
@@ -378,29 +333,7 @@ func (a *App) restorePortable(key RecoveryKey, encrypted []byte) error {
 			return err
 		}
 	}
-	next := m.State
-	next.TeamReceiptEpoch = token()
-	next.LegacySourceHash = ""
-	next.LegacyHashes = nil
-	next.Integration.Connection.PublicURL = ""
-	for i := range next.Projects {
-		for j := range next.Projects[i].Photos {
-			next.Projects[i].Photos[j].Legacy = false
-		}
-	}
-	for i := range next.ClientNotes {
-		for j := range next.ClientNotes[i].Photos {
-			next.ClientNotes[i].Photos[j].Legacy = false
-		}
-	}
-	if e = a.persist(&next); e != nil {
-		return e
-	}
-	a.state = next
-	a.sessions = map[string]Session{}
-	a.initIntegration()
-	a.restoreTTSConfig()
-	return nil
+	return a.applyRestoredState(m.State)
 }
 func (a *App) downloadBackup(ctx context.Context, key RecoveryKey, token string, generation int) ([]byte, error) {
 	rel, e := a.backupRelease(ctx, key, token, false)

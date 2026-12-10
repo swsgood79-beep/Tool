@@ -75,6 +75,7 @@ type Event struct {
 	RequestedAt, Completed                                   *time.Time
 }
 type State struct {
+	DeletedProjects           []deletedProject             `json:",omitempty"`
 	TeamReceiptEpoch          string                       `json:",omitempty"`
 	SplitShipmentClosures     []SplitShipmentClosure       `json:",omitempty"`
 	ShippingPhotoDrafts       []ShippingPhotoDraft         `json:",omitempty"`

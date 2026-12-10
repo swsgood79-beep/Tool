@@ -45,6 +45,9 @@ func backupAssets(s State) []Photo {
 	for _, p := range s.Projects {
 		add(p.Photos)
 	}
+	for _, entry := range s.DeletedProjects {
+		add(entry.Project.Photos)
+	}
 	for _, c := range s.ClientNotes {
 		add(c.Photos)
 	}
@@ -329,7 +332,7 @@ func copyBackup(ctx context.Context, w io.Writer, r io.Reader, limit int64) (int
 	}
 }
 func backupEmpty(s State) bool {
-	return len(s.MachiningReportPhotos) == 0 && len(s.MachiningTestRecipients) == 0 && len(s.AssemblyTestRecipients) == 0 && len(s.MachiningResets) == 0 && len(s.TeamNotices) == 0 && len(s.MachiningJobs) == 0 && len(s.MachiningImports) == 0 && len(s.MachiningAdjustments) == 0 && len(s.Manuals) == 0 && len(s.PurchasingCalls) == 0 && len(s.AdminAccounts) == 0 && len(s.ShippingRecords) == 0 && len(s.Community) == 0 && len(s.Announcements) == 0 && len(s.Projects) == 0 && len(s.Events) == 0 && len(s.Designers) == 0 && len(s.ClientNotes) == 0 && len(s.NativeAdminLogins) == 0 && (s.NativeAdminPush == nil || len(s.NativeAdminPush.Devices) == 0) && s.Integration.Phone.Subscription == nil
+	return len(s.DeletedProjects) == 0 && len(s.MachiningReportPhotos) == 0 && len(s.MachiningTestRecipients) == 0 && len(s.AssemblyTestRecipients) == 0 && len(s.MachiningResets) == 0 && len(s.TeamNotices) == 0 && len(s.MachiningJobs) == 0 && len(s.MachiningImports) == 0 && len(s.MachiningAdjustments) == 0 && len(s.Manuals) == 0 && len(s.PurchasingCalls) == 0 && len(s.AdminAccounts) == 0 && len(s.ShippingRecords) == 0 && len(s.Community) == 0 && len(s.Announcements) == 0 && len(s.Projects) == 0 && len(s.Events) == 0 && len(s.Designers) == 0 && len(s.ClientNotes) == 0 && len(s.NativeAdminLogins) == 0 && (s.NativeAdminPush == nil || len(s.NativeAdminPush.Devices) == 0) && s.Integration.Phone.Subscription == nil
 }
 func (a *App) applyVerifiedPortable(v verifiedPortable) error {
 	if !backupEmpty(a.state) {
@@ -366,6 +369,11 @@ func (a *App) applyRestoredState(next State) error {
 	for i := range next.Projects {
 		for j := range next.Projects[i].Photos {
 			next.Projects[i].Photos[j].Legacy = false
+		}
+	}
+	for i := range next.DeletedProjects {
+		for j := range next.DeletedProjects[i].Project.Photos {
+			next.DeletedProjects[i].Project.Photos[j].Legacy = false
 		}
 	}
 	for i := range next.ClientNotes {

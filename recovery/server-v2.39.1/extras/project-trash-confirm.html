@@ -1,0 +1,19 @@
+{{define "project-trash-confirm.html"}}
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수주 삭제 · 알파</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><span class="brand"><span class="mark">α</span> 알파작업완료확인 프로그램</span><a href="/">관리자 화면으로</a></header>
+<main class="narrow"><section class="card"><h1>수주 삭제</h1>
+{{range .Projects}}
+<span class="pill">수주 {{.Number}}</span><h2 class="delete-project-name">{{.Name}}</h2>
+<p>이 수주를 휴지통으로 옮깁니다. 대표 관리자는 수주 내용과 사진을 복원할 수 있습니다.</p>
+<p class="notice">진행 중인 검사 신청은 복원할 때 다시 표시됩니다. 이미 완료된 검사와 엑셀 기록은 보관됩니다.</p>
+<form method="post" action="/projects/{{.ID}}/delete">
+<input type="hidden" name="csrf" value="{{$.CSRF}}">
+<input type="hidden" name="revision" value="{{.Revision}}">
+<label class="check-label"><input type="checkbox" name="confirm" value="1" required> 위 수주를 휴지통으로 옮기는 것을 확인했습니다.</label>
+<button class="danger full">휴지통으로 이동</button>
+</form>
+{{end}}
+<a class="button quiet full" href="/">돌아가기</a>
+</section></main></body></html>
+{{end}}

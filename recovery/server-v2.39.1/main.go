@@ -811,6 +811,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if a.projectTrashHTTP(w, r, s) {
+		return
+	}
 	if a.machiningPCSettingsHTTP(w, r, s) || a.teamHTTP(w, r, s) || a.teamAlertsHTTP(w, r, s) {
 		return
 	}

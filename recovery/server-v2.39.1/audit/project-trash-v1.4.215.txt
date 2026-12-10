@@ -1,0 +1,13 @@
+=== RUN   TestDeletedTestOrderNumberCanBeRegisteredAgain
+--- PASS: TestDeletedTestOrderNumberCanBeRegisteredAgain (0.04s)
+=== RUN   TestProjectTrashRestoresPhotosAndPendingRequest
+--- PASS: TestProjectTrashRestoresPhotosAndPendingRequest (0.06s)
+=== RUN   TestProjectTrashSurvivesPortableBackup
+--- PASS: TestProjectTrashSurvivesPortableBackup (0.11s)
+=== RUN   TestProjectTrashBrowser215
+PASS: the order trash restores only the selected order with its photo and notes.
+--- PASS: TestProjectTrashBrowser215 (4.86s)
+=== RUN   TestProjectTrashPreservesLegacyCompletion
+--- PASS: TestProjectTrashPreservesLegacyCompletion (0.08s)
+PASS
+ok  	wanryotalk-reconstructed-server	5.989s

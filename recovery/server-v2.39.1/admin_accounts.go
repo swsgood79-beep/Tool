@@ -75,7 +75,7 @@ func validAccountSession(s *State, session Session) bool {
 	return u != nil && u.Enabled && u.Role != "worker" && u.Revision == session.AccountRevision
 }
 func ownerOnlyAdminPath(path string) bool {
-	for _, prefix := range []string{"/ui-display-settings", "/android-admin-settings", "/admin-accounts", "/mobile-access", "/mobile-admin/passkey", "/settings", "/connection", "/backup", "/phone", "/data-storage", "/schedule", "/market-settings"} {
+	for _, prefix := range []string{"/ui-display-settings", "/android-admin-settings", "/admin-accounts", "/projects/trash", "/mobile-access", "/mobile-admin/passkey", "/settings", "/connection", "/backup", "/phone", "/data-storage", "/schedule", "/market-settings"} {
 		if path == prefix || strings.HasPrefix(path, prefix+"/") {
 			return true
 		}
@@ -431,7 +431,7 @@ func (a *App) accountMarkup(s, name string, value any) string {
 	if name == "admin.html" {
 		toolbar := `<div class="team-home-toolbar">`
 		if owner {
-			toolbar += `<nav class="team-home-settings" aria-label="ERP 자료 조회"><a class="button quiet" href="/machining-admin/erp-settings">ERP 연동 설정</a> <a class="button quiet" href="/machining-admin/certificates">ERP 검사성적서 엑셀</a> <a class="button quiet display-settings-link" href="/ui-display-settings">화면 꾸미기</a></nav>`
+			toolbar += `<nav class="team-home-settings" aria-label="ERP 자료 조회"><a class="button quiet" href="/machining-admin/erp-settings">ERP 연동 설정</a> <a class="button quiet" href="/machining-admin/certificates">ERP 검사성적서 엑셀</a> <a class="button quiet display-settings-link" href="/ui-display-settings">화면 꾸미기</a> <a class="button quiet" href="/projects/trash">수주 휴지통</a></nav>`
 		}
 		toolbar += `<div id="team-home-menu"></div></div>`
 		s = strings.Replace(s, "<main>", "<main>"+toolbar, 1)
