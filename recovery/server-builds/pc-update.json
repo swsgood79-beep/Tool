@@ -1,8 +1,8 @@
 {
-  "version": "1.4.226",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.226.zip",
-  "sha256": "05a9d534a71a2f149ba4fb006a38a0e68602d2790176c8c59fec2538966c7935",
-  "exe_sha256": "6b1b48aee26204ac8fafd574c2bff9957010603533a857ed7988312da246dd3e",
-  "bytes": 39595576,
-  "notes": "가공 완료보고서 공정별 설비 사진 및 ERP 입고 완료 행 추가"
+  "version": "1.4.227",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.227.zip",
+  "sha256": "fbef0c9ec784861f634f6b48434da4aa90f1fda6f50e5a184a518af308cc1f01",
+  "exe_sha256": "7a418cafb38c49b72856a51b5546ed3d1b45609c059dc975f28bf3e43b73a648",
+  "bytes": 39999233,
+  "notes": "가공 완료보고서 공정별 공통 대표사진 및 기본 참고 이미지"
 }
