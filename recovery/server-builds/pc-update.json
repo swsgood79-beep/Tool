@@ -1,8 +1,8 @@
 {
-  "version": "1.4.221",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.221.zip",
-  "sha256": "f396ff24a901e4d64714d974d87348af91d7a0e28ed190222eceadd4a4fb2efe",
-  "exe_sha256": "fbfffe4021522468ae98a7c1f62ea87b2f2962c864ed091d2d6c32484d711881",
-  "bytes": 39582299,
-  "notes": "PC 가공 목록 가로폭 확장 및 품번·프로젝트 열 확대"
+  "version": "1.4.222",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.222.zip",
+  "sha256": "65d3ae031c74e8bf5b5a614c60409de139866569ee41296fbc31ce8b8602a85f",
+  "exe_sha256": "f14e71e757467447464e5276bb9821b0cf04434f7623b73682abecc3d835bbc7",
+  "bytes": 39582252,
+  "notes": "PC 가공 목록 너비 조정 및 좌우 여백 확보"
 }
