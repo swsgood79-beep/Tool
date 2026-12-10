@@ -1,8 +1,8 @@
 {
-  "version": "1.4.212",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.212.zip",
-  "sha256": "7b6723b307eb99891121660d9acdc062c73a29f3ba136e6e0e1cd4e8e92101b0",
-  "exe_sha256": "01d44e266a435f72168766d041447ca4eb55f1ed5b5b3245e8ba44cdf007fa02",
-  "bytes": 39565047,
-  "notes": "절단·가공 1차·2차 완료 수량 기본값"
+  "version": "1.4.213",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.213.zip",
+  "sha256": "abea450df411572bb9f14e674441d5bcfca535106f39b99eab3143e02d391488",
+  "exe_sha256": "1e7a892907452bf58f6d06b76d8cc85cdbdc32d7592e0d12faec679f55379aeb",
+  "bytes": 39576608,
+  "notes": "휴대폰 가공 목록 프로젝트명과 수량 제목"
 }
