@@ -247,23 +247,36 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 		a.ServeHTTP(response, req)
 		return response.Code
 	}
-	if w := call(a, "GET", settings, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "milling1:stage-a") || !strings.Contains(w.Body.String(), "milling2:stage-b") {
-		t.Fatal("worker photo upload slots unavailable", w.Code, w.Body.String())
+	if w := call(a, "GET", settings, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), `value="milling1"`) || !strings.Contains(w.Body.String(), `value="milling2"`) || strings.Contains(w.Body.String(), "milling1:stage-a") {
+		t.Fatal("shared photo upload slots unavailable", w.Code, w.Body.String())
 	}
 	red, green, blue := color.RGBA{220, 20, 20, 255}, color.RGBA{20, 220, 20, 255}, color.RGBA{20, 20, 220, 255}
 	if got := upload(worker, "cutting", red); got != 403 {
 		t.Fatal("worker could upload common photo", got)
 	}
-	if got := upload(owner, "milling2:missing", red); got != 400 {
-		t.Fatal("accepted nonexistent account", got)
+	if got := upload(owner, "milling2:stage-b", red); got != 400 {
+		t.Fatal("accepted a worker-specific photo upload", got)
 	}
-	for key, fill := range map[string]color.RGBA{"plain": red, "cutting": red, "milling1:stage-a": green, "milling2:stage-b": blue} {
+	for _, key := range []string{"cutting", "milling1", "milling2"} {
+		w := call(a, "GET", "/machining-admin/report-photo?kind="+url.QueryEscape(key), nil, owner)
+		if _, _, err := image.DecodeConfig(bytes.NewReader(w.Body.Bytes())); w.Code != 200 || err != nil {
+			t.Fatal("missing built-in process photo", key, w.Code, err)
+		}
+	}
+	for key, fill := range map[string]color.RGBA{"plain": red, "cutting": red, "milling1": green, "milling2": blue} {
 		if got := upload(owner, key, fill); got != 303 {
 			t.Fatal("failed to register", key, got)
 		}
 	}
-	if w := call(a, "GET", "/machining-admin/report-photo?kind="+url.QueryEscape("milling2:stage-b"), nil, owner); w.Code != 200 {
+	if w := call(a, "GET", "/machining-admin/report-photo?kind="+url.QueryEscape("milling2"), nil, owner); w.Code != 200 {
 		t.Fatal("could not preview registered photo", w.Code)
+	}
+	// A photo previously assigned to an individual is preserved, but shared reports use the stage photo.
+	if err := a.commitAnnouncement(func(s *State) error {
+		s.MachiningReportPhotos["milling2:stage-b"] = s.MachiningReportPhotos["plain"]
+		return nil
+	}); err != nil {
+		t.Fatal(err)
 	}
 	at := time.Date(2026, 12, 10, 10, 41, 10, 0, kst)
 	confirmation := MachiningActor{Name: "시험 입고 확인자"}
@@ -276,6 +289,25 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 		Cutting: []MachiningRun{first}, MillingFirst: []MachiningRun{first},
 		Milling: []MachiningRun{second, firstBatch, second},
 	}}
+	registered := a.state.MachiningReportPhotos["milling2"]
+	delete(a.state.MachiningReportPhotos, "milling2")
+	defaultResponse := call(a, "GET", "/machining-admin/report.xlsx?id=photos-test", nil, owner)
+	a.state.MachiningReportPhotos["milling2"] = registered
+	if defaultResponse.Code != 200 {
+		t.Fatal("report with default photo", defaultResponse.Code)
+	}
+	defaultBook, err := excelize.OpenReader(bytes.NewReader(defaultResponse.Body.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer defaultBook.Close()
+	if got, _ := defaultBook.GetCellValue("가공 완료 보고서", "F28"); got != "가공 2차 · AI 예시" {
+		t.Fatal("default photo was not marked as an example", got)
+	}
+	if pictures, err := defaultBook.GetPictures("가공 완료 보고서", "F29"); err != nil || len(pictures) != 1 {
+		t.Fatal("default photo missing from report", err)
+	}
+
 	response := call(a, "GET", "/machining-admin/report.xlsx?id=photos-test", nil, owner)
 	if response.Code != 200 {
 		t.Fatal(response.Code, response.Body.String())
@@ -289,8 +321,8 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 	for cell, want := range map[string]string{
 		"D16": "작업자·확인자", "G16": "비고",
 		"A22": "ERP 입고 완료", "C22": "1", "D22": confirmation.Name, "E22": "—", "F22": "2026.12.10\n10:41:10",
-		"A23": "ERP 입고 완료", "A27": "공정별 대표사진", "D30": firstActor.Name,
-		"F30": secondActor.Name, "F31": "설비 사진 미등록", "F32": firstActor.Name,
+		"A23": "ERP 입고 완료", "A27": "공정별 대표사진", "A28": "절단", "D28": "가공 1차", "F28": "가공 2차",
+		"A30": "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", "F31": "",
 	} {
 		if got, err := book.GetCellValue(sheet, cell); err != nil || got != want {
 			t.Fatalf("%s: got %q, want %q, err=%v", cell, got, want, err)
@@ -307,13 +339,13 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 		}
 		r, g, b, _ := im.At(im.Bounds().Dx()/2, im.Bounds().Dy()/2).RGBA()
 		if channels := []uint32{r, g, b}; channels[channel] < 50000 {
-			t.Fatalf("%s: wrong worker/stage photo: %v", cell, channels)
+			t.Fatalf("%s: wrong shared stage photo: %v", cell, channels)
 		}
 	}
-	if saved, err := newApp(a.dir); err != nil || len(saved.state.MachiningReportPhotos) != 4 {
+	if saved, err := newApp(a.dir); err != nil || len(saved.state.MachiningReportPhotos) != 5 {
 		t.Fatal("registered stage photos did not survive restart", err)
 	}
-	if dest := os.Getenv("REPORT226_XLSX"); dest != "" {
+	if dest := os.Getenv("REPORT227_XLSX"); dest != "" {
 		if err := os.WriteFile(dest, response.Body.Bytes(), 0600); err != nil {
 			t.Fatal(err)
 		}

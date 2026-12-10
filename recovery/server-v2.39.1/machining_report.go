@@ -16,6 +16,12 @@ import (
 
 const machiningReferenceCaption = "대표 참고사진 · 실제 완료 증빙사진이 아니며, 흑색은 최종 표면처리 예시입니다."
 
+var machiningReportProcesses = [...]struct{ key, label string }{
+	{"cutting", "절단"},
+	{"milling1", "가공 1차"},
+	{"milling2", "가공 2차"},
+}
+
 func machiningReportKind(part string) string {
 	if strings.HasSuffix(strings.ToUpper(strings.TrimSpace(part)), "#B") {
 		return "black"
@@ -50,7 +56,7 @@ func machiningReportLength(part string) string {
 	}
 	return "길이 확인 필요"
 }
-func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string) []byte) ([]byte, error) {
+func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string) ([]byte, bool)) ([]byte, error) {
 	if machiningDone(j.Milling) < 1 {
 		return nil, errors.New("가공 2차 완료 기록이 있어야 보고서를 저장할 수 있습니다")
 	}
@@ -189,7 +195,6 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		return t.In(kst).Format("2006.01.02\n15:04:05")
 	}
 	stages := [][]MachiningRun{j.Cutting, j.MillingFirst, j.Milling}
-	phaseNames := []string{"절단", "가공 1차", "가공 2차"}
 	lines := 0
 	for _, runs := range stages {
 		lines += max(1, len(runs))
@@ -200,7 +205,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 	}
 	row := headerRow + 1
 	for i, runs := range stages {
-		phase := phaseNames[i]
+		phase := machiningReportProcesses[i].label
 		if len(runs) == 0 {
 			merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), phase+" · 기록 없음", body)
 			check(f.SetRowHeight(sheet, row, height))
@@ -278,54 +283,45 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		last, _ := excelize.CoordinatesToCellName(group[1], r)
 		return first, last
 	}
-	processes := [][]machiningReportPhotoSlot{
-		{{key: "cutting", caption: "공통 절단 설비"}},
-		machiningReportWorkerPhotoSlots("milling1", j.MillingFirst),
-		machiningReportWorkerPhotoSlots("milling2", j.Milling),
-	}
-	layers := 1
+	var processImages [len(machiningReportProcesses)][]byte
 	for i, group := range groups {
 		first, last := bounds(group, row)
-		merge(first, last, phaseNames[i], header)
-		layers = max(layers, len(processes[i]))
+		process := machiningReportProcesses[i]
+		label := process.label
+		if processPhoto != nil {
+			data, generated := processPhoto(process.key)
+			processImages[i] = data
+			if generated && len(data) != 0 {
+				label += " · AI 예시"
+			}
+		}
+		merge(first, last, label, header)
 	}
 	check(f.SetRowHeight(sheet, row, 23))
 	row++
-	for layer := 0; layer < layers; layer++ {
-		const pictureHeight = 112
-		check(f.SetRowHeight(sheet, row, 105))
-		// Fit each image inside its merged area, leaving an inset on both sides.
-		check(f.SetRowHeight(sheet, row+1, 23))
-		for i, group := range groups {
-			first, last := bounds(group, row)
-			captionStart, captionEnd := bounds(group, row+1)
-			if layer >= len(processes[i]) {
-				merge(first, last, "", body)
-				merge(captionStart, captionEnd, "", body)
-				continue
+	check(f.SetRowHeight(sheet, row, 200))
+	for i, group := range groups {
+		first, last := bounds(group, row)
+		process := machiningReportProcesses[i]
+		var fitted []byte
+		if len(processImages[i]) != 0 {
+			areaWidth := 0.0
+			for _, width := range widths[group[0]-1 : group[1]] {
+				areaWidth += width * 8
 			}
-			slot := processes[i][layer]
-			var fitted []byte
-			if processPhoto != nil && slot.key != "" {
-				areaWidth := 0.0
-				for _, width := range widths[group[0]-1 : group[1]] {
-					areaWidth += width * 8
-				}
-				fitted, _ = machiningReportCoverPhoto(processPhoto(slot.key), int(areaWidth)-12, pictureHeight)
-			}
-			if len(fitted) == 0 {
-				merge(first, last, "설비 사진 미등록", photoPlaceholder)
-			} else {
-				merge(first, last, "", body)
-				check(f.AddPictureFromBytes(sheet, first, &excelize.Picture{
-					Extension: ".jpg", File: fitted,
-					Format: &excelize.GraphicOptions{AltText: phaseNames[i] + " · " + slot.caption, ScaleX: .5, ScaleY: .5, OffsetX: 6, OffsetY: 6, LockAspectRatio: true, Positioning: "twoCell"},
-				}))
-			}
-			merge(captionStart, captionEnd, slot.caption, runCell)
+			fitted, _ = machiningReportCoverPhoto(processImages[i], int(areaWidth)-12, 219)
 		}
-		row += 2
+		if len(fitted) == 0 {
+			merge(first, last, "설비 사진 미등록", photoPlaceholder)
+			continue
+		}
+		merge(first, last, "", body)
+		check(f.AddPictureFromBytes(sheet, first, &excelize.Picture{
+			Extension: ".jpg", File: fitted,
+			Format: &excelize.GraphicOptions{AltText: process.label + " 대표사진", ScaleX: .5, ScaleY: .5, OffsetX: 6, OffsetY: 6, LockAspectRatio: true, Positioning: "twoCell"},
+		}))
 	}
+	row++
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", muted)
 	check(f.SetRowHeight(sheet, row, 23))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
@@ -338,42 +334,6 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		return nil, err
 	}
 	return data.Bytes(), nil
-}
-
-type machiningReportPhotoSlot struct{ key, caption string }
-
-func machiningReportWorkerPhotoSlots(phase string, runs []MachiningRun) []machiningReportPhotoSlot {
-	var slots []machiningReportPhotoSlot
-	seen := map[string]bool{}
-	for _, run := range runs {
-		if run.Completed == nil {
-			continue
-		}
-		actor := run.StartedBy
-		if run.CompletedBy != nil {
-			actor = *run.CompletedBy
-		}
-		key, identity := "", "name:"+actor.Name
-		if actor.ID != "" {
-			key = phase + ":" + actor.ID
-			identity = key
-		} else if actor.Username != "" {
-			identity = "username:" + actor.Username
-		}
-		if seen[identity] {
-			continue
-		}
-		seen[identity] = true
-		caption := strings.TrimSpace(actor.Name)
-		if caption == "" {
-			caption = "작업자 미기록"
-		}
-		slots = append(slots, machiningReportPhotoSlot{key, caption})
-	}
-	if len(slots) == 0 {
-		slots = append(slots, machiningReportPhotoSlot{caption: "완료 작업자 미기록"})
-	}
-	return slots
 }
 
 func machiningReportFieldHeight(value string, lineWidth int) float64 {
