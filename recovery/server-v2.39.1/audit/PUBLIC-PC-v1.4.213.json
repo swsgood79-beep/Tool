@@ -1,0 +1,26 @@
+{
+  "version": "1.4.213",
+  "release_commit": "04800f12d0d5eae4a5e82e6d1bb9d1bc7ee3ecad",
+  "verified_utc": "2026-12-10T02:42:27.601144+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.213",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.213.zip",
+      "sha256": "abea450df411572bb9f14e674441d5bcfca535106f39b99eab3143e02d391488",
+      "bytes": 39576608,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.213-App-v1.0.11.zip",
+      "sha256": "69ab711fb490479000de1539471d44602f2efa1a2bf54951fd9ef0764f73fd65",
+      "bytes": 39012483,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_mobile_project_verified": true,
+  "apk_changed": false,
+  "image": "Mobile worker machining list with project names, axis counts and quantity heading"
+}
