@@ -1,0 +1,27 @@
+{
+  "version": "1.4.224",
+  "release_commit": "0014816b61748e498a8ae80e210ba90c86304424",
+  "verified_utc": "2026-12-10T09:13:45.941139+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.224",
+  "refs_heads_manifest_version": "1.4.224",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.224.zip",
+      "sha256": "9d9f5cb3b778be75967b8c901f3c120f0ce77c2ed2cca4f26ad9474b35b8b9a8",
+      "bytes": 39583533,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.224-App-v1.0.11.zip",
+      "sha256": "d177730de6629291a450f4c60fe0814035294cf543dd436484f18c0461c72ca6",
+      "bytes": 39265280,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "inline_black_finish_badge_verified": true,
+  "apk_changed": false,
+  "image": "Centered machining table with inline black-finish badges"
+}
