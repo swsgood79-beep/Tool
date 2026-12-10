@@ -22,38 +22,26 @@ const cookies = JSON.parse(rawCookies);
       assert.deepEqual(await rows.locator('[class=machining-black-finish-badge]').allTextContents(),
         ['흑색', '흑색', '흑색', '흑색']);
 
-      const fills = await rows.evaluateAll(rows => rows.map(row => ({
-        marked: row.hasAttribute('data-black-finish'),
-        cells: [...row.cells].map(cell => getComputedStyle(cell).backgroundColor),
-        borders: [...row.cells].map(cell => {
+      const appearances = await rows.evaluateAll(rows => rows.map(row => {
+        const readStyles = () => [...row.cells].map(cell => {
           const style = getComputedStyle(cell);
-          return { right: style.borderRightColor, bottom: style.borderBottomColor, topEdge: style.boxShadow };
-        }),
-        status: getComputedStyle(row.querySelector('.machining-status')).backgroundColor
-      })));
-      const [plain, black, blueSuffix, toneSuffix, donePlain, lowerCase] = fills;
-      assert.deepEqual(fills.map(row => row.marked), [false, true, true, true, false, true]);
-      const highlight = colorScheme === 'dark' ? 'rgb(53, 65, 83)' : 'rgb(216, 221, 230)';
-      const grid = colorScheme === 'dark' ? 'rgb(150, 165, 185)' : 'rgb(111, 123, 142)';
-      for (const row of [black, blueSuffix, toneSuffix, lowerCase]) {
-        assert(row.cells.slice(1).every(color => color === highlight));
-        assert(row.borders.slice(1).every(border => border.right === grid && border.bottom === grid));
-        assert.equal(row.borders[0].right, grid);
-        assert.equal(row.borders[0].bottom, plain.borders[0].bottom);
-      }
-      assert.notEqual(plain.borders[1].right, grid);
-      assert.notEqual(donePlain.borders[1].bottom, grid);
-      assert(black.borders[1].topEdge.includes(grid));
-      assert(lowerCase.borders[1].topEdge.includes(grid));
-      assert.equal(blueSuffix.borders[1].topEdge, 'none');
-      assert.notEqual(plain.cells[1], highlight);
-      assert.notEqual(donePlain.cells[1], highlight);
-      assert.equal(plain.cells[0], black.cells[0]);
-      assert.equal(donePlain.cells[0], blueSuffix.cells[0]);
-      assert.equal(toneSuffix.cells[0], lowerCase.cells[0]);
-      assert.equal(plain.status, black.status);
-      assert.equal(donePlain.status, blueSuffix.status);
-      assert.notEqual(toneSuffix.status, blueSuffix.status);
+          return [style.backgroundColor, style.color, style.borderRightColor,
+            style.borderBottomColor, style.boxShadow];
+        });
+        const badge = row.querySelector('.machining-black-finish-badge');
+        const styles = readStyles();
+        if (!badge) return { hasBadge: false, stylesMatch: true };
+        const label = badge.parentElement;
+        const part = label.firstChild;
+        label.replaceWith(part);
+        const stylesMatch = JSON.stringify(styles) === JSON.stringify(readStyles());
+        part.replaceWith(label);
+        label.prepend(part);
+        return { hasBadge: true, stylesMatch };
+      }));
+      assert.deepEqual(appearances.map(row => row.hasBadge), [false, true, true, true, false, true]);
+      assert(appearances.every(row => row.stylesMatch));
+      assert.equal(await list.locator('tbody tr[data-black-finish]').count(), 0);
 
       if (width < 700) {
         assert(await list.locator('.machining-list-scroll').evaluate(e => e.scrollWidth === e.clientWidth));
@@ -63,10 +51,10 @@ const cookies = JSON.parse(rawCookies);
         await page.locator('#summary-close').click();
       }
       await page.mouse.move(0, 0);
-      await list.screenshot({ path: `audit/machining-black-finish-${colorScheme}-${width}-v1.4.219.png` });
+      await list.screenshot({ path: `audit/machining-black-finish-${colorScheme}-${width}-v1.4.220.png` });
       await context.close();
     }
-    console.log('PASS: black-finish grid lines are visible in desktop and mobile light and dark modes.');
+    console.log('PASS: black-finish badges preserve original row styling in desktop and mobile light and dark modes.');
   } finally {
     await browser.close();
   }

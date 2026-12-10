@@ -134,7 +134,6 @@ if(isCompact){
   part.addEventListener('click',()=>openSummary(j));
 }
 if(blackFinish){
-  tr.dataset.blackFinish='';
   const label=node('div',undefined,'machining-black-finish-label');
   label.append(part,node('span','흑색','machining-black-finish-badge'));
   partCell.append(label);

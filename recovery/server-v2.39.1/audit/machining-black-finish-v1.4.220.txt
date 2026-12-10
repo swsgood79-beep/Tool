@@ -1,0 +1,5 @@
+=== RUN   TestMachiningBlackFinishBadgeBrowser
+PASS: black-finish badges preserve original row styling in desktop and mobile light and dark modes.
+--- PASS: TestMachiningBlackFinishBadgeBrowser (6.91s)
+PASS
+ok  	wanryotalk-reconstructed-server	7.624s
