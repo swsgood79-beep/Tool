@@ -1,0 +1,27 @@
+{
+  "version": "1.4.220",
+  "release_commit": "72c235593707aedebd1af702e66c2a4fd53a2995",
+  "verified_utc": "2026-12-10T08:01:48.820422+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.220",
+  "refs_heads_manifest_version": "1.4.220",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.220.zip",
+      "sha256": "0173d650f155dc9fe016815b732e09bf613fecc176205f9f6a2e9f4798a35b0d",
+      "bytes": 39582312,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.220-App-v1.0.11.zip",
+      "sha256": "ec02dd0f4c43829326060dd083e9f8a85c57105d1703505fcaae26a981e02794",
+      "bytes": 39425383,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_black_finish_badge_verified": true,
+  "apk_changed": false,
+  "image": "Black-finish badges with standard table styling on desktop and mobile in light and dark modes"
+}
