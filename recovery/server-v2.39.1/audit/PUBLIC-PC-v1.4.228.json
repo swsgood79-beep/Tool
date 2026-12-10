@@ -1,0 +1,27 @@
+{
+  "version": "1.4.228",
+  "release_commit": "527ea67e1ca32e07d5ddc96da3f1defb84997615",
+  "verified_utc": "2026-12-10T10:15:35.376925+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.228",
+  "refs_heads_manifest_version": "1.4.228",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.228.zip",
+      "sha256": "6b071c1d49aa503603f350fd626588c25b8ce5eef46fa76c5b07f0ea5611e6a1",
+      "bytes": 39999099,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.228-App-v1.0.11.zip",
+      "sha256": "94bccfd829645145ea1b2d2054181e9b0bd34ae9fe65069a4da1ab31413e3727",
+      "bytes": 39755162,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "machining_report_print_layout_verified": true,
+  "apk_changed": false,
+  "image": "Machining completion report with edge-to-edge process photos and one-page A4 print"
+}
