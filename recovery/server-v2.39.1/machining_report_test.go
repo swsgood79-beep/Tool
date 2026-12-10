@@ -72,7 +72,7 @@ func TestMachiningReport176(t *testing.T) {
 		t.Fatal("embedded image", err)
 	}
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(pics[0].File))
-	if err != nil || cfg.Width != 1136 || cfg.Height != 468 {
+	if err != nil || cfg.Width != 994 || cfg.Height < 650 {
 		t.Fatalf("unexpected embedded cover size: %v, %v", cfg, err)
 	}
 	j.Milling = nil
@@ -350,7 +350,7 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 	if saved, err := newApp(a.dir); err != nil || len(saved.state.MachiningReportPhotos) != 5 {
 		t.Fatal("registered stage photos did not survive restart", err)
 	}
-	if dest := os.Getenv("REPORT228_XLSX"); dest != "" {
+	if dest := os.Getenv("REPORT229_XLSX"); dest != "" {
 		if err := os.WriteFile(dest, response.Body.Bytes(), 0600); err != nil {
 			t.Fatal(err)
 		}

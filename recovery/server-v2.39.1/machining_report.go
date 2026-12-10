@@ -99,12 +99,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		check(f.SetCellStyle(sheet, start, end, st))
 	}
 	widths := []float64{19, 17, 11, 23, 24, 23, 16, 8}
-	photoWidth := 0
 	for i, width := range widths {
-		if i >= 4 {
-			// Match excelize's worksheet-to-drawing width conversion.
-			photoWidth += int(math.Round(width * 8))
-		}
 		col, _ := excelize.ColumnNumberToName(i + 1)
 		check(f.SetColWidth(sheet, col, col, width))
 	}
@@ -114,8 +109,6 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 	check(f.SetPageLayout(sheet, &excelize.PageLayoutOptions{Size: exportPtr(9), Orientation: &orientation, FitToWidth: exportPtr(1), FitToHeight: exportPtr(1)}))
 	check(f.SetPageMargins(sheet, &excelize.PageLayoutMarginsOptions{Left: exportPtr(.22), Right: exportPtr(.22), Top: exportPtr(.24), Bottom: exportPtr(.24), Header: exportPtr(0.0), Footer: exportPtr(0.0)}))
 	merge("A1", "H2", "가공 작업 완료 보고서", title)
-	check(f.SetRowHeight(sheet, 1, 23))
-	check(f.SetRowHeight(sheet, 2, 23))
 	status := "부분 완료"
 	if machiningDone(j.Milling) >= j.Required {
 		status = "전량 완료"
@@ -123,7 +116,6 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 	if j.Test {
 		status = "테스트 · " + status
 	}
-	check(f.SetRowHeight(sheet, 3, 24))
 	kindLabel := "일반 베이스 대표사진"
 	if machiningReportKind(j.Part) == "black" {
 		kindLabel = "흑색(#B) 최종 표면처리 참고사진"
@@ -150,37 +142,93 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		{"남은 수량", fmt.Sprintf("%d개", max(0, j.Required-machiningDone(j.Milling)))},
 		{"사진 구분", kindLabel},
 	}
+	stages := [][]MachiningRun{j.Cutting, j.MillingFirst, j.Milling}
+	lines := 0
+	for _, runs := range stages {
+		lines += max(1, len(runs))
+	}
+	workHeight := 34.0
+	if lines == 3 {
+		workHeight = 44
+	}
+	for _, run := range j.Milling {
+		if run.Completed != nil && run.ReceiptAt != nil {
+			lines++
+		}
+	}
+
+	const processPhotoHeight = 200.0
+	// The title, headings, gaps, summary and footer use 236 points before scaling.
+	nominalHeight := 236 + float64(lines)*workHeight + processPhotoHeight
+	fieldHeights := make([]float64, len(fields))
+	for i, field := range fields {
+		fieldHeights[i] = machiningReportFieldHeight(field.value, int(widths[1]+widths[2]+widths[3])-7)
+		if i == len(fields)-1 {
+			fieldHeights[i] = max(30, fieldHeights[i])
+		}
+		nominalHeight += fieldHeights[i]
+	}
+	// Fit-to-page already scales down wider sheets. Stretch short reports
+	// vertically before printing so the width-limited print fills the page.
+	const printLayoutHeight = 1120.0
+	heightScale := max(1, printLayoutHeight/nominalHeight)
+	scaledHeight := func(height float64) float64 { return min(409, height*heightScale) }
+	setHeight := func(row int, height float64) {
+		check(f.SetRowHeight(sheet, row, scaledHeight(height)))
+	}
+	setHeight(1, 23)
+	setHeight(2, 23)
+	setHeight(3, 24)
+
 	const firstFieldRow = 4
 	lastFieldRow := firstFieldRow + len(fields) - 1
-	photoHeight := 0
 	for i, field := range fields {
 		row := firstFieldRow + i
 		cell(fmt.Sprintf("A%d", row), field.label, label)
 		merge(fmt.Sprintf("B%d", row), fmt.Sprintf("D%d", row), field.value, body)
-		// Leave room for wrapped Korean text and long part numbers in the merged cell.
-		height := machiningReportFieldHeight(field.value, int(widths[1]+widths[2]+widths[3])-7)
-		if row == lastFieldRow {
-			check(f.SetRowHeight(sheet, row, max(30, height)))
-			continue
+		setHeight(row, fieldHeights[i])
+	}
+	picture := func(data []byte, colWidths, rowHeights []float64, description string) (*excelize.Picture, error) {
+		cropWidth, anchorWidth := 0, 0
+		for _, width := range colWidths {
+			cropWidth += int(math.Round(width * 7))
+			anchorWidth += int(math.Round(width * 8))
 		}
-		check(f.SetRowHeight(sheet, row, height))
-		photoHeight += int(math.Ceil(4.0 / 3.4 * height))
+		points, anchorHeight := 0.0, 0
+		for _, height := range rowHeights {
+			height = scaledHeight(height)
+			points += height
+			// Match Excelize's row-to-anchor conversion for each individual row.
+			anchorHeight += int(math.Ceil(height * 4 / 3.4))
+		}
+		cropHeight := int(math.Round(points * 4 / 3))
+		fitted, err := machiningReportCoverPhoto(data, cropWidth, cropHeight)
+		if err != nil {
+			return nil, err
+		}
+		return &excelize.Picture{
+			Extension: ".jpg", File: fitted,
+			Format: &excelize.GraphicOptions{
+				AltText:         description,
+				ScaleX:          math.Nextafter(float64(anchorWidth)/float64(2*cropWidth), math.Inf(1)),
+				ScaleY:          math.Nextafter(float64(anchorHeight)/float64(2*cropHeight), math.Inf(1)),
+				LockAspectRatio: true, Positioning: "twoCell",
+			},
+		}, nil
 	}
 	merge("E4", fmt.Sprintf("H%d", lastFieldRow-1), "", body)
-	fittedPhoto, err := machiningReportCoverPhoto(photo, photoWidth, photoHeight)
+	basePhoto, err := picture(photo, widths[4:], fieldHeights[:len(fields)-1], kindLabel+" · 대표 참고사진")
 	if err != nil {
 		return nil, err
 	}
-	check(f.AddPictureFromBytes(sheet, "E4", &excelize.Picture{
-		Extension: ".jpg", File: fittedPhoto,
-		Format: &excelize.GraphicOptions{AltText: kindLabel + " · 대표 참고사진", Name: "BASEReference", ScaleX: .5, ScaleY: .5, LockAspectRatio: true, Positioning: "twoCell"},
-	}))
+	basePhoto.Format.Name = "BASEReference"
+	check(f.AddPictureFromBytes(sheet, "E4", basePhoto))
 	merge(fmt.Sprintf("E%d", lastFieldRow), fmt.Sprintf("H%d", lastFieldRow), machiningReferenceCaption, muted)
 	sectionRow := lastFieldRow + 2
 	headerRow := sectionRow + 1
-	check(f.SetRowHeight(sheet, lastFieldRow+1, 5))
-	check(f.SetRowHeight(sheet, sectionRow, 25))
-	check(f.SetRowHeight(sheet, headerRow, 25))
+	setHeight(lastFieldRow+1, 5)
+	setHeight(sectionRow, 25)
+	setHeight(headerRow, 25)
 	merge(fmt.Sprintf("A%d", sectionRow), fmt.Sprintf("H%d", sectionRow), "공정별 작업 기록", section)
 	headers := []string{"공정", "상태", "수량", "작업자·확인자", "시작 일시", "완료 일시"}
 	for i, v := range headers {
@@ -194,21 +242,12 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		}
 		return t.In(kst).Format("2006.01.02\n15:04:05")
 	}
-	stages := [][]MachiningRun{j.Cutting, j.MillingFirst, j.Milling}
-	lines := 0
-	for _, runs := range stages {
-		lines += max(1, len(runs))
-	}
-	height := 34.0
-	if lines == 3 {
-		height = 44
-	}
 	row := headerRow + 1
 	for i, runs := range stages {
 		phase := machiningReportProcesses[i].label
 		if len(runs) == 0 {
 			merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), phase+" · 기록 없음", body)
-			check(f.SetRowHeight(sheet, row, height))
+			setHeight(row, workHeight)
 			row++
 			continue
 		}
@@ -246,7 +285,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 				noteStyle = secondRunCell
 			}
 			merge(fmt.Sprintf("G%d", row), fmt.Sprintf("H%d", row), note, noteStyle)
-			check(f.SetRowHeight(sheet, row, height))
+			setHeight(row, workHeight)
 			row++
 		}
 	}
@@ -264,18 +303,18 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 			cell(fmt.Sprintf("%s%d", col, row), v, receiptCell)
 		}
 		merge(fmt.Sprintf("G%d", row), fmt.Sprintf("H%d", row), "", receiptCell)
-		check(f.SetRowHeight(sheet, row, height))
+		setHeight(row, workHeight)
 		row++
 	}
-	check(f.SetRowHeight(sheet, row, 5))
+	setHeight(row, 5)
 	row++
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("공정 누적 · 절단 %d개 / 가공 1차 %d개 / 가공 2차 %d개", machiningDone(j.Cutting), machiningFirstDone(&j), machiningDone(j.Milling)), summary)
-	check(f.SetRowHeight(sheet, row, 27))
+	setHeight(row, 27)
 
-	check(f.SetRowHeight(sheet, row+1, 8))
+	setHeight(row+1, 8)
 	row += 2
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정별 대표사진", section)
-	check(f.SetRowHeight(sheet, row, 25))
+	setHeight(row, 25)
 	row++
 	groups := [][2]int{{1, 3}, {4, 5}, {6, 8}}
 	bounds := func(group [2]int, r int) (string, string) {
@@ -287,44 +326,26 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		first, last := bounds(group, row)
 		merge(first, last, machiningReportProcesses[i].label, header)
 	}
-	check(f.SetRowHeight(sheet, row, 23))
+	setHeight(row, 23)
 	row++
-	const photoRowHeight = 200.0
-	check(f.SetRowHeight(sheet, row, photoRowHeight))
-	// Excel displays rows in points. Excelize uses a different conversion
-	// when calculating the end cell of a two-cell picture anchor.
-	cropHeight := int(math.Round(photoRowHeight * 4 / 3))
-	anchorHeight := int(math.Ceil(photoRowHeight * 4 / 3.4))
+	setHeight(row, processPhotoHeight)
 	for i, group := range groups {
 		first, last := bounds(group, row)
 		process := machiningReportProcesses[i]
-		var fitted []byte
-		cropWidth, anchorWidth := 0, 0
-		for _, width := range widths[group[0]-1 : group[1]] {
-			cropWidth += int(math.Round(width * 7))
-			anchorWidth += int(math.Round(width * 8))
-		}
+		var fitted *excelize.Picture
 		if processPhoto != nil {
-			fitted, _ = machiningReportCoverPhoto(processPhoto(process.key), cropWidth, cropHeight)
+			fitted, _ = picture(processPhoto(process.key), widths[group[0]-1:group[1]], []float64{processPhotoHeight}, process.label+" 대표사진")
 		}
-		if len(fitted) == 0 {
+		if fitted == nil {
 			merge(first, last, "설비 사진 미등록", photoPlaceholder)
 			continue
 		}
 		merge(first, last, "", body)
-		check(f.AddPictureFromBytes(sheet, first, &excelize.Picture{
-			Extension: ".jpg", File: fitted,
-			Format: &excelize.GraphicOptions{
-				AltText:         process.label + " 대표사진",
-				ScaleX:          math.Nextafter(float64(anchorWidth)/float64(2*cropWidth), math.Inf(1)),
-				ScaleY:          math.Nextafter(float64(anchorHeight)/float64(2*cropHeight), math.Inf(1)),
-				LockAspectRatio: true, Positioning: "twoCell",
-			},
-		}))
+		check(f.AddPictureFromBytes(sheet, first, fitted))
 	}
 	row++
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", photoPlaceholder)
-	check(f.SetRowHeight(sheet, row, 23))
+	setHeight(row, 23)
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$%d:$%d", sheet, sectionRow, headerRow), Scope: sheet}))
 	if failure != nil {
