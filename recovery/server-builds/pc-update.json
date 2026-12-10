@@ -1,8 +1,8 @@
 {
-  "version": "1.4.210",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.210.zip",
-  "sha256": "5fa73ae01f8645068282119a429954caec4b2d97fdf14c994e7d67cced7c81ec",
-  "exe_sha256": "360271013c1c6c146b283443387a1be831fa05c4ac8c6cc9eb47d8dfb2a378c1",
-  "bytes": 39559038,
-  "notes": "대표 관리자 계정 수정 및 삭제"
+  "version": "1.4.211",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.211.zip",
+  "sha256": "7de169099223e322c74dc5ec34572a7a65a13feae7c2dc8a9655225c77be094c",
+  "exe_sha256": "1a252b2b205ca924d23a319b76e61caf63f83948faea886792d37651afd1c2aa",
+  "bytes": 39565006,
+  "notes": "PC 가공 완료 알림 모두 읽음"
 }
