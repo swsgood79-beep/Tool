@@ -1,0 +1,27 @@
+{
+  "version": "1.4.222",
+  "release_commit": "4d5153c99afc5c819d1d5b411eb40f6b55150ee6",
+  "verified_utc": "2026-12-10T08:22:45.847481+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.222",
+  "refs_heads_manifest_version": "1.4.222",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.222.zip",
+      "sha256": "65d3ae031c74e8bf5b5a614c60409de139866569ee41296fbc31ce8b8602a85f",
+      "bytes": 39582252,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.222-App-v1.0.11.zip",
+      "sha256": "b2221f566e5188fc89ab964dd3a3f456493478b1694ffc36cb347f5d4a0c35f9",
+      "bytes": 39219768,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "desktop_machining_width_verified": true,
+  "apk_changed": false,
+  "image": "Centered machining list with a moderate desktop width"
+}
