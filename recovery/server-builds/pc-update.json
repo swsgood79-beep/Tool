@@ -1,8 +1,8 @@
 {
-  "version": "1.4.208",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.208.zip",
-  "sha256": "31ebee255432ec243463820d756e5ec356653463146ae4c06ddd5c707a5b7e8d",
-  "exe_sha256": "13cf32167eeac57c37c34c7e6d6ea44fcb1e48e9296fe9c3eb5f1397e8e5ec1e",
-  "bytes": 39554984,
-  "notes": "가공 작업 상세에서 ERP 입고 확인만 취소"
+  "version": "1.4.209",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.209.zip",
+  "sha256": "a47659b14eb06d737c90b822b987eba5415e95095c19cfb6e716b9027451b794",
+  "exe_sha256": "e179c6f991eec8baa49f7528dafb5c6fa65f55f6950fe528d503797e2ff881cc",
+  "bytes": 39555006,
+  "notes": "가공 작업 기록에 완료와 입고 확인만 표시"
 }
