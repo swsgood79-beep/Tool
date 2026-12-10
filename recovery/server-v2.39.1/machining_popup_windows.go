@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"strings"
+	"time"
 )
 
 func (d *winDesktop) paintMachiningPopup(dc uintptr, r winRect, n TeamNotice) {
@@ -92,4 +93,50 @@ func machiningPopupWindow(d *winDesktop, id int64) uintptr {
 
 func (d *winDesktop) teamConfirmBounds(client winRect) teamConfirmRect {
 	return desktopTeamConfirmBounds(int(client.Right), int(client.Bottom), func(dp int) int { return int(d.px(dp)) })
+}
+
+func (d *winDesktop) unreadBadgeWidth(hasMachining bool) int32 {
+	if hasMachining {
+		return d.px(296)
+	}
+	return d.px(166)
+}
+
+func (d *winDesktop) paintUnreadBadge(dc uintptr, r winRect, unread int, hasMachining bool) {
+	fill(dc, r, cAccent)
+	if hasMachining {
+		button := winRect{d.px(166), 0, r.Right, r.Bottom}
+		r.Right = button.Left
+		fill(dc, button, colorref(23, 58, 105))
+		label := "모두 읽음"
+		switch {
+		case d.confirmingAll:
+			label = "저장 중…"
+		case d.confirmAllFailed:
+			label = "다시 시도"
+		}
+		drawText(dc, label, button, cWhite, d.Bold, 0x20|1|4)
+	}
+	drawText(dc, fmt.Sprintf("안 읽음 %d", unread), r, cWhite, d.Bold, 0x20|1|4)
+}
+
+func (d *winDesktop) finishMachiningConfirmAll(ids []int64, err error) {
+	d.confirmingAll = false
+	d.confirmAllFailed = err != nil
+	if d.PCAlerts != nil {
+		d.PCAlerts.confirming = false
+		d.PCAlerts.nextPoll = time.Time{}
+	}
+	if err == nil {
+		if d.ConfirmedTeamNotices == nil {
+			d.ConfirmedTeamNotices = make(map[int64]bool)
+		}
+		for _, id := range ids {
+			d.ConfirmedTeamNotices[id] = true
+		}
+		d.applyDesktopSnapshot(d.Last)
+	}
+	if d.Badge != 0 {
+		win("InvalidateRect", d.Badge, 0, 1)
+	}
 }

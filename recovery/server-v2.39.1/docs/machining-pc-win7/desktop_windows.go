@@ -28,12 +28,15 @@ type nativePopup struct {
 }
 
 type confirmResult struct {
+	All    bool
+	IDs    []int64
 	ID     int64
 	Target string
 	Err    error
 }
 
 type winDesktop struct {
+	confirmingAll, confirmAllFailed                  bool
 	PCAlerts                                         *machiningPCWindow
 	Stop                                             func()
 	TaskbarMessage                                   uintptr
@@ -99,7 +102,8 @@ func (d *winDesktop) updateBadge() {
 	}
 	win("SetWindowTextW", d.Badge, uintptr(unsafe.Pointer(wide(fmt.Sprintf("안 읽음 %d", d.Last.Unread)))))
 	area := d.workArea()
-	win("SetWindowPos", d.Badge, ^uintptr(0), signed(area.Right-d.px(184)), signed(area.Bottom-d.px(65)), uintptr(d.px(166)), uintptr(d.px(48)), 0x50)
+	width := d.unreadBadgeWidth(true)
+	win("SetWindowPos", d.Badge, ^uintptr(0), signed(area.Right-width-d.px(18)), signed(area.Bottom-d.px(65)), uintptr(width), uintptr(d.px(48)), 0x50)
 	win("InvalidateRect", d.Badge, 0, 1)
 }
 
@@ -178,9 +182,35 @@ func (d *winDesktop) confirm(h uintptr, popup *nativePopup) {
 		win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
 	}()
 }
+func (d *winDesktop) confirmAllMachining() {
+	pc := d.PCAlerts
+	if pc.client == nil || pc.confirming || pc.pairing {
+		return
+	}
+	pc.confirming = true
+	d.confirmingAll, d.confirmAllFailed = true, false
+	win("InvalidateRect", d.Badge, 0, 1)
+	if d.confirmResults == nil {
+		d.confirmResults = make(chan confirmResult, 1)
+	}
+	client, window, results := pc.client, d.Window, d.confirmResults
+	go func() {
+		ctx, cancel := context.WithTimeout(pc.ctx, 18*time.Second)
+		defer cancel()
+		ids, err := client.confirmAll(ctx)
+		results <- confirmResult{All: true, IDs: ids, Err: err}
+		win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
+	}()
+}
+
 func (d *winDesktop) drainTeamConfirmResults() {
 	select {
 	case result := <-d.confirmResults:
+		if result.All {
+			d.finishMachiningConfirmAll(result.IDs, result.Err)
+			d.refresh()
+			return
+		}
 		d.PCAlerts.confirming = false
 		if result.Err == nil {
 			if d.ConfirmedTeamNotices == nil {
@@ -226,8 +256,7 @@ func nativeWindowProc(h, message, w, l uintptr) uintptr {
 		var r winRect
 		win("GetClientRect", h, uintptr(unsafe.Pointer(&r)))
 		if popup == nil {
-			fill(dc, r, cAccent)
-			drawText(dc, fmt.Sprintf("안 읽음 %d", d.Last.Unread), r, cWhite, d.Bold, 0x25)
+			d.paintUnreadBadge(dc, r, d.Last.Unread, true)
 		} else {
 			d.paintMachiningPopup(dc, r, popup.Notice)
 		}
@@ -235,7 +264,11 @@ func nativeWindowProc(h, message, w, l uintptr) uintptr {
 		return 0
 	case wmLButtonUp:
 		if popup == nil {
-			d.replay()
+			if int32(int16(l&0xffff)) >= d.px(166) {
+				d.confirmAllMachining()
+			} else {
+				d.replay()
+			}
 			return 0
 		}
 		var r winRect

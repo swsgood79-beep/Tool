@@ -1,0 +1,5 @@
+=== RUN   TestMachiningPCWin7Compatibility
+PASS: Windows alert client acknowledged both machining alerts and closed the badge and popup.
+--- PASS: TestMachiningPCWin7Compatibility (1.26s)
+PASS
+ok  	wanryotalk-reconstructed-server	1.586s

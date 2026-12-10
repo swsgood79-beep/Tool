@@ -57,6 +57,19 @@ func TestMachiningPCWin7Compatibility(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if os.Getenv("PC_WIN7_BULK_READ") == "1" {
+		runProbe("confirm-all")
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		for _, n := range a.state.TeamNotices {
+			if !containsAccount(n.ReadBy, u.ID) || containsAccount(n.ReadBy, "") {
+				t.Fatal("bulk confirmation did not preserve independent read status")
+			}
+		}
+		runProbe("stop")
+		fmt.Println("PASS: Windows alert client acknowledged both machining alerts and closed the badge and popup.")
+		return
+	}
 	runProbe("confirm")
 	runProbe("badge", "1")
 	a.mu.Lock()

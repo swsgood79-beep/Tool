@@ -139,8 +139,8 @@ func (a *App) machiningPCPublicHTTP(w http.ResponseWriter, r *http.Request) bool
 			connection.Installation = browserReconnectInstallation(a.state.Board)
 		}
 		jsonReply(w, connection)
-	case "notices", "confirm":
-		if action == "notices" && r.Method != "GET" || action == "confirm" && r.Method != "POST" {
+	case "notices", "confirm", "confirm-all":
+		if action == "notices" && r.Method != "GET" || action != "notices" && r.Method != "POST" {
 			http.Error(w, "지원하지 않는 요청입니다.", 405)
 			return true
 		}
@@ -154,6 +154,15 @@ func (a *App) machiningPCPublicHTTP(w http.ResponseWriter, r *http.Request) bool
 		session := Session{AccountID: user.ID, AccountRevision: user.Revision}
 		if !adminMenus(&a.state, session).Machining {
 			http.Error(w, "가공 관리 권한이 필요합니다.", 403)
+			return true
+		}
+		if action == "confirm-all" {
+			ids, err := a.acknowledgeAllMachiningNotices(session)
+			if err != nil {
+				http.Error(w, "알림 확인을 저장하지 못했습니다.", 500)
+				return true
+			}
+			jsonReply(w, struct{ IDs []int64 }{IDs: ids})
 			return true
 		}
 		if action == "confirm" {

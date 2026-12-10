@@ -100,6 +100,8 @@ var currentDesktop *winDesktop
 var nativeProc = syscall.NewCallback(nativeWindowProc)
 
 type nativeTeamConfirmResult struct {
+	All    bool
+	IDs    []int64
 	Window uintptr
 	ID     int64
 	Err    error
@@ -115,6 +117,7 @@ type nativePopup struct {
 	Clock        popupClock
 }
 type winDesktop struct {
+	confirmingAll, confirmAllFailed                  bool
 	PCAlerts                                         *machiningPCWindow
 	ConfirmedTeamNotices                             map[int64]bool
 	Sampler                                          *desktopSampler
@@ -699,6 +702,45 @@ func (d *winDesktop) tickPopups() {
 		d.dismiss(h)
 	}
 }
+func (d *winDesktop) hasUnreadMachining() bool {
+	for _, event := range d.Last.Events {
+		if event.Machining != nil && event.Machining.TestKind != "assembly" {
+			return true
+		}
+	}
+	return false
+}
+
+func (d *winDesktop) confirmAllMachining() {
+	pc := d.PCAlerts
+	if d.confirmingAll || pc != nil && (pc.pairing || pc.confirming || pc.client == nil) {
+		return
+	}
+	d.confirmingAll, d.confirmAllFailed = true, false
+	win("InvalidateRect", d.Badge, 0, 1)
+	if d.TeamConfirmResults == nil {
+		d.TeamConfirmResults = make(chan nativeTeamConfirmResult, 16)
+	}
+	results, window := d.TeamConfirmResults, d.Window
+	var confirm func() ([]int64, error)
+	if pc != nil {
+		pc.confirming = true
+		client := pc.client
+		confirm = func() ([]int64, error) {
+			ctx, cancel := context.WithTimeout(pc.ctx, 18*time.Second)
+			defer cancel()
+			return client.confirmAll(ctx)
+		}
+	} else {
+		confirm = d.App.confirmAllDesktopMachiningNotices
+	}
+	go func() {
+		ids, err := confirm()
+		results <- nativeTeamConfirmResult{All: true, IDs: ids, Err: err}
+		win("PostMessageW", window, wmTeamConfirmResult, 0, 0)
+	}()
+}
+
 func (d *winDesktop) updateBadge(n int) {
 	if n == 0 {
 		if d.Badge != 0 {
@@ -711,7 +753,8 @@ func (d *winDesktop) updateBadge(n int) {
 		d.Badge = win("CreateWindowExW", 0x08000088, uintptr(unsafe.Pointer(wide(badgeClass))), 0, 0x80000000, 0, 0, 0, 0, 0, 0, d.Instance, 0)
 	}
 	r := d.workArea()
-	win("SetWindowPos", d.Badge, ^uintptr(0), signed(r.Right-d.px(184)), signed(r.Bottom-d.px(65)), uintptr(d.px(166)), uintptr(d.px(48)), 0x50)
+	width := d.unreadBadgeWidth(d.hasUnreadMachining())
+	win("SetWindowPos", d.Badge, ^uintptr(0), signed(r.Right-width-d.px(18)), signed(r.Bottom-d.px(65)), uintptr(width), uintptr(d.px(48)), 0x50)
 	win("InvalidateRect", d.Badge, 0, 1)
 }
 func (d *winDesktop) replay() {
@@ -949,8 +992,7 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 		if h == d.Window {
 			d.paintMain(dc, r)
 		} else if h == d.Badge {
-			fill(dc, r, cAccent)
-			drawText(dc, fmt.Sprintf("안 읽음  %d", d.Last.Unread), r, cWhite, d.Bold, 0x20|1|4)
+			d.paintUnreadBadge(dc, r, d.Last.Unread, d.hasUnreadMachining())
 		} else if p := d.Popups[h]; p != nil {
 			d.paintPopup(dc, r, p)
 		}
@@ -958,7 +1000,11 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 		return 0
 	case wmLButtonUp:
 		if h == d.Badge {
-			d.replay()
+			if d.hasUnreadMachining() && int32(int16(l&0xffff)) >= d.px(166) {
+				d.confirmAllMachining()
+			} else {
+				d.replay()
+			}
 			return 0
 		}
 		if p := d.Popups[h]; p != nil {
@@ -971,7 +1017,7 @@ func nativeWindowProc(h, m, w, l uintptr) uintptr {
 				if pc := d.PCAlerts; pc != nil && (pc.pairing || pc.confirming || pc.client == nil) {
 					return 0
 				}
-				if !p.Saving {
+				if !p.Saving && !d.confirmingAll {
 					p.Saving = true
 					p.ConfirmError = ""
 					win("InvalidateRect", h, 0, 1)
@@ -1080,6 +1126,11 @@ func (d *winDesktop) drainTeamConfirmResults() {
 	for {
 		select {
 		case result := <-d.TeamConfirmResults:
+			if result.All {
+				d.finishMachiningConfirmAll(result.IDs, result.Err)
+				d.refresh()
+				continue
+			}
 			if d.PCAlerts != nil {
 				d.PCAlerts.confirming = false
 			}

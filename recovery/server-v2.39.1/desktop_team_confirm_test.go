@@ -137,3 +137,59 @@ func TestDesktopPopupCanConfirmWhileAnotherTaskHoldsAppLock(t *testing.T) {
 		t.Fatal("confirmation opens the wrong destination")
 	}
 }
+
+func TestDesktopConfirmAllMachining211(t *testing.T) {
+	a, _ := desktopConfirmFixture179(t)
+	if err := a.commitAnnouncement(func(s *State) error {
+		base := s.TeamNotices[0]
+		for _, kind := range []string{"machining", "machining", "assembly", "withdrawn", "private"} {
+			n := base
+			n.ID = s.next()
+			n.TestKind = kind
+			n.Withdrawn = kind == "withdrawn"
+			if kind == "private" {
+				n.Recipients = []string{"other179"}
+			}
+			s.TeamNotices = append(s.TeamNotices, n)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	before := string(jsonRaw(a.state.MachiningJobs))
+	writes := 0
+	a.directHook = func(phase, _ string) error {
+		if phase == "team-receipt-prepared" {
+			writes++
+			if writes == 1 {
+				return errors.New("synthetic save failure")
+			}
+		}
+		return nil
+	}
+	if ids, err := a.confirmAllDesktopMachiningNotices(); err == nil || len(ids) != 0 || a.desktopSnapshot().Unread != 4 {
+		t.Fatal("failed save changed unread state", ids, err)
+	}
+	if ids, err := a.confirmAllDesktopMachiningNotices(); err != nil || len(ids) != 3 || writes != 2 {
+		t.Fatal("expected three acknowledgments in one write", ids, err, writes)
+	}
+	if ids, err := a.confirmAllDesktopMachiningNotices(); err != nil || len(ids) != 0 || writes != 2 {
+		t.Fatal("retry was not idempotent", ids, err, writes)
+	}
+	restored, err := newApp(a.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	remaining := restored.desktopSnapshot().Events
+	if len(remaining) != 1 || remaining[0].Machining.TestKind != "assembly" {
+		t.Fatal("unexpected unread state after restart", remaining)
+	}
+	for i, n := range restored.state.TeamNotices {
+		if containsAccount(n.ReadBy, "") != (i < 3) || containsAccount(n.ReadBy, "other179") {
+			t.Fatal("bulk acknowledgment affected another recipient or alert", i)
+		}
+	}
+	if string(jsonRaw(restored.state.MachiningJobs)) != before {
+		t.Fatal("machining records changed")
+	}
+}

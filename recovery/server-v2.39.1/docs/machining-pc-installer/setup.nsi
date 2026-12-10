@@ -2,21 +2,18 @@ Target amd64-unicode
 !include "MUI2.nsh"
 
 !ifndef PAYLOAD
-  !error "Set PAYLOAD to the verified PC 1.4.204 Windows executable."
+  !error "Set PAYLOAD to the verified Windows executable."
 !endif
 !ifndef SETUP
   !error "Set SETUP to the output installer path."
 !endif
 
 !define APP "알파 가공 알림"
+!define APP_VERSION "1.4.211"
 !ifdef WIN7
-  !define APP_VERSION "1.4.207"
-  !define ALERT_EXE "AlphaMachiningPCAlerts-Win7-1.4.207.exe"
-  !define OLD_WIN7_EXE "AlphaMachiningPCAlerts-Win7-1.4.206.exe"
-  !define OLD_ALERT_EXE "AlphaMachiningPCAlerts-1.4.204.exe"
+  !define ALERT_EXE "AlphaMachiningPCAlerts-Win7-${APP_VERSION}.exe"
 !else
-  !define APP_VERSION "1.4.204"
-  !define ALERT_EXE "AlphaMachiningPCAlerts-1.4.204.exe"
+  !define ALERT_EXE "AlphaMachiningPCAlerts-${APP_VERSION}.exe"
 !endif
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AlphaMachiningPCAlerts"
@@ -72,23 +69,28 @@ installed:
   IfErrors failed
   WriteRegStr HKCU "${RUN_KEY}" "AlphaMachiningPCAlerts" '"$INSTDIR\${ALERT_EXE}" -machining-alert-pc'
   IfErrors failed
-!ifdef WIN7
-  Delete "$INSTDIR\${OLD_ALERT_EXE}"
-  IfFileExists "$INSTDIR\${OLD_WIN7_EXE}" 0 legacy_updated
+  IfFileExists "$INSTDIR\AlphaMachiningPCAlerts-1.4.204.exe" stop_legacy
+  IfFileExists "$INSTDIR\AlphaMachiningPCAlerts-Win7-1.4.206.exe" stop_legacy
+  IfFileExists "$INSTDIR\AlphaMachiningPCAlerts-Win7-1.4.207.exe" stop_legacy legacy_updated
+stop_legacy:
   FindWindow $0 "AlphaMachiningPCMain" ""
   IntCmp $0 0 delete_legacy
   SendMessage $0 0x8002 0 0 /TIMEOUT=1500
 delete_legacy:
   StrCpy $1 15
 retry_legacy:
-  Delete "$INSTDIR\${OLD_WIN7_EXE}"
-  IfFileExists "$INSTDIR\${OLD_WIN7_EXE}" 0 legacy_updated
+  Delete "$INSTDIR\AlphaMachiningPCAlerts-1.4.204.exe"
+  Delete "$INSTDIR\AlphaMachiningPCAlerts-Win7-1.4.206.exe"
+  Delete "$INSTDIR\AlphaMachiningPCAlerts-Win7-1.4.207.exe"
+  IfFileExists "$INSTDIR\AlphaMachiningPCAlerts-1.4.204.exe" wait_legacy
+  IfFileExists "$INSTDIR\AlphaMachiningPCAlerts-Win7-1.4.206.exe" wait_legacy
+  IfFileExists "$INSTDIR\AlphaMachiningPCAlerts-Win7-1.4.207.exe" wait_legacy legacy_updated
+wait_legacy:
   IntOp $1 $1 - 1
   IntCmp $1 0 legacy_updated
   Sleep 200
   Goto retry_legacy
 legacy_updated:
-!endif
   IfSilent 0 done
   Call StartAlerts
 done:

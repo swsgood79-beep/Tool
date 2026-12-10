@@ -68,6 +68,41 @@ func (a *App) confirmDesktopSnapshotNotice(e desktopEvent) error {
 	return nil
 }
 
+// Caller holds App.mu. Use one durable write for all eligible receipts.
+func (a *App) acknowledgeAllMachiningNotices(session Session) ([]int64, error) {
+	var notices []TeamNotice
+	var indices []int
+	ids := make([]int64, 0)
+	for i, notice := range a.state.TeamNotices {
+		if notice.TestKind == "assembly" || !teamNoticeVisible(&a.state, notice, session) ||
+			containsAccount(notice.ReadBy, session.AccountID) {
+			continue
+		}
+		notices = append(notices, notice)
+		indices = append(indices, i)
+		ids = append(ids, notice.ID)
+	}
+	if len(notices) == 0 {
+		return ids, nil
+	}
+	if err := a.storeTeamReceipts(teamReceiptScopeFor(&a.state), notices, session.AccountID); err != nil {
+		return nil, err
+	}
+	for _, i := range indices {
+		notice := &a.state.TeamNotices[i]
+		notice.ReadBy = append(notice.ReadBy, session.AccountID)
+	}
+	return ids, nil
+}
+
+func (a *App) confirmAllDesktopMachiningNotices() ([]int64, error) {
+	if err := a.lockTeamConfirmation(context.Background()); err != nil {
+		return nil, err
+	}
+	defer a.mu.Unlock()
+	return a.acknowledgeAllMachiningNotices(Session{})
+}
+
 func desktopTeamConfirmTarget(e desktopEvent) string {
 	if e.Machining != nil && e.Machining.TestKind == "assembly" {
 		return ""

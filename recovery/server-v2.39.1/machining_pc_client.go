@@ -216,3 +216,14 @@ func (c *machiningPCClient) confirm(ctx context.Context, id int64) (string, erro
 	}
 	return c.link.Origin + machiningPCTarget, nil
 }
+
+func (c *machiningPCClient) confirmAll(ctx context.Context) ([]int64, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if err := c.resolve(ctx); err != nil {
+		return nil, err
+	}
+	var result struct{ IDs []int64 }
+	err := machiningPCRequest(ctx, "POST", c.link.Origin+machiningPCPrefix+"confirm-all", nil, &c.link, &result)
+	return result.IDs, err
+}

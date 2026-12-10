@@ -70,9 +70,25 @@ func TestMachiningPCPairUnreadAndAuthorization(t *testing.T) {
 	if !containsAccount(readBy, "other179") || containsAccount(readBy, "") {
 		t.Fatal("PC confirmation did not preserve independent reads")
 	}
+	if ids, err := client.confirmAll(context.Background()); err != nil || len(ids) != 1 || ids[0] != e.ID {
+		t.Fatal("could not acknowledge remaining machining alerts", ids, err)
+	}
+	if events, err := client.notices(context.Background()); err != nil || len(events) != 0 {
+		t.Fatal("bulk acknowledgment left unread machining alerts", len(events), err)
+	}
+	a.mu.Lock()
+	for i, n := range a.state.TeamNotices {
+		if containsAccount(n.ReadBy, "") || containsAccount(n.ReadBy, "other179") != (i < 2) {
+			t.Errorf("bulk acknowledgment affected another account or assembly alert: %d", i)
+		}
+	}
+	a.mu.Unlock()
 	w = call(a, "POST", machiningPCSettings, url.Values{"action": {"disconnect"}, "csrf": {session.CSRF}}, recipient)
 	if w.Code != 303 {
 		t.Fatalf("disconnect failed: %d", w.Code)
+	}
+	if _, err = client.confirmAll(context.Background()); !errors.Is(err, errMachiningPCDisconnected) {
+		t.Fatal("disconnected PC can still acknowledge alerts", err)
 	}
 	if _, err = client.notices(context.Background()); !errors.Is(err, errMachiningPCDisconnected) {
 		t.Fatal("disconnected PC can still receive alerts", err)

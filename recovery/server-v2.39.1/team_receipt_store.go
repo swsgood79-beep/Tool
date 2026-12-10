@@ -98,29 +98,38 @@ func (a *App) saveTeamReceipt(notice TeamNotice, account string) error {
 }
 
 func (a *App) storeTeamReceipt(scope teamReceiptScope, notice TeamNotice, account string) error {
+	return a.storeTeamReceipts(scope, []TeamNotice{notice}, account)
+}
+
+func (a *App) storeTeamReceipts(scope teamReceiptScope, notices []TeamNotice, account string) error {
 	a.teamReceiptMu.Lock()
 	defer a.teamReceiptMu.Unlock()
 	if scope != a.teamReceiptScope {
 		return errors.New("알림이 변경되었습니다. 알림 목록을 다시 확인해 주세요")
 	}
-	id, identity := notice.ID, teamReceiptIdentity(notice)
 	stored, err := a.readTeamReceiptStore(scope)
 	if err != nil {
 		return err
 	}
-	found := false
-	for i := range stored.Receipts {
-		r := &stored.Receipts[i]
-		if r.ID == id && r.Identity == identity {
-			if !containsAccount(r.ReadBy, account) {
-				r.ReadBy = append(r.ReadBy, account)
-			}
-			found = true
-			break
-		}
+	type receiptKey struct {
+		id       int64
+		identity string
 	}
-	if !found {
-		stored.Receipts = append(stored.Receipts, teamReceipt{ID: id, Identity: identity, ReadBy: []string{account}})
+	index := make(map[receiptKey]int, len(stored.Receipts))
+	for i, receipt := range stored.Receipts {
+		index[receiptKey{receipt.ID, receipt.Identity}] = i
+	}
+	for _, notice := range notices {
+		key := receiptKey{notice.ID, teamReceiptIdentity(notice)}
+		if i, found := index[key]; found {
+			receipt := &stored.Receipts[i]
+			if !containsAccount(receipt.ReadBy, account) {
+				receipt.ReadBy = append(receipt.ReadBy, account)
+			}
+		} else {
+			index[key] = len(stored.Receipts)
+			stored.Receipts = append(stored.Receipts, teamReceipt{ID: key.id, Identity: key.identity, ReadBy: []string{account}})
+		}
 	}
 	plain, err := json.Marshal(stored)
 	if err != nil {

@@ -85,6 +85,18 @@ func main() {
 		call("GetClientRect", popup, uintptr(unsafe.Pointer(&r)))
 		x, y := r.right-80, r.bottom-35
 		call("PostMessageW", popup, 0x0202, 0, uintptr(uint32(y)<<16|uint32(x)))
+	case "confirm-all":
+		badge := waitFor("AlphaMachiningPCUnread")
+		var r struct{ left, top, right, bottom int32 }
+		call("GetClientRect", badge, uintptr(unsafe.Pointer(&r)))
+		x, y := r.right-30, r.bottom/2
+		call("PostMessageW", badge, 0x0202, 0, uintptr(uint32(y)<<16|uint32(x)))
+		for deadline := time.Now().Add(20 * time.Second); find("AlphaMachiningPCUnread") != 0 || find("AlphaMachiningPCPopup") != 0; {
+			if !time.Now().Before(deadline) {
+				panic("unread badge or popup remained after confirm-all")
+			}
+			time.Sleep(150 * time.Millisecond)
+		}
 	case "stop":
 		if main := find("AlphaMachiningPCMain"); main != 0 {
 			call("SendMessageW", main, 0x8002, 0, 0)

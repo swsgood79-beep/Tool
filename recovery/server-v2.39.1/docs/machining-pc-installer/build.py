@@ -1,4 +1,4 @@
-"""Package the verified PC 1.4.204 binary as a single per-user installer."""
+"""Package the verified PC 1.4.211 binary as a single per-user installer."""
 
 import argparse
 import hashlib
@@ -19,12 +19,12 @@ def main():
 
     source = Path(__file__).resolve().parent
     recovery = source.parent.parent
-    windows_zip = recovery.parent / "server-builds" / "AlphaWorkComplete-Recovered-Windows-x64-v1.4.204.zip"
-    manifest = json.loads((recovery / "audit/build-manifest-v1.4.204.json").read_text())
+    windows_zip = recovery.parent / "server-builds" / "AlphaWorkComplete-Recovered-Windows-x64-v1.4.211.zip"
+    manifest = json.loads((recovery / "audit/build-manifest-v1.4.211.json").read_text())
     with zipfile.ZipFile(windows_zip) as archive:
         binary = archive.read("AlphaWorkComplete-Recovered.exe")
     if hashlib.sha256(binary).hexdigest() != manifest["windows_gui_exe_sha256"]:
-        raise ValueError("Windows executable does not match the published 1.4.204 build")
+        raise ValueError("Windows executable does not match the published 1.4.211 build")
 
     with tempfile.TemporaryDirectory() as scratch:
         payload = Path(scratch) / "alerts.exe"
