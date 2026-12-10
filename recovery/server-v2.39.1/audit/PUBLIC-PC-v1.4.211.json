@@ -1,0 +1,38 @@
+{
+  "version": "1.4.211",
+  "release_commit": "fcbbaebb3a9cc62c812dbd4b2926f51ccab6b588",
+  "verified_utc": "2026-12-10T02:00:55.929905+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.211",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.211.zip",
+      "sha256": "7de169099223e322c74dc5ec34572a7a65a13feae7c2dc8a9655225c77be094c",
+      "bytes": 39565006,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.211-App-v1.0.11.zip",
+      "sha256": "9b084550ed39b5408c68f8c95aa02c46896e472c61bbb7ceaca4e166a103aefa",
+      "bytes": 38937742,
+      "verified": true
+    },
+    {
+      "file": "Alpha-Machining-PC-Alerts-Setup-v1.4.211.exe",
+      "sha256": "bf52759c082bd5d88a7cf6b5d4665a9a643c0d2e22824c3ed465a2b6693f5639",
+      "bytes": 34934018,
+      "verified": true
+    },
+    {
+      "file": "Alpha-Machining-PC-Alerts-Windows7-x64-Setup-v1.4.211.exe",
+      "sha256": "0a41103367242fc442298b556e082c1a0bdf85418f6baf1c476a2f57c1620129",
+      "bytes": 1954703,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_bulk_read_verified": true,
+  "apk_changed": false,
+  "image": "Machining alert and bulk read button"
+}
