@@ -1,8 +1,8 @@
 {
-  "version": "1.4.215",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.215.zip",
-  "sha256": "a02f14e74bede6cee99c64883889ce0bd42dc05102cec43cddcf0541fd31eb96",
-  "exe_sha256": "bedf90cadc9751f9397c5e5270ca9688894169f160ab3f93ef67335a944d9eb1",
-  "bytes": 39582310,
-  "notes": "수주 휴지통 및 사진·내용 복원"
+  "version": "1.4.216",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.216.zip",
+  "sha256": "6a44e04eb6630c13aa3530479665c24696ae18eb57f4639b280218a1371de620",
+  "exe_sha256": "a80b905aa970c788b453a32fd5b2a97a53ce44c2bced1403db4ad63cb50124ab",
+  "bytes": 39582286,
+  "notes": "관리자 출하사진 등록 및 보관"
 }
