@@ -1,8 +1,8 @@
 {
-  "version": "1.4.225",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.225.zip",
-  "sha256": "4513379dfe9c17cbdd8986e18564364d8f1535353763b34d9349d2eb50bb5684",
-  "exe_sha256": "160caad80ef580665b43d1994db4862c728652c9b1280ada636a67b31f24726f",
-  "bytes": 39586785,
-  "notes": "PC 가공 목록 열 제목 가운데 정렬 및 전체 품번 열 확대"
+  "version": "1.4.226",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.226.zip",
+  "sha256": "05a9d534a71a2f149ba4fb006a38a0e68602d2790176c8c59fec2538966c7935",
+  "exe_sha256": "6b1b48aee26204ac8fafd574c2bff9957010603533a857ed7988312da246dd3e",
+  "bytes": 39595576,
+  "notes": "가공 완료보고서 공정별 설비 사진 및 ERP 입고 완료 행 추가"
 }
