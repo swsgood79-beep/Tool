@@ -119,8 +119,8 @@ func TestMachiningMobileProjectBrowser213(t *testing.T) {
 	}
 }
 
-func TestMachiningBlackFinishBrowser218(t *testing.T) {
-	if os.Getenv("BLACK218_BROWSER") != "1" {
+func TestMachiningBlackFinishBrowser219(t *testing.T) {
+	if os.Getenv("BLACK219_BROWSER") != "1" {
 		t.Skip("optional Chromium synthetic list")
 	}
 	a := fixture(t)
