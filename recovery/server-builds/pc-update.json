@@ -1,8 +1,8 @@
 {
-  "version": "1.4.211",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.211.zip",
-  "sha256": "7de169099223e322c74dc5ec34572a7a65a13feae7c2dc8a9655225c77be094c",
-  "exe_sha256": "1a252b2b205ca924d23a319b76e61caf63f83948faea886792d37651afd1c2aa",
-  "bytes": 39565006,
-  "notes": "PC 가공 완료 알림 모두 읽음"
+  "version": "1.4.212",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.212.zip",
+  "sha256": "7b6723b307eb99891121660d9acdc062c73a29f3ba136e6e0e1cd4e8e92101b0",
+  "exe_sha256": "01d44e266a435f72168766d041447ca4eb55f1ed5b5b3245e8ba44cdf007fa02",
+  "bytes": 39565047,
+  "notes": "절단·가공 1차·2차 완료 수량 기본값"
 }
