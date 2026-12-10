@@ -1,0 +1,7 @@
+=== RUN   TestAdminShippingUpload216PermissionsAndSplit
+--- PASS: TestAdminShippingUpload216PermissionsAndSplit (0.05s)
+=== RUN   TestAdminShippingUpload216Browser
+PASS: an administrator added shipment photos after inspection and archived the record.
+--- PASS: TestAdminShippingUpload216Browser (2.51s)
+PASS
+ok  	wanryotalk-reconstructed-server	2.838s

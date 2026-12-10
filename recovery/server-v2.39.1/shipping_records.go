@@ -180,6 +180,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 		return false
 	}
 	admin := parts[0] == "shipping-archive-admin"
+	canRegisterPhotos := true
 	csrf, base := a.state.Board, "/shipping-records/"+a.state.Board
 	var rest []string
 	if admin {
@@ -188,6 +189,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		csrf, base = session.CSRF, "/shipping-archive-admin"
+		canRegisterPhotos = adminMenus(&a.state, session).Production
 		rest = parts[1:]
 	} else {
 		if len(parts) < 2 || !equal(parts[1], a.state.Board) {
@@ -349,7 +351,11 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 				}
 				return true
 			}
-			if rest[1] == "save" && !admin {
+			if rest[1] == "save" {
+				if !canRegisterPhotos {
+					http.Error(w, "수주 관리 권한이 필요합니다", http.StatusForbidden)
+					return true
+				}
 				if err := a.saveShippingRecord(record.ID, r); err != nil {
 					http.Error(w, err.Error(), 400)
 					return true
@@ -415,6 +421,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 				view["EditSettingWorker"], view["EditShippingWorker"] = record.Project.Setting.Worker, record.Project.Shipping.Worker
 			}
 			view["ResetToPending"] = shippingSourceComplete(&a.state, *record)
+			view["CanRegisterPhotos"] = canRegisterPhotos
 			view["CanAddPhotos"] = record.ArchivedAt != nil && len(record.Photos) < shippingPhotoLimit
 			view["PhotoRevision"], view["UploadKey"] = shippingPhotoRevision(record), token()
 			view["PhotosAdded"] = r.URL.Query().Get("photos_added") == "1"
