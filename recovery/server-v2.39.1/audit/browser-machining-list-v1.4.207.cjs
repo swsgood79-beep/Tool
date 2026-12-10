@@ -1,5 +1,6 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 
 (async () => {
   const base = process.argv[2];
@@ -17,6 +18,47 @@ const assert = require('node:assert/strict');
         const input = page.locator('#machining-search');
         await rows.last().waitFor();
         const admin = role === 'admin';
+        if (width >= 700) {
+          const scroll = page.locator('.machining-list-scroll');
+          const assertFits = async () => {
+            assert(await scroll.evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            const edge = await rows.first().locator('td:last-child').boundingBox();
+            const viewport = await scroll.boundingBox();
+            assert(edge.x + edge.width <= viewport.x + viewport.width);
+          };
+          const projectColumn = page.locator('th[data-column=project]');
+          const measureText = e => {
+            const text = document.createRange();
+            text.selectNodeContents(e);
+            return text.getClientRects().length;
+          };
+          await page.setViewportSize({width:1920,height:930});
+          await assertFits();
+          const wide = await scroll.boundingBox();
+          assert(wide.width >= 1860 && wide.x <= 25);
+          await page.setViewportSize({width:1696,height:930});
+          await assertFits();
+          const sample = rows.filter({hasText:'TEST-BASE-465L-V3-LONG-PART-2026'});
+          assert.equal(await sample.locator('.machining-part').evaluate(measureText), 1);
+          assert.equal(await sample.locator('.machining-project').evaluate(measureText), 1);
+          if (process.env.MACHINING_SCREENSHOT_DIR) {
+            await scroll.screenshot({path:path.join(process.env.MACHINING_SCREENSHOT_DIR, `machining-wide-${role}.png`)});
+          }
+          await page.setViewportSize({width:1024,height:930});
+          await assertFits();
+          assert((await sample.locator('.machining-project').evaluate(measureText)) > 1);
+          const before = (await projectColumn.boundingBox()).width;
+          await projectColumn.getByRole('separator').press('ArrowRight');
+          assert((await projectColumn.boundingBox()).width > before);
+          await assertFits();
+          await page.reload();
+          await rows.last().waitFor();
+          assert((await projectColumn.boundingBox()).width > before);
+          await page.locator('#machining-columns-reset').click();
+          assert.equal((await projectColumn.boundingBox()).width, before);
+          await page.setViewportSize({width,height:930});
+        }
         const quantityHeader = page.locator('#machining-orders [data-sort=quantity]');
         assert.equal(await quantityHeader.textContent(), admin || width < 700 ? '수량' : '2차/전체');
         if (admin) {
@@ -68,9 +110,6 @@ const assert = require('node:assert/strict');
         await page.locator('[data-filter=receipt]').click();
         assert.deepEqual(await rows.locator('.machining-quantity').allTextContents(), ['2/5','5/5']);
         assert.match(await rows.filter({has:page.locator('.machining-erp-excluded')}).first().textContent(), /425L/);
-        if (admin && width > 700) {
-          await page.screenshot({path:'audit/machining-filtered-erp-v1.4.207.png'});
-        }
         assert(await page.locator('[data-filter=receipt]').getAttribute('aria-pressed') === 'true');
         await page.locator('[data-filter=done]').click();
         assert.equal(await rows.count(), 1);
@@ -86,7 +125,7 @@ const assert = require('node:assert/strict');
         await context.close();
       }
     }
-    console.log('PASS: excluded ERP rows are hidden or retained only in the applicable workflow tabs');
+    console.log('PASS: wide desktop lists fit without horizontal scrolling and ERP filters retain the applicable rows');
   } finally {
     await browser.close();
   }

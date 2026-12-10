@@ -43,6 +43,7 @@ function rememberGrid(){try{localStorage.setItem(storageKey,JSON.stringify({widt
 // Saved widths remain preferences. On PC they share the available pixels so
 // expanding one column keeps the rightmost action within the viewport.
 const desktopColumnMinimums=[58,82,38,60,62,72,91,82,76];
+const desktopPreferredWidths=[86,372,62,96,122,112,325,525,94];
 function applyTableWidths(wrap,table){
   const desktop=!mobileMedia.matches;
   const total=widths.reduce((sum,width)=>sum+width,0);
@@ -50,7 +51,11 @@ function applyTableWidths(wrap,table){
   table.style.width=desktop?'100%':total+'px';
   const available=wrap.clientWidth;
   const minimumTotal=desktopColumnMinimums.reduce((sum,width)=>sum+width,0);
-  const weights=widths.map((width,index)=>Math.max(1,width-desktopColumnMinimums[index]));
+  // Apply existing column adjustments on top of the wider desktop defaults.
+  const weights=widths.map((width,index)=>{
+    const preferred=desktopPreferredWidths[index]*width/defaultWidths[index];
+    return Math.max(1,preferred-desktopColumnMinimums[index]);
+  });
   const weightTotal=weights.reduce((sum,weight)=>sum+weight,0);
   const desktopWidths=weights.map((weight,index)=>desktop && available>=minimumTotal
     ?desktopColumnMinimums[index]+(available-minimumTotal)*weight/weightTotal

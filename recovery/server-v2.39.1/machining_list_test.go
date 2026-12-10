@@ -29,8 +29,13 @@ func TestMachiningList175Browser(t *testing.T) {
 		if i == 3 {
 			part = "UNKNOWN-PART"
 		}
+		project := fmt.Sprintf("시험 프로젝트 %d", i%3)
+		if i == 10 {
+			part = "TEST-BASE-465L-V3-LONG-PART-2026"
+			project = "DNC(시험프로젝트) 90축, DNC-2000NJU-HANA-L16_L24 (가공)"
+		}
 		due := []string{"2026-12-15", "2026-12-09", "", "2026-12-12", "2026-12-10"}[i%5]
-		rows = append(rows, []any{due, fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), fmt.Sprintf("시험 프로젝트 %d", i%3), "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
+		rows = append(rows, []any{due, fmt.Sprintf("TEST-PO-%03d", i), "가공사업부", fmt.Sprintf("TEST-ORDER-%03d", i), project, "AR160-PL1-700-75N-N-V3", part, "BASE", 4, 0})
 	}
 	// The first purchase and order numbers sort in different directions.
 	rows[0][1], rows[1][1] = rows[1][1], rows[0][1]
