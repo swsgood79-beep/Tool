@@ -66,6 +66,30 @@ func teamNoticeVisible(s *State, n TeamNotice, session Session) bool {
 	}
 	return !n.Withdrawn && allowed && containsAccount(n.Recipients, session.AccountID)
 }
+
+type machiningNoticeRun struct{ jobID, runID string }
+type receivedMachiningRuns map[machiningNoticeRun]struct{}
+
+func indexReceivedMachiningRuns(s *State) receivedMachiningRuns {
+	runs := make(receivedMachiningRuns)
+	for _, job := range s.MachiningJobs {
+		for _, run := range job.Milling {
+			if run.Completed != nil && run.ReceiptAt != nil {
+				runs[machiningNoticeRun{job.ID, run.ID}] = struct{}{}
+			}
+		}
+	}
+	return runs
+}
+
+func (runs receivedMachiningRuns) includes(n TeamNotice) bool {
+	if n.TestKind == "assembly" || n.JobID == "" || n.RunID == "" {
+		return false
+	}
+	_, received := runs[machiningNoticeRun{n.JobID, n.RunID}]
+	return received
+}
+
 func teamNoticeDesktop(n TeamNotice) desktopEvent {
 	return desktopEvent{Machining: &n, ID: n.ID, Title: n.Phase + " 완료", Order: n.Order, Project: n.Project, Worker: n.Worker, Note: fmt.Sprintf("%s · 이번 완료 %d개 · 누적 %d/%d개 · 남음 %d개", n.Part, n.Quantity, n.Completed, n.Required, max(0, n.Required-n.Completed)) + " · 발주 " + n.Purchase, When: n.At.In(kst).Format("01.02 15:04"), Target: "/team-menu?notice=" + fmtID(n.ID)}
 }
@@ -142,11 +166,12 @@ func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) 
 	}
 	mobile := teamAlertsOnMobile(r, s)
 	list := []TeamNotice{}
+	received := indexReceivedMachiningRuns(&a.state)
 	for _, n := range a.state.TeamNotices {
 		if mobile && n.TestKind != "assembly" {
 			continue
 		}
-		if teamNoticeVisible(&a.state, n, s) && !containsAccount(n.ReadBy, s.AccountID) {
+		if !received.includes(n) && teamNoticeVisible(&a.state, n, s) && !containsAccount(n.ReadBy, s.AccountID) {
 			list = append(list, n)
 			if len(list) >= 100 {
 				break

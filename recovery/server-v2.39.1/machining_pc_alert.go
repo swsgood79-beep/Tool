@@ -182,8 +182,9 @@ func (a *App) machiningPCPublicHTTP(w http.ResponseWriter, r *http.Request) bool
 			return true
 		}
 		notices := make([]TeamNotice, 0)
+		received := indexReceivedMachiningRuns(&a.state)
 		for _, n := range a.state.TeamNotices {
-			if n.TestKind != "assembly" && teamNoticeVisible(&a.state, n, session) && !containsAccount(n.ReadBy, user.ID) {
+			if n.TestKind != "assembly" && !received.includes(n) && teamNoticeVisible(&a.state, n, session) && !containsAccount(n.ReadBy, user.ID) {
 				n.ReadBy, n.Recipients = nil, nil
 				notices = append(notices, n)
 				if len(notices) == 100 {

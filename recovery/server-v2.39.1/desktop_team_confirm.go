@@ -73,8 +73,9 @@ func (a *App) acknowledgeAllMachiningNotices(session Session) ([]int64, error) {
 	var notices []TeamNotice
 	var indices []int
 	ids := make([]int64, 0)
+	received := indexReceivedMachiningRuns(&a.state)
 	for i, notice := range a.state.TeamNotices {
-		if notice.TestKind == "assembly" || !teamNoticeVisible(&a.state, notice, session) ||
+		if notice.TestKind == "assembly" || received.includes(notice) || !teamNoticeVisible(&a.state, notice, session) ||
 			containsAccount(notice.ReadBy, session.AccountID) {
 			continue
 		}

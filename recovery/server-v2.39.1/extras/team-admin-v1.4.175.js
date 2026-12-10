@@ -40,7 +40,7 @@ if(!workerPage){
   if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
 }
 updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
-const notified=new Set();
+const notified=new Set(),browserNotifications=new Map();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
 function show(){
   if(!notices.length||dialog.open)return;
@@ -116,12 +116,20 @@ async function poll(){
     nativeDesktop=!!d.native_desktop;
     mobileAlerts=mobileAlerts||!!d.mobile;
     notices=d.notices||[];
+    for(const [id,notification] of browserNotifications){
+      if(!notices.some(n=>n.ID===id)){
+        notification.close();
+        browserNotifications.delete(id);
+      }
+    }
     if(leader&&!nativeDesktop&&'Notification'in window&&Notification.permission==='granted'){
       for(const n of notices.slice(0,1)){
         if(notified.has(n.ID))continue;
         notified.add(n.ID);
         try{
           const os=new Notification(n.Phase+' 완료',{body:n.Project+' · '+n.Worker+' · '+n.Quantity+'개 완료',tag:'alpha-team-'+account+'-'+n.ID});
+          browserNotifications.set(n.ID,os);
+          os.onclose=()=>browserNotifications.delete(n.ID);
           os.onclick=()=>{window.focus();show();os.close()};
         }catch{}
       }

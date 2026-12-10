@@ -92,8 +92,9 @@ func (a *App) desktopSnapshot() desktopView {
 		}
 	}
 	receiptScope := teamReceiptScopeFor(&a.state)
+	received := indexReceivedMachiningRuns(&a.state)
 	for _, n := range a.state.TeamNotices {
-		if !n.Withdrawn && containsAccount(n.Recipients, "") && !containsAccount(n.ReadBy, "") {
+		if !n.Withdrawn && !received.includes(n) && containsAccount(n.Recipients, "") && !containsAccount(n.ReadBy, "") {
 			v.Unread++
 			event := teamNoticeDesktop(n)
 			event.receiptScope = receiptScope
