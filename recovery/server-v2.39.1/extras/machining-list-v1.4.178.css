@@ -67,7 +67,15 @@
   #machining-app .machining-flat-table{width:100%}
   #machining-app .machining-flat-table th,
   #machining-app .machining-flat-table td{padding-inline:8px}
-  #machining-app .machining-flat-table th{padding-right:12px}
+  #machining-app .machining-flat-table thead th {
+    padding-inline:8px;
+    text-align:center;
+    vertical-align:middle;
+  }
+  #machining-app .machining-sort {
+    padding-inline:0;
+    text-align:center;
+  }
   #machining-app .machining-flat-table .machining-due span{white-space:normal}
   #machining-app .machining-flat-table .machining-open{overflow-wrap:anywhere;padding-inline:5px}
   #machining-app .machining-flat-table th:last-child .machining-resize{right:0}

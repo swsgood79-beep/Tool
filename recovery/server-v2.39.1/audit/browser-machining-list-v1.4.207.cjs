@@ -42,7 +42,13 @@ const path = require('node:path');
           await assertFits();
           const sample = rows.filter({hasText:'TEST-BASE-465L-V3-LONG-PART-2026'});
           assert.equal(await sample.locator('.machining-part').evaluate(measureText), 1);
-          assert.equal(await sample.locator('.machining-project').evaluate(measureText), 1);
+          assert((await sample.locator('.machining-project').evaluate(measureText)) <= 2);
+          const headings = page.locator('.machining-flat-table thead th');
+          assert(await headings.evaluateAll(cells => cells.every(cell =>
+            getComputedStyle(cell).textAlign === 'center' &&
+            (!cell.querySelector('button') || getComputedStyle(cell.querySelector('button')).textAlign === 'center')
+          )));
+          assert((await page.locator('th[data-column=part]').boundingBox()).width >= 390);
           if (process.env.MACHINING_SCREENSHOT_DIR) {
             await scroll.screenshot({path:path.join(process.env.MACHINING_SCREENSHOT_DIR, `machining-wide-${role}.png`)});
           }

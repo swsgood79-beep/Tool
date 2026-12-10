@@ -134,6 +134,9 @@ func TestMachiningBlackFinishBadgeBrowser(t *testing.T) {
 	now := time.Now()
 	for i, suffix := range []string{"", "#B", "#BL", "#BT", "#N", "#b"} {
 		part := fmt.Sprintf("TS060-S/P-0001-%dL-V3%s", 249+i*10, suffix)
+		if suffix == "#BL" {
+			part = "TS060-S/P-0001-269L-V3-LONG-2026#BL"
+		}
 		job := MachiningJob{
 			ID: token(), Order: fmt.Sprintf("TEST-218-%d", i), Part: part, Project: "가상 가공 시험",
 			Required: 2, Workflow: 2, Revision: 1,
