@@ -1,0 +1,27 @@
+{
+  "version": "1.4.219",
+  "release_commit": "cee854f5ddb35a7874f8d9b8b225e49cec68c99a",
+  "verified_utc": "2026-12-10T07:49:37.648839+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.219",
+  "refs_heads_manifest_version": "1.4.219",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.219.zip",
+      "sha256": "38e167b20a8f0cd0231bfbffbb8fec236968140deb2b81de02aaaeaf47f4f16e",
+      "bytes": 39585225,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.219-App-v1.0.11.zip",
+      "sha256": "ec55dd823729999abb25b52df34845434ad91d2510e4947d104e2aa64eb6589f",
+      "bytes": 39403676,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_black_finish_grid_verified": true,
+  "apk_changed": false,
+  "image": "Black-finish row borders on desktop and mobile in light and dark modes"
+}
