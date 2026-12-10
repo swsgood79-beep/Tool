@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -95,6 +96,21 @@ func (a *App) teamAlertConfirmHTTP(w http.ResponseWriter, r *http.Request) bool 
 	return true
 }
 
+// Device detection only controls presentation. The notice and read receipt
+// stay available to the same account on its desktop clients.
+func teamAlertsOnMobile(r *http.Request, s Session) bool {
+	if s.NativeGrantID != "" || r.URL.Query().Get("display") == "mobile" || r.Header.Get("Sec-CH-UA-Mobile") == "?1" {
+		return true
+	}
+	agent := strings.ToLower(r.UserAgent())
+	for _, marker := range []string{"android", "iphone", "ipad", "ipod", "mobile"} {
+		if strings.Contains(agent, marker) {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 	if r.URL.Path != "/team-alerts" {
 		return false
@@ -124,8 +140,12 @@ func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) 
 		http.Error(w, "지원하지 않는 요청", 405)
 		return true
 	}
+	mobile := teamAlertsOnMobile(r, s)
 	list := []TeamNotice{}
 	for _, n := range a.state.TeamNotices {
+		if mobile && n.TestKind != "assembly" {
+			continue
+		}
 		if teamNoticeVisible(&a.state, n, s) && !containsAccount(n.ReadBy, s.AccountID) {
 			list = append(list, n)
 			if len(list) >= 100 {
@@ -133,6 +153,6 @@ func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) 
 			}
 		}
 	}
-	jsonReply(w, map[string]any{"notices": list, "menus": adminMenus(&a.state, s), "native_desktop": a.teamNativeDesktop && s.AccountID == "" && localRequest(r)})
+	jsonReply(w, map[string]any{"notices": list, "menus": adminMenus(&a.state, s), "mobile": mobile, "native_desktop": a.teamNativeDesktop && s.AccountID == "" && localRequest(r)})
 	return true
 }

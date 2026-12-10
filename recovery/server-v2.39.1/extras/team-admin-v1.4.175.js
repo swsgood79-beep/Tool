@@ -1,4 +1,7 @@
 (()=>{'use strict';const cfg=document.getElementById('team-admin-config');if(!cfg)return;const csrf=cfg.dataset.csrf,account=cfg.dataset.account;let notices=[],current=null,loading=false,saving=false,nativeDesktop=false,confirmationVersion=0;const dismissed=new Set();const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+let mobileAlerts=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||matchMedia('(pointer: coarse) and (max-width: 699px)').matches;
+const alertURL=()=>'/team-alerts'+(mobileAlerts?'?display=mobile':'');
 const homeMenu=document.getElementById('team-home-menu');
 const design=document.getElementById('alpha-design');
 const hasDesign=!!design,workerPage=design?.dataset.page==='work.html';
@@ -90,10 +93,10 @@ function show(){
 function updateAlertBadge(menusState){
   const assembly=notices.some(n=>n.TestKind==='assembly');
   for(const [key,link] of links)link.hidden=!menusState[key];
-  pcButton.hidden=!menusState.Machining;
-  notificationSettings.hidden=!menusState.Machining;
+  pcButton.hidden=mobileAlerts||!menusState.Machining;
+  notificationSettings.hidden=pcButton.hidden;
   const label=(assembly?'테스트 알림 ':'가공 완료 알림 ')+notices.length;
-  alertButton.hidden=(!menusState.Machining&&!assembly)||(!!homeMenu&&notices.length===0);
+  alertButton.hidden=((mobileAlerts||!menusState.Machining)&&!assembly)||(!!homeMenu&&notices.length===0);
   alertButton.textContent=homeMenu?String(notices.length):label;
   alertButton.setAttribute('aria-label',label);
   alertButton.title=label;
@@ -105,12 +108,13 @@ async function poll(){
   const version=confirmationVersion;
   try{
     leader=claim();
-    const r=await fetch('/team-alerts',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    const r=await fetch(alertURL(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(version!==confirmationVersion||saving)return;
     if(!r.ok){if(r.status===401||r.status===403){notices=[];dialog.close();alertButton.hidden=true}return}
     const d=await r.json();
     if(version!==confirmationVersion||saving)return;
     nativeDesktop=!!d.native_desktop;
+    mobileAlerts=mobileAlerts||!!d.mobile;
     notices=d.notices||[];
     if(leader&&!nativeDesktop&&'Notification'in window&&Notification.permission==='granted'){
       for(const n of notices.slice(0,1)){
@@ -139,7 +143,7 @@ async function confirm(go){
   dialog.setAttribute('aria-busy','true');
   let saved=false;
   try{
-    const r=await fetch('/team-alerts',{
+    const r=await fetch(alertURL(),{
       method:'POST',body:new URLSearchParams({csrf,id:String(current.ID)}),signal:AbortSignal.timeout(10000)
     });
     if(r.status===401||r.status===403)throw Error('관리자 로그인과 알림 권한을 확인해 주세요.');

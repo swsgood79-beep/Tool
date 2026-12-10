@@ -129,3 +129,20 @@ func TestMachiningWorkerAlerts203(t *testing.T) {
 		t.Fatal("worker view acknowledgement must affect only the signed-in manager")
 	}
 }
+
+func TestMachiningAlertsPCOnlyBrowser214(t *testing.T) {
+	if os.Getenv("ALERT214_BROWSER") != "1" {
+		t.Skip("optional Chromium")
+	}
+	a, _ := desktopConfirmFixture179(t)
+	a.state.TeamNotices[0].Order = "TEST-214"
+	a.state.TeamNotices[0].Project = "가공 알림 수신 시험"
+	owner := adminCookie(a)
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cmd := exec.Command("node", "audit/browser-machining-pc-only-v1.4.214.cjs", server.URL, owner.Name, owner.Value)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+}

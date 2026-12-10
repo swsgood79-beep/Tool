@@ -520,7 +520,7 @@ func (a *App) sendNativeData(ctx context.Context, c NativeAdminPushConfig, d Nat
 	return false, nil
 }
 func (a *App) pumpNativeAdmin(ctx context.Context) {
-	defer a.pumpNativeMachining(ctx)
+	defer a.pumpNativeTeamAssembly(ctx)
 	a.mu.Lock()
 	if a.testMode || !nativePushReady(a.state.NativeAdminPush) {
 		a.mu.Unlock()
