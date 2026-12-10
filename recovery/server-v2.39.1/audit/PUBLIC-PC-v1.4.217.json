@@ -1,0 +1,27 @@
+{
+  "version": "1.4.217",
+  "release_commit": "aa34344985b29268e4e80951303f9e0e0c495f8a",
+  "verified_utc": "2026-12-10T05:19:26.280281+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.216",
+  "refs_heads_manifest_version": "1.4.217",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.217.zip",
+      "sha256": "64a8e83db5d480bb29fc2a334918072a9835090e2be4eec79ed244bb70c516b0",
+      "bytes": 39582281,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.217-App-v1.0.11.zip",
+      "sha256": "ece6785d0e6c3270bb0e53b8a88d527e7e9896e03617a873e2516930ca89d9d0",
+      "bytes": 39179204,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_mobile_admin_photo_navigation_verified": true,
+  "apk_changed": false,
+  "image": "Pending shipment photo actions at the top of the mobile grouped view"
+}
