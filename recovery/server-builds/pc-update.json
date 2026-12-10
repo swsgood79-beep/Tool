@@ -1,8 +1,8 @@
 {
-  "version": "1.4.222",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.222.zip",
-  "sha256": "65d3ae031c74e8bf5b5a614c60409de139866569ee41296fbc31ce8b8602a85f",
-  "exe_sha256": "f14e71e757467447464e5276bb9821b0cf04434f7623b73682abecc3d835bbc7",
-  "bytes": 39582252,
-  "notes": "PC 가공 목록 너비 조정 및 좌우 여백 확보"
+  "version": "1.4.223",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.223.zip",
+  "sha256": "1d3f4061abba127c73e48d876550ab8afed48a8b911776c73dcb52a115c9cca9",
+  "exe_sha256": "104fda44d9ada16c07ee960fb325096b8c9756eda57633b2fd9b98b1b80302ef",
+  "bytes": 39583704,
+  "notes": "ERP 입고 확인이 끝난 가공 알림을 모든 관리자 화면에서 정리"
 }
