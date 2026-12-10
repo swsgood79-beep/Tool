@@ -89,3 +89,27 @@ func TestMachiningDBSyncBrowser(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestMachiningCompletionDefaultBrowser212(t *testing.T) {
+	if os.Getenv("MACHINING_BROWSER") != "1" {
+		t.Skip("optional Chromium")
+	}
+	a := fixture(t)
+	worker, _ := machiningWorker(t, a, "defaultquantity")
+	if err := a.commitAnnouncement(func(s *State) error {
+		s.MachiningJobs = []MachiningJob{
+			{ID: token(), Order: "TEST-212-1", Project: "단품 시험", Part: "TEST-BASE-220L", Required: 1, Revision: 1, Workflow: 2},
+			{ID: token(), Order: "TEST-212-5", Project: "분할 가공 시험", Part: "TEST-BASE-420L", Required: 5, Revision: 1, Workflow: 2},
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cmd := exec.Command("node", "audit/browser-machining-quantity-v1.4.212.cjs", server.URL, worker.Name, worker.Value)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+}

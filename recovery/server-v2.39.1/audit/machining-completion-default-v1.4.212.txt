@@ -1,0 +1,5 @@
+=== RUN   TestMachiningCompletionDefaultBrowser212
+PASS: completion defaults use available quantities and preserve manual partial entry.
+--- PASS: TestMachiningCompletionDefaultBrowser212 (5.24s)
+PASS
+ok  	wanryotalk-reconstructed-server	5.907s
