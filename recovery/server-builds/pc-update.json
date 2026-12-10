@@ -1,8 +1,8 @@
 {
-  "version": "1.4.217",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.217.zip",
-  "sha256": "64a8e83db5d480bb29fc2a334918072a9835090e2be4eec79ed244bb70c516b0",
-  "exe_sha256": "6d7b324c93ce0bcfd72cefaba3fc316057f68ba644098b5e648abfa30ecfaa49",
-  "bytes": 39582281,
-  "notes": "모바일 관리자 출하사진 등록 상단 표시"
+  "version": "1.4.218",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.218.zip",
+  "sha256": "d4a35e03a47eddf45adb53964ac2ba35a14aa4ce5c819f2f14e4805cd854ae6d",
+  "exe_sha256": "d3a039363089517738aa0f2ee687d2ca671e609e4bdedc1f36c342f272b0db58",
+  "bytes": 39582614,
+  "notes": "가공 목록 흑색 품번 강조"
 }
