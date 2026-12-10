@@ -1,0 +1,27 @@
+{
+  "version": "1.4.223",
+  "release_commit": "97f763374759fe2821e692e05228e8c63007c40f",
+  "verified_utc": "2026-12-10T09:08:40.606234+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.223",
+  "refs_heads_manifest_version": "1.4.223",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.223.zip",
+      "sha256": "1d3f4061abba127c73e48d876550ab8afed48a8b911776c73dcb52a115c9cca9",
+      "bytes": 39583704,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.223-App-v1.0.11.zip",
+      "sha256": "e8cf69f8bc4c7b3db4e26ca7c0607ab56569f46d8e8eb3cfe8fb3fdada0c55a6",
+      "bytes": 39244090,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "shared_machining_receipt_alert_verified": true,
+  "apk_changed": false,
+  "image": "Shared suppression of received machining alerts"
+}
