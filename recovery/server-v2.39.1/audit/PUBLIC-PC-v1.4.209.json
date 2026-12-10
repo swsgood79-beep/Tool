@@ -1,0 +1,26 @@
+{
+  "version": "1.4.209",
+  "release_commit": "19d21fc1f7fdeb1703a2e1cfb8842c35a5ee065b",
+  "verified_utc": "2026-12-10T00:00:35.438536+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.209",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.209.zip",
+      "sha256": "a47659b14eb06d737c90b822b987eba5415e95095c19cfb6e716b9027451b794",
+      "bytes": 39555006,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.209-App-v1.0.11.zip",
+      "sha256": "3eea2457825a8776af3d50dc037cdc52468c3f829ef7d3080c9970cba97ed173",
+      "bytes": 38942861,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_final_machining_history_verified": true,
+  "apk_changed": false,
+  "image": "Final machining records and ERP receipt confirmations"
+}
