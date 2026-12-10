@@ -1,8 +1,8 @@
 {
-  "version": "1.4.227",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.227.zip",
-  "sha256": "fbef0c9ec784861f634f6b48434da4aa90f1fda6f50e5a184a518af308cc1f01",
-  "exe_sha256": "7a418cafb38c49b72856a51b5546ed3d1b45609c059dc975f28bf3e43b73a648",
-  "bytes": 39999233,
-  "notes": "가공 완료보고서 공정별 공통 대표사진 및 기본 참고 이미지"
+  "version": "1.4.228",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.228.zip",
+  "sha256": "6b071c1d49aa503603f350fd626588c25b8ce5eef46fa76c5b07f0ea5611e6a1",
+  "exe_sha256": "6d36ac4bf57aaa8bb6a472731c7df9ae69da00ac068effb211b11bb811af1841",
+  "bytes": 39999099,
+  "notes": "가공 완료보고서 사진 배치 및 A4 한 장 인쇄 개선"
 }
