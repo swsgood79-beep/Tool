@@ -1,8 +1,8 @@
 {
-  "version": "1.4.213",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.213.zip",
-  "sha256": "abea450df411572bb9f14e674441d5bcfca535106f39b99eab3143e02d391488",
-  "exe_sha256": "1e7a892907452bf58f6d06b76d8cc85cdbdc32d7592e0d12faec679f55379aeb",
-  "bytes": 39576608,
-  "notes": "휴대폰 가공 목록 프로젝트명과 수량 제목"
+  "version": "1.4.214",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.214.zip",
+  "sha256": "f1067e43cffc5dafed7485b19bcb6b579ef9050c75ca4c71cc28b1fa95e1e941",
+  "exe_sha256": "ecb8ba5df69f02dab7b2cbfb6daf432d7e1ade1e53d7fda61519f1a16dd575ca",
+  "bytes": 39577909,
+  "notes": "가공 완료 알림 PC에서만 받기"
 }
