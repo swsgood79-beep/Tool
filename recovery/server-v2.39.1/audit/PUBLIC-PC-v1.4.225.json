@@ -1,0 +1,27 @@
+{
+  "version": "1.4.225",
+  "release_commit": "cafb78aa11055f3a8c73fd94c42e5de53e28870f",
+  "verified_utc": "2026-12-10T09:34:18.168170+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.225",
+  "refs_heads_manifest_version": "1.4.225",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.225.zip",
+      "sha256": "4513379dfe9c17cbdd8986e18564364d8f1535353763b34d9349d2eb50bb5684",
+      "bytes": 39586785,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.225-App-v1.0.11.zip",
+      "sha256": "269bd380b0f855d8fc8597c10ef5d8424b7372bd77fe6a0e7f6c1b1b524559b0",
+      "bytes": 39286467,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "machining_headers_and_part_width_verified": true,
+  "apk_changed": false,
+  "image": "Centered machining table headings and wider part column"
+}
