@@ -1,8 +1,8 @@
 {
-  "version": "1.4.224",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.224.zip",
-  "sha256": "9d9f5cb3b778be75967b8c901f3c120f0ce77c2ed2cca4f26ad9474b35b8b9a8",
-  "exe_sha256": "f5ccad6e71eaf4a7987b60405ce747cb8d569363c16cb8c48227bf71d62e32f1",
-  "bytes": 39583533,
-  "notes": "PC 가공 목록 너비와 흑색 배지 배치 조정"
+  "version": "1.4.225",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.225.zip",
+  "sha256": "4513379dfe9c17cbdd8986e18564364d8f1535353763b34d9349d2eb50bb5684",
+  "exe_sha256": "160caad80ef580665b43d1994db4862c728652c9b1280ada636a67b31f24726f",
+  "bytes": 39586785,
+  "notes": "PC 가공 목록 열 제목 가운데 정렬 및 전체 품번 열 확대"
 }
