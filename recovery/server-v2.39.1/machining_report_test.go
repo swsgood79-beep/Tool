@@ -2,23 +2,33 @@ package main
 
 import (
 	"bytes"
-	"github.com/xuri/excelize/v2"
 	"image"
 	"image/color"
 	"image/jpeg"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/xuri/excelize/v2"
 )
 
 func reportPhoto176(t *testing.T) []byte {
 	t.Helper()
+	return machiningTestPhoto(t, color.RGBA{40, 70, 90, 255})
+}
+
+func machiningTestPhoto(t *testing.T, fill color.RGBA) []byte {
+	t.Helper()
 	im := image.NewRGBA(image.Rect(0, 0, 800, 400))
 	for y := 0; y < 400; y++ {
 		for x := 0; x < 800; x++ {
-			im.Set(x, y, color.RGBA{40, 70, 90, 255})
+			im.Set(x, y, fill)
 		}
 	}
 	var b bytes.Buffer
@@ -38,7 +48,7 @@ func TestMachiningReport176(t *testing.T) {
 	run := MachiningRun{ID: "test-run", Quantity: 2, Started: now.Add(-time.Hour), StartedBy: actor, Completed: &now, CompletedBy: &actor}
 	j := MachiningJob{ID: "synthetic", Order: "TEST-ORDER", Project: "가상 프로젝트", Purchase: "TEST-PO", Part: "TEST-220L-V3#B", Required: 4, Cutting: []MachiningRun{run}, MillingFirst: []MachiningRun{run}, Milling: []MachiningRun{run}}
 	before := string(jsonRaw(j))
-	data, err := buildMachiningReport(j, reportPhoto176(t))
+	data, err := buildMachiningReport(j, reportPhoto176(t), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +76,7 @@ func TestMachiningReport176(t *testing.T) {
 		t.Fatalf("unexpected embedded cover size: %v, %v", cfg, err)
 	}
 	j.Milling = nil
-	if _, err = buildMachiningReport(j, reportPhoto176(t)); err == nil {
+	if _, err = buildMachiningReport(j, reportPhoto176(t), nil); err == nil {
 		t.Fatal("unfinished report accepted")
 	}
 	a := fixture(t)
@@ -149,7 +159,7 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	data, err := buildMachiningReport(job, photo)
+	data, err := buildMachiningReport(job, photo, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,6 +204,117 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 	}
 	if dest := os.Getenv("REPORT187_XLSX"); dest != "" {
 		if err = os.WriteFile(dest, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
+	a := fixture(t)
+	owner := adminCookie(a)
+	worker, workerSession := machiningWorker(t, a, "stage-a")
+	_, secondSession := machiningWorker(t, a, "stage-b")
+	firstActor := machiningActor(&a.state, workerSession)
+	secondActor := machiningActor(&a.state, secondSession)
+	firstActor.Name = "완료 당시 작업자 A"
+
+	const settings = "/machining-admin/report-photos"
+	upload := func(account *http.Cookie, key string, fill color.RGBA) int {
+		t.Helper()
+		var body bytes.Buffer
+		form := multipart.NewWriter(&body)
+		csrf := a.sessions[hashToken(account.Value)].CSRF
+		if err := form.WriteField("csrf", csrf); err != nil {
+			t.Fatal(err)
+		}
+		if err := form.WriteField("kind", key); err != nil {
+			t.Fatal(err)
+		}
+		file, err := form.CreateFormFile("photos", "sample.jpg")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := file.Write(machiningTestPhoto(t, fill)); err != nil {
+			t.Fatal(err)
+		}
+		if err := form.Close(); err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest("POST", "http://127.0.0.1"+settings, &body)
+		req.Header.Set("Content-Type", form.FormDataContentType())
+		req.AddCookie(account)
+		response := httptest.NewRecorder()
+		a.ServeHTTP(response, req)
+		return response.Code
+	}
+	if w := call(a, "GET", settings, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "milling1:stage-a") || !strings.Contains(w.Body.String(), "milling2:stage-b") {
+		t.Fatal("worker photo upload slots unavailable", w.Code, w.Body.String())
+	}
+	red, green, blue := color.RGBA{220, 20, 20, 255}, color.RGBA{20, 220, 20, 255}, color.RGBA{20, 20, 220, 255}
+	if got := upload(worker, "cutting", red); got != 403 {
+		t.Fatal("worker could upload common photo", got)
+	}
+	if got := upload(owner, "milling2:missing", red); got != 400 {
+		t.Fatal("accepted nonexistent account", got)
+	}
+	for key, fill := range map[string]color.RGBA{"plain": red, "cutting": red, "milling1:stage-a": green, "milling2:stage-b": blue} {
+		if got := upload(owner, key, fill); got != 303 {
+			t.Fatal("failed to register", key, got)
+		}
+	}
+	if w := call(a, "GET", "/machining-admin/report-photo?kind="+url.QueryEscape("milling2:stage-b"), nil, owner); w.Code != 200 {
+		t.Fatal("could not preview registered photo", w.Code)
+	}
+	at := time.Date(2026, 12, 10, 10, 41, 10, 0, kst)
+	confirmation := MachiningActor{Name: "시험 입고 확인자"}
+	first := MachiningRun{Quantity: 1, Started: at.Add(-time.Minute), Completed: &at, StartedBy: secondActor, CompletedBy: &firstActor}
+	second := MachiningRun{Quantity: 1, Started: at.Add(-time.Minute), Completed: &at, StartedBy: firstActor, CompletedBy: &secondActor, ReceiptAt: &at, ReceiptBy: &confirmation}
+	firstBatch := first
+	firstBatch.Quantity = 2
+	a.state.MachiningJobs = []MachiningJob{{
+		ID: "photos-test", Part: "TEST-220L-V3", Workflow: 2, Required: 4,
+		Cutting: []MachiningRun{first}, MillingFirst: []MachiningRun{first},
+		Milling: []MachiningRun{second, firstBatch, second},
+	}}
+	response := call(a, "GET", "/machining-admin/report.xlsx?id=photos-test", nil, owner)
+	if response.Code != 200 {
+		t.Fatal(response.Code, response.Body.String())
+	}
+	book, err := excelize.OpenReader(bytes.NewReader(response.Body.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer book.Close()
+	sheet := "가공 완료 보고서"
+	for cell, want := range map[string]string{
+		"D16": "작업자·확인자", "G16": "비고",
+		"A22": "ERP 입고 완료", "C22": "1", "D22": confirmation.Name, "E22": "—", "F22": "2026.12.10\n10:41:10",
+		"A23": "ERP 입고 완료", "A27": "공정별 대표사진", "D30": firstActor.Name,
+		"F30": secondActor.Name, "F31": "설비 사진 미등록", "F32": firstActor.Name,
+	} {
+		if got, err := book.GetCellValue(sheet, cell); err != nil || got != want {
+			t.Fatalf("%s: got %q, want %q, err=%v", cell, got, want, err)
+		}
+	}
+	for cell, channel := range map[string]int{"A29": 0, "D29": 1, "F29": 2} {
+		pictures, err := book.GetPictures(sheet, cell)
+		if err != nil || len(pictures) != 1 {
+			t.Fatalf("%s: expected a single photo, got %d: %v", cell, len(pictures), err)
+		}
+		im, _, err := image.Decode(bytes.NewReader(pictures[0].File))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, g, b, _ := im.At(im.Bounds().Dx()/2, im.Bounds().Dy()/2).RGBA()
+		if channels := []uint32{r, g, b}; channels[channel] < 50000 {
+			t.Fatalf("%s: wrong worker/stage photo: %v", cell, channels)
+		}
+	}
+	if saved, err := newApp(a.dir); err != nil || len(saved.state.MachiningReportPhotos) != 4 {
+		t.Fatal("registered stage photos did not survive restart", err)
+	}
+	if dest := os.Getenv("REPORT226_XLSX"); dest != "" {
+		if err := os.WriteFile(dest, response.Body.Bytes(), 0600); err != nil {
 			t.Fatal(err)
 		}
 	}

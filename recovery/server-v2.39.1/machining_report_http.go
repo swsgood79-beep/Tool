@@ -3,7 +3,21 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"strings"
 )
+
+func validMachiningReportPhotoKind(s *State, kind string) bool {
+	switch kind {
+	case "black", "plain", "cutting":
+		return true
+	}
+	phase, id, ok := strings.Cut(kind, ":")
+	if !ok || (phase != "milling1" && phase != "milling2") || id == "" {
+		return false
+	}
+	account := adminAccount(s, id)
+	return account != nil && account.Role == "machining"
+}
 
 func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 	path := r.URL.Path
@@ -35,7 +49,13 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 			http.Error(w, "참고사진을 읽지 못했습니다. 참고사진 설정을 확인해 주세요", 409)
 			return true
 		}
-		data, err := buildMachiningReport(*j, photo)
+		data, err := buildMachiningReport(*j, photo, func(key string) []byte {
+			if ref, ok := a.state.MachiningReportPhotos[key]; ok {
+				data, _ := shippingExportPhoto(a.dir, ref)
+				return data
+			}
+			return nil
+		})
 		if err != nil {
 			http.Error(w, err.Error(), 409)
 			return true
@@ -47,7 +67,7 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 	}
 	kind := r.FormValue("kind")
 	if path == "/machining-admin/report-photo" {
-		if r.Method != "GET" || (kind != "black" && kind != "plain") {
+		if r.Method != "GET" || !validMachiningReportPhotoKind(&a.state, kind) {
 			http.NotFound(w, r)
 			return true
 		}
@@ -75,7 +95,7 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 			http.Error(w, "요청 확인 실패", 403)
 			return true
 		}
-		if kind != "black" && kind != "plain" {
+		if !validMachiningReportPhotoKind(&a.state, kind) {
 			http.Error(w, "사진 구분을 확인해 주세요", 400)
 			return true
 		}
@@ -114,6 +134,31 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 		http.Error(w, "지원하지 않는 요청입니다", 405)
 		return true
 	}
-	a.renderTemplate(w, templates, "machining-report-photos.html", map[string]any{"CSRF": s.CSRF, "Photos": a.state.MachiningReportPhotos, "Message": message, "Saved": r.URL.Query().Get("saved") == "1"})
+	type slot struct {
+		Kind, Label, CSRF string
+		Registered        bool
+	}
+	newSlot := func(kind, label string) slot {
+		_, registered := a.state.MachiningReportPhotos[kind]
+		return slot{kind, label, s.CSRF, registered}
+	}
+	type worker struct {
+		Name, Username string
+		Slots          []slot
+	}
+	workers := []worker{}
+	for _, account := range a.state.AdminAccounts {
+		if account.Role == "machining" {
+			workers = append(workers, worker{account.Name, account.Username, []slot{
+				newSlot("milling1:"+account.ID, "가공 1차"),
+				newSlot("milling2:"+account.ID, "가공 2차"),
+			}})
+		}
+	}
+	a.renderTemplate(w, templates, "machining-report-photos.html", map[string]any{
+		"Message": message,
+		"Saved":   r.URL.Query().Get("saved") == "1", "Workers": workers,
+		"Common": []slot{newSlot("black", "흑색 베이스"), newSlot("plain", "일반 베이스"), newSlot("cutting", "절단 공통 설비")},
+	})
 	return true
 }

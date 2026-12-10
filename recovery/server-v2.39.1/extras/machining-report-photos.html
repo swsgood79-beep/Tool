@@ -1,1 +1,66 @@
-{{define "machining-report-photos.html"}}<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>가공 보고서 참고사진</title><link rel="stylesheet" href="/style.css"></head><body><main><h1>가공 보고서 참고사진</h1><p><a href="/machining-admin/erp-settings">ERP 연동 설정</a> · <a href="/machining-admin">가공 작업 관리</a></p><p>한 번 등록하면 완료 보고서에 자동으로 들어갑니다. 회사 PC에 보호하여 저장하며 공개 소스에는 포함하지 않습니다.</p><p>대표 참고사진 — 실제 제품의 길이·가공 형상은 다를 수 있으며, 흑색은 최종 표면처리 기준입니다.</p>{{if .Message}}<p role="alert">{{.Message}}</p>{{end}}{{if .Saved}}<p role="status">참고사진을 등록했습니다.</p>{{end}}<section class="card"><h2>흑색 · 품번 끝 #B</h2>{{if index .Photos "black"}}<img src="/machining-admin/report-photo?kind=black" style="max-width:100%;max-height:260px" alt="흑색 대표 참고사진">{{end}}<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="kind" value="black"><label>첫 번째 흑색 사진<input name="photos" type="file" accept="image/jpeg,image/png" required></label><button>흑색 참고사진 저장</button></form></section><section class="card"><h2>일반 · #B로 끝나지 않는 품번</h2>{{if index .Photos "plain"}}<img src="/machining-admin/report-photo?kind=plain" style="max-width:100%;max-height:260px" alt="일반 대표 참고사진">{{end}}<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="kind" value="plain"><label>두 번째 은색 사진<input name="photos" type="file" accept="image/jpeg,image/png" required></label><button>일반 참고사진 저장</button></form></section></main></body></html>{{end}}
+{{define "machining-report-photos.html"}}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>가공 보고서 참고사진</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .photo-settings {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+    .photo-settings img {display:block;max-width:100%;max-height:155px;object-fit:contain}
+    .photo-settings form {display:grid;gap:8px;margin-top:12px;justify-items:start}
+    .photo-settings input[type=file] {max-width:100%}
+    .photo-settings summary {cursor:pointer}
+  </style>
+</head>
+<body>
+<main>
+  <h1>가공 보고서 참고사진</h1>
+  <p><a href="/machining-admin">가공 작업 관리</a> · <a href="/machining-admin/erp-settings">ERP 연동 설정</a></p>
+  <p>가공 1차·2차 사진은 완료 기록의 작업자 계정에 맞춰 표시합니다.</p>
+  {{if .Message}}<p role="alert">{{.Message}}</p>{{end}}
+  {{if .Saved}}<p role="status">참고사진을 등록했습니다.</p>{{end}}
+  <h2>공통 사진</h2>
+  <div class="photo-settings">
+    {{range .Common}}
+    <section class="card">
+      <h3>{{.Label}}</h3>
+      {{template "machining-report-photo-slot" .}}
+    </section>
+    {{end}}
+  </div>
+  <h2>작업자별 설비 사진</h2>
+  {{range .Workers}}
+  <details class="card">
+    <summary>{{.Name}} · {{.Username}}</summary>
+    <div class="photo-settings">
+      {{range .Slots}}
+      <section>
+        <h3>{{.Label}}</h3>
+        {{template "machining-report-photo-slot" .}}
+      </section>
+      {{end}}
+    </div>
+  </details>
+  {{else}}
+  <p>등록된 가공팀 작업자 계정이 없습니다.</p>
+  {{end}}
+</main>
+</body>
+</html>
+{{end}}
+
+{{define "machining-report-photo-slot"}}
+{{if .Registered}}
+<img src="/machining-admin/report-photo?kind={{.Kind}}" alt="{{.Label}} 대표 참고사진">
+{{else}}
+<p>사진 미등록</p>
+{{end}}
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <input type="hidden" name="kind" value="{{.Kind}}">
+  <label>사진 선택 <input name="photos" type="file" accept="image/jpeg,image/png" required></label>
+  <button>{{.Label}} 사진 저장</button>
+</form>
+{{end}}

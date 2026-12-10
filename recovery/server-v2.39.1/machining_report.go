@@ -50,7 +50,7 @@ func machiningReportLength(part string) string {
 	}
 	return "길이 확인 필요"
 }
-func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
+func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string) []byte) ([]byte, error) {
 	if machiningDone(j.Milling) < 1 {
 		return nil, errors.New("가공 2차 완료 기록이 있어야 보고서를 저장할 수 있습니다")
 	}
@@ -80,6 +80,8 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	runCell := style("FFFFFF", "162C46", 12, false, "center")
 	secondRunCell := style("FCEBED", "512F36", 12, false, "center")
 	secondQuantity := style("FCEBED", "8A2636", 16, true, "center")
+	receiptCell := style("E3F4E8", "235641", 12, false, "center")
+	photoPlaceholder := style("F3F6FA", "405573", 11, false, "center")
 	summary := style("DCEBFA", "163353", 14, true, "center")
 	cell := func(pos, text string, st int) {
 		check(f.SetCellStr(sheet, pos, text))
@@ -102,7 +104,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	}
 	check(f.SetSheetView(sheet, 0, &excelize.ViewOptions{ShowGridLines: exportPtr(false)}))
 	check(f.SetSheetProps(sheet, &excelize.SheetPropsOptions{FitToPage: exportPtr(true)}))
-	orientation := "landscape"
+	orientation := "portrait"
 	check(f.SetPageLayout(sheet, &excelize.PageLayoutOptions{Size: exportPtr(9), Orientation: &orientation, FitToWidth: exportPtr(1), FitToHeight: exportPtr(0)}))
 	check(f.SetPageMargins(sheet, &excelize.PageLayoutMarginsOptions{Left: exportPtr(.22), Right: exportPtr(.22), Top: exportPtr(.24), Bottom: exportPtr(.24), Header: exportPtr(0.0), Footer: exportPtr(0.0)}))
 	merge("A1", "H2", "가공 작업 완료 보고서", title)
@@ -174,11 +176,12 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	check(f.SetRowHeight(sheet, sectionRow, 25))
 	check(f.SetRowHeight(sheet, headerRow, 25))
 	merge(fmt.Sprintf("A%d", sectionRow), fmt.Sprintf("H%d", sectionRow), "공정별 작업 기록", section)
-	headers := []string{"공정", "상태", "수량", "작업자", "시작 일시", "완료 일시", "입고 확인 일시", "비고"}
+	headers := []string{"공정", "상태", "수량", "작업자·확인자", "시작 일시", "완료 일시"}
 	for i, v := range headers {
 		col, _ := excelize.ColumnNumberToName(i + 1)
 		cell(fmt.Sprintf("%s%d", col, headerRow), v, header)
 	}
+	merge(fmt.Sprintf("G%d", headerRow), fmt.Sprintf("H%d", headerRow), "비고", header)
 	stamp := func(t *time.Time) string {
 		if t == nil {
 			return "—"
@@ -186,6 +189,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		return t.In(kst).Format("2006.01.02\n15:04:05")
 	}
 	stages := [][]MachiningRun{j.Cutting, j.MillingFirst, j.Milling}
+	phaseNames := []string{"절단", "가공 1차", "가공 2차"}
 	lines := 0
 	for _, runs := range stages {
 		lines += max(1, len(runs))
@@ -196,7 +200,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 	}
 	row := headerRow + 1
 	for i, runs := range stages {
-		phase := []string{"절단", "가공 1차", "가공 2차"}[i]
+		phase := phaseNames[i]
 		if len(runs) == 0 {
 			merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), phase+" · 기록 없음", body)
 			check(f.SetRowHeight(sheet, row, height))
@@ -220,7 +224,7 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 			if i == 2 && machiningLegacy(&j, run.ID) {
 				note = "기존 가공 기록"
 			}
-			values := []string{phase, state, qty, worker, stamp(&run.Started), stamp(run.Completed), stamp(run.ReceiptAt), note}
+			values := []string{phase, state, qty, worker, stamp(&run.Started), stamp(run.Completed)}
 			for c, v := range values {
 				col, _ := excelize.ColumnNumberToName(c + 1)
 				styleID := runCell
@@ -232,14 +236,98 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 				}
 				cell(fmt.Sprintf("%s%d", col, row), v, styleID)
 			}
+			noteStyle := runCell
+			if i == 2 && run.Completed != nil {
+				noteStyle = secondRunCell
+			}
+			merge(fmt.Sprintf("G%d", row), fmt.Sprintf("H%d", row), note, noteStyle)
 			check(f.SetRowHeight(sheet, row, height))
 			row++
 		}
+	}
+	for _, run := range j.Milling {
+		if run.Completed == nil || run.ReceiptAt == nil {
+			continue
+		}
+		confirmer := "—"
+		if run.ReceiptBy != nil && strings.TrimSpace(run.ReceiptBy.Name) != "" {
+			confirmer = run.ReceiptBy.Name
+		}
+		values := []string{"ERP 입고 완료", "완료", fmt.Sprint(run.Quantity), confirmer, "—", stamp(run.ReceiptAt)}
+		for c, v := range values {
+			col, _ := excelize.ColumnNumberToName(c + 1)
+			cell(fmt.Sprintf("%s%d", col, row), v, receiptCell)
+		}
+		merge(fmt.Sprintf("G%d", row), fmt.Sprintf("H%d", row), "", receiptCell)
+		check(f.SetRowHeight(sheet, row, height))
+		row++
 	}
 	check(f.SetRowHeight(sheet, row, 5))
 	row++
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("공정 누적 · 절단 %d개 / 가공 1차 %d개 / 가공 2차 %d개", machiningDone(j.Cutting), machiningFirstDone(&j), machiningDone(j.Milling)), summary)
 	check(f.SetRowHeight(sheet, row, 27))
+
+	check(f.SetRowHeight(sheet, row+1, 8))
+	row += 2
+	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정별 대표사진", section)
+	check(f.SetRowHeight(sheet, row, 25))
+	row++
+	groups := [][2]int{{1, 3}, {4, 5}, {6, 8}}
+	bounds := func(group [2]int, r int) (string, string) {
+		first, _ := excelize.CoordinatesToCellName(group[0], r)
+		last, _ := excelize.CoordinatesToCellName(group[1], r)
+		return first, last
+	}
+	processes := [][]machiningReportPhotoSlot{
+		{{key: "cutting", caption: "공통 절단 설비"}},
+		machiningReportWorkerPhotoSlots("milling1", j.MillingFirst),
+		machiningReportWorkerPhotoSlots("milling2", j.Milling),
+	}
+	layers := 1
+	for i, group := range groups {
+		first, last := bounds(group, row)
+		merge(first, last, phaseNames[i], header)
+		layers = max(layers, len(processes[i]))
+	}
+	check(f.SetRowHeight(sheet, row, 23))
+	row++
+	for layer := 0; layer < layers; layer++ {
+		const pictureHeight = 112
+		check(f.SetRowHeight(sheet, row, 105))
+		// Fit each image inside its merged area, leaving an inset on both sides.
+		check(f.SetRowHeight(sheet, row+1, 23))
+		for i, group := range groups {
+			first, last := bounds(group, row)
+			captionStart, captionEnd := bounds(group, row+1)
+			if layer >= len(processes[i]) {
+				merge(first, last, "", body)
+				merge(captionStart, captionEnd, "", body)
+				continue
+			}
+			slot := processes[i][layer]
+			var fitted []byte
+			if processPhoto != nil && slot.key != "" {
+				areaWidth := 0.0
+				for _, width := range widths[group[0]-1 : group[1]] {
+					areaWidth += width * 8
+				}
+				fitted, _ = machiningReportCoverPhoto(processPhoto(slot.key), int(areaWidth)-12, pictureHeight)
+			}
+			if len(fitted) == 0 {
+				merge(first, last, "설비 사진 미등록", photoPlaceholder)
+			} else {
+				merge(first, last, "", body)
+				check(f.AddPictureFromBytes(sheet, first, &excelize.Picture{
+					Extension: ".jpg", File: fitted,
+					Format: &excelize.GraphicOptions{AltText: phaseNames[i] + " · " + slot.caption, ScaleX: .5, ScaleY: .5, OffsetX: 6, OffsetY: 6, LockAspectRatio: true, Positioning: "twoCell"},
+				}))
+			}
+			merge(captionStart, captionEnd, slot.caption, runCell)
+		}
+		row += 2
+	}
+	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", muted)
+	check(f.SetRowHeight(sheet, row, 23))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$%d:$%d", sheet, sectionRow, headerRow), Scope: sheet}))
 	if failure != nil {
@@ -250,6 +338,42 @@ func buildMachiningReport(j MachiningJob, photo []byte) ([]byte, error) {
 		return nil, err
 	}
 	return data.Bytes(), nil
+}
+
+type machiningReportPhotoSlot struct{ key, caption string }
+
+func machiningReportWorkerPhotoSlots(phase string, runs []MachiningRun) []machiningReportPhotoSlot {
+	var slots []machiningReportPhotoSlot
+	seen := map[string]bool{}
+	for _, run := range runs {
+		if run.Completed == nil {
+			continue
+		}
+		actor := run.StartedBy
+		if run.CompletedBy != nil {
+			actor = *run.CompletedBy
+		}
+		key, identity := "", "name:"+actor.Name
+		if actor.ID != "" {
+			key = phase + ":" + actor.ID
+			identity = key
+		} else if actor.Username != "" {
+			identity = "username:" + actor.Username
+		}
+		if seen[identity] {
+			continue
+		}
+		seen[identity] = true
+		caption := strings.TrimSpace(actor.Name)
+		if caption == "" {
+			caption = "작업자 미기록"
+		}
+		slots = append(slots, machiningReportPhotoSlot{key, caption})
+	}
+	if len(slots) == 0 {
+		slots = append(slots, machiningReportPhotoSlot{caption: "완료 작업자 미기록"})
+	}
+	return slots
 }
 
 func machiningReportFieldHeight(value string, lineWidth int) float64 {
