@@ -1,0 +1,26 @@
+{
+  "version": "1.4.212",
+  "release_commit": "0c9f97307207705e666ff6b9f301e53d6ca1570d",
+  "verified_utc": "2026-12-10T02:10:47.253267+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.212",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.212.zip",
+      "sha256": "7b6723b307eb99891121660d9acdc062c73a29f3ba136e6e0e1cd4e8e92101b0",
+      "bytes": 39565047,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.212-App-v1.0.11.zip",
+      "sha256": "ff63348518f7f2b1a88e169945cd1da347b7b98e41f9412c66ae06c310da42f6",
+      "bytes": 38998807,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_machining_completion_defaults_verified": true,
+  "apk_changed": false,
+  "image": "Worker completion quantity defaults for overlapping phases"
+}
