@@ -1,8 +1,8 @@
 {
-  "version": "1.4.223",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.223.zip",
-  "sha256": "1d3f4061abba127c73e48d876550ab8afed48a8b911776c73dcb52a115c9cca9",
-  "exe_sha256": "104fda44d9ada16c07ee960fb325096b8c9756eda57633b2fd9b98b1b80302ef",
-  "bytes": 39583704,
-  "notes": "ERP 입고 확인이 끝난 가공 알림을 모든 관리자 화면에서 정리"
+  "version": "1.4.224",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.224.zip",
+  "sha256": "9d9f5cb3b778be75967b8c901f3c120f0ce77c2ed2cca4f26ad9474b35b8b9a8",
+  "exe_sha256": "f5ccad6e71eaf4a7987b60405ce747cb8d569363c16cb8c48227bf71d62e32f1",
+  "bytes": 39583533,
+  "notes": "PC 가공 목록 너비와 흑색 배지 배치 조정"
 }
