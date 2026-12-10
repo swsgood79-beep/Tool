@@ -72,7 +72,7 @@ func TestMachiningReport176(t *testing.T) {
 		t.Fatal("embedded image", err)
 	}
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(pics[0].File))
-	if err != nil || cfg.Width != 1216 || cfg.Height != 468 {
+	if err != nil || cfg.Width != 1136 || cfg.Height != 468 {
 		t.Fatalf("unexpected embedded cover size: %v, %v", cfg, err)
 	}
 	j.Milling = nil
@@ -301,8 +301,8 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer defaultBook.Close()
-	if got, _ := defaultBook.GetCellValue("가공 완료 보고서", "F28"); got != "가공 2차 · AI 예시" {
-		t.Fatal("default photo was not marked as an example", got)
+	if got, _ := defaultBook.GetCellValue("가공 완료 보고서", "F28"); got != "가공 2차" {
+		t.Fatal("unexpected process label for the default photo", got)
 	}
 	if pictures, err := defaultBook.GetPictures("가공 완료 보고서", "F29"); err != nil || len(pictures) != 1 {
 		t.Fatal("default photo missing from report", err)
@@ -318,6 +318,11 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 	}
 	defer book.Close()
 	sheet := "가공 완료 보고서"
+	page, err := book.GetPageLayout(sheet)
+	if err != nil || page.Size == nil || *page.Size != 9 || page.Orientation == nil || *page.Orientation != "portrait" ||
+		page.FitToWidth == nil || *page.FitToWidth != 1 || page.FitToHeight == nil || *page.FitToHeight != 1 {
+		t.Fatalf("report must fit one portrait A4 page: %+v, %v", page, err)
+	}
 	for cell, want := range map[string]string{
 		"D16": "작업자·확인자", "G16": "비고",
 		"A22": "ERP 입고 완료", "C22": "1", "D22": confirmation.Name, "E22": "—", "F22": "2026.12.10\n10:41:10",
@@ -345,7 +350,7 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 	if saved, err := newApp(a.dir); err != nil || len(saved.state.MachiningReportPhotos) != 5 {
 		t.Fatal("registered stage photos did not survive restart", err)
 	}
-	if dest := os.Getenv("REPORT227_XLSX"); dest != "" {
+	if dest := os.Getenv("REPORT228_XLSX"); dest != "" {
 		if err := os.WriteFile(dest, response.Body.Bytes(), 0600); err != nil {
 			t.Fatal(err)
 		}

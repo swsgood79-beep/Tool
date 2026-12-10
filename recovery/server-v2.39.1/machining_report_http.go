@@ -58,10 +58,9 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 			http.Error(w, "참고사진을 읽지 못했습니다. 참고사진 설정을 확인해 주세요", 409)
 			return true
 		}
-		data, err := buildMachiningReport(*j, photo, func(key string) ([]byte, bool) {
-			_, registered := a.state.MachiningReportPhotos[key]
+		data, err := buildMachiningReport(*j, photo, func(key string) []byte {
 			data, _ := a.machiningReportPhoto(key)
-			return data, !registered
+			return data
 		})
 		if err != nil {
 			http.Error(w, err.Error(), 409)

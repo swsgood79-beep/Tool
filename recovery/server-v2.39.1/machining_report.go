@@ -56,7 +56,7 @@ func machiningReportLength(part string) string {
 	}
 	return "길이 확인 필요"
 }
-func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string) ([]byte, bool)) ([]byte, error) {
+func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string) []byte) ([]byte, error) {
 	if machiningDone(j.Milling) < 1 {
 		return nil, errors.New("가공 2차 완료 기록이 있어야 보고서를 저장할 수 있습니다")
 	}
@@ -98,7 +98,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		check(f.SetCellStr(sheet, start, text))
 		check(f.SetCellStyle(sheet, start, end, st))
 	}
-	widths := []float64{18, 16, 9, 23, 20, 20, 23, 13}
+	widths := []float64{19, 17, 11, 23, 24, 23, 16, 8}
 	photoWidth := 0
 	for i, width := range widths {
 		if i >= 4 {
@@ -111,7 +111,7 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 	check(f.SetSheetView(sheet, 0, &excelize.ViewOptions{ShowGridLines: exportPtr(false)}))
 	check(f.SetSheetProps(sheet, &excelize.SheetPropsOptions{FitToPage: exportPtr(true)}))
 	orientation := "portrait"
-	check(f.SetPageLayout(sheet, &excelize.PageLayoutOptions{Size: exportPtr(9), Orientation: &orientation, FitToWidth: exportPtr(1), FitToHeight: exportPtr(0)}))
+	check(f.SetPageLayout(sheet, &excelize.PageLayoutOptions{Size: exportPtr(9), Orientation: &orientation, FitToWidth: exportPtr(1), FitToHeight: exportPtr(1)}))
 	check(f.SetPageMargins(sheet, &excelize.PageLayoutMarginsOptions{Left: exportPtr(.22), Right: exportPtr(.22), Top: exportPtr(.24), Bottom: exportPtr(.24), Header: exportPtr(0.0), Footer: exportPtr(0.0)}))
 	merge("A1", "H2", "가공 작업 완료 보고서", title)
 	check(f.SetRowHeight(sheet, 1, 23))
@@ -283,33 +283,29 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		last, _ := excelize.CoordinatesToCellName(group[1], r)
 		return first, last
 	}
-	var processImages [len(machiningReportProcesses)][]byte
 	for i, group := range groups {
 		first, last := bounds(group, row)
-		process := machiningReportProcesses[i]
-		label := process.label
-		if processPhoto != nil {
-			data, generated := processPhoto(process.key)
-			processImages[i] = data
-			if generated && len(data) != 0 {
-				label += " · AI 예시"
-			}
-		}
-		merge(first, last, label, header)
+		merge(first, last, machiningReportProcesses[i].label, header)
 	}
 	check(f.SetRowHeight(sheet, row, 23))
 	row++
-	check(f.SetRowHeight(sheet, row, 200))
+	const photoRowHeight = 200.0
+	check(f.SetRowHeight(sheet, row, photoRowHeight))
+	// Excel displays rows in points. Excelize uses a different conversion
+	// when calculating the end cell of a two-cell picture anchor.
+	cropHeight := int(math.Round(photoRowHeight * 4 / 3))
+	anchorHeight := int(math.Ceil(photoRowHeight * 4 / 3.4))
 	for i, group := range groups {
 		first, last := bounds(group, row)
 		process := machiningReportProcesses[i]
 		var fitted []byte
-		if len(processImages[i]) != 0 {
-			areaWidth := 0.0
-			for _, width := range widths[group[0]-1 : group[1]] {
-				areaWidth += width * 8
-			}
-			fitted, _ = machiningReportCoverPhoto(processImages[i], int(areaWidth)-12, 219)
+		cropWidth, anchorWidth := 0, 0
+		for _, width := range widths[group[0]-1 : group[1]] {
+			cropWidth += int(math.Round(width * 7))
+			anchorWidth += int(math.Round(width * 8))
+		}
+		if processPhoto != nil {
+			fitted, _ = machiningReportCoverPhoto(processPhoto(process.key), cropWidth, cropHeight)
 		}
 		if len(fitted) == 0 {
 			merge(first, last, "설비 사진 미등록", photoPlaceholder)
@@ -318,11 +314,16 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 		merge(first, last, "", body)
 		check(f.AddPictureFromBytes(sheet, first, &excelize.Picture{
 			Extension: ".jpg", File: fitted,
-			Format: &excelize.GraphicOptions{AltText: process.label + " 대표사진", ScaleX: .5, ScaleY: .5, OffsetX: 6, OffsetY: 6, LockAspectRatio: true, Positioning: "twoCell"},
+			Format: &excelize.GraphicOptions{
+				AltText:         process.label + " 대표사진",
+				ScaleX:          math.Nextafter(float64(anchorWidth)/float64(2*cropWidth), math.Inf(1)),
+				ScaleY:          math.Nextafter(float64(anchorHeight)/float64(2*cropHeight), math.Inf(1)),
+				LockAspectRatio: true, Positioning: "twoCell",
+			},
 		}))
 	}
 	row++
-	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", muted)
+	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", photoPlaceholder)
 	check(f.SetRowHeight(sheet, row, 23))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$%d:$%d", sheet, sectionRow, headerRow), Scope: sheet}))

@@ -17,7 +17,7 @@
 <main>
   <h1>가공 보고서 참고사진</h1>
   <p><a href="/machining-admin">가공 작업 관리</a> · <a href="/machining-admin/erp-settings">ERP 연동 설정</a></p>
-  <p>모든 가공 완료 보고서에 공정별 대표사진을 한 장씩 표시합니다. 실제 설비 사진을 등록하면 기본 AI 예시 사진을 교체합니다.</p>
+  <p>모든 가공 완료 보고서에 공정별 대표사진을 한 장씩 표시합니다. 실제 설비 사진을 등록하면 기본 참고사진을 교체합니다.</p>
   {{if .Message}}<p role="alert">{{.Message}}</p>{{end}}
   {{if .Saved}}<p role="status">참고사진을 등록했습니다.</p>{{end}}
   <h2>베이스 대표사진</h2>
@@ -46,7 +46,7 @@
 {{define "machining-report-photo-slot"}}
 {{if or .Registered .Default}}
 <img src="/machining-admin/report-photo?kind={{.Kind}}" alt="{{.Label}} 대표 참고사진">
-{{if .Default}}<p>기본 AI 예시 사진</p>{{end}}
+{{if .Default}}<p>기본 참고사진</p>{{end}}
 {{else}}
 <p>사진 미등록</p>
 {{end}}
