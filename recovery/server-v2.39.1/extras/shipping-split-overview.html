@@ -2,6 +2,11 @@
 <a class="shipment-back" href="{{.Base}}">‹ 보관 목록</a>
 <section class="shipment-detail card" data-split-overview>
 <div class="shipment-detail-top"><span class="shipment-state">{{if .SplitClosure}}실제 출고 완료 · 보관{{else if .SplitOverallDone}}전체 차수 완료 · 보관{{else}}분할 출고 · 전체 보기{{end}}</span><span class="muted">수주 {{$r.Project.Number}}</span></div><h1>{{$r.Project.Name}}</h1>
+{{if and .ShippingAdmin .CanRegisterPhotos .SplitPhotoPending}}
+<nav class="shipment-upload-actions" aria-label="차수별 출하사진 등록">
+{{range .SplitPhotoPending}}<a class="button primary" href="{{$.Base}}/{{.ID}}?lot=1">{{.DeliveryNumber}}차 출하사진 등록</a>{{end}}
+</nav>
+{{end}}
 <div class="shipment-info"><span>분할 출고 <b>{{len .SplitSiblings}}회</b></span><span>전체 출하사진 <b>{{.SplitPhotoCount}}장</b></span><span>고객사 <b>{{if $r.ClientName}}{{$r.ClientName}}{{else}}미등록{{end}}</b></span></div>
 <p class="muted">모든 차수의 검사 기록과 출하사진입니다. 차수별 자료는 각각 보존됩니다.</p>
 {{if .ShippingAdmin}}<form class="shipment-export-panel" data-shipping-export method="post" action="/shipping-archive-admin/export"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="record" value="{{$r.ID}}"><button type="submit" class="quiet">이 수주 엑셀 저장</button><p role="status"></p><a data-export-download hidden>준비된 파일 다운로드</a></form>{{end}}

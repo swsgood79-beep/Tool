@@ -97,3 +97,26 @@ func TestAdminShippingUpload216Browser(t *testing.T) {
 		t.Fatal("admin save lost staged photos or changed inspection fields")
 	}
 }
+
+func TestAdminShippingUpload217FromSplitOverviewBrowser(t *testing.T) {
+	if os.Getenv("SHIP217_BROWSER") != "1" {
+		t.Skip("optional Chromium")
+	}
+	a := splitFixture(t)
+	a.state.Projects[0].Name = "분할 출하사진 시험"
+	splitSetting(t, a)
+	first, second := finishSplitLot(t, a, 0), finishSplitLot(t, a, 1)
+	cookie := adminCookie(a)
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cmd := exec.Command("node", "audit/browser-admin-shipping-overview-v1.4.217.cjs",
+		server.URL, first.ID, second.ID, cookie.Name, cookie.Value)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+	firstSaved, secondSaved := shippingRecord(&a.state, first.ID), shippingRecord(&a.state, second.ID)
+	if firstSaved.ArchivedAt != nil || len(firstSaved.Photos) != 0 || secondSaved.ArchivedAt == nil || len(secondSaved.Photos) != 1 {
+		t.Fatal("upload modified the wrong shipment lot")
+	}
+}

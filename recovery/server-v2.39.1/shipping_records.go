@@ -432,6 +432,15 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 				lots := shippingSplitOverview(&a.state, *record)
 				view["SplitOverview"] = true
 				view["SplitRecords"] = lots
+				if admin && canRegisterPhotos {
+					var pending []ShippingRecord
+					for _, lot := range lots {
+						if lot.ArchivedAt == nil {
+							pending = append(pending, lot)
+						}
+					}
+					view["SplitPhotoPending"] = pending
+				}
 				view["SplitPhotoCount"] = len(shippingSplitPhotos(lots))
 				view["SplitPhotos"] = shippingSplitPhotos(lots)
 				viewLots := append([]ShippingRecord{}, lots...)

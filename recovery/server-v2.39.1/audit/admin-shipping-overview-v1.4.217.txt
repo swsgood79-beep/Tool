@@ -1,0 +1,5 @@
+=== RUN   TestAdminShippingUpload217FromSplitOverviewBrowser
+PASS: mobile administrators can open and save each pending lot from the grouped shipping view.
+--- PASS: TestAdminShippingUpload217FromSplitOverviewBrowser (7.04s)
+PASS
+ok  	wanryotalk-reconstructed-server	7.360s
