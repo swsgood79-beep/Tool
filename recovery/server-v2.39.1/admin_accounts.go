@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -29,6 +30,7 @@ type AdminAccountView struct {
 	Manager            bool
 	Enabled            bool
 	Revision           int64
+	PurchaseRecipient  bool
 }
 
 var accountUsername = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{2,31}$`)
@@ -70,7 +72,7 @@ func validAccountSession(s *State, session Session) bool {
 		return true
 	}
 	u := adminAccount(s, session.AccountID)
-	return u != nil && u.Enabled && u.Revision == session.AccountRevision
+	return u != nil && u.Enabled && u.Role != "worker" && u.Revision == session.AccountRevision
 }
 func ownerOnlyAdminPath(path string) bool {
 	for _, prefix := range []string{"/ui-display-settings", "/android-admin-settings", "/admin-accounts", "/mobile-access", "/mobile-admin/passkey", "/settings", "/connection", "/backup", "/phone", "/data-storage", "/schedule", "/market-settings"} {
@@ -95,6 +97,11 @@ func (a *App) revokeAccountSessions(id string) {
 			delete(a.sessions, key)
 		}
 	}
+	for key, pair := range a.integration.MachiningPCPairs {
+		if pair.AccountID == id {
+			delete(a.integration.MachiningPCPairs, key)
+		}
+	}
 }
 func (a *App) issueAccountSession(w http.ResponseWriter, r *http.Request, u *AdminAccount) {
 	for key, existing := range a.sessions {
@@ -106,6 +113,91 @@ func (a *App) issueAccountSession(w http.ResponseWriter, r *http.Request, u *Adm
 	a.sessions[hashToken(value)] = Session{BrowserOrigin: browserSessionOrigin(r), CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: u.ID, AccountRevision: u.Revision}
 	http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: value, Path: "/", HttpOnly: true, Secure: secureRequest(r), SameSite: http.SameSiteStrictMode, MaxAge: 8 * 3600})
 }
+func validAccountRole(role string) bool {
+	switch role {
+	case "", "admin", "purchasing", "machining", "worker":
+		return true
+	default:
+		return false
+	}
+}
+
+func validNewAccountUsername(username string) bool {
+	return accountUsername.MatchString(username) && username != ownerUsername &&
+		username != "admin" && username != "administrator" && username != "owner" && username != "root"
+}
+
+func removeAccountConnections(s *State, id string) {
+	s.NativeAdminLogins = slices.DeleteFunc(s.NativeAdminLogins, func(v NativeAdminLogin) bool { return v.AccountID == id })
+	if s.NativeAdminPush != nil {
+		s.NativeAdminPush.Devices = slices.DeleteFunc(s.NativeAdminPush.Devices, func(v NativeAdminDevice) bool { return v.AccountID == id })
+	}
+}
+
+func (a *App) editAdminAccount(r *http.Request, u *AdminAccount) error {
+	id := u.ID
+	if u.MenuRevision != number(r.FormValue("menu_revision")) {
+		return errors.New("계정 권한이 다른 화면에서 변경됐습니다. 새로고침해 주세요")
+	}
+	if r.FormValue("action") == "delete" {
+		if r.FormValue("confirm_delete") != "1" {
+			return errors.New("계정을 삭제하려면 삭제 확인을 선택해 주세요")
+		}
+		err := a.commitAnnouncement(func(s *State) error {
+			s.AdminAccounts = slices.DeleteFunc(s.AdminAccounts, func(v AdminAccount) bool { return v.ID == id })
+			removeAccountConnections(s, id)
+			s.MachiningTestRecipients = slices.DeleteFunc(s.MachiningTestRecipients, func(v string) bool { return v == id })
+			s.AssemblyTestRecipients = slices.DeleteFunc(s.AssemblyTestRecipients, func(v string) bool { return v == id })
+			if s.PurchasingRecipient == id {
+				s.PurchasingRecipient = ""
+			}
+			return nil
+		})
+		if err == nil {
+			a.revokeAccountSessions(id)
+		}
+		return err
+	}
+	name := strings.TrimSpace(r.FormValue("name"))
+	username := strings.ToLower(strings.TrimSpace(r.FormValue("username")))
+	role := r.FormValue("role")
+	if !validText(name, 40) {
+		return errors.New("이름을 40자 이내로 입력해 주세요.")
+	}
+	if role == "" || !validAccountRole(role) {
+		return errors.New("계정 권한을 확인해 주세요.")
+	}
+	if username != u.Username && !validNewAccountUsername(username) {
+		return errors.New("아이디는 영문 소문자·숫자와 . _ - 로 3~32자 입력해 주세요. 관리자 예약 아이디는 사용할 수 없습니다.")
+	}
+	if existing := adminAccountByUsername(&a.state, username); existing != nil && existing.ID != id {
+		return errors.New("이미 사용 중인 아이디입니다.")
+	}
+	roleChanged := (u.Role != role) && !(u.Role == "" && role == "admin")
+	reauthenticate := roleChanged || username != u.Username
+	err := a.commitAnnouncement(func(s *State) error {
+		v := adminAccount(s, id)
+		v.Name, v.Username, v.Role = name, username, role
+		if roleChanged {
+			v.Menus = nil
+			if s.PurchasingRecipient == id && role != "purchasing" {
+				s.PurchasingRecipient = ""
+			}
+		}
+		v.MenuRevision++
+		if reauthenticate {
+			v.Revision++
+			v.MachiningPCSecretHash = ""
+			removeAccountConnections(s, id)
+		}
+		return nil
+	})
+	if err == nil && reauthenticate {
+		a.revokeAccountSessions(id)
+	}
+	return err
+}
+
 func (a *App) manageAdminAccount(r *http.Request) error {
 	action := r.FormValue("action")
 	if action == "owner-name" {
@@ -124,14 +216,14 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 
 	if action == "create" {
 		role := r.FormValue("role")
-		if role != "" && role != "admin" && role != "purchasing" && role != "machining" {
+		if !validAccountRole(role) {
 			return errors.New("계정 권한을 확인해 주세요.")
 		}
 		name, username := strings.TrimSpace(r.FormValue("name")), strings.ToLower(strings.TrimSpace(r.FormValue("username")))
 		if !validText(name, 40) {
 			return errors.New("이름을 40자 이내로 입력해 주세요.")
 		}
-		if !accountUsername.MatchString(username) || username == ownerUsername || username == "admin" || username == "administrator" || username == "owner" || username == "root" {
+		if !validNewAccountUsername(username) {
 			return errors.New("아이디는 영문 소문자·숫자와 . _ - 로 3~32자 입력해 주세요. 관리자 예약 아이디는 사용할 수 없습니다.")
 		}
 		if adminAccountByUsername(&a.state, username) != nil {
@@ -165,6 +257,9 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 	}
 	if u.Revision != number(r.FormValue("revision")) {
 		return errors.New("계정 정보가 변경되었습니다. 화면을 다시 확인해 주세요.")
+	}
+	if action == "edit" || action == "delete" {
+		return a.editAdminAccount(r, u)
 	}
 	if action == "menus" {
 		if u.Role != "" && u.Role != "admin" && u.Role != "purchasing" {
@@ -286,7 +381,7 @@ func (a *App) accountHTTP(w http.ResponseWriter, r *http.Request, session Sessio
 	v["AccountError"], v["AccountMessage"], v["PasswordOnly"], v["AccountOwner"] = problem, message, path == "/my-password", session.AccountID == ""
 	rows := []AdminAccountView{}
 	for _, u := range a.state.AdminAccounts {
-		rows = append(rows, AdminAccountView{ID: u.ID, Username: u.Username, Name: u.Name, Role: u.Role, Enabled: u.Enabled, Revision: u.Revision, Menus: adminMenus(&a.state, Session{AccountID: u.ID}), MenuRevision: u.MenuRevision, Manager: u.Role == "" || u.Role == "admin"})
+		rows = append(rows, AdminAccountView{ID: u.ID, Username: u.Username, Name: u.Name, Role: u.Role, Enabled: u.Enabled, Revision: u.Revision, Menus: adminMenus(&a.state, Session{AccountID: u.ID}), MenuRevision: u.MenuRevision, Manager: u.Role == "" || u.Role == "admin", PurchaseRecipient: a.state.PurchasingRecipient == u.ID})
 	}
 	v["OwnerName"], v["OwnerOriginal"] = ownerDisplayName(&a.state), a.state.OwnerName
 	v["Accounts"] = rows

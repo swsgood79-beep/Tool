@@ -1,0 +1,7 @@
+=== RUN   TestAccountEditRoleAndDelete
+--- PASS: TestAccountEditRoleAndDelete (1.02s)
+=== RUN   TestAccountEditBrowser210
+PASS: representative can edit existing roles and delete accounts after confirmation
+--- PASS: TestAccountEditBrowser210 (2.82s)
+PASS
+ok  	wanryotalk-reconstructed-server	4.146s

@@ -4,3 +4,6 @@
 html[data-alpha-theme=dark] .account-error{background:#462532;color:#ffc1d1}html[data-alpha-theme=dark] .account-success{background:#244736;color:#c6eedb}
 .account-login-page .account-login-card h1{color:inherit}html[data-alpha-design=modern] .account-main h1,html[data-alpha-design=modern] .account-main h2,html[data-alpha-design=modern] .account-main h3{color:var(--ui-ink)}html[data-alpha-design=modern] .account-table tbody tr{background:var(--ui-surface,#fff)}html[data-alpha-design=modern] .account-table tbody tr:nth-child(even){background:var(--ui-subtle,#edf2f8)}html[data-alpha-design=modern] .account-table td{color:var(--ui-ink)}
 @media(prefers-color-scheme:dark){.account-login-card .muted{color:#b5c5dc}}
+
+.account-delete-button{background:#a12839;color:#fff}.account-delete summary{color:#9e2639}html[data-alpha-theme=dark] .account-delete summary{color:#ffc4ce}@media(prefers-color-scheme:dark){.account-delete summary{color:#ffc4ce}}
+.account-delete form label{display:flex;align-items:flex-start;gap:8px}.account-delete form input[type=checkbox]{width:auto;min-height:0;margin:3px 0 0;flex:none}

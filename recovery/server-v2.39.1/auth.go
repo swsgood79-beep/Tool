@@ -184,6 +184,14 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		if message == "" {
 			delete(a.failures, ip)
 			if named {
+				if account.Role == "worker" {
+					if c, err := r.Cookie(a.sessionCookie()); err == nil {
+						delete(a.sessions, hashToken(c.Value))
+					}
+					http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Path: "/", MaxAge: -1, HttpOnly: true, Secure: secureRequest(r), SameSite: http.SameSiteStrictMode})
+					http.Redirect(w, r, "/work/"+a.state.Board, 303)
+					return
+				}
 				a.issueAccountSession(w, r, account)
 				if account.Role == "machining" {
 					http.Redirect(w, r, "/machining", 303)
