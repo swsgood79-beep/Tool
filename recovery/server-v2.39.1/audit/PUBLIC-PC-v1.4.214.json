@@ -1,0 +1,26 @@
+{
+  "version": "1.4.214",
+  "release_commit": "634e7b5883125964918d12ed981223172b4c5dcb",
+  "verified_utc": "2026-12-10T02:50:14.358441+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.214",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.214.zip",
+      "sha256": "f1067e43cffc5dafed7485b19bcb6b579ef9050c75ca4c71cc28b1fa95e1e941",
+      "bytes": 39577909,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.214-App-v1.0.11.zip",
+      "sha256": "7a9b381d20e6c9033cb4e0428e05ba40f10907d7a111c0119f5cbfae73137aa3",
+      "bytes": 39156365,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "synthetic_pc_only_machining_alerts_verified": true,
+  "apk_changed": false,
+  "image": "Phone machining list without completion alert and desktop completion alert"
+}
