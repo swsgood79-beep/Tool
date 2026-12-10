@@ -1,0 +1,11 @@
+=== RUN   TestMachiningPCPairUnreadAndAuthorization
+--- PASS: TestMachiningPCPairUnreadAndAuthorization (0.26s)
+=== RUN   TestPurchasingNativePersistentLoginAndPushIsolation
+--- PASS: TestPurchasingNativePersistentLoginAndPushIsolation (4.77s)
+=== RUN   TestMachiningAlertsPCOnlyBrowser214
+PASS: phone browsers and the Android app do not show machining alerts; PC does.
+--- PASS: TestMachiningAlertsPCOnlyBrowser214 (9.39s)
+=== RUN   TestTeamNativePushOnlyAssemblyTestAndDedup
+--- PASS: TestTeamNativePushOnlyAssemblyTestAndDedup (1.35s)
+PASS
+ok  	wanryotalk-reconstructed-server	17.083s

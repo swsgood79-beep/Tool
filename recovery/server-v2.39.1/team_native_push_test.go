@@ -19,6 +19,7 @@ func TestTeamNativePushOnlyAssemblyTestAndDedup(t *testing.T) {
 	assembly := n
 	assembly.ID, assembly.Test, assembly.TestKind = a.state.next(), true, "assembly"
 	a.state.TeamNotices = append(a.state.TeamNotices, n, machiningTest, assembly)
+	initialCursor := a.state.NativeAdminPush.Devices[0].TeamDelivered
 	calls := 0
 	fail := true
 	a.client = &http.Client{Transport: nativeRoundTrip(func(r *http.Request) (*http.Response, error) {
@@ -39,7 +40,7 @@ func TestTeamNativePushOnlyAssemblyTestAndDedup(t *testing.T) {
 		return nativeResponse(200, `{"name":"test"}`), nil
 	})}
 	a.pumpNativeTeamAssembly(context.Background())
-	if calls != 1 || a.state.NativeAdminPush.Devices[0].TeamDelivered != 0 {
+	if calls != 1 || a.state.NativeAdminPush.Devices[0].TeamDelivered != initialCursor {
 		t.Fatal("failed delivery advanced cursor")
 	}
 	fail = false
