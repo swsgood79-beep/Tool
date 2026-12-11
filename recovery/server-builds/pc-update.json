@@ -1,8 +1,8 @@
 {
-  "version": "1.4.229",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.229.zip",
-  "sha256": "b534382bef51af5ce1524d208bfc1407c93f4b66d39b890edf98f8264c29742b",
-  "exe_sha256": "639a3d3a3cc1379688470ef467fcf01d322236ae8ddcd5244e94b8cc6e9d488f",
-  "bytes": 39999684,
-  "notes": "가공 완료보고서 A4 인쇄 하단 여백 조정"
+  "version": "1.4.230",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.230.zip",
+  "sha256": "fbadd7adbe018c07c91e8e5aa4f63c1ae8a2ca419d71e498a7e6de189fa8aca7",
+  "exe_sha256": "36159823815c8530025d5a5648ca96a05882bb218b4a4817d7046e579c09ad14",
+  "bytes": 40000341,
+  "notes": "검사 신청 접수 안내 즉시 표시 및 해당 수주만 갱신"
 }
