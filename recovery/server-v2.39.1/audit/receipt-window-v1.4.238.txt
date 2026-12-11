@@ -1,0 +1,9 @@
+=== RUN   TestReceiptWindowReuseBrowser
+PASS: confirmations mark alerts read, reuse the open receipt tab and reopen only after it closes
+--- PASS: TestReceiptWindowReuseBrowser (4.98s)
+=== RUN   TestTeamHome198Browser
+PASS: an administrator can keep the machining menu while opting out of all machining completion alerts
+PASS: team shortcuts moved to home, unread badge works, public worker menu stays private
+--- PASS: TestTeamHome198Browser (18.93s)
+PASS
+ok  	wanryotalk-reconstructed-server	24.562s

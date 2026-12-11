@@ -118,6 +118,7 @@ type nativePopup struct {
 }
 type winDesktop struct {
 	confirmingAll, confirmAllFailed                  bool
+	ReceiptWindow                                    receiptWindowOpener
 	PCAlerts                                         *machiningPCWindow
 	ConfirmedTeamNotices                             map[int64]bool
 	Sampler                                          *desktopSampler
@@ -460,6 +461,10 @@ func (d *winDesktop) removeTray() {
 func (d *winDesktop) open(path string) {
 	if d.PCAlerts != nil {
 		d.pcAlertOpen()
+		return
+	}
+	if path == machiningPCTarget {
+		go d.ReceiptWindow.open(d.App.localURL+path, func() string { return d.App.nativeAdminURL(path) })
 		return
 	}
 	go func() { openBrowser(d.App.nativeAdminURL(path)) }()
@@ -1148,7 +1153,7 @@ func (d *winDesktop) drainTeamConfirmResults() {
 					}
 					d.ConfirmedTeamNotices[result.ID] = true
 					if result.Target != "" {
-						go openBrowser(result.Target)
+						go d.ReceiptWindow.open(result.Target, func() string { return result.Target })
 					} else if target := desktopTeamConfirmTarget(p.Notice); target != "" {
 						d.open(target)
 					}

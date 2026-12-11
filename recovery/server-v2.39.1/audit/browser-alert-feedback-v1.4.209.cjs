@@ -8,7 +8,7 @@ const {setTimeout: delay} = require('node:timers/promises');
   try {
     const context = await browser.newContext({viewport:{width:1100,height:800}});
     await context.addCookies([{name,value,url:origin}]);
-    const page = await context.newPage();
+    let page = await context.newPage();
     let fail = true;
     await page.route('**/team-alerts', async route => {
       if (route.request().method() === 'GET') {
@@ -30,7 +30,8 @@ const {setTimeout: delay} = require('node:timers/promises');
     await dialog.getByText('다른 작업을 저장 중입니다. 잠시 후 다시 확인해 주세요.').waitFor();
     assert(await confirm.isEnabled());
     fail = false;
-    await confirm.click();
+    const [receiptPage]=await Promise.all([context.waitForEvent('page'),confirm.click()]);
+    page=receiptPage;
     await page.waitForURL(origin+'/machining-admin?filter=receipt');
     await page.waitForFunction(() => document.querySelector('[data-filter=receipt]')?.getAttribute('aria-pressed') === 'true');
     await page.locator('#machining-orders .machining-receipt-needed').getByText('입고 확인 필요 · 8개').waitFor();

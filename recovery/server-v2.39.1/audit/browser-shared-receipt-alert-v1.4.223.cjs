@@ -10,7 +10,7 @@ const {chromium} = require('playwright');
       await context.addCookies([{name,value,url:origin}]);
       return context.newPage();
     };
-    const owner = await openManager(ownerName, ownerValue);
+    let owner = await openManager(ownerName, ownerValue);
     const manager = await openManager(managerName, managerValue);
     await manager.addInitScript(() => {
       window.browserAlerts = [];
@@ -30,7 +30,8 @@ const {chromium} = require('playwright');
     const managerAlert = manager.locator('#team-alert-dialog');
     await managerAlert.waitFor({state:'visible'});
     await manager.waitForFunction(() => window.browserAlerts.some(alert => !alert.closed));
-    await owner.locator('#team-alert-dialog').getByRole('button', {name:'확인',exact:true}).click();
+    const [receipt]=await Promise.all([owner.context().waitForEvent('page'),owner.locator('#team-alert-dialog').getByRole('button', {name:'확인',exact:true}).click()]);
+    owner=receipt;
     await owner.waitForURL(origin+'/machining-admin?filter=receipt');
     assert(await managerAlert.isVisible());
 

@@ -26,6 +26,31 @@ func TestTeamAlertConfirmationReturnsRetryWhenSaveBusy(t *testing.T) {
 	}
 }
 
+func TestReceiptWindowReuseBrowser(t *testing.T) {
+	if os.Getenv("RECEIPT_WINDOW_BROWSER") != "1" {
+		t.Skip("optional Chromium")
+	}
+	a, _ := desktopConfirmFixture179(t)
+	if err := a.commitAnnouncement(func(s *State) error {
+		for _, order := range []string{"두 번째 알림", "세 번째 알림"} {
+			n := s.TeamNotices[0]
+			n.ID, n.Order = s.next(), order
+			s.TeamNotices = append(s.TeamNotices, n)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	cookie := adminCookie(a)
+	server := httptest.NewServer(a)
+	defer server.Close()
+	cmd := exec.Command("node", "audit/browser-receipt-window-v1.4.238.cjs", server.URL, cookie.Name, cookie.Value)
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestTeamAlertConfirmationFeedbackBrowser(t *testing.T) {
 	if os.Getenv("ALERT200_BROWSER") != "1" {
 		t.Skip("optional Chromium")

@@ -19,9 +19,9 @@ const { chromium } = require('playwright');
       assert(box.x>0 && box.y>0 && width-(box.x+box.width)<=19 && height-(box.y+box.height)<=100);
       if(width===1100) {
         await page.screenshot({path:'audit/machining-worker-alert-v1.4.203.png'});
-        await alert.getByRole('button',{name:'확인',exact:true}).click();
-        await page.waitForURL(base+'/machining-admin?filter=receipt');
-        await page.getByRole('button',{name:'가공 완료 알림 0',exact:true}).waitFor();
+        const [receipt]=await Promise.all([ctx.waitForEvent('page'),alert.getByRole('button',{name:'확인',exact:true}).click()]);
+        await receipt.waitForURL(base+'/machining-admin?filter=receipt');
+        await receipt.getByRole('button',{name:'가공 완료 알림 0',exact:true}).waitFor();
       }
       await ctx.close();
     }

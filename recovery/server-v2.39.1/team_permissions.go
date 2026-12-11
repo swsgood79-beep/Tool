@@ -116,7 +116,7 @@ func (a *App) teamMarkup(html string, session Session) string {
 	if !managerAccount(&a.state, session) && !m.Machining {
 		return html
 	}
-	cfg := `<div id="team-admin-config" hidden data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/team-admin-v1.4.175.js?v=237"></script>`
+	cfg := `<div id="team-admin-config" hidden data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/receipt-window-v1.4.238.js"></script><script defer src="/team-admin-v1.4.175.js?v=238"></script>`
 	html = strings.Replace(html, "</head>", `<link rel="stylesheet" href="/team-admin-v1.4.175.css?v=203"></head>`, 1)
 	return strings.Replace(html, "</body>", cfg+"</body>", 1)
 }

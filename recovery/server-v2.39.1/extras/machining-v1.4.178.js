@@ -275,6 +275,7 @@ for(const b of document.querySelectorAll('[data-filter]'))b.addEventListener('cl
   if(filter==='receipt')url.searchParams.set('filter','receipt');
   else if(url.searchParams.get('filter')==='receipt')url.searchParams.delete('filter');
   if(url.href!==location.href)history.replaceState(history.state,'',url);
+  window.AlphaReceiptWindow?.updateTitle();
   render();
 });
 $('#machining-columns-reset')?.addEventListener('click',()=>{widths=[...defaultWidths];rememberGrid();applyWidths()});

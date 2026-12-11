@@ -164,7 +164,10 @@ async function confirm(go){
     dialog.close();
     current=null;
     saved=true;
-    if(go)location.href=next;
+    if(go){
+      if(next!=='/'&&window.AlphaReceiptWindow)await window.AlphaReceiptWindow.open(next);
+      else location.href=next;
+    }
   }catch(e){
     error.textContent=e.name==='TimeoutError'?'서버 응답을 기다리다 시간이 지났습니다. 다시 확인해 주세요.':e.message;
   }finally{
@@ -172,7 +175,7 @@ async function confirm(go){
     ack.disabled=open.disabled=dismiss.disabled=false;
     ack.textContent=label;
     dialog.removeAttribute('aria-busy');
-    if(saved&&!go)show();
+    if(saved&&(!go||next!=='/'))show();
   }
 }
 ack.addEventListener('click',()=>confirm(current?.TestKind!=='assembly'));open.addEventListener('click',()=>confirm(true));dialog.addEventListener('cancel',e=>{e.preventDefault();if(saving)return;if(current)dismissed.add(current.ID);dialog.close();current=null});alertButton.addEventListener('click',()=>{nativeDesktop=false;dismissed.clear();show()});poll();setInterval(poll,3000);addEventListener('pagehide',()=>{try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old?.id===tab)localStorage.removeItem(leaseKey)}catch{}});

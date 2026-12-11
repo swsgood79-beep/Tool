@@ -298,7 +298,7 @@ func (d *winDesktop) pcAlertOpen() {
 			c.mu.Lock()
 			target := c.link.Origin + machiningPCTarget
 			c.mu.Unlock()
-			openBrowser(target)
+			d.ReceiptWindow.open(target, func() string { return target })
 		}()
 	}
 }
