@@ -1,0 +1,5 @@
+=== RUN   TestShippingAttachmentBrowser
+Shipping attachments and H.264 playback browser passed 4
+--- PASS: TestShippingAttachmentBrowser (24.72s)
+PASS
+ok  	wanryotalk-reconstructed-server	25.040s

@@ -184,6 +184,7 @@ type App struct {
 	shippingExports            map[string]*shippingExportJob
 	shippingExportPins         map[string]int
 	attachmentTransfers        shippingAttachmentTransfers
+	shippingVideos             shippingVideoQueue
 	storageHome                string
 	ttsConfig                  TTSConfig
 	ttsConfigError             string

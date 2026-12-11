@@ -290,14 +290,16 @@ func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey) 
 		records = append(records, ShippingRecord{Attachments: post.Files})
 	}
 	for _, r := range records {
-		for _, a := range r.Attachments {
-			if a.Size < 1 || a.Size > 1<<30 || len(a.Parts) != len(a.Hashes) || len(a.Parts) != int((a.Size+shippingAttachmentChunk-1)/shippingAttachmentChunk) {
-				return out, errors.New("첨부 백업 정보 오류")
-			}
-			for i, p := range a.Parts {
-				name := "photos/" + p.ID
-				if sizes[name] != min(int64(shippingAttachmentChunk), a.Size-int64(i)*shippingAttachmentChunk) || hashes[name] != a.Hashes[i] {
-					return out, errors.New("첨부 백업 조각 누락·손상")
+		for _, attachment := range r.Attachments {
+			for _, a := range attachment.files() {
+				if a.Size < 1 || a.Size > 1<<30 || len(a.Parts) != len(a.Hashes) || len(a.Parts) != int((a.Size+shippingAttachmentChunk-1)/shippingAttachmentChunk) {
+					return out, errors.New("첨부 백업 정보 오류")
+				}
+				for i, p := range a.Parts {
+					name := "photos/" + p.ID
+					if sizes[name] != min(int64(shippingAttachmentChunk), a.Size-int64(i)*shippingAttachmentChunk) || hashes[name] != a.Hashes[i] {
+						return out, errors.New("첨부 백업 조각 누락·손상")
+					}
 				}
 			}
 		}

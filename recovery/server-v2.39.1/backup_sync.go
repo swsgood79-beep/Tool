@@ -199,20 +199,22 @@ func decodePortable(encrypted []byte, key RecoveryKey) (PortableManifest, map[st
 		records = append(records, ShippingRecord{Attachments: post.Files})
 	}
 	for _, record := range records {
-		for _, file := range record.Attachments {
-			if file.Size < 1 || len(file.Parts) != len(file.Hashes) || len(file.Parts) != int((file.Size+shippingAttachmentChunk-1)/shippingAttachmentChunk) {
-				return m, nil, errors.New("첨부 백업 정보 오류")
-			}
-			var size int64
-			for i, part := range file.Parts {
-				data, ok := entries["photos/"+part.ID]
-				if !ok || !validPhotoID.MatchString(part.ID) || int64(len(data)) != min(int64(shippingAttachmentChunk), file.Size-int64(i)*shippingAttachmentChunk) || digest(data) != file.Hashes[i] {
-					return m, nil, errors.New("첨부 백업 조각 누락·손상")
+		for _, attachment := range record.Attachments {
+			for _, file := range attachment.files() {
+				if file.Size < 1 || len(file.Parts) != len(file.Hashes) || len(file.Parts) != int((file.Size+shippingAttachmentChunk-1)/shippingAttachmentChunk) {
+					return m, nil, errors.New("첨부 백업 정보 오류")
 				}
-				size += int64(len(data))
-			}
-			if size != file.Size {
-				return m, nil, errors.New("첨부 백업 용량 오류")
+				var size int64
+				for i, part := range file.Parts {
+					data, ok := entries["photos/"+part.ID]
+					if !ok || !validPhotoID.MatchString(part.ID) || int64(len(data)) != min(int64(shippingAttachmentChunk), file.Size-int64(i)*shippingAttachmentChunk) || digest(data) != file.Hashes[i] {
+						return m, nil, errors.New("첨부 백업 조각 누락·손상")
+					}
+					size += int64(len(data))
+				}
+				if size != file.Size {
+					return m, nil, errors.New("첨부 백업 용량 오류")
+				}
 			}
 		}
 	}

@@ -52,11 +52,8 @@ func TestShippingAttachmentBrowser(t *testing.T) {
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
 	}
-	media := exec.Command("python3", "audit/check-shipping-video-v1.4.82.py")
-	media.Stdout, media.Stderr = os.Stdout, os.Stderr
-	if err := media.Run(); err != nil {
-		t.Fatal(err)
-	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
 	for i, r := range a.state.ShippingRecords {
 		if r.ArchivedAt == nil || len(r.Photos) != 1 {
 			t.Fatal("photos/archival changed")

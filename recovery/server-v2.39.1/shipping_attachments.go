@@ -28,6 +28,14 @@ type ShippingAttachment struct {
 	CreatedAt                 time.Time
 	Parts                     []Photo
 	Hashes                    []string
+	Playback                  *ShippingAttachment `json:",omitempty"`
+}
+
+func (f ShippingAttachment) files() []ShippingAttachment {
+	if f.Playback == nil {
+		return []ShippingAttachment{f}
+	}
+	return []ShippingAttachment{f, *f.Playback}
 }
 
 func (f ShippingAttachment) Path() string { return f.ID + "/" + url.PathEscape(f.Name) }
@@ -43,7 +51,9 @@ func (f ShippingAttachment) ReducedLabel() string {
 func attachmentParts(r ShippingRecord) []Photo {
 	var out []Photo
 	for _, f := range r.Attachments {
-		out = append(out, f.Parts...)
+		for _, file := range f.files() {
+			out = append(out, file.Parts...)
+		}
 	}
 	return out
 }
@@ -190,6 +200,10 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		a.serveShippingAttachment(w, r, id, rest[3])
 		return true
 	}
+	if action == "playback" && len(rest) == 4 && r.Method == "GET" {
+		a.shippingVideoHTTP(w, r, id, rest[3])
+		return true
+	}
 	if len(rest) != 3 || r.Method != "POST" {
 		http.Error(w, "POST 요청이 필요합니다.", 405)
 		return true
@@ -298,7 +312,9 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 			}
 			for i, f := range rec.Attachments {
 				if f.ID == v.ID {
-					removed = f.Parts
+					for _, file := range f.files() {
+						removed = append(removed, file.Parts...)
+					}
 					rec.Attachments = append(rec.Attachments[:i], rec.Attachments[i+1:]...)
 					return nil
 				}
@@ -463,6 +479,9 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		}
 		_ = os.RemoveAll(stage.Dir)
 		delete(a.attachmentTransfers.Stages, upload)
+		if stage.File.Kind == "video" {
+			a.queueShippingVideo(id, stage.File)
+		}
 		jsonReply(w, map[string]any{"ok": true})
 	default:
 		http.NotFound(w, r)
@@ -522,61 +541,67 @@ func (b *attachmentReader) Read(p []byte) (int, error) {
 	b.pos += int64(n)
 	return n, nil
 }
-func (a *App) serveShippingAttachment(w http.ResponseWriter, r *http.Request, id, fileID string) {
-	a.mu.Lock()
-	rec := shippingRecord(&a.state, id)
-	var file ShippingAttachment
-	found := false
+func shippingAttachment(s *State, recordID, fileID string) *ShippingAttachment {
+	rec := shippingRecord(s, recordID)
 	if rec != nil {
-		for _, f := range rec.Attachments {
-			if f.ID == fileID {
-				file = f
-				found = true
-				break
+		for i := range rec.Attachments {
+			if rec.Attachments[i].ID == fileID {
+				return &rec.Attachments[i]
 			}
 		}
 	}
-	if !found || len(file.Parts) != len(file.Hashes) {
+	return nil
+}
+
+func (b *attachmentReader) close() {
+	for _, f := range b.files {
+		f.Close()
+	}
+}
+
+func openShippingAttachment(dir string, file ShippingAttachment) (*attachmentReader, error) {
+	if file.Size < 1 || len(file.Parts) != len(file.Hashes) || len(file.Parts) != int((file.Size+shippingAttachmentChunk-1)/shippingAttachmentChunk) {
+		return nil, errors.New("첨부 정보 오류")
+	}
+	reader := &attachmentReader{parts: file.Parts, hashes: file.Hashes, size: file.Size, cached: -1}
+	for i, ph := range file.Parts {
+		expected := min(int64(shippingAttachmentChunk), file.Size-int64(i)*shippingAttachmentChunk)
+		if !validPhotoID.MatchString(ph.ID) || int64(ph.Size) != expected {
+			reader.close()
+			return nil, errors.New("첨부 정보 오류")
+		}
+		f, err := os.Open(filepath.Join(dir, "photos", ph.ID))
+		if err != nil {
+			reader.close()
+			return nil, errors.New("첨부 파일을 읽지 못했습니다.")
+		}
+		reader.files = append(reader.files, f)
+	}
+	return reader, nil
+}
+
+func (a *App) serveShippingAttachment(w http.ResponseWriter, r *http.Request, id, fileID string) {
+	a.mu.Lock()
+	file := shippingAttachment(&a.state, id, fileID)
+	if file == nil {
 		a.mu.Unlock()
 		http.NotFound(w, r)
 		return
 	}
-	if file.Size < 1 || len(file.Parts) != int((file.Size+shippingAttachmentChunk-1)/shippingAttachmentChunk) {
-		a.mu.Unlock()
-		http.Error(w, "첨부 정보 오류", 500)
+	a.serveShippingFileLocked(w, r, *file)
+}
+
+// The caller holds App.mu. Keep the files open before releasing it so an
+// attachment removed by another request cannot interrupt a response.
+func (a *App) serveShippingFileLocked(w http.ResponseWriter, r *http.Request, file ShippingAttachment) {
+	reader, err := openShippingAttachment(a.dir, file)
+	a.mu.Unlock()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	for i, ph := range file.Parts {
-		expected := min(int64(shippingAttachmentChunk), file.Size-int64(i)*shippingAttachmentChunk)
-		if !validPhotoID.MatchString(ph.ID) || int64(ph.Size) != expected {
-			a.mu.Unlock()
-			http.Error(w, "첨부 정보 오류", 500)
-			return
-		}
-	}
-	reader := &attachmentReader{parts: file.Parts, hashes: file.Hashes, size: file.Size, cached: -1}
-	for _, ph := range file.Parts {
-		if !validPhotoID.MatchString(ph.ID) {
-			a.mu.Unlock()
-			http.Error(w, "첨부 정보 오류", 500)
-			return
-		}
-		f, e := os.Open(filepath.Join(a.dir, "photos", ph.ID))
-		if e != nil {
-			for _, f := range reader.files {
-				f.Close()
-			}
-			a.mu.Unlock()
-			http.Error(w, "첨부 파일을 읽지 못했습니다.", 500)
-			return
-		}
-		reader.files = append(reader.files, f)
-	}
-	a.mu.Unlock()
 	defer func() {
-		for _, f := range reader.files {
-			f.Close()
-		}
+		reader.close()
 		a.mu.Lock()
 		a.pruneCommunityPhotos(file.Parts)
 		a.mu.Unlock()

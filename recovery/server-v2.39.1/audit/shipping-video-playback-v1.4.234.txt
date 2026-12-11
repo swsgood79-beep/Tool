@@ -1,0 +1,5 @@
+=== RUN   TestShippingVideoPlayback
+    shipping_video_test.go:120: New upload and legacy HEVC both converted to H.264/AAC, original preserved, playback supports ranges and survives restart
+--- PASS: TestShippingVideoPlayback (2.18s)
+PASS
+ok  	wanryotalk-reconstructed-server	3.272s
