@@ -1,8 +1,8 @@
 {
-  "version": "1.4.232",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.232.zip",
-  "sha256": "b5b0600c7f1ba426b181e33e0e5d50019a5cc775c45864bda0a804461783ff2b",
-  "exe_sha256": "7d161591e846a0d9e894d153dbf2f574b9b59ae7fbee7bc873fbf76a4c89c305",
-  "bytes": 40000321,
-  "notes": "PC 출하 기록 첨부 동영상 재생 영역 크기 조정"
+  "version": "1.4.233",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.233.zip",
+  "sha256": "f930bdcbb875ba8894625aa29fa50aebf6b56cc981deb32d7fb972ec34db44bb",
+  "exe_sha256": "c32ac2d1dd5c1d1330406f738cec133b3e61eaf92e97d4eef1bb91c6aefe62be",
+  "bytes": 39999966,
+  "notes": "출하 기록의 작업자 이름 수정 완료 안내 제거"
 }
