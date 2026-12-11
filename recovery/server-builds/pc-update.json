@@ -1,8 +1,8 @@
 {
-  "version": "1.4.235",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.235.zip",
-  "sha256": "56e3335a54cc0c48c9e28d7bdf9afa6f91a4fdc7b4fbc8e657c7a1b02692a727",
-  "exe_sha256": "b37ed30e50c07581842b93ef06d868d3bf79e60b76693cfa5c305839cb2ce014",
-  "bytes": 40025082,
-  "notes": "출하 기록 동영상 우선 표시, 파라미터 행 축소, 대표 관리자 첨부 삭제"
+  "version": "1.4.236",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.236.zip",
+  "sha256": "d4a09364a780776126103f1db5ff91e6dcd219ab64d13877c9c675ca416a9f62",
+  "exe_sha256": "b3977fb10fbd9cbb5a3f921f601fa1ee1ec68a550ace1a35185b387044a4ec98",
+  "bytes": 40030428,
+  "notes": "전체 백업 진행률 막대 및 현재 작업 단계 표시"
 }
