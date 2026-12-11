@@ -79,9 +79,10 @@ func TestTeamHome198Browser(t *testing.T) {
 	a.state.OwnerName = "시험 관리자"
 	teamManager(t, a, "production198", &AdminMenus{Production: true})
 	member := memberInspectorCookie(a, "production198")
+	quiet := memberInspectorCookie(a, "other179")
 	server := httptest.NewServer(a)
 	defer server.Close()
-	cmd := exec.Command("node", "audit/browser-team-home-v1.4.198.cjs", server.URL, owner.Name, owner.Value, member.Value, a.state.Board)
+	cmd := exec.Command("node", "audit/browser-team-home-v1.4.198.cjs", server.URL, owner.Name, owner.Value, member.Value, a.state.Board, quiet.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)

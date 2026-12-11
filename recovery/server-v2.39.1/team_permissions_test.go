@@ -1,13 +1,108 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
+
+func TestMachiningAlertPreferencePreservesManagement(t *testing.T) {
+	a, notice := desktopConfirmFixture179(t)
+	owner := adminCookie(a)
+	member := memberInspectorCookie(a, "other179")
+	account := adminAccount(&a.state, "other179")
+	secret := token()
+	account.MachiningPCSecretHash = hashToken(secret)
+	if !adminMenus(&a.state, Session{AccountID: account.ID}).ReceivesMachiningAlerts() {
+		t.Fatal("existing account did not inherit alert permission")
+	}
+	if w := call(a, "GET", "/admin-accounts", nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), `name="menu_machining_alerts" value="1" checked`) {
+		t.Fatal("legacy permission missing its checked default", w.Code)
+	}
+	job := MachiningJob{ID: "quiet-excel", Part: "TEST-220L", Required: 1, Workflow: 2}
+	now := time.Now()
+	run := MachiningRun{ID: "run", Quantity: 1, Completed: &now}
+	job.Milling = []MachiningRun{run}
+	photoID := token()
+	photo, err := protect(reportPhoto176(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(a.dir, "photos"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(a.dir, "photos", photoID), photo, 0600); err != nil {
+		t.Fatal(err)
+	}
+	a.state.MachiningReportPhotos = map[string]Photo{"plain": {ID: photoID}}
+	a.state.MachiningJobs = append(a.state.MachiningJobs, job)
+	values := url.Values{"csrf": {"admin-csrf"}, "action": {"menus"}, "id": {account.ID}, "revision": {fmtID(account.Revision)}, "menu_revision": {fmtID(account.MenuRevision)}, "menu_production": {"1"}, "menu_machining": {"1"}, "menu_machining_alerts_present": {"1"}}
+	if w := call(a, "POST", "/admin-accounts", values, owner); w.Code != 303 {
+		t.Fatal("could not save quiet preference", w.Code, w.Body.String())
+	}
+	for _, route := range []string{"/", "/machining-admin", "/machining-admin/history.csv", "/machining-admin/report.xlsx?id=quiet-excel"} {
+		if w := call(a, "GET", route, nil, member); w.Code != 200 {
+			t.Fatal("quiet manager lost access", route, w.Code)
+		}
+	}
+	a.mu.Lock()
+	err = a.commitAnnouncement(func(s *State) error {
+		machiningCompletionNotice(s, &job, "milling2", run, now)
+		return nil
+	})
+	a.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	latest := a.state.TeamNotices[len(a.state.TeamNotices)-1]
+	if containsAccount(latest.Recipients, "other179") || !containsAccount(latest.Recipients, "") {
+		t.Fatal("new completion went to the wrong recipient", latest.Recipients)
+	}
+	var data struct{ Notices []TeamNotice }
+	if w := call(a, "GET", "/team-alerts", nil, member); w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &data) != nil || len(data.Notices) != 0 {
+		t.Fatal("earlier unread alert was still visible", w.Code, notice.ID)
+	}
+	if w := call(a, "GET", machiningPCSettings, nil, member); w.Code != 403 {
+		t.Fatal("quiet manager could start a new popup connection", w.Code)
+	}
+	pcNotices := func() []TeamNotice {
+		t.Helper()
+		r := httptest.NewRequest("GET", "http://127.0.0.1:18791"+machiningPCPrefix+"notices", nil)
+		r.Header.Set("X-Alpha-PC-Account", "other179")
+		r.Header.Set("Authorization", "Bearer "+secret)
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, r)
+		var notices []TeamNotice
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &notices) != nil {
+			t.Fatal("existing PC connection failed", w.Code, w.Body.String())
+		}
+		return notices
+	}
+	if notices := pcNotices(); len(notices) != 0 {
+		t.Fatal("linked PC should receive an empty notice list", len(notices))
+	}
+	reopened, err := newApp(a.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if menus := adminMenus(&reopened.state, Session{AccountID: "other179"}); !menus.Machining || menus.ReceivesMachiningAlerts() {
+		t.Fatal("saved menu and alert choices did not survive restart", menus)
+	}
+	values.Set("menu_revision", fmtID(adminAccount(&a.state, "other179").MenuRevision))
+	values.Set("menu_machining_alerts", "1")
+	if w := call(a, "POST", "/admin-accounts", values, owner); w.Code != 303 {
+		t.Fatal("could not re-enable alerts", w.Code)
+	}
+	if notices := pcNotices(); len(notices) != 1 || notices[0].ID != notice.ID {
+		t.Fatal("existing connection should resume without receiving notices generated while off", notices)
+	}
+}
 
 func teamManager(t *testing.T, a *App, id string, menus *AdminMenus) Session {
 	a.state.AdminAccounts = append(a.state.AdminAccounts, AdminAccount{ID: id, Name: "관리자 " + id, Username: id, Role: "admin", Enabled: true, Revision: 1, Menus: menus})

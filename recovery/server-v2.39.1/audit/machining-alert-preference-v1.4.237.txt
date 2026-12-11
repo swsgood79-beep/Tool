@@ -1,0 +1,8 @@
+=== RUN   TestTeamHome198Browser
+PASS: an administrator can keep the machining menu while opting out of all machining completion alerts
+PASS: team shortcuts moved to home, unread badge works, public worker menu stays private
+--- PASS: TestTeamHome198Browser (11.49s)
+=== RUN   TestMachiningAlertPreferencePreservesManagement
+--- PASS: TestMachiningAlertPreferencePreservesManagement (0.49s)
+PASS
+ok  	wanryotalk-reconstructed-server	12.600s

@@ -269,8 +269,12 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 			return errors.New("메뉴 권한이 다른 화면에서 변경됐습니다. 새로고침해 주세요")
 		}
 		menus := AdminMenus{Purchasing: r.FormValue("menu_purchasing") == "1", Production: r.FormValue("menu_production") == "1", Machining: r.FormValue("menu_machining") == "1"}
+		menus.MachiningAlertsOff = adminMenus(&a.state, Session{AccountID: u.ID}).MachiningAlertsOff
+		if r.FormValue("menu_machining_alerts_present") == "1" {
+			menus.MachiningAlertsOff = r.FormValue("menu_machining_alerts") != "1"
+		}
 		if u.Role == "purchasing" {
-			menus = AdminMenus{Machining: menus.Machining}
+			menus.Purchasing, menus.Production = false, false
 		}
 		return a.commitAnnouncement(func(st *State) error {
 			v := adminAccount(st, u.ID)

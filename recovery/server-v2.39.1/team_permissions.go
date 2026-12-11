@@ -6,7 +6,14 @@ import (
 	"strings"
 )
 
-type AdminMenus struct{ Purchasing, Production, Machining bool }
+type AdminMenus struct {
+	Purchasing, Production, Machining bool
+	MachiningAlertsOff                bool `json:",omitempty"`
+}
+
+func (m AdminMenus) ReceivesMachiningAlerts() bool {
+	return m.Machining && !m.MachiningAlertsOff
+}
 
 func (m AdminMenus) machiningOnly() bool {
 	return m.Machining && !m.Purchasing && !m.Production
@@ -22,13 +29,16 @@ func managerAccount(s *State, session Session) bool {
 func adminMenus(s *State, session Session) AdminMenus {
 	if purchasingSession(s, session) {
 		u := adminAccount(s, session.AccountID)
-		return AdminMenus{Machining: u.Menus != nil && u.Menus.Machining}
+		if u.Menus != nil {
+			return AdminMenus{Machining: u.Menus.Machining, MachiningAlertsOff: u.Menus.MachiningAlertsOff}
+		}
+		return AdminMenus{}
 	}
 	if !managerAccount(s, session) {
 		return AdminMenus{}
 	}
 	if session.AccountID == "" {
-		return AdminMenus{true, true, true}
+		return AdminMenus{Purchasing: true, Production: true, Machining: true}
 	}
 	u := adminAccount(s, session.AccountID)
 	if u.Menus != nil {
@@ -106,7 +116,7 @@ func (a *App) teamMarkup(html string, session Session) string {
 	if !managerAccount(&a.state, session) && !m.Machining {
 		return html
 	}
-	cfg := `<div id="team-admin-config" hidden data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `"></div><script defer src="/team-admin-v1.4.175.js?v=223"></script>`
+	cfg := `<div id="team-admin-config" hidden data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/team-admin-v1.4.175.js?v=237"></script>`
 	html = strings.Replace(html, "</head>", `<link rel="stylesheet" href="/team-admin-v1.4.175.css?v=203"></head>`, 1)
 	return strings.Replace(html, "</body>", cfg+"</body>", 1)
 }

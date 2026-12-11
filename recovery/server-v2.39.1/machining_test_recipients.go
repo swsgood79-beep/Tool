@@ -18,7 +18,7 @@ func testRecipientChoices(s *State) []testRecipientChoice {
 		if !u.Enabled || (!managerAccount(s, ss) && !m.Machining) {
 			continue
 		}
-		choices = append(choices, testRecipientChoice{ID: u.ID, Name: u.Name, Production: m.Production, Machining: m.Machining, AssemblySelected: containsAccount(s.AssemblyTestRecipients, u.ID), MachiningSelected: containsAccount(s.MachiningTestRecipients, u.ID)})
+		choices = append(choices, testRecipientChoice{ID: u.ID, Name: u.Name, Production: m.Production, Machining: m.ReceivesMachiningAlerts(), AssemblySelected: containsAccount(s.AssemblyTestRecipients, u.ID), MachiningSelected: containsAccount(s.MachiningTestRecipients, u.ID)})
 	}
 	return choices
 }

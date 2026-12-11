@@ -27,7 +27,7 @@ type machiningPCLink struct {
 
 func (a *App) machiningPCAccount(s Session) *AdminAccount {
 	u := adminAccount(&a.state, s.AccountID)
-	if u == nil || !u.Enabled || u.Revision != s.AccountRevision || !adminMenus(&a.state, s).Machining {
+	if u == nil || !u.Enabled || u.Revision != s.AccountRevision || !adminMenus(&a.state, s).ReceivesMachiningAlerts() {
 		return nil
 	}
 	return u
@@ -39,7 +39,7 @@ func (a *App) machiningPCSettingsHTTP(w http.ResponseWriter, r *http.Request, se
 	}
 	u := a.machiningPCAccount(session)
 	if u == nil {
-		http.Error(w, "가공 관리 권한이 있는 개인 관리자 계정이 필요합니다.", 403)
+		http.Error(w, "가공 완료 알림을 받도록 설정된 개인 관리자 계정이 필요합니다.", 403)
 		return true
 	}
 	origin := browserSessionOrigin(r)

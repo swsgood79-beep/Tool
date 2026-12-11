@@ -45,7 +45,7 @@ func machiningCompletionNotice(s *State, j *MachiningJob, phase string, r Machin
 	recipients := []string{""}
 	for _, u := range s.AdminAccounts {
 		ss := Session{AccountID: u.ID}
-		if u.Enabled && adminMenus(s, ss).Machining {
+		if u.Enabled && adminMenus(s, ss).ReceivesMachiningAlerts() {
 			recipients = append(recipients, u.ID)
 		}
 	}
@@ -60,7 +60,7 @@ func machiningCompletionNotice(s *State, j *MachiningJob, phase string, r Machin
 	s.TeamNotices = append(s.TeamNotices, TeamNotice{ID: id, Purchase: j.Purchase, Test: j.Test, JobID: j.ID, RunID: r.ID, Order: j.Order, Project: j.Project, Part: j.Part, Phase: label, Worker: worker, Quantity: r.Quantity, Completed: machiningDone(rs), Required: j.Required, At: at, Recipients: recipients})
 }
 func teamNoticeVisible(s *State, n TeamNotice, session Session) bool {
-	allowed := adminMenus(s, session).Machining
+	allowed := adminMenus(s, session).ReceivesMachiningAlerts()
 	if n.Test && n.TestKind == "assembly" {
 		allowed = adminMenus(s, session).Production
 	}

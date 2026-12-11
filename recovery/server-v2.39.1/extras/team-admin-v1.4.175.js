@@ -39,7 +39,7 @@ if(!workerPage){
   placeMenu();
   if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
 }
-updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true'});
+updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true',MachiningAlertsOff:cfg.dataset.machiningAlertsOff==='true'});
 const notified=new Set(),browserNotifications=new Map();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
 function show(){
@@ -93,10 +93,11 @@ function show(){
 function updateAlertBadge(menusState){
   const assembly=notices.some(n=>n.TestKind==='assembly');
   for(const [key,link] of links)link.hidden=!menusState[key];
-  pcButton.hidden=mobileAlerts||!menusState.Machining;
+  const machiningAlerts=menusState.Machining&&!menusState.MachiningAlertsOff;
+  pcButton.hidden=mobileAlerts||!machiningAlerts;
   notificationSettings.hidden=pcButton.hidden;
   const label=(assembly?'테스트 알림 ':'가공 완료 알림 ')+notices.length;
-  alertButton.hidden=((mobileAlerts||!menusState.Machining)&&!assembly)||(!!homeMenu&&notices.length===0);
+  alertButton.hidden=((mobileAlerts||!machiningAlerts)&&!assembly)||(!!homeMenu&&notices.length===0);
   alertButton.textContent=homeMenu?String(notices.length):label;
   alertButton.setAttribute('aria-label',label);
   alertButton.title=label;
