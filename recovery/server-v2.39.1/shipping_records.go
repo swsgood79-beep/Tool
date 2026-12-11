@@ -331,7 +331,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 				}
 				err = a.saveShippingWorkers(record.ID, r.FormValue("workers_revision"), r.FormValue("setting_worker"), r.FormValue("shipping_worker"), actor)
 				if err == nil {
-					http.Redirect(w, r, base+"/"+record.ID+"?workers_saved=1", http.StatusSeeOther)
+					http.Redirect(w, r, base+"/"+record.ID, http.StatusSeeOther)
 					return true
 				}
 				view["WorkersError"], view["EditSettingWorker"], view["EditShippingWorker"] = err.Error(), r.FormValue("setting_worker"), r.FormValue("shipping_worker")
@@ -415,7 +415,6 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			if view["DateError"] == nil {
 				view["EditShippingDate"] = record.Project.ShippingDueDate
 			}
-			view["WorkersSaved"] = r.URL.Query().Get("workers_saved") == "1"
 			view["WorkersRevision"] = shippingWorkersRevision(record)
 			if view["WorkersError"] == nil {
 				view["EditSettingWorker"], view["EditShippingWorker"] = record.Project.Setting.Worker, record.Project.Shipping.Worker

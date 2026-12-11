@@ -1,0 +1,5 @@
+=== RUN   TestShippingWorkersBrowser
+Shipping worker edit browser checks passed 4
+--- PASS: TestShippingWorkersBrowser (10.69s)
+PASS
+ok  	wanryotalk-reconstructed-server	11.140s
