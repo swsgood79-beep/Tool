@@ -1,0 +1,7 @@
+=== RUN   TestShippingAttachmentBrowser
+Shipping attachments and H.264 playback browser passed 4
+--- PASS: TestShippingAttachmentBrowser (30.01s)
+=== RUN   TestShippingAttachmentDeleteRequiresOwner
+--- PASS: TestShippingAttachmentDeleteRequiresOwner (0.04s)
+PASS
+ok  	wanryotalk-reconstructed-server	30.585s

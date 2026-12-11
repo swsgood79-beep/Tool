@@ -13,8 +13,13 @@ const {chromium}=require('playwright'),assert=require('assert/strict'),fs=requir
  await page.waitForFunction(()=>document.querySelectorAll('[data-attachment-row]').length===2||!document.getElementById('shipment-attachment-error')?.hidden,null,{timeout:90000});
  const error=await page.locator('#shipment-attachment-error').textContent();assert.equal(error,'','upload/compression error: '+error);
  if(!admin)await page.waitForURL('**saved=1',{timeout:15000});
+ const attachmentOrder=()=>page.locator('[data-attachment-row]').evaluateAll(rows=>rows.map(row=>row.querySelector('video')?'video':'file'));
+ assert.deepEqual(await attachmentOrder(),['video','file']);
  await page.goto(base);assert.equal(await page.locator('[data-attachment-row]').count(),2);assert.equal(await page.locator('[data-attachment-delete]').count(),admin?2:0);
+ assert.deepEqual(await attachmentOrder(),['video','file']);
  const param=page.locator('[data-attachment-row]').filter({hasText:'리니어-파라미터.prm'});const url=await param.locator('a').getAttribute('href');const response=await ctx.request.get(origin+url);assert.equal(response.status(),200);assert.equal((await response.body()).toString(),'linear-axis.parameter=1234\r\n');assert.match(response.headers()['content-disposition'],/attachment/);
+ const layout=await param.evaluate(row=>({height:row.offsetHeight,within:row.scrollWidth<=row.clientWidth+1,actions:row.querySelector('.shipment-attachment-actions').getBoundingClientRect().left,name:row.querySelector('strong').getBoundingClientRect().left}));
+ assert.ok(layout.height<75&&layout.within&&layout.actions>layout.name);assert.equal(await param.locator('small').count(),0);
  const video=page.locator('[data-attachment-row] video');await video.scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>{const v=document.querySelector('[data-attachment-row] video');return v.getAttribute('src')===v.dataset.shipmentPlayback&&v.videoWidth>0});
  await video.evaluate(v=>v.play());await page.waitForFunction(()=>document.querySelector('[data-attachment-row] video').currentTime>.2);

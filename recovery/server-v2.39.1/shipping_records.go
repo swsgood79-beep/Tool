@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -181,6 +182,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 	}
 	admin := parts[0] == "shipping-archive-admin"
 	canRegisterPhotos := true
+	canDeleteAttachments := false
 	csrf, base := a.state.Board, "/shipping-records/"+a.state.Board
 	var rest []string
 	if admin {
@@ -190,6 +192,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		csrf, base = session.CSRF, "/shipping-archive-admin"
 		canRegisterPhotos = adminMenus(&a.state, session).Production
+		canDeleteAttachments = session.AccountID == ""
 		rest = parts[1:]
 	} else {
 		if len(parts) < 2 || !equal(parts[1], a.state.Board) {
@@ -225,6 +228,7 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 		calendarURL = "/?design-tab=calendar"
 	}
 	view := map[string]any{"PhotoDeleted": r.URL.Query().Get("photo_deleted") == "1", "PhotoReset": r.URL.Query().Get("photo_reset") == "1", "Recovered": r.URL.Query().Get("recovered") == "1", "CalendarURL": calendarURL, "Board": a.state.Board, "CSRF": csrf, "Base": base, "ShippingAdmin": admin, "WorkerURL": "/work/" + a.state.Board}
+	view["CanDeleteShipmentAttachments"] = canDeleteAttachments
 	view["SplitInProgress"] = splitUnfinishedRecords(&a.state)
 	if len(rest) == 0 && r.Method == "GET" {
 		if admin {
@@ -426,6 +430,10 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 			view["PhotosAdded"] = r.URL.Query().Get("photos_added") == "1"
 			view["ShippingPending"] = record.ArchivedAt == nil
 			current := a.shippingCurrentNotes(&a.state, *record)
+			current.Attachments = slices.Clone(current.Attachments)
+			slices.SortStableFunc(current.Attachments, func(a, b ShippingAttachment) int {
+				return shippingVideoFirst(a.Kind, b.Kind)
+			})
 			view["Record"], view["Saved"] = &current, r.URL.Query().Get("saved") == "1"
 			if record.DeliveryID != "" && (splitArchiveDone(&a.state, record.DeliveryGroup) || r.URL.Query().Get("all") == "1") && r.Method == "GET" && r.URL.Query().Get("lot") != "1" {
 				lots := shippingSplitOverview(&a.state, *record)
@@ -446,7 +454,11 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 				for i := range viewLots {
 					viewLots[i] = a.shippingCurrentNotes(&a.state, viewLots[i])
 				}
-				view["Unified"] = unifiedShipment(viewLots, func(ph Photo) ([]byte, error) { return shippingExportPhoto(a.dir, ph) })
+				unified := unifiedShipment(viewLots, func(ph Photo) ([]byte, error) { return shippingExportPhoto(a.dir, ph) })
+				slices.SortStableFunc(unified.Attachments, func(a, b UnifiedAttachment) int {
+					return shippingVideoFirst(a.File.Kind, b.File.Kind)
+				})
+				view["Unified"] = unified
 			}
 			if admin {
 				view["InspectionTiming"] = inspectionTimeEvidence(&a.state, *record)
@@ -491,7 +503,7 @@ func (a *App) shippingRecordMarkup(s, name string, value any) string {
 		s = strings.Replace(s, "</head>", `<meta name="shipping-records-board" content="`+board+`"><script defer src="/shipping-records-v1.4.158.js"></script></head>`, 1)
 	}
 	if name == "shipping-records.html" {
-		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipment-date-v1.4.96.css"><link rel="stylesheet" href="/shipment-workers-v1.4.94.css"><link rel="stylesheet" href="/shipping-export-v1.4.83.css"><script defer src="/shipping-export-v1.4.84.js"></script><link rel="stylesheet" href="/shipment-attachments-v1.4.82.css?v=232"><script defer src="/fix-webm-duration-v1.0.6.js"></script><script defer src="/shipment-video-v1.4.82.js"></script><script defer src="/shipment-attachments-v1.4.82.js?v=234"></script><script defer src="/shipment-playback-v1.4.234.js"></script><link rel="stylesheet" href="/shipment-photo-delete-v1.4.77.css"><script defer src="/shipment-photo-delete-v1.4.77.js"></script><link rel="stylesheet" href="/shipment-photo-viewer-v1.4.62.css"><script defer src="/shipment-photo-viewer-v1.4.62.js"></script></head>`, 1)
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipment-date-v1.4.96.css"><link rel="stylesheet" href="/shipment-workers-v1.4.94.css"><link rel="stylesheet" href="/shipping-export-v1.4.83.css"><script defer src="/shipping-export-v1.4.84.js"></script><link rel="stylesheet" href="/shipment-attachments-v1.4.82.css?v=235"><script defer src="/fix-webm-duration-v1.0.6.js"></script><script defer src="/shipment-video-v1.4.82.js"></script><script defer src="/shipment-attachments-v1.4.82.js?v=235"></script><script defer src="/shipment-playback-v1.4.234.js"></script><link rel="stylesheet" href="/shipment-photo-delete-v1.4.77.css"><script defer src="/shipment-photo-delete-v1.4.77.js"></script><link rel="stylesheet" href="/shipment-photo-viewer-v1.4.62.css"><script defer src="/shipment-photo-viewer-v1.4.62.js"></script></head>`, 1)
 	}
 	if name == "shipping-records.html" || name == "work.html" || name == "admin.html" {
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipping-records-v1.4.52.css"><link rel="stylesheet" href="/shipment-colors-v1.4.87.css"><link rel="stylesheet" href="/shipment-materials-v1.4.157.css"></head>`, 1)

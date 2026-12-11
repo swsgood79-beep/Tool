@@ -22,6 +22,16 @@ import (
 const shippingAttachmentChunk = 4 << 20
 const shippingAttachmentTTL = 2 * time.Hour
 
+func shippingVideoFirst(a, b string) int {
+	if (a == "video") == (b == "video") {
+		return 0
+	}
+	if a == "video" {
+		return -1
+	}
+	return 1
+}
+
 type ShippingAttachment struct {
 	ID, Key, Name, Kind, MIME string
 	Size, OriginalSize        int64
@@ -294,7 +304,7 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 	upload := r.URL.Query().Get("upload")
 	if action == "delete" {
 		if !admin {
-			http.Error(w, "관리자만 첨부를 삭제할 수 있습니다.", 403)
+			http.Error(w, "대표 관리자만 첨부를 삭제할 수 있습니다.", 403)
 			return true
 		}
 		var v struct{ ID string }
@@ -304,6 +314,10 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		if session, ok := a.session(r); !ok || session.AccountID != "" || !equal(r.Header.Get("X-CSRF-Token"), session.CSRF) {
+			http.Error(w, "대표 관리자만 첨부를 삭제할 수 있습니다.", 403)
+			return true
+		}
 		var removed []Photo
 		err := a.commitAnnouncement(func(s *State) error {
 			rec := shippingRecord(s, id)

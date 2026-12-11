@@ -3,3 +3,10 @@
 @media (min-width:601px) and (any-pointer:fine){
  .shipment-attachment-row video{max-width:740px;min-width:0;height:auto;aspect-ratio:16 / 9;max-height:min(420px,65vh);object-fit:contain;justify-self:center}
 }
+
+.shipment-attachment-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.shipment-attachment-row--file{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0;padding:6px 10px;border-radius:8px;font-size:13px}
+.shipment-attachment-row--file .shipment-attachment-actions :is(.button,button){width:auto;min-height:32px;padding:4px 8px;font-size:12px}
+@media(max-width:600px){
+ .shipment-attachment-row--file .shipment-attachment-actions :is(.button,button){min-height:40px}
+}

@@ -20,7 +20,7 @@ func attachmentCall(a *App, record, action string, body []byte, cookie *http.Coo
 	csrf := a.state.Board
 	if cookie != nil {
 		path = "/shipping-archive-admin/" + record + "/attachment/" + action
-		csrf = "admin-csrf"
+		csrf = a.sessions[hashToken(cookie.Value)].CSRF
 	}
 	r := httptest.NewRequest("POST", "http://127.0.0.1:18791"+path, bytes.NewReader(body))
 	r.Header.Set("X-CSRF-Token", csrf)
@@ -30,6 +30,28 @@ func attachmentCall(a *App, record, action string, body []byte, cookie *http.Coo
 	w := httptest.NewRecorder()
 	a.ServeHTTP(w, r)
 	return w
+}
+
+func TestShippingAttachmentDeleteRequiresOwner(t *testing.T) {
+	a := fixture(t)
+	rec := approveShipment(t, a)
+	file := attachmentUpload(t, a, rec.ID, "axis.prm2", "file", []byte("parameters"))
+	a.state.AdminAccounts = append(a.state.AdminAccounts, AdminAccount{ID: "manager", Role: "admin", Enabled: true, Revision: 1})
+	manager := memberInspectorCookie(a, "manager")
+	base := "/shipping-archive-admin/" + rec.ID
+	if w := call(a, "GET", base, nil, manager); w.Code != 200 || !strings.Contains(w.Body.String(), file.Name) || strings.Contains(w.Body.String(), "data-attachment-delete=") {
+		t.Fatal("manager must be able to view the file without an attachment delete button", w.Code)
+	}
+	if w := attachmentCall(a, rec.ID, "delete", jsonRaw(map[string]string{"ID": file.ID}), manager); w.Code != 403 {
+		t.Fatal("manager bypassed the attachment delete restriction", w.Code)
+	}
+	owner := adminCookie(a)
+	if w := call(a, "GET", base, nil, owner); w.Code != 200 || !strings.Contains(w.Body.String(), "data-attachment-delete=") {
+		t.Fatal("owner attachment delete button missing", w.Code)
+	}
+	if w := attachmentCall(a, rec.ID, "delete", jsonRaw(map[string]string{"ID": file.ID}), owner); w.Code != 200 {
+		t.Fatal("owner could not delete the attachment", w.Code)
+	}
 }
 func attachmentStart(t *testing.T, a *App, record, name, kind, key string, size int64) string {
 	t.Helper()
