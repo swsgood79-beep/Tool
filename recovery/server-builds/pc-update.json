@@ -1,8 +1,8 @@
 {
-  "version": "1.4.233",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.233.zip",
-  "sha256": "f930bdcbb875ba8894625aa29fa50aebf6b56cc981deb32d7fb972ec34db44bb",
-  "exe_sha256": "c32ac2d1dd5c1d1330406f738cec133b3e61eaf92e97d4eef1bb91c6aefe62be",
-  "bytes": 39999966,
-  "notes": "출하 기록의 작업자 이름 수정 완료 안내 제거"
+  "version": "1.4.234",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.234.zip",
+  "sha256": "d058f9218e1ab45c34b9b56b8e0954cbe24bbcee6c7660d441994fe95566c374",
+  "exe_sha256": "b5d57f7e310f041b3cb922a8132a1136eeb2b12d22cfe5e020ad604974bc9b33",
+  "bytes": 40018555,
+  "notes": "출하 동영상 H.264 MP4 재생본 자동 생성"
 }
