@@ -99,6 +99,7 @@ type IntegrationRuntime struct {
 	ScheduleStatus           map[string]any
 	BackupStatus             string
 	BackupBusy               bool
+	BackupProgress           backupRunProgress
 	CancelTunnel             context.CancelFunc
 	TunnelStatus             string
 	TunnelSession            string

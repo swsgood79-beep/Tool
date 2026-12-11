@@ -1,0 +1,6 @@
+#backup-progress-panel{margin:12px 0 18px;scroll-margin-top:80px}
+.backup-progress-label{display:flex;gap:12px;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+#backup-progress-percent{font-variant-numeric:tabular-nums}
+#backup-progress-bar{display:block;width:100%;height:14px;accent-color:#1261cc}
+#backup-progress-panel[data-state="complete"] #backup-progress-bar{accent-color:#14815a}
+#backup-progress-panel[data-state="failed"] #backup-progress-bar{accent-color:#c83b4a}

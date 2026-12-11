@@ -219,6 +219,7 @@ func (a *App) uploadBackupSet(ctx context.Context, rel Release, key RecoveryKey,
 	if e != nil {
 		return index, "", e
 	}
+	a.updateBackupProgress(53, "업로드할 백업 조각 준비 중")
 	hash, e := pcHashFile(path)
 	if e != nil {
 		return index, "", e
@@ -250,15 +251,27 @@ func (a *App) uploadBackupSet(ctx context.Context, rel Release, key RecoveryKey,
 			return index, "", e
 		}
 		expected := hex.EncodeToString(h.Sum(nil))
-		a.backupProgress(fmt.Sprintf("백업 조각 %d/%d 업로드 · 전체 %.1f MB", len(index.Parts)+1, count, float64(st.Size())/(1<<20)))
-		asset, e := a.uploadBackupReader(ctx, rel.ID, name, backupPartLabel, bearer, io.NewSectionReader(f, offset, size), size)
+		batch := fmt.Sprintf("백업 조각 %d/%d", len(index.Parts)+1, count)
+		percentAt := func(n int64) int { return 54 + int(42*n/(2*st.Size())) }
+		updatePart := func(message string, start int64) *backupByteMeter {
+			last := percentAt(start)
+			a.updateBackupProgress(last, message)
+			return &backupByteMeter{report: func(done int64) {
+				if p := percentAt(start + min(done, size)); p > last {
+					a.updateBackupProgress(p, message)
+					last = p
+				}
+			}}
+		}
+		body := io.TeeReader(io.NewSectionReader(f, offset, size), updatePart(batch+" 업로드 중", 2*offset))
+		asset, e := a.uploadBackupReader(ctx, rel.ID, name, backupPartLabel, bearer, body, size)
 		if asset.ID > 0 {
 			created = append(created, asset.ID)
 		}
 		if e != nil {
 			return index, "", e
 		}
-		n, actual, e := a.fetchBackupTo(ctx, asset.ID, bearer, io.Discard, size)
+		n, actual, e := a.fetchBackupTo(ctx, asset.ID, bearer, updatePart(batch+" 내려받아 검증 중", 2*offset+size), size)
 		if e != nil {
 			return index, "", e
 		}
@@ -267,6 +280,7 @@ func (a *App) uploadBackupSet(ctx context.Context, rel Release, key RecoveryKey,
 		}
 		index.Parts = append(index.Parts, backupSetPart{ID: asset.ID, Name: name, Size: size, SHA256: expected})
 	}
+	a.updateBackupProgress(97, "완료 백업 정보 등록·검증 중")
 	if e = index.validate(key); e != nil {
 		return index, "", e
 	}
@@ -301,6 +315,7 @@ func (a *App) uploadBackupSet(ctx context.Context, rel Release, key RecoveryKey,
 		return index, "", errors.New("완료 백업 등록 실패")
 	}
 	committed = true
+	a.updateBackupProgress(99, "백업 성공 기록 저장 중")
 	return index, name, nil
 }
 func completedBackups(rel Release) []ReleaseAsset {
@@ -372,6 +387,7 @@ func (a *App) restoreRemoteBackup(ctx context.Context, key RecoveryKey, bearer s
 		return errors.New("자료가 없는 새 복구 서버에서만 복원할 수 있습니다")
 	}
 	a.integration.BackupBusy = true
+	a.integration.BackupProgress = backupRunProgress{}
 	a.mu.Unlock()
 	defer func() { a.mu.Lock(); a.integration.BackupBusy = false; a.mu.Unlock() }()
 	resume, err := a.holdInternetForRestore(ctx)
@@ -412,7 +428,7 @@ func (a *App) restoreRemoteBackup(ctx context.Context, key RecoveryKey, bearer s
 		return e
 	}
 	a.backupProgress("전체 조각 복호화·사진/첨부 검증 중")
-	v, e := verifyPortableFile(ctx, path, dir, key)
+	v, e := verifyPortableFile(ctx, path, dir, key, nil, nil)
 	if e != nil {
 		return e
 	}

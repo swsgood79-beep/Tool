@@ -23,7 +23,7 @@ import (
 func timeValue(s string) *time.Time { t, _ := legacyTime(s); return t }
 func (a *App) backupView() map[string]any {
 	b := a.state.Integration.Backup
-	return map[string]any{"Enabled": b.Enabled, "Status": a.integration.BackupStatus, "LastSuccess": timeValue(b.LastSuccess), "SnapshotAt": timeValue(b.LastSnapshot), "LastSize": b.LastSize, "LastParts": b.LastParts, "LastError": b.LastError, "LastAttempt": timeValue(b.LastAttempt), "Busy": a.integration.BackupBusy, "PendingChanges": snapshotHash(a.state) != b.LastHash, "PendingRestart": false}
+	return map[string]any{"Enabled": b.Enabled, "Status": a.integration.BackupStatus, "LastSuccess": timeValue(b.LastSuccess), "SnapshotAt": timeValue(b.LastSnapshot), "LastSize": b.LastSize, "LastParts": b.LastParts, "LastError": b.LastError, "LastAttempt": timeValue(b.LastAttempt), "Busy": a.integration.BackupBusy, "Progress": a.integration.BackupProgress, "PendingChanges": snapshotHash(a.state) != b.LastHash, "PendingRestart": false}
 }
 func (a *App) integrationGET(w http.ResponseWriter, r *http.Request, v map[string]any) bool {
 	csrf := v["CSRF"].(string)
@@ -103,7 +103,7 @@ func (a *App) integrationGET(w http.ResponseWriter, r *http.Request, v map[strin
 		a.render(w, "backup.html", v)
 		return true
 	case "/backup/status":
-		jsonReply(w, map[string]any{"Enabled": b.Enabled, "Status": a.integration.BackupStatus, "LastSuccess": b.LastSuccess, "SnapshotAt": b.LastSnapshot, "PendingChanges": snapshotHash(a.state) != b.LastHash, "LastSize": b.LastSize, "LastParts": b.LastParts, "LastError": b.LastError, "LastAttempt": b.LastAttempt, "Busy": a.integration.BackupBusy, "PendingRestart": false})
+		jsonReply(w, map[string]any{"Enabled": b.Enabled, "Status": a.integration.BackupStatus, "LastSuccess": b.LastSuccess, "SnapshotAt": b.LastSnapshot, "PendingChanges": snapshotHash(a.state) != b.LastHash, "LastSize": b.LastSize, "LastParts": b.LastParts, "LastError": b.LastError, "LastAttempt": b.LastAttempt, "Busy": a.integration.BackupBusy, "Progress": a.integration.BackupProgress, "PendingRestart": false})
 		return true
 	case "/mobile-access":
 		v["MobileAccess"] = map[string]any{"Enabled": a.state.Integration.MobileEnabled, "Sessions": len(a.sessions), "Revision": a.state.Integration.Revision, "HasPassword": a.state.PasswordHash != "", "Passkeys": len(a.state.Integration.Passkeys.Credentials)}
@@ -299,8 +299,10 @@ func (a *App) integrationPOST(w http.ResponseWriter, r *http.Request, s Session)
 		}
 		redirect = "/backup"
 	case "/backup/now":
-		go a.runBackup(context.Background())
-		redirect = "/backup"
+		if a.beginBackupLocked() {
+			go a.executeSegmentedBackup(context.Background(), backupPartBytes)
+		}
+		redirect = "/backup#backup-progress-panel"
 	case "/backup/restore":
 		if r.FormValue("confirm") != "1" {
 			err = errors.New("복원 확인이 필요합니다")

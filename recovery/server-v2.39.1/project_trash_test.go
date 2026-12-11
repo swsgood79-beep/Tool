@@ -113,11 +113,11 @@ func TestProjectTrashSurvivesPortableBackup(t *testing.T) {
 	}
 	dir := t.TempDir()
 	ctx := context.Background()
-	path, err := buildPortableFile(ctx, a.dir, dir, a.state)
+	path, err := buildPortableFile(ctx, a.dir, dir, a.state, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := verifyPortableFile(ctx, path, dir, a.state.Integration.Backup.Key)
+	v, err := verifyPortableFile(ctx, path, dir, a.state.Integration.Backup.Key, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -72,11 +72,11 @@ func TestTeamReceiptPortable182(t *testing.T) {
 		t.Fatal("portable omitted receipt")
 	}
 	dir := t.TempDir()
-	path, err := buildPortableFile(context.Background(), a.dir, dir, a.state)
+	path, err := buildPortableFile(context.Background(), a.dir, dir, a.state, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	verified, err := verifyPortableFile(context.Background(), path, t.TempDir(), key)
+	verified, err := verifyPortableFile(context.Background(), path, t.TempDir(), key, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

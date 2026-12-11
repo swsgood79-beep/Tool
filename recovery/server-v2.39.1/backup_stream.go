@@ -76,7 +76,7 @@ func (a *App) backupProgress(message string) {
 	a.integration.BackupStatus = message
 	a.mu.Unlock()
 }
-func buildPortableFile(ctx context.Context, source, dir string, s State) (path string, err error) {
+func buildPortableFile(ctx context.Context, source, dir string, s State, progress backupWorkProgress) (path string, err error) {
 	identity, e := age.ParseX25519Identity(s.Integration.Backup.Key.Identity)
 	if e != nil {
 		return "", e
@@ -116,13 +116,16 @@ func buildPortableFile(ctx context.Context, source, dir string, s State) (path s
 	if len(refs) > backupMaxEntries {
 		return "", errors.New("백업 파일 수 안전 한도 초과")
 	}
-	for _, p := range refs {
+	for i, p := range refs {
 		b, e := shippingExportPhoto(source, p)
 		if e != nil {
 			return "", fmt.Errorf("백업 원본 파일 %s 읽기 실패: %w", p.ID, e)
 		}
 		if e = write("photos/"+p.ID, b); e != nil {
 			return "", e
+		}
+		if progress != nil {
+			progress(int64(i+1), int64(len(refs)+2))
 		}
 	}
 	book, e := workbook(s)
@@ -131,6 +134,9 @@ func buildPortableFile(ctx context.Context, source, dir string, s State) (path s
 	}
 	if e = write("records.xlsx", book); e != nil {
 		return "", e
+	}
+	if progress != nil {
+		progress(int64(len(refs)+1), int64(len(refs)+2))
 	}
 	raw, e := json.Marshal(m)
 	if e != nil {
@@ -158,6 +164,9 @@ func buildPortableFile(ctx context.Context, source, dir string, s State) (path s
 	if e = f.Close(); e != nil {
 		return "", e
 	}
+	if progress != nil {
+		progress(int64(len(refs)+2), int64(len(refs)+2))
+	}
 	st, e := os.Stat(path)
 	if e != nil || st.Size() > backupSetMaxBytes {
 		return "", errors.New("암호화 백업 안전 용량 상한 초과")
@@ -171,7 +180,7 @@ type verifiedPortable struct {
 }
 
 // Decrypt to private temporary disk, then validate every entry before any live write.
-func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey) (verifiedPortable, error) {
+func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey, decryptProgress backupWorkProgress, entriesStage func() backupWorkProgress) (verifiedPortable, error) {
 	var out verifiedPortable
 	identity, e := age.ParseX25519Identity(key.Identity)
 	if e != nil {
@@ -182,7 +191,13 @@ func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey) 
 		return out, e
 	}
 	defer f.Close()
-	reader, e := age.Decrypt(f, identity)
+	var encrypted io.Reader = f
+	if decryptProgress != nil {
+		if info, err := f.Stat(); err == nil {
+			encrypted = io.TeeReader(f, &backupByteMeter{report: func(done int64) { decryptProgress(done, info.Size()) }})
+		}
+	}
+	reader, e := age.Decrypt(encrypted, identity)
 	if e != nil {
 		return out, e
 	}
@@ -210,6 +225,10 @@ func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey) 
 	sizes := map[string]int64{}
 	hashes := map[string]string{}
 	var total uint64
+	var entryProgress backupWorkProgress
+	if entriesStage != nil {
+		entryProgress = entriesStage()
+	}
 	for i, item := range z.File {
 		if e = ctx.Err(); e != nil {
 			return out, e
@@ -254,6 +273,9 @@ func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey) 
 		out.Entries[name] = dest
 		sizes[name] = count
 		hashes[name] = hex.EncodeToString(h.Sum(nil))
+		if entryProgress != nil {
+			entryProgress(int64(i+1), int64(len(z.File)))
+		}
 	}
 	if out.Entries["manifest.json"] == "" || out.Entries["records.xlsx"] == "" {
 		return out, errors.New("백업 필수 정보 누락")

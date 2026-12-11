@@ -1,0 +1,5 @@
+=== RUN   TestBackupSetsBrowser
+Backup browser checks passed 4
+--- PASS: TestBackupSetsBrowser (16.90s)
+PASS
+ok  	wanryotalk-reconstructed-server	17.524s
