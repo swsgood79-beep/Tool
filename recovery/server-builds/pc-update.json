@@ -1,8 +1,8 @@
 {
-  "version": "1.4.237",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.237.zip",
-  "sha256": "0643ba5d711fb796306651a66e2292eba1596692b6c0b652acff42e306f5133d",
-  "exe_sha256": "2837e69895669ee7b1255230e302ef8b1b6c5b8d2137b4f5cc863b2d6f0e72e3",
-  "bytes": 40031144,
-  "notes": "가공팀 메뉴 접근과 가공 완료 알림 설정 분리"
+  "version": "1.4.238",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.238.zip",
+  "sha256": "64b4f2b56ee28bb4dc4e735dccf8b346ab242a8f3930835c4a910b6a4e0a2e0b",
+  "exe_sha256": "6a801e74c3b92eb46f198877526efd76291985eb213d477def5b16190eb5f614",
+  "bytes": 40038373,
+  "notes": "가공 완료 알림 확인 시 입고 확인 창 재사용"
 }
