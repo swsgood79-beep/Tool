@@ -162,6 +162,7 @@ d8eca7d376e7fb088ababfcf580256de0e8530a3a1cf9285e9701f23b2fe5e78  audit/PUBLIC-P
 571f23ad769b9d3753ca4c7f9ea6e5f8064e87c3976d25ab5893fdfadb5b1a7a  audit/PUBLIC-PC-v1.4.228.json
 fab133844702bbfd44ac4b129cfd50746da04b9fc81d98f088eeee7fbc1e4d91  audit/PUBLIC-PC-v1.4.229.json
 f0f64d0015fff0bdffd6b2528eb27d341f804b1bdf68ec9e25ea262cf01b631b  audit/PUBLIC-PC-v1.4.230.json
+17c4f16eda04c7450cf102b6203f28b1d22907b0f64693e56246f85b848a1240  audit/PUBLIC-PC-v1.4.231.json
 d49aece96533e67f868d6e0a6b846c31ee87fe2dd8cbac83c78b5ab54837db72  audit/RECOVERY-INSPECTION-TIME.md
 6d4f2f93263699c7d2ed7346f6d57181072bbe885d373e3fbcc9d9c8a645c1bf  audit/RECOVERY-V0.2.md
 8932e1200da6cd1ca7d92261c001fd6018ff2902e6d5464da1049345931bd7b0  audit/RECOVERY-V1.0.md
@@ -316,6 +317,7 @@ fb3605c3825d41bb442d6e141da9455241f8eaed68790924d7df8d67d1a13bbc  audit/RECOVERY
 5c6f108247dcefb49ff69318bb553b3120d0ed8fc9ad4c236a43c426083f10ae  audit/RECOVERY-V1.4.23.md
 83156153240b9af39c63056f16b7c045cc0b482abfd2e3d17c4f50bd47df1d27  audit/RECOVERY-V1.4.230.md
 d31b697c311a37a5fc8f6c1f3906ccc4f47db4b43d105463de0373bab0aeddde  audit/RECOVERY-V1.4.231.md
+bae19ab382e0cd3b255e67ccee40076d6f62dbccd65bfc28290e0732536701a7  audit/RECOVERY-V1.4.232.md
 6c402996a1b89bc7fb01d3e47c1e12bf67db4d24c239457d8552ad0f1f85bc83  audit/RECOVERY-V1.4.24.md
 a355563ddf9655fec00b6dfd0a2be6023083535d30868fb91b16c4ea0c8ebf20  audit/RECOVERY-V1.4.25.md
 e2dd3e396c9b3a4b53718f5f3061ac275c26bec7fbeea8d60a76590cc1e385e4  audit/RECOVERY-V1.4.26.md
@@ -947,7 +949,7 @@ e27c8181106387c7476cd6200ba1d093e86a8a07992002a6d439559f1ac2fc63  audit/browser-
 b7fa4ef89ed7acf17ba8640692c11f4011a75cca8a29b24d643179f99316a272  audit/browser-shared-receipt-alert-v1.4.223.cjs
 1d50e34eac2fc506b227e7ac37a668567581ecba4f1d599b8e0090c3ab1f2dbe  audit/browser-shipment-viewer-v1.4.62.cjs
 19d3c76e143a5acfaeb2ea092c2db819cf596f4008e56c112de003af51b5b9ae  audit/browser-shipment-viewer-v1.4.62.json
-b8d7a8fca1242ca071d90597b97d30c5bc6972060a18e49f32d5ffd9c77601f0  audit/browser-shipping-attachments-v1.4.82.cjs
+3df212d199a11db5fc078ea6b4db84e85832567cf165fc82b077a2bebaf5ba8f  audit/browser-shipping-attachments-v1.4.82.cjs
 eed138bf86feccecec399cdd1b454f7180642f72f10dd8c7888411ef1cc8fa2f  audit/browser-shipping-attachments-v1.4.82.json
 882eaf660df7c2866ddc4e9e1b0568868398ad695a6624779b1cc7ec1157c995  audit/browser-shipping-customer-v1.4.93.cjs
 3d11d7ab4c43704e1bcaf2942925fa42183362d14343b09017ecd7a14d47097c  audit/browser-shipping-customer-v1.4.93.json
@@ -1306,6 +1308,7 @@ dfb4160713a8914661069322d55a9b373b98f2970875df792115ab1f1068cb7e  audit/build-ma
 fe2936402fd6b4d7d0576b47f42c3a16af44d2a3c67d15aa226ff06d62b34ad8  audit/build-manifest-v1.4.23.json
 b77535f16c38b6d3fc50c8f6caa6ccc90f26195c967854d9a266feb9cd009be6  audit/build-manifest-v1.4.230.json
 f909b2fa05f35bfa3b025b1075c1660870a27992cc3ec2824f41fe6257258a40  audit/build-manifest-v1.4.231.json
+8d1b53a5343f9f5633d8951b132389a1d43442b603197e87a3b591a6b53e8123  audit/build-manifest-v1.4.232.json
 f6173be720022fda58eda78cbd722dc050ae4fc9ed45f9b33a9a315d793b4054  audit/build-manifest-v1.4.24.json
 83afaa32ae23f02c1aca01d30649ea8c15e9b5d2b4f0dd301a215eb777fe83fd  audit/build-manifest-v1.4.25.json
 dd933bd50d5cf8865710baa56ba5904154f22586b501c635cfebbb2ad5877964  audit/build-manifest-v1.4.26.json
@@ -1542,6 +1545,7 @@ ea76ffea4458bd41d62d7343f02e6ecbd39d48ede02a84dd174e57add62f8c45  audit/go-full-
 207d9fa251e27f69982f50cc0d1e91e9d6c7ec0fc045750de6086025d6f35a7a  audit/go-full-v1.4.229.txt
 c89e18cea0c4f422f079d579098bf227bd0c4227f4c817ddb9b832fd7e380371  audit/go-full-v1.4.230.txt
 0dad4c88fce42b7b7df2cf811c5de2dcbf0d114bb466f0516c5b55dbdfdff552  audit/go-full-v1.4.231.txt
+75f2760878d3363d01e41eb736298b1679ba95fdb93a008844dc81fc9ed74b32  audit/go-full-v1.4.232.txt
 e399f59d6bb7722cfe26e4150aafc0245e90f0a14cc1d6f88e99b50ede41a42d  audit/go-machining-bridge-v1.4.106.txt
 9b2dcf3a1b399e76e008aa1a682557cf1b92e5098142e4d6f719be00017f6798  audit/go-machining-stages-v1.4.109.txt
 ede59638e820805a77bc97e6ce12c1bcbbf54e4149f04a3c8a79b8f19f7aaed7  audit/go-managed-erp-v1.4.107.txt
@@ -1655,6 +1659,7 @@ e034f3611dcaa499f94464e9ca2937fc509247578abeaea287088c4b18ee2f48  audit/go-race-
 c32988724186de7257a855d8f86f06a94d90c63a9b7beb69ce6aff346e549620  audit/go-race-v1.4.229.txt
 696501d942529415338eca4f6f6d968ce8568741de9b6776e2b8f45d35373344  audit/go-race-v1.4.230.txt
 957fe2dcae9d7199f84e6e5a451b46621c95aa70a3dd069ce14528a13c1075be  audit/go-race-v1.4.231.txt
+ff67b5af24868b28bfdce771ea02bc36be2ac0dde73d48666c124d55977171eb  audit/go-race-v1.4.232.txt
 b09068f0a327992078647e67ddf607c4cab7c48fb0618bdca54cf905d6ec371c  audit/go-test-final-v1.4.100.txt
 95e7f750b0d7a5995260d9685ef83940633a0420539b0f248232bc8aa26e33ea  audit/go-test-final-v1.4.102.txt
 6aa83556d756fcace09c3f3bc72d463b59ca09bf5b37b5b4a8653c0bc0b82679  audit/go-test-final-v1.4.103.txt
@@ -1901,6 +1906,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-l
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.229.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.230.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.231.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.232.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.76.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.77.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-linux-v1.4.78.txt
@@ -2056,6 +2062,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-w
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.229.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.230.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.231.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.232.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.76.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.77.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  audit/go-vet-windows-v1.4.78.txt
@@ -2458,6 +2465,7 @@ d180eda76fb3a472bfa07462543f3807790e23a6e197a85d61e26e30865acbb6  audit/reproduc
 94661db30d858d40f0157a7370f0ddb941264a90313f21ead7a8768af8be9636  audit/route-coverage.json
 e4d210a2e02e28301acaea291ac0467b8a15b258c655e458e9f419b9e71b442c  audit/sampler-v1.4.181.txt
 9b90c7ac1640b1c23ec81e087d39a903ef465f0ff6ed22f9a5db3e12d011b8a2  audit/shipment-colors-browser-v1.4.87.txt
+dd5c75861b4d70cf65fd46ad5f57619f679345f95c51cecdbcb366e03e2a14f2  audit/shipment-video-player-v1.4.232.txt
 0f62754f74cfb49c05fc705d44fe49869ae1c31191d63711a8138a547152cd78  audit/shipment-viewer-browser-v1.4.62.txt
 8fc752a0d6f6c6a9349fecbc47318b5be47ab572cc8ca32db63e1d805688f55e  audit/shipping-attachments-browser-v1.4.82.txt
 e30e96421280cf57b5e0f402c4305670e3e835f7741238d20d1d67aa6a2ba4ae  audit/shipping-attachments-race-v1.4.82.txt
@@ -2494,7 +2502,7 @@ ecdd5ea9dc7cf50e2bd5a836526d903c59b015415c0763d109eede58963ad3ff  audit/shipping
 c7be22ab1eb3901b2beb890f72278a7e17806bffee411d3fead076eabb6326ef  audit/shipping-notes-tests-v1.4.91.txt
 74832434d926c91f9b233d906a26391d9897d9eb1c6d7543f03c7d74997612a1  audit/shipping-notes-tests-v1.4.92.txt
 5cb58a7c8d31e5ce5d44d77fba649f9bfdbb6e4045b41478f8f749e9073c2f0c  audit/shipping-race-v1.4.76.txt
-fdf88b957eef60c3a3eb41f8baeeb94ab95920d4a09f29b229e7ed0df71d3dd4  audit/shipping-video-media-v1.4.82.json
+89bc7b5fd9bc38f8ca03bdb48f2f7deaa77289d5ad7a6881c42d4262c4021d49  audit/shipping-video-media-v1.4.82.json
 b89d146bec1c5b5af9fbb0af22796aad1e68422f8f4f6b0bbf3ce85658f4b8d4  audit/shipping-workers-browser-v1.4.94.txt
 199c3a0ab5844557e8d3d42f97a9757dcb469d8eb5008066b0e287ef3c776f47  audit/shipping-workers-race-v1.4.94.txt
 198b4f52f39ece1d16c46a717e17882f3ceb937bade763019ab08dfe3e62de51  audit/shipping-workers-tests-v1.4.94.txt
@@ -3074,7 +3082,7 @@ e48dcd76fa1f7596c03a446446869a13dd91bc4e51669867f84ce7657748dab1  extras/schedul
 91d0fa2dda3b1522d3ccf36bb500822bd5391078f20373e8219500f716a8be07  extras/schedule-v1.4.10.js
 91d0fa2dda3b1522d3ccf36bb500822bd5391078f20373e8219500f716a8be07  extras/schedule-v1.4.11.js
 91d0fa2dda3b1522d3ccf36bb500822bd5391078f20373e8219500f716a8be07  extras/schedule-v1.4.9.js
-f49e05b85a389132b6b12977ec1af0e2c53c05f00b9afe3171c66c4f9efa57d1  extras/shipment-attachments-v1.4.82.css
+dd2389a831494e0dcad3072e468ca13b4f916a7082bedb2d7fa6259b94aa2a5e  extras/shipment-attachments-v1.4.82.css
 c1fc2551b847ce558797ded75c3c4bcb888d500fba8661c569ba0c817302f875  extras/shipment-attachments-v1.4.82.js
 cefae935a3c85fc176218c6c1ee9c20b5451b837584a2e0722b915dff47c6cb0  extras/shipment-colors-v1.4.87.css
 b5f68817b403299209cf8dacffc3fb6e7d8d7ccde718583fa58b471541e31851  extras/shipment-date-v1.4.96.css
@@ -3356,7 +3364,7 @@ aa437039c65e8a4aa62210427b90011e6ce9234e9341deeff844e9bcee175d86  performance176
 0074e3e226c1892a6a52e79bad92ac7f53234d92072fbb01b7d199d314934965  performance179_browser_test.go
 6082b5d2c373dd0537bc64a8eeb005c8921592dc6d7142d599011d4888f4fec6  platform_linux.go
 ba6a3e79a1bda871bbe5a38c93287db9c0d2268dd43f880726794429e17af00c  platform_windows.go
-0aef3ca4567c75ecdc9785c49df79ffaa9bea97b2af41ad6474351914dc37f20  production.go
+f216b7ea0673ee062dee82ad60c530101743babe110a6ed37f070e08dc65ff6a  production.go
 b49443054ce6547a846da900dcc3a2d0468cc345d4f170dc8041eb6e16a5861c  production_test.go
 6532a8f10ed62d6d661b4da34d90d7009697851d72fdba636af04e75f6dce3ec  project_info_layout_test.go
 84366d37a6eba31b03dc9d6c58f457d93732d53e074dfe68879a95d8f9a23848  project_trash.go
@@ -3427,7 +3435,7 @@ d96d287f15878969b7c3751a9874a1a644d713f182b9188acda7c1d25e43853a  shipping_photo
 3f1a0dbab6b1c12a92ca4543d0247bbb3c40ff46bcd87a0117cab2417b511b35  shipping_photo_limit_mobile_test.go
 9dcb123b5d3b469fb15d392dac796cf2e5a28ec60478f4c34fe5d42434f63f59  shipping_photo_limit_test.go
 5c2f16cbdaef8ddc6a6d8131f2be2d86404e4216ddea556c741b4ee0986e31ad  shipping_photo_mobile_test.go
-02d035308a0e594098a1c03bc59227f3e974f7cb7cfd7c82302f7a56f61866c5  shipping_records.go
+31759ba611880d514e1e66150744c1c5387d71fdba45492139928e4f3360d286  shipping_records.go
 57f5efafc9986ae8c8803072ac4b40ba0f37de3babe004dd5f4ed8894a3a3350  shipping_records_browser_test.go
 9e290517a119e7ece637b293eebae01eb0f15fbfc081ba468e8833a2a5943521  shipping_records_test.go
 65711f8b49f70c629893b34e3d818c1d60f536ea021ce0417d9196fc5b52ed57  shipping_split_close.go
