@@ -195,8 +195,8 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s := b.String()
 	s = strings.ReplaceAll(s, `/shipping-calendar.js`, `/shipping-calendar-v1.4.105.js`)
 	s = strings.ReplaceAll(s, `/admin.js`, `/admin-v1.4.105.js`)
-	s = strings.ReplaceAll(s, `/worker.js`, `/worker-v1.4.105.js`)
-	s = strings.ReplaceAll(s, `/worker-dialog.js`, `/worker-dialog-v1.4.41.js`)
+	s = strings.ReplaceAll(s, `/worker.js`, `/worker-v1.4.105.js?v=230`)
+	s = strings.ReplaceAll(s, `/worker-dialog.js`, `/worker-dialog-v1.4.41.js?v=230`)
 	if name == "work.html" || name == "admin.html" {
 		s = strings.Replace(s, "</head>", `<script defer src="/order-search-v1.4.102.js"></script></head>`, 1)
 	}

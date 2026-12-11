@@ -59,14 +59,17 @@
 
   window.AlphaWorkerView = {refreshCard};
   async function refreshCard(project) {
-    const current = list.querySelector(`[data-project="${project.id}"]`);
-    if (current && current.dataset.revision === String(project.revision)) return;
+    const selector = `[data-project="${project.id}"]`;
+    if (list.querySelector(selector)?.dataset.revision === String(project.revision)) return;
     const response = await fetch(`/card/${encodeURIComponent(board)}/${project.id}`, {cache:'no-store'});
     if (!response.ok) return;
     const html = await response.text();
     const template = document.createElement('template'); template.innerHTML = html;
     const card = template.content.querySelector('.work-item,.delivery-completed');
     if (!card || card.dataset.project !== String(project.id)) return;
+    const current = list.querySelector(selector);
+    if (current && current.dataset.generation === card.dataset.generation &&
+        Number(current.dataset.revision) >= Number(card.dataset.revision)) return;
     if (current?.querySelector('details')?.open && card.querySelector('details')) card.querySelector('details').open = true;
     const wasOpen = !!current?.querySelector('.worker-inspection-dialog[open]');
     const previousMode=current?.dataset.generation===card.dataset.generation?current?.querySelector('.worker-inspection-dialog')?.dataset.requestMode:null;

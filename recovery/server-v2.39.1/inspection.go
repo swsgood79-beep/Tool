@@ -309,7 +309,8 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		var err error
-		if kind == "complete" || kind == "combined" {
+		inspectionRequest := kind == "complete" || kind == "combined"
+		if inspectionRequest {
 			inspection := r.FormValue("inspection")
 			if kind == "combined" {
 				inspection = "combined"
@@ -337,6 +338,10 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 		}
 		if err != nil {
 			http.Error(w, err.Error(), 409)
+			return true
+		}
+		if inspectionRequest && strings.Contains(r.Header.Get("Accept"), "application/json") {
+			jsonReply(w, map[string]bool{"ok": true})
 			return true
 		}
 		http.Redirect(w, r, "/work/"+a.state.Board, 303)

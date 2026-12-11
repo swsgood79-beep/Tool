@@ -63,17 +63,30 @@
   if(!form.matches('.inspection-row form'))return;
   event.preventDefault();if(form.dataset.sending)return;
   const card=form.closest('.work-item'),dialog=form.closest('dialog'),status=dialog.querySelector('.worker-submit-status');
+  const id=card.dataset.project;
   const data=new URLSearchParams(new FormData(form)),endpoint=event.submitter?.hasAttribute('formaction')?event.submitter.formAction:form.action;
   const buttons=[...form.querySelectorAll('button')];
   form.dataset.sending='true';buttons.forEach(b=>b.disabled=true);status.textContent='검사 신청을 보내고 있습니다…';
   try{
-   const response=await fetch(endpoint,{method:'POST',body:data,credentials:'same-origin'});
-   if(!response.ok)throw Error('request not accepted');
-   await window.AlphaWorkerView.refreshCard({id:card.dataset.project,revision:-1});
-   const fresh=list.querySelector(`[data-project="${card.dataset.project}"] .worker-submit-status`);
-   if(fresh)fresh.textContent='신청이 접수되었습니다. 관리자 확인을 기다려 주세요.';
-  }catch(_){status.textContent='신청 결과를 확인하지 못했습니다. 잠시 후 상태를 확인하거나 다시 시도해 주세요.'}
-  finally{delete form.dataset.sending;buttons.forEach(b=>b.disabled=false)}
+   const response=await fetch(endpoint,{method:'POST',body:data,credentials:'same-origin',redirect:'error',headers:{Accept:'application/json'}});
+   if(!response.ok||(await response.json()).ok!==true)throw Error('request not accepted');
+  }catch(_){
+   status.textContent='신청 결과를 확인하지 못했습니다. 잠시 후 상태를 확인하거나 다시 시도해 주세요.';
+   delete form.dataset.sending;buttons.forEach(b=>b.disabled=false);
+   return;
+  }
+  const showReceipt=()=>{
+   const live=currentCard(id);
+   const message=live&&live.dataset.generation===card.dataset.generation?live.querySelector('.worker-submit-status'):null;
+   if(message)message.textContent='신청이 접수되었습니다. 관리자 확인을 기다려 주세요.';
+  };
+  showReceipt();
+  try{
+   await window.AlphaWorkerView.refreshCard({id,revision:-1});
+   showReceipt();
+  }catch(_){
+   // The saved request remains accepted. The regular status poll retries the card.
+  }
  });
  list.addEventListener('close',event=>{
   if(!event.target.matches('.worker-inspection-dialog'))return;
