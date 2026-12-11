@@ -193,11 +193,13 @@ if(!r.Completed)continue;
 const entry=node('div',undefined,'history-item');
 const phase=p==='milling2'&&legacy(j,r)?'기존 가공':phaseName(p);
 entry.append(node('b',phase+' 완료 · '+r.Quantity+'개'),node('div',(r.CompletedBy?.Name||'완료 작업자 미기록')+' · '+fmt(r.Completed)));
+history.append(entry);
 if(p==='milling2'&&r.ReceiptAt){
   const confirmer=r.ReceiptBy?.Name?'관리자 '+r.ReceiptBy.Name:'관리자 이름 미기록';
-  entry.append(node('div','ERP 입고 완료 · '+confirmer+' · '+fmt(r.ReceiptAt)));
+  const receiptEntry=node('div',undefined,'history-item');
+  receiptEntry.append(node('b','ERP 입고 완료'),node('div',confirmer+' · '+fmt(r.ReceiptAt)));
+  history.append(receiptEntry);
 }
-history.append(entry);
 if(receiptRows&&p==='milling2'){
   const received=!!r.ReceiptAt;
   const label=received?'ERP 입고 확인 취소':'ERP 입고 처리 확인';

@@ -19,6 +19,7 @@ func TestMachiningCancelAfterReceiptBrowser(t *testing.T) {
 	first := cut
 	first.ID = "first"
 	run := MachiningRun{ID: "received", Quantity: 5, Started: now, Completed: &now, ReceiptAt: &now}
+	run.ReceiptBy = &MachiningActor{Name: "입고 담당자"}
 	job := MachiningJob{ID: "received-order", Part: "TEST-BASE-220L", Order: "TEST-190", Project: "입고 확인 테스트", Purchase: "TEST-PO-190",
 		Workflow: 2, Required: 5, Revision: 1, Cutting: []MachiningRun{cut}, MillingFirst: []MachiningRun{first}, Milling: []MachiningRun{run}}
 	bulk := job
@@ -26,6 +27,7 @@ func TestMachiningCancelAfterReceiptBrowser(t *testing.T) {
 	part, rest := run, run
 	part.ID, part.Quantity = "received-part", 2
 	rest.ID, rest.Quantity = "received-rest", 3
+	rest.ReceiptBy = nil
 	bulk.Milling = []MachiningRun{part, rest}
 	other := job
 	other.ID, other.Order, other.Purchase = "other-received", "TEST-190-OTHER", "TEST-PO-190-OTHER"

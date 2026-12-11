@@ -1,0 +1,6 @@
+=== RUN   TestMachiningCancelAfterReceiptBrowser
+PASS: ERP receipts render as separate history entries on desktop and mobile, with correct per-run confirmer and time
+PASS: received work and all three stages can be cancelled without a reason or new cancellation history
+--- PASS: TestMachiningCancelAfterReceiptBrowser (3.50s)
+PASS
+ok  	wanryotalk-reconstructed-server	4.306s
