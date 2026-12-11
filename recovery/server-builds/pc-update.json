@@ -1,8 +1,8 @@
 {
-  "version": "1.4.230",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.230.zip",
-  "sha256": "fbadd7adbe018c07c91e8e5aa4f63c1ae8a2ca419d71e498a7e6de189fa8aca7",
-  "exe_sha256": "36159823815c8530025d5a5648ca96a05882bb218b4a4817d7046e579c09ad14",
-  "bytes": 40000341,
-  "notes": "검사 신청 접수 안내 즉시 표시 및 해당 수주만 갱신"
+  "version": "1.4.231",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.231.zip",
+  "sha256": "065d6e1176bb2027c5473c9d1a18c451c3e889791f23815fd5fac8b6d1890f40",
+  "exe_sha256": "f7ba334f33fb325d871266ade3129294a7eeee46eba4c4b093f011800c9ec764",
+  "bytes": 40000043,
+  "notes": "가공 작업 기록에서 ERP 입고 완료와 완료 관리자 및 시각을 별도 항목으로 표시"
 }
