@@ -1,8 +1,8 @@
 {
-  "version": "1.4.238",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.238.zip",
-  "sha256": "64b4f2b56ee28bb4dc4e735dccf8b346ab242a8f3930835c4a910b6a4e0a2e0b",
-  "exe_sha256": "6a801e74c3b92eb46f198877526efd76291985eb213d477def5b16190eb5f614",
-  "bytes": 40038373,
-  "notes": "가공 완료 알림 확인 시 입고 확인 창 재사용"
+  "version": "1.4.239",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.239.zip",
+  "sha256": "0538110d4091fc49d00923dbd012e718c443fa5cec9526bc51884c5a0806140e",
+  "exe_sha256": "eeb2bcb386575a260fc1ee051724edd62c008391f9396041a0c16f8ec5041bd4",
+  "bytes": 40038306,
+  "notes": "가공 완료보고서에서 공정별 대표사진을 작업 기록 위로 이동"
 }
