@@ -61,7 +61,7 @@ func TestMachiningReport176(t *testing.T) {
 	}
 	defer f.Close()
 	sheet := "가공 완료 보고서"
-	for cell, want := range map[string]string{"A3": "", "B4": "TEST-ORDER", "B6": "TEST-PO", "B8": j.Part, "B9": "220 mm", "B12": "2개", "A12": "남은 수량", "E13": machiningReferenceCaption, "A17": "절단", "A18": "가공 1차", "A19": "가공 2차"} {
+	for cell, want := range map[string]string{"A3": "", "B4": "TEST-ORDER", "B6": "TEST-PO", "B8": j.Part, "B9": "220 mm", "B12": "2개", "A12": "남은 수량", "E13": machiningReferenceCaption, "A15": "공정별 대표사진", "A20": "공정별 작업 기록", "A22": "절단", "A23": "가공 1차", "A24": "가공 2차"} {
 		got, e := f.GetCellValue(sheet, cell)
 		if e != nil || got != want {
 			t.Fatalf("%s got %q want %q: %v", cell, got, want, e)
@@ -171,16 +171,16 @@ func TestMachiningReportPrintSplitBatches(t *testing.T) {
 	sheet := "가공 완료 보고서"
 	for pos, want := range map[string]string{
 		"A3": "", "A7": "로봇 품번", "B7": "AR050-PRN1-100-10N-N-V3\nAR050-PLN1-125-10B-L-EL-V3",
-		"A8": "베이스 품번", "B10": "5개", "B11": "전량 완료", "B12": "0개", "E13": machiningReferenceCaption, "A19": "가공 2차", "A20": "가공 2차", "C19": "2", "C20": "3",
-		"F19": "2026.12.08\n14:10:00", "F20": "2026.12.09\n11:30:00",
-		"A22": "공정 누적 · 절단 5개 / 가공 1차 5개 / 가공 2차 5개",
+		"A8": "베이스 품번", "B10": "5개", "B11": "전량 완료", "B12": "0개", "E13": machiningReferenceCaption, "A24": "가공 2차", "A25": "가공 2차", "C24": "2", "C25": "3",
+		"F24": "2026.12.08\n14:10:00", "F25": "2026.12.09\n11:30:00",
+		"A27": "공정 누적 · 절단 5개 / 가공 1차 5개 / 가공 2차 5개",
 	} {
 		if got, err := book.GetCellValue(sheet, pos); err != nil || got != want {
 			t.Fatalf("%s: got %q, want %q, err=%v", pos, got, want, err)
 		}
 	}
 	for _, column := range "ABCDEFGH" {
-		position := string(column) + "16"
+		position := string(column) + "21"
 		styleID, err := book.GetCellStyle(sheet, position)
 		if err != nil {
 			t.Fatal(err)
@@ -301,10 +301,10 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer defaultBook.Close()
-	if got, _ := defaultBook.GetCellValue("가공 완료 보고서", "F28"); got != "가공 2차" {
+	if got, _ := defaultBook.GetCellValue("가공 완료 보고서", "F16"); got != "가공 2차" {
 		t.Fatal("unexpected process label for the default photo", got)
 	}
-	if pictures, err := defaultBook.GetPictures("가공 완료 보고서", "F29"); err != nil || len(pictures) != 1 {
+	if pictures, err := defaultBook.GetPictures("가공 완료 보고서", "F17"); err != nil || len(pictures) != 1 {
 		t.Fatal("default photo missing from report", err)
 	}
 
@@ -324,16 +324,23 @@ func TestMachiningReportProcessPhotosAndReceiptRows(t *testing.T) {
 		t.Fatalf("report must fit one portrait A4 page: %+v, %v", page, err)
 	}
 	for cell, want := range map[string]string{
-		"D16": "작업자·확인자", "G16": "비고",
-		"A22": "ERP 입고 완료", "C22": "1", "D22": confirmation.Name, "E22": "—", "F22": "2026.12.10\n10:41:10",
-		"A23": "ERP 입고 완료", "A27": "공정별 대표사진", "A28": "절단", "D28": "가공 1차", "F28": "가공 2차",
-		"A30": "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", "F31": "",
+		"A20": "공정별 작업 기록", "D21": "작업자·확인자", "G21": "비고",
+		"A27": "ERP 입고 완료", "C27": "1", "D27": confirmation.Name, "E27": "—", "F27": "2026.12.10\n10:41:10",
+		"A28": "ERP 입고 완료", "A15": "공정별 대표사진", "A16": "절단", "D16": "가공 1차", "F16": "가공 2차",
+		"A18": "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", "A30": "공정 누적 · 절단 1개 / 가공 1차 1개 / 가공 2차 4개",
 	} {
 		if got, err := book.GetCellValue(sheet, cell); err != nil || got != want {
 			t.Fatalf("%s: got %q, want %q, err=%v", cell, got, want, err)
 		}
 	}
-	for cell, channel := range map[string]int{"A29": 0, "D29": 1, "F29": 2} {
+	printNames := map[string]string{}
+	for _, defined := range book.GetDefinedName() {
+		printNames[defined.Name] = defined.RefersTo
+	}
+	if !strings.HasSuffix(printNames["_xlnm.Print_Area"], "!$A$1:$H$30") || !strings.HasSuffix(printNames["_xlnm.Print_Titles"], "!$20:$21") {
+		t.Fatal("print settings must cover the reordered workbook through its summary", printNames)
+	}
+	for cell, channel := range map[string]int{"A17": 0, "D17": 1, "F17": 2} {
 		pictures, err := book.GetPictures(sheet, cell)
 		if err != nil || len(pictures) != 1 {
 			t.Fatalf("%s: expected a single photo, got %d: %v", cell, len(pictures), err)

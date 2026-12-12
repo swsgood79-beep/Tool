@@ -224,9 +224,45 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 	basePhoto.Format.Name = "BASEReference"
 	check(f.AddPictureFromBytes(sheet, "E4", basePhoto))
 	merge(fmt.Sprintf("E%d", lastFieldRow), fmt.Sprintf("H%d", lastFieldRow), machiningReferenceCaption, muted)
-	sectionRow := lastFieldRow + 2
-	headerRow := sectionRow + 1
 	setHeight(lastFieldRow+1, 5)
+	photoRow := lastFieldRow + 2
+	merge(fmt.Sprintf("A%d", photoRow), fmt.Sprintf("H%d", photoRow), "공정별 대표사진", section)
+	setHeight(photoRow, 25)
+	photoRow++
+	groups := [][2]int{{1, 3}, {4, 5}, {6, 8}}
+	bounds := func(group [2]int, r int) (string, string) {
+		first, _ := excelize.CoordinatesToCellName(group[0], r)
+		last, _ := excelize.CoordinatesToCellName(group[1], r)
+		return first, last
+	}
+	for i, group := range groups {
+		first, last := bounds(group, photoRow)
+		merge(first, last, machiningReportProcesses[i].label, header)
+	}
+	setHeight(photoRow, 23)
+	photoRow++
+	setHeight(photoRow, processPhotoHeight)
+	for i, group := range groups {
+		first, last := bounds(group, photoRow)
+		process := machiningReportProcesses[i]
+		var fitted *excelize.Picture
+		if processPhoto != nil {
+			fitted, _ = picture(processPhoto(process.key), widths[group[0]-1:group[1]], []float64{processPhotoHeight}, process.label+" 대표사진")
+		}
+		if fitted == nil {
+			merge(first, last, "설비 사진 미등록", photoPlaceholder)
+			continue
+		}
+		merge(first, last, "", body)
+		check(f.AddPictureFromBytes(sheet, first, fitted))
+	}
+	photoRow++
+	merge(fmt.Sprintf("A%d", photoRow), fmt.Sprintf("H%d", photoRow), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", photoPlaceholder)
+	setHeight(photoRow, 23)
+
+	sectionRow := photoRow + 2
+	headerRow := sectionRow + 1
+	setHeight(photoRow+1, 8)
 	setHeight(sectionRow, 25)
 	setHeight(headerRow, 25)
 	merge(fmt.Sprintf("A%d", sectionRow), fmt.Sprintf("H%d", sectionRow), "공정별 작업 기록", section)
@@ -310,42 +346,6 @@ func buildMachiningReport(j MachiningJob, photo []byte, processPhoto func(string
 	row++
 	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), fmt.Sprintf("공정 누적 · 절단 %d개 / 가공 1차 %d개 / 가공 2차 %d개", machiningDone(j.Cutting), machiningFirstDone(&j), machiningDone(j.Milling)), summary)
 	setHeight(row, 27)
-
-	setHeight(row+1, 8)
-	row += 2
-	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정별 대표사진", section)
-	setHeight(row, 25)
-	row++
-	groups := [][2]int{{1, 3}, {4, 5}, {6, 8}}
-	bounds := func(group [2]int, r int) (string, string) {
-		first, _ := excelize.CoordinatesToCellName(group[0], r)
-		last, _ := excelize.CoordinatesToCellName(group[1], r)
-		return first, last
-	}
-	for i, group := range groups {
-		first, last := bounds(group, row)
-		merge(first, last, machiningReportProcesses[i].label, header)
-	}
-	setHeight(row, 23)
-	row++
-	setHeight(row, processPhotoHeight)
-	for i, group := range groups {
-		first, last := bounds(group, row)
-		process := machiningReportProcesses[i]
-		var fitted *excelize.Picture
-		if processPhoto != nil {
-			fitted, _ = picture(processPhoto(process.key), widths[group[0]-1:group[1]], []float64{processPhotoHeight}, process.label+" 대표사진")
-		}
-		if fitted == nil {
-			merge(first, last, "설비 사진 미등록", photoPlaceholder)
-			continue
-		}
-		merge(first, last, "", body)
-		check(f.AddPictureFromBytes(sheet, first, fitted))
-	}
-	row++
-	merge(fmt.Sprintf("A%d", row), fmt.Sprintf("H%d", row), "공정 이해를 위한 참고사진입니다. 작업자와 설비에 따라 달라질 수 있습니다.", photoPlaceholder)
-	setHeight(row, 23)
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Area", RefersTo: fmt.Sprintf("'%s'!$A$1:$H$%d", sheet, row), Scope: sheet}))
 	check(f.SetDefinedName(&excelize.DefinedName{Name: "_xlnm.Print_Titles", RefersTo: fmt.Sprintf("'%s'!$%d:$%d", sheet, sectionRow, headerRow), Scope: sheet}))
 	if failure != nil {

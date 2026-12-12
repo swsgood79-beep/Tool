@@ -1,0 +1,11 @@
+=== RUN   TestMachiningReport176
+--- PASS: TestMachiningReport176 (0.17s)
+=== RUN   TestMachiningReportHTTP176
+--- PASS: TestMachiningReportHTTP176 (0.37s)
+=== RUN   TestMachiningReportPrintSplitBatches
+--- PASS: TestMachiningReportPrintSplitBatches (0.11s)
+=== RUN   TestMachiningReportProcessPhotosAndReceiptRows
+--- PASS: TestMachiningReportProcessPhotosAndReceiptRows (0.80s)
+PASS
+ok  	wanryotalk-reconstructed-server	1.899s
+PASS: both workbooks print on one portrait A4 page
