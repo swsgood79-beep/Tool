@@ -2,12 +2,41 @@ package main
 
 import (
 	"embed"
-	"fmt"
+	"mime"
 	"net/http"
+	"strings"
+	"unicode"
 )
 
 //go:embed embedded/machining-report-process/*.jpg
 var machiningReportDefaultPhotos embed.FS
+
+func machiningReportFilename(part string) string {
+	name := strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || strings.ContainsRune(`<>:"/\|?*`, r) {
+			return '_'
+		}
+		return r
+	}, strings.TrimSpace(part))
+	for i := range name {
+		if i >= 240 {
+			name = name[:i]
+			break
+		}
+	}
+	name = strings.TrimRight(name, " .")
+	if name == "" {
+		name = "machining-completion"
+	}
+	stem, _, _ := strings.Cut(name, ".")
+	switch strings.ToUpper(strings.TrimRight(stem, " ")) {
+	case "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
+		"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "COM¹", "COM²", "COM³",
+		"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9", "LPT¹", "LPT²", "LPT³":
+		name = "_" + name
+	}
+	return name + ".xlsx"
+}
 
 func (a *App) machiningReportPhoto(kind string) ([]byte, error) {
 	if photo, ok := a.state.MachiningReportPhotos[kind]; ok {
@@ -67,7 +96,7 @@ func (a *App) machiningReportHTTP(w http.ResponseWriter, r *http.Request, s Sess
 			return true
 		}
 		w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="machining-completion-%s.xlsx"`, j.ID[:min(12, len(j.ID))]))
+		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": machiningReportFilename(j.Part)}))
 		w.Write(data)
 		return true
 	}

@@ -5,6 +5,7 @@ import (
 	"image"
 	"image/color"
 	"image/jpeg"
+	"mime"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -105,7 +107,7 @@ func TestMachiningReportHTTP176(t *testing.T) {
 	owner := adminCookie(a)
 	worker, _ := machiningWorker(t, a, "reportworker")
 	now := time.Now()
-	a.state.MachiningJobs = []MachiningJob{{ID: "report-job", Part: "TEST-220L-V3#B", Required: 2, Workflow: 2, Milling: []MachiningRun{{ID: "r", Quantity: 2, Completed: &now}}}}
+	a.state.MachiningJobs = []MachiningJob{{ID: "report-job", Part: "AR050-S/P-0001-220L-V3#B", Required: 2, Workflow: 2, Milling: []MachiningRun{{ID: "r", Quantity: 2, Completed: &now}}}}
 	if w := call(a, "GET", "/machining-admin/report.xlsx?id=report-job", nil, owner); w.Code != 409 {
 		t.Fatal("missing reference", w.Code)
 	}
@@ -126,6 +128,10 @@ func TestMachiningReportHTTP176(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
 	}
+	disposition, params, err := mime.ParseMediaType(w.Header().Get("Content-Disposition"))
+	if err != nil || disposition != "attachment" || params["filename"] != "AR050-S_P-0001-220L-V3#B.xlsx" {
+		t.Fatal("full part number missing from the report filename", params, err)
+	}
 	if _, err = excelize.OpenReader(bytes.NewReader(w.Body.Bytes())); err != nil {
 		t.Fatal(err)
 	}
@@ -133,6 +139,23 @@ func TestMachiningReportHTTP176(t *testing.T) {
 		if w := call(a, "GET", path, nil, worker); w.Code == 200 {
 			t.Fatal("worker accessed", path)
 		}
+	}
+}
+
+func TestMachiningReportFilename(t *testing.T) {
+	for part, want := range map[string]string{
+		"AR050-S/P-0001-220L-V3": "AR050-S_P-0001-220L-V3.xlsx",
+		" 한글 #BL ":               "한글 #BL.xlsx",
+		"A\r\n:B*?.":             "A___B__.xlsx",
+		"NUL.base":               "_NUL.base.xlsx",
+		"...":                    "machining-completion.xlsx",
+	} {
+		if got := machiningReportFilename(part); got != want {
+			t.Errorf("machiningReportFilename(%q) = %q, want %q", part, got, want)
+		}
+	}
+	if got := machiningReportFilename(strings.Repeat("가", 120)); !utf8.ValidString(got) || !strings.HasSuffix(got, ".xlsx") || len(got) > 255 {
+		t.Fatal("long part number did not produce a safe UTF-8 filename", len(got))
 	}
 }
 
