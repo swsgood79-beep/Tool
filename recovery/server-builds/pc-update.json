@@ -1,8 +1,8 @@
 {
-  "version": "1.4.239",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.239.zip",
-  "sha256": "0538110d4091fc49d00923dbd012e718c443fa5cec9526bc51884c5a0806140e",
-  "exe_sha256": "eeb2bcb386575a260fc1ee051724edd62c008391f9396041a0c16f8ec5041bd4",
-  "bytes": 40038306,
-  "notes": "가공 완료보고서에서 공정별 대표사진을 작업 기록 위로 이동"
+  "version": "1.4.240",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.240.zip",
+  "sha256": "661966e93b4407a3d257056e69b8d38af1d5af9ace962afe5de4349c8e6c4f04",
+  "exe_sha256": "216d486befd311f5963acfe694ffaa5a7b8eb0b4d4a3f68dac0bcbda4d641b4f",
+  "bytes": 40039131,
+  "notes": "가공 완료보고서 기본 다운로드 파일명을 전체 품번으로 지정"
 }
