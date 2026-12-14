@@ -1,8 +1,8 @@
 {
-  "version": "1.4.240",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.240.zip",
-  "sha256": "661966e93b4407a3d257056e69b8d38af1d5af9ace962afe5de4349c8e6c4f04",
-  "exe_sha256": "216d486befd311f5963acfe694ffaa5a7b8eb0b4d4a3f68dac0bcbda4d641b4f",
-  "bytes": 40039131,
-  "notes": "가공 완료보고서 기본 다운로드 파일명을 전체 품번으로 지정"
+  "version": "1.4.241",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.241.zip",
+  "sha256": "6e5c93ed2fcb8f61998eed690fb10405ebbe596e4aacfd55dac55df1b4758174",
+  "exe_sha256": "f0853a277375459995dd02bdf7ddfe656ac32a15a7873da29f6b0983e2c58f02",
+  "bytes": 40034734,
+  "notes": "가공 관리 완료 목록에 ERP 입고 확인 시각과 최신순·오래된순 정렬 추가"
 }
