@@ -1,6 +1,11 @@
-# 검사성적서 입력 도우미 0.29
+# 검사성적서 입력 도우미 0.30
 
-[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.29_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.30_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+
+## 0.30 변경 사항
+
+- MR·CMR 050·060·080·110의 S/P별 소음과 반복정밀도 범위, LM 가이드 토크, LM 평행도와 P형 체결 토크를 적용합니다.
+- Max Speed는 제공된 BR.xlsx의 MR 행에서 P.C.D와 RPM을 가져와 품번의 감속비로 계산합니다. 품번에서 감속비를 확인할 수 없으면 상단 **MR 실측 입력**에서 도면 속도를 직접 지정할 수 있습니다.
 
 ## 0.29 변경 사항
 
