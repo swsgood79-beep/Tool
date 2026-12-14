@@ -1,0 +1,15 @@
+=== RUN   TestMachiningList175Browser
+PASS: centered desktop lists fit without horizontal scrolling and ERP filters retain the applicable rows
+--- PASS: TestMachiningList175Browser (7.56s)
+=== RUN   TestMachiningMobileProjectBrowser213
+PASS: mobile project, axis count, quantity heading and length sorting.
+--- PASS: TestMachiningMobileProjectBrowser213 (2.89s)
+=== RUN   TestMachiningReceiptClearsSharedAlerts
+--- PASS: TestMachiningReceiptClearsSharedAlerts (0.05s)
+=== RUN   TestMachiningReceiptCancelPreservesWorkAndOtherReceipts
+--- PASS: TestMachiningReceiptCancelPreservesWorkAndOtherReceipts (0.04s)
+=== RUN   TestMachiningReceiptSortBrowser241
+PASS: latest split receipt, KST date, missing ERP row, pending receipt, direction, search, reload, admin/worker and mobile
+--- PASS: TestMachiningReceiptSortBrowser241 (2.84s)
+PASS
+ok  	wanryotalk-reconstructed-server	13.723s

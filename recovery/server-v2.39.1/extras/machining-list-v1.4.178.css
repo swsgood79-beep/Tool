@@ -282,3 +282,19 @@
     border-color:#c8d0da;
   }
 }
+
+#machining-receipt-sort {font-size:13px; margin-left:4px}
+#machining-receipt-sort[aria-pressed=true] {background:#075ace; color:white}
+.machining-flat-table .machining-receipt-time {
+  display:block;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  color:inherit;
+}
+@media(min-width:700px) {
+  .machining-flat-table .machining-status.machining-confirmed {
+    font-size:13px;
+    padding-inline:4px;
+    word-break:keep-all;
+  }
+}
