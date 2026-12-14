@@ -1,6 +1,10 @@
-# 검사성적서 입력 도우미 0.20
+# 검사성적서 입력 도우미 0.21
 
-[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.20_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.21_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+
+## 0.21 변경 사항
+
+BR 반복정밀도 측정값에 ±를 붙입니다. 82 또는 ±82를 입력하면 미리보기와 ERP 측정값1에 모두 ±82로 표시됩니다. 소수점도 유지합니다. 기준치와 ERP의 기존 값은 그대로 둡니다.
 
 ## 0.20 변경 사항
 
