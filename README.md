@@ -1,6 +1,10 @@
-# 검사성적서 입력 도우미 0.27
+# 검사성적서 입력 도우미 0.28
 
-[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.27_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.28_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+
+## 0.28 변경 사항
+
+AG·BG 품번의 치수 구간이 `408/100/133` 형식이면 가운데 숫자를 스트로크로 사용합니다. 이 예에서는 Max. Travel이 100 mm이며, 속도 및 검사 규칙도 해당 스트로크를 사용합니다.
 
 ## 0.27 변경 사항
 
