@@ -1,6 +1,10 @@
-# 검사성적서 입력 도우미 0.26
+# 검사성적서 입력 도우미 0.27
 
-[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.26_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.27_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+
+## 0.27 변경 사항
+
+AG에는 AR의 검사 규칙과 속도표를 적용합니다. BG에는 BR의 검사 규칙과 감속비 속도 계산을 적용합니다. 화면 표시와 ERP 대조에는 원래 품번을 사용합니다.
 
 ## 0.26 변경 사항
 
