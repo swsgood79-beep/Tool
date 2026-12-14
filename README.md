@@ -1,6 +1,10 @@
-# 검사성적서 입력 도우미 0.28
+# 검사성적서 입력 도우미 0.29
 
-[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.28_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+[Windows 64비트 시험판 다운로드](./ERP_AutoInput_0.29_Windows.zip)에서 **Download raw file**을 누르세요. 이전 입력기를 닫은 뒤 새 폴더에 압축을 모두 풀고 `ERP_AutoInput.exe`를 실행합니다. `runtime` 폴더는 실행 파일 옆에 그대로 두세요.
+
+## 0.29 변경 사항
+
+AG·BG의 140은 120 규칙을, 180은 160 규칙을 사용합니다. 검사 범위, LM 가이드 토크와 속도 계산에 해당 크기의 규칙을 적용하고, ERP 대조에는 원래 품번을 사용합니다.
 
 ## 0.28 변경 사항
 
