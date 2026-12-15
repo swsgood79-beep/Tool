@@ -1,8 +1,8 @@
 {
-  "version": "1.4.243",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.243.zip",
-  "sha256": "eb21bb6c71a9f277bd01e71c376285e8ff37d53cf23eb4c861eaddd21edf9b10",
-  "exe_sha256": "20aa5715e69169ea3016ba7fa46b7adc74fe6b585effccbfec56aacd5060e406",
-  "bytes": 40056590,
-  "notes": "가공팀 알파 앱·브라우저에서 최초 로그인 후 PC 주소가 바뀌어도 로그인 유지, 대표 관리자 기기 해제 기능 추가"
+  "version": "1.4.244",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.244.zip",
+  "sha256": "6494669785dec2e7682ad3f8f660cff17d9d1405ce522db5170eebd256e1de94",
+  "exe_sha256": "9a498cb425d2171eaa3b40f495c798cb3209c56eda1632273150382c9de16af6",
+  "bytes": 40055981,
+  "notes": "PC 가공 관리 목록에서 작업 열기 오른쪽에 긴급 표시·해제 전용 열 추가"
 }
