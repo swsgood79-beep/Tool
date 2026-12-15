@@ -21,7 +21,15 @@ try{
  const n=sel=>p.locator(sel).count();
  assert.equal(await n('.paper'),1);assert.equal(await n('.actual .option'),18);assert.equal(await n('.bottom li'),6);
  assert.equal(await n('.section-title'),7);assert.equal(await n('.checkline'),11);
- for(const str of ['0.01mm 이하','RING NUT','그리스 도포','TEST-MOTOR-400','SENSOR STROKE','BELT TENSION','COUPLING BOLT','P-TYPE MOTOR','2300'])assert((await p.locator('#pages').innerText()).includes(str),str);
+ for(const str of ['0.01mm 이하','RING NUT','그리스 도포','TEST-MOTOR-400','SENSOR STROKE','BELT TENSION','COUPLING BOLT','P-TYPE MOTOR'])assert((await p.locator('#pages').innerText()).includes(str),str);
+ for(const label of ['bolt 체결 torque 확인','COUPLING BOLT 체결 확인']){
+   const options=p.locator('#pages tr').filter({hasText:label}).locator('.checkline .option');
+   const labels=await options.allTextContents();
+   assert.equal(labels.length,5,label);
+   assert.deepEqual(labels.slice(0,4),['50','60','101','246'],label);
+   assert.match(labels[4],/^\(\s*\)/);
+ }
+ assert.match(await p.locator('#pages tr').filter({hasText:'RING NUT'}).innerText(),/기준\s*700 N/);
  assert.equal(await n('.sheet input'),0);
  assert.ok(!(await p.locator('#pages').innerText()).includes('PASS'));
  await p.locator('.paper').screenshot({path:'audit/process-form-v1.4.246.png'});

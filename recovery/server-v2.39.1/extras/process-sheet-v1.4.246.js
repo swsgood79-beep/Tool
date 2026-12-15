@@ -64,12 +64,14 @@ function newPage(){
   pages.append(page);
   return page;
 }
+const boltTorqueOptions=['50','60','101','246'];
+
 // Classification is based on the ERP part name. Never derive an installed
 // component or a result from the robot code alone.
 const sections=[
  {title:'부품검사',checks:[['각 부품 육안검사 (긁힘, 찍힘, 얼룩)']]},
  {title:'L/M GUIDE 조립',label:'L/M GUIDE MAKER · 규격',match:/^(?:LMGUIDE|LM가이드|LMRAIL|LMBLOCK|LM블록|LM레일|LINEARGUIDE|GUIDERAIL|GUIDEBLOCK)(?:RAIL|BLOCK|레일|블록|ASSY|[ABLR]|[12])?$/,
-  checks:[['L/M BLOCK 그리스 도포 유무 확인'],['L/M RAIL 간 평행 측정(mm)','기준  0.01mm 이하','mm'],['bolt 체결 torque 확인',['700','1100','1250','2300'],'N']]},
+  checks:[['L/M BLOCK 그리스 도포 유무 확인'],['L/M RAIL 간 평행 측정(mm)','기준  0.01mm 이하','mm'],['bolt 체결 torque 확인',boltTorqueOptions,'N']]},
  {title:'BALL SCREW 조립',label:'ballscrew MAKER · Lead',match:/^(?:BALLSCREW|볼스크류|볼스크루|BSCREW)(?:ASSY|[ABLR]|[12])?$/,
   checks:[['ballscrew 그리스 도포 유무 확인'],['RING NUT 체결 TORQUE 확인(N)','기준  700 N','N']]},
  {title:'SENSOR 조립',label:'SENSOR 규격 확인',match:/^(?:SENSOR|센서|PHOTOSENSOR|근접센서|포토센서)(?:[ABC]|[0-9]+|[+-])?$/,
@@ -77,7 +79,7 @@ const sections=[
  {title:'MOTOR',label:'MOTOR 사양 · 용량',match:/^(?:SERVO|서보|ACSERVO|AC|STEP|스테핑)?(?:MOTOR|모터)(?:ASSY|[ABLR]|[12])?$/,
   checks:[['P-TYPE MOTOR 방향 확인']]},
  {title:'COUPLING',label:'COUPLING 규격 확인',match:/^(?:COUPLING|커플링|카플링|커플링조립)(?:ASSY|[ABLR]|[12])?$/,
-  checks:[['COUPLING BOLT 체결 확인',['250','700','1100','2300'],'']]},
+  checks:[['COUPLING BOLT 체결 확인',boltTorqueOptions,'']]},
  {title:'PULLEY / BELT',label:'PULLEY / BELT 규격 확인',match:/^(?:(?:TIMING|DRIVE|DRIVEN|MOTOR|IDLE|IDLER|SCREW|타이밍|모터|스크류)?(?:PULLEY|풀리|풀리벨트|BELT|벨트))(?:ASSY|[ABLR]|[12])?$/,
   checks:[['BELT TENSION 상태 확인']]}
 ];
