@@ -1,1 +1,1 @@
-ok  	wanryotalk-reconstructed-server	60.484s
+ok  	wanryotalk-reconstructed-server	64.865s
