@@ -144,6 +144,36 @@ function sortReceipts(){
   render(true);
 }
 receiptSort?.addEventListener('click',sortReceipts);
+// Recalculate offsets when a column is resized or mobile rows wrap.
+// Keep at least half the list available for scrolling, even with many urgent jobs.
+let pinObserver;
+function pinUrgentRows(wrap,table){
+  const rows=table.querySelectorAll('tr.machining-pinned-row');
+  if(!rows.length)return;
+  const head=table.tHead;
+  function positionPins(){
+    const headerHeight=head.getBoundingClientRect().height;
+    const limit=(wrap.clientHeight-headerHeight)/2;
+    const heights=Array.from(rows,row=>row.getBoundingClientRect().height);
+    let offset=0,pinnedBottom=headerHeight;
+    rows.forEach((row,index)=>{
+      const top=headerHeight+offset;
+      offset+=heights[index];
+      const fixed=offset<=limit;
+      if(fixed)pinnedBottom=headerHeight+offset;
+      row.classList.toggle('machining-sticky',fixed);
+      row.style.top=fixed?top+'px':'';
+    });
+    wrap.style.scrollPaddingTop=pinnedBottom+'px';
+  }
+  positionPins();
+  if(typeof ResizeObserver!=='undefined'){
+    pinObserver=new ResizeObserver(positionPins);
+    pinObserver.observe(wrap);
+    pinObserver.observe(head);
+    rows.forEach(row=>pinObserver.observe(row));
+  }
+}
 function render(scrollToTop=false){
 const completedList=admin&&filter==='done',byReceipt=completedList&&receiptDirection!==0;
 if(receiptSort){
@@ -176,7 +206,12 @@ if(byReceipt){
     if(y===null)return -1;
     return (x-y)*receiptDirection;
   });
-}else items.sort(compareJobs);
+}else{
+  // A descending sort reverses only the order within each priority group.
+  items.sort((a,b)=>Number(!!b.Urgent)-Number(!!a.Urgent)||compareJobs(a,b));
+}
+pinObserver?.disconnect();
+pinObserver=null;
 list.replaceChildren();
 if(items.length){const wrap=node('div',undefined,'machining-list-scroll');wrap.tabIndex=0;wrap.setAttribute('aria-label','BASE 품목');
 const table=node('table',undefined,'machining-flat-table'),head=node('thead'),hr=node('tr');
@@ -257,7 +292,9 @@ if(j.Missing)statusCell.append(node('small','ERP 목록 제외','machining-erp-e
 if(receiptNeeded>0){
   statusCell.append(node('small','입고 확인 필요 · '+receiptNeeded+'개','machining-receipt-needed'));
 }
-body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);wrap.scrollLeft=position.left;wrap.scrollTop=scrollToTop?0:position.top}
+body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);
+pinUrgentRows(wrap,table);
+wrap.scrollLeft=position.left;wrap.scrollTop=scrollToTop?0:position.top}
 const orders=new Set(items.map(j=>j.Order)),units=items.reduce((n,j)=>n+j.Required,0);
 $('#machining-summary').textContent=`BASE ${items.length}품목 · 수주 ${orders.size}건 · 작업 수량 ${units}개`;
 if(!items.length)list.append(node('p','검색 조건에 맞는 작업이 없습니다.','muted'));
@@ -429,6 +466,7 @@ function urgentToggle(job) {
         throw Error(result?.error || '긴급 표시를 저장하지 못했습니다. 권한과 연결을 확인해 주세요.');
       }
       applySavedJob(result.job);
+      if(result.job.Urgent)$('#machining-orders .machining-list-scroll')?.scrollTo({top:0});
       if ($('#machining-item-summary').open) summaryInfo();
     } catch (error) {
       if ($('#machining-item-summary').open) $('#machining-item-summary').close();

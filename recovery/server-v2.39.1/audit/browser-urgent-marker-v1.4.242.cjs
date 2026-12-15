@@ -45,6 +45,30 @@ const assert = require('node:assert/strict');
     await checkUrgentColumn(1280);
     await other.setViewportSize({width:1280,height:900});
     assert.equal(await other.locator('th[data-column=urgent]').count(),0);
+    const rows=p=>p.locator('.machining-flat-table tbody tr');
+    const order=p=>rows(p).evaluateAll(rs=>rs.map(r=>r.dataset.job));
+    async function checkPinned(p,ids){
+      assert.deepEqual((await order(p)).slice(0,ids.length),ids);
+      const measurements=await p.locator('.machining-list-scroll').evaluate(async wrap=>{
+        wrap.scrollTop=wrap.scrollHeight;
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const rows=[...wrap.querySelectorAll('tr.machining-sticky')];
+        const header=wrap.querySelector('thead th').getBoundingClientRect();
+        return {scrolled:wrap.scrollTop,header:header.bottom,positions:rows.map(row=>{
+          const r=row.getBoundingClientRect();
+          return {top:r.top,bottom:r.bottom,visible:row.contains(document.elementFromPoint(r.left+12,r.top+12))};
+        })};
+      });
+      assert(measurements.scrolled>0);
+      assert.equal(measurements.positions.length,ids.length);
+      let edge=measurements.header;
+      for(const pos of measurements.positions){
+        assert(Math.abs(pos.top-edge)<2,JSON.stringify(measurements));
+        assert(pos.visible);
+        edge=pos.bottom;
+      }
+    }
+    const initial=await order(manager);
     const writes=[];
     for(const p of [manager,worker,other])p.on('request',r=>{if(r.method()==='POST')writes.push([p===manager,new URL(r.url()).pathname])});
     await mark.click();
@@ -60,6 +84,7 @@ const assert = require('node:assert/strict');
       assert.equal(await p.locator('.machining-pinned-row').getAttribute('data-job'),id);
       assert.equal(await p.locator('#machining-urgent-box, #machining-urgent-dialog, #machining-urgent-recipient, .machining-urgent-history, dialog[open]').count(),0);
       if(p!==manager)assert.equal(await p.locator('.machining-urgent-toggle').count(),0);
+      await checkPinned(p,[id]);
     }
     assert.deepEqual(writes,[[true,'/machining-admin/urgent']]);
     await worker.reload();
@@ -69,6 +94,31 @@ const assert = require('node:assert/strict');
     await worker.locator('#machining-search').fill('');
     await worker.getByRole('button',{name:'내림차순',exact:false}).or(worker.locator('#machining-mobile-direction')).first().click();
     assert.equal(await worker.locator('.machining-pinned-row').getAttribute('data-job'),id);
+    await checkPinned(worker,[id]);
+    const second=manager.getByRole('button',{name:/2612-00088 .*긴급 표시/});
+    const secondID=await rows(manager).filter({has:second}).getAttribute('data-job');
+    await second.click();
+    const unmarkSecond=manager.getByRole('button',{name:/2612-00088 .*긴급 해제/});
+    await unmarkSecond.waitFor();
+    assert.equal(await manager.locator('.machining-list-scroll').evaluate(w=>w.scrollTop),0);
+    await checkPinned(manager,[id,secondID]);
+    await manager.locator('[data-sort=length]').click();
+    await checkPinned(manager,[secondID,id]);
+    await manager.reload();
+    await unmarkSecond.waitFor();
+    await checkPinned(manager,[secondID,id]);
+    await worker.reload();
+    await worker.locator('.machining-pinned-row').nth(1).waitFor();
+    await checkPinned(worker,[secondID,id]);
+    await manager.setViewportSize({width:1280,height:300});
+    await manager.waitForFunction(()=>document.querySelectorAll('tr.machining-sticky').length===1);
+    assert.deepEqual((await order(manager)).slice(0,2),[secondID,id]);
+    await manager.setViewportSize({width:1280,height:900});
+    await checkPinned(manager,[secondID,id]);
+    await unmarkSecond.click();
+    await second.waitFor();
+    await manager.locator('[data-sort=length]').click();
+    await checkPinned(manager,[id]);
     await manager.setViewportSize({width:390,height:760});
     await marked.locator('.machining-part-link').waitFor();
     assert.equal(await manager.locator('th[data-column=urgent]').count(),0);
@@ -83,7 +133,9 @@ const assert = require('node:assert/strict');
     await worker.reload();
     await worker.locator('.machining-flat-table').waitFor();
     assert.equal(await worker.locator('.machining-pinned-badge').count(),0);
-    assert.deepEqual(writes,[[true,'/machining-admin/urgent'],[true,'/machining-admin/urgent']]);
+    assert.deepEqual(await order(manager),initial);
+    assert.deepEqual(writes,Array(4).fill([true,'/machining-admin/urgent']));
+    console.log('PASS priority groups, sticky positions after scrolling and resizing, overflow, ascending and descending, refresh and unmark');
     assert.deepEqual(errors,[]);
     console.log('PASS separate manager urgency column at 700 to 1920 px, resize and reset, desktop mark, shared exact job, mobile unmark, no cards, no worker submissions, polling, filtering, sorting, reload');
   } finally {await browser.close();}

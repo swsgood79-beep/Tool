@@ -44,3 +44,11 @@
   font-size: 13px;
   white-space: nowrap;
 }
+
+.machining-flat-table thead th {
+  z-index: 2;
+}
+.machining-flat-table tr.machining-sticky {
+  position: sticky;
+  z-index: 1;
+}

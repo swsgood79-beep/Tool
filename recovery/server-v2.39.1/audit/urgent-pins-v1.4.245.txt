@@ -1,0 +1,18 @@
+=== RUN   TestMachiningList175Browser
+PASS: centered desktop lists fit without horizontal scrolling and ERP filters retain the applicable rows
+--- PASS: TestMachiningList175Browser (5.06s)
+=== RUN   TestMachiningMobileProjectBrowser213
+PASS: mobile project, axis count, quantity heading and length sorting.
+--- PASS: TestMachiningMobileProjectBrowser213 (2.81s)
+=== RUN   TestMachiningReceiptSortBrowser241
+PASS: latest split receipt, KST date, missing ERP row, pending receipt, direction, search, reload, admin/worker and mobile
+--- PASS: TestMachiningReceiptSortBrowser241 (2.46s)
+=== RUN   TestMachiningUrgentMarkerBrowser242
+    machining_urgent_browser_test.go:41: PASS priority groups, sticky positions after scrolling and resizing, overflow, ascending and descending, refresh and unmark
+        PASS separate manager urgency column at 700 to 1920 px, resize and reset, desktop mark, shared exact job, mobile unmark, no cards, no worker submissions, polling, filtering, sorting, reload
+
+--- PASS: TestMachiningUrgentMarkerBrowser242 (19.20s)
+=== RUN   TestMachiningUrgentRowOnly
+--- PASS: TestMachiningUrgentRowOnly (0.11s)
+PASS
+ok  	wanryotalk-reconstructed-server	29.916s
