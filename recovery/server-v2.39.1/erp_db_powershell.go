@@ -12,9 +12,6 @@ import (
 	"unicode/utf16"
 )
 
-//go:embed erp-process-parts.ps1
-var erpProcessPartsScript string
-
 //go:embed erp-certificates.ps1
 var erpCertificateScript string
 
@@ -46,12 +43,7 @@ func erpDBPowerShellCommand(ctx context.Context, folder string) *exec.Cmd {
 	if order, ok := ctx.Value(erpCertificateKey{}).(string); ok {
 		prefix += "$CertificateOrder='" + strings.ReplaceAll(order, "'", "''") + "'\n"
 	}
-	query := erpCertificateScript
-	if order, ok := ctx.Value(processPartsKey{}).(string); ok {
-		prefix += "$CertificateOrder='" + strings.ReplaceAll(order, "'", "''") + "'\n"
-		query = erpProcessPartsScript
-	}
-	script := prefix + "$ERPFolder='" + strings.ReplaceAll(folder, "'", "''") + "'\n" + strings.Replace(erpDBScript, "# CERTIFICATE_SCRIPT", query, 1)
+	script := prefix + "$ERPFolder='" + strings.ReplaceAll(folder, "'", "''") + "'\n" + strings.Replace(erpDBScript, "# CERTIFICATE_SCRIPT", erpCertificateScript, 1)
 	units := utf16.Encode([]rune(erpDBBootstrap))
 	encoded := make([]byte, len(units)*2)
 	for i, unit := range units {

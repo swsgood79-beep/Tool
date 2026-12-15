@@ -450,7 +450,7 @@ func (a *App) accountMarkup(s, name string, value any) string {
 	if name == "admin.html" {
 		toolbar := `<div class="team-home-toolbar">`
 		if owner {
-			toolbar += `<nav class="team-home-settings" aria-label="ERP 자료 조회"><a class="button quiet" href="/machining-admin/erp-settings">ERP 연동 설정</a> <a class="button quiet" href="/machining-admin/certificates">ERP 검사성적서 엑셀</a> <a class="button quiet" href="/machining-admin/process-sheet">공정검사성적서 인쇄</a> <a class="button quiet display-settings-link" href="/ui-display-settings">화면 꾸미기</a> <a class="button quiet" href="/projects/trash">수주 휴지통</a></nav>`
+			toolbar += `<nav class="team-home-settings" aria-label="ERP 자료 조회"><a class="button quiet" href="/machining-admin/erp-settings">ERP 연동 설정</a> <a class="button quiet" href="/machining-admin/certificates">ERP 검사성적서 엑셀</a> <a class="button quiet display-settings-link" href="/ui-display-settings">화면 꾸미기</a> <a class="button quiet" href="/projects/trash">수주 휴지통</a></nav>`
 		}
 		toolbar += `<div id="team-home-menu"></div></div>`
 		s = strings.Replace(s, "<main>", "<main>"+toolbar, 1)

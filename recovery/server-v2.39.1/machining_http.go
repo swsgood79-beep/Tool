@@ -46,7 +46,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 	if a.erpDBSyncHTTP(w, r, s) {
 		return true
 	}
-	if a.processSheetHTTP(w, r, s) || a.erpCertificateHTTP(w, r, s) {
+	if a.erpCertificateHTTP(w, r, s) {
 		return true
 	}
 	if a.erpDBHTTP(w, r, s) {

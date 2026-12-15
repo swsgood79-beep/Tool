@@ -1,8 +1,8 @@
 {
-  "version": "1.4.246",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.246.zip",
-  "sha256": "7b415f9a460980c5566e614630df425376cdb64f8f307fc921d6a6d9262b5ae4",
-  "exe_sha256": "5908eef80ea6dabf14ef1d83d9213ccf7eebccc33064e9d1c529d0a2491698f2",
-  "bytes": 40073694,
-  "notes": "조립 전 수주번호로 ERP 청구 부품을 조회하고 공정검사성적서 인쇄 · 일치 및 불일치 수기 체크"
+  "version": "1.4.245",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.245.zip",
+  "sha256": "6374c0e9d35c0440d4c11d726be37be426f5ccbe787678e491b2b3d2af46650b",
+  "exe_sha256": "ae1ec6b1ef994dcdd52f9284aceafe84392d703e1d6601103faedef6255abaeb",
+  "bytes": 40056794,
+  "notes": "가공 관리와 가공팀 목록에서 긴급 작업을 맨 위에 고정하고 정렬·스크롤 시에도 우선 표시"
 }
