@@ -1,8 +1,8 @@
 {
-  "version": "1.4.244",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.244.zip",
-  "sha256": "6494669785dec2e7682ad3f8f660cff17d9d1405ce522db5170eebd256e1de94",
-  "exe_sha256": "9a498cb425d2171eaa3b40f495c798cb3209c56eda1632273150382c9de16af6",
-  "bytes": 40055981,
-  "notes": "PC 가공 관리 목록에서 작업 열기 오른쪽에 긴급 표시·해제 전용 열 추가"
+  "version": "1.4.245",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.245.zip",
+  "sha256": "6374c0e9d35c0440d4c11d726be37be426f5ccbe787678e491b2b3d2af46650b",
+  "exe_sha256": "ae1ec6b1ef994dcdd52f9284aceafe84392d703e1d6601103faedef6255abaeb",
+  "bytes": 40056794,
+  "notes": "가공 관리와 가공팀 목록에서 긴급 작업을 맨 위에 고정하고 정렬·스크롤 시에도 우선 표시"
 }
