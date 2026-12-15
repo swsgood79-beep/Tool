@@ -11,11 +11,31 @@ if(!valid(board)){heading.textContent='처음 한 번 작업장 연결이 필요
 put('alpha-app-board-v1',board);let reader=get('alpha-app-reader-v1:'+board);if(!valid(reader)){reader=fresh();put('alpha-app-reader-v1:'+board,reader)}let owner=get('alpha-app-owner-v1:'+board);if(!valid(owner)){owner=fresh();put('alpha-app-owner-v1:'+board,owner)}const resumeKey='alpha-app-resume-v1:'+board;try{currentPath=sessionStorage.getItem(resumeKey)||'';sessionStorage.removeItem(resumeKey)}catch(_){}history.replaceState(null,'',location.pathname+location.search+(matchMedia('(display-mode: standalone)').matches?'':'#k='+encodeURIComponent(board)));
 function notice(text){update.textContent=text;update.hidden=false}
 function load(endpoint,nextPath){target=endpoint;busy=true;release='';currentPath=path(nextPath||currentPath);const url=new URL('/worker-app-entry/'+board,target);url.hash=new URLSearchParams({'talk-reader':reader,'app-owner':owner,'app-theme':rememberedTheme?appTheme:'',next:currentPath}).toString();frame.src=url.href;frame.hidden=false;panel.hidden=true;pending=null;notice('작업 화면에 연결하고 있습니다…')}
+let signingIn=false, direct=fragment.get('signin')==='1', deviceError='';
+addEventListener('pageshow',e=>{if(e.persisted)signingIn=false});
+async function deviceLogin(){
+ if(signingIn||!target||pending||!window.alphaDeviceLogin)return;
+ const endpoint=target;
+ signingIn=true;deviceError='';notice('이 기기의 로그인 정보를 확인하고 있어요.');
+ try{
+  await window.alphaDeviceLogin(board,endpoint,()=>target===endpoint&&!pending&&signingIn);
+ }catch(err){
+  deviceError=err.message==='identity'?'등록한 회사 PC와 인증 정보가 다릅니다. 관리자에게 연결을 확인해 주세요.':'기기 인증을 완료하지 못했습니다. 로그인을 다시 눌러 주세요.';
+  notice(deviceError);
+ }finally{signingIn=false}
+}
 function safe(){if(!pending||nonce)return;if(!target){apply();return}nonce=fresh();const issued=nonce;setTimeout(()=>{if(nonce===issued)nonce=''},2000);frame.contentWindow?.postMessage({type:'alpha-app-check',board,nonce},target)}
 function apply(){nonce='';const item=pending;if(!item)return;pending=null;if(item.kind==='server'){notice('새 버전으로 화면을 전환합니다…');load(item.endpoint,currentPath)}else if(item.kind==='worker'){waitingWorker?.postMessage({type:'ACTIVATE'});waitingWorker=null}else if(item.kind==='shell'){try{sessionStorage.setItem(resumeKey,currentPath)}catch(_){}location.reload()}}
 function schedule(item){nonce='';pending=item;notice('새 버전이 준비되었습니다. 작성·사진 업로드가 끝나면 자동 적용합니다.');safe()}
-addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!==target||e.data?.board!==board)return;const d=e.data;if(d.type==='alpha-app-theme-request'){if(!rememberedTheme&&themes.includes(d.value))applyTheme(d.value);frame.contentWindow?.postMessage({type:'alpha-app-theme-apply',board,value:appTheme},target);return}if(d.type==='alpha-app-theme'){applyTheme(d.value);return}if(d.type==='alpha-app-error'){notice(typeof d.text==='string'?d.text:'작업 화면 연결을 확인해 주세요.');return}if(d.type==='alpha-app-leaving'){busy=true;return}if(d.type!=='alpha-app-state'||typeof d.dirty!=='boolean')return;busy=d.dirty;if(d.unavailable===true)connect();currentPath=path(d.path);if(typeof d.release==='string')release=d.release;
- if(!pending)update.hidden=true;if(!pending&&waitingWorker)schedule({kind:'worker'});if(pending&&nonce&&d.nonce===nonce){nonce='';if(!busy){apply();return}}if(typeof d.availableRelease==='string'&&release&&d.availableRelease!==release&&!pending)schedule({kind:'server',endpoint:target});if(pending&&!busy&&d.nonce!==nonce)safe();
+addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!==target||e.data?.board!==board)return;const d=e.data;
+ if(d.type==='alpha-device-capable'&&window.alphaDeviceLogin){
+  frame.contentWindow.postMessage({type:'alpha-device-ready',board},target);
+  if(direct){direct=false;deviceLogin()}
+  return;
+ }
+ if(d.type==='alpha-device-login'&&navigator.userActivation?.isActive!==false){deviceLogin();return}
+ if(d.type==='alpha-app-theme-request'){if(!rememberedTheme&&themes.includes(d.value))applyTheme(d.value);frame.contentWindow?.postMessage({type:'alpha-app-theme-apply',board,value:appTheme},target);return}if(d.type==='alpha-app-theme'){applyTheme(d.value);return}if(d.type==='alpha-app-error'){if(direct&&window.alphaDeviceLogin){direct=false;deviceLogin();return}notice(typeof d.text==='string'?d.text:'작업 화면 연결을 확인해 주세요.');return}if(d.type==='alpha-app-leaving'){busy=true;return}if(d.type!=='alpha-app-state'||typeof d.dirty!=='boolean')return;busy=d.dirty;if(d.unavailable===true)connect();currentPath=path(d.path);if(typeof d.release==='string')release=d.release;
+ if(!pending&&!signingIn&&!deviceError)update.hidden=true;if(!pending&&waitingWorker)schedule({kind:'worker'});if(pending&&nonce&&d.nonce===nonce){nonce='';if(!busy){apply();return}}if(typeof d.availableRelease==='string'&&release&&d.availableRelease!==release&&!pending)schedule({kind:'server',endpoint:target});if(pending&&!busy&&d.nonce!==nonce)safe();
 });
 async function timed(url,ms=6000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal})}finally{clearTimeout(t)}}
 async function pointer(){let url='https://raw.githubusercontent.com/swsgood79-beep/Tool/main/qr-endpoint.json';try{const r=await timed('https://api.github.com/repos/swsgood79-beep/Tool/commits?path=qr-endpoint.json&per_page=1&t='+Date.now());if(r.ok){const d=await r.json(),sha=Array.isArray(d)&&d[0]?.sha;if(/^[a-f0-9]{40}$/.test(sha||''))url='https://raw.githubusercontent.com/swsgood79-beep/Tool/'+sha+'/qr-endpoint.json'}}catch(_){}const r=await timed(url+'?t='+Date.now());if(!r.ok)throw Error();const d=await r.json();if(d.application!=='wanryotalk'||d.version!==1||d.online!==true)throw Error('offline');return origin(d.endpoint)}
