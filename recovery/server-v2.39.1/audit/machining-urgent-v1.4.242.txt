@@ -1,0 +1,31 @@
+=== RUN   TestBrowserReconnectRestoresOriginalRoleAfterRestart
+--- PASS: TestBrowserReconnectRestoresOriginalRoleAfterRestart (0.31s)
+=== RUN   TestBrowserSessionCrossesGracefulRestartOnSameOrigin
+--- PASS: TestBrowserSessionCrossesGracefulRestartOnSameOrigin (1.12s)
+=== RUN   TestBrowserSessionsSkipExpiredRevokedAndAndroid
+--- PASS: TestBrowserSessionsSkipExpiredRevokedAndAndroid (0.03s)
+=== RUN   TestMachiningRememberBrowser
+--- PASS: TestMachiningRememberBrowser (0.04s)
+=== RUN   TestMachiningRememberNative
+--- PASS: TestMachiningRememberNative (0.04s)
+=== RUN   TestMachiningRememberChromium
+    machining_login_test.go:166: PASS full Chromium close and reopen with same browser profile, logout survives reopen
+
+--- PASS: TestMachiningRememberChromium (4.28s)
+=== RUN   TestMachiningReceiptSortBrowser241
+PASS: latest split receipt, KST date, missing ERP row, pending receipt, direction, search, reload, admin/worker and mobile
+--- PASS: TestMachiningReceiptSortBrowser241 (2.56s)
+=== RUN   TestMachiningAccountLoginAndNativePersistence
+--- PASS: TestMachiningAccountLoginAndNativePersistence (0.86s)
+=== RUN   TestMachiningUrgentMarkerBrowser242
+    machining_urgent_browser_test.go:41: PASS desktop mark, shared exact job, mobile unmark, no cards, no worker submissions, polling, filtering, sorting, reload
+
+--- PASS: TestMachiningUrgentMarkerBrowser242 (18.42s)
+=== RUN   TestMachiningUrgentRowOnly
+--- PASS: TestMachiningUrgentRowOnly (0.06s)
+=== RUN   TestNativePersistentLoginRestartLogoutAndBrowserIsolation
+--- PASS: TestNativePersistentLoginRestartLogoutAndBrowserIsolation (1.25s)
+=== RUN   TestNativePersistentLoginRevocationAndCapabilityBoundaries
+--- PASS: TestNativePersistentLoginRevocationAndCapabilityBoundaries (0.79s)
+PASS
+ok  	wanryotalk-reconstructed-server	30.082s

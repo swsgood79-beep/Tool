@@ -8,7 +8,9 @@ const mobileMedia=matchMedia('(max-width:699px)');let mobileFull=false,summaryJo
 const compact=()=>mobileMedia.matches&&!mobileFull;
 function mobileMode(){app.dataset.compact=String(compact());const toggle=document.querySelector('#machining-mobile-toggle');if(toggle){toggle.textContent=mobileFull?'간단히 보기':'전체 열 보기';toggle.setAttribute('aria-pressed',String(mobileFull))}render()}
 function openJob(j){selected=j.Order;selectedJob=j.ID;renderDetail();detail.showModal()}
-function summaryInfo(){const j=jobs.find(j=>j.ID===summaryJob),sheet=document.querySelector('#machining-item-summary');if(!j){if(sheet.open)sheet.close();return}document.querySelector('#summary-length').textContent='길이 '+(baseLength(j.Part)??'미확인')+(baseLength(j.Part)===null?'':' mm')+' · 수량 '+j.Required+'개';document.querySelector('#summary-part').textContent=j.Part;const list=document.querySelector('#summary-info');list.replaceChildren();for(const [label,value] of [['수주번호',j.Order],['프로젝트',j.Project],['로봇품번',robots(j).join(' / ')],['작업 상태',phaseStatus(j)],['발주번호',j.Purchase],['납기',dueText(j)]]){list.append(node('dt',label),node('dd',value||'—'))}if(j.SourceChanged)list.append(node('dt','확인 사항'),node('dd','ERP 수량 변경 · 관리자 확인 필요'));}
+function summaryInfo(){const j=jobs.find(j=>j.ID===summaryJob),sheet=document.querySelector('#machining-item-summary');if(!j){if(sheet.open)sheet.close();return}document.querySelector('#summary-length').textContent='길이 '+(baseLength(j.Part)??'미확인')+(baseLength(j.Part)===null?'':' mm')+' · 수량 '+j.Required+'개';document.querySelector('#summary-part').textContent=j.Part;const list=document.querySelector('#summary-info');list.replaceChildren();for(const [label,value] of [['수주번호',j.Order],['프로젝트',j.Project],['로봇품번',robots(j).join(' / ')],['작업 상태',phaseStatus(j)],['발주번호',j.Purchase],['납기',dueText(j)]]){list.append(node('dt',label),node('dd',value||'—'))}const mark=$('#summary-urgent');
+if(mark)mark.replaceChildren(...(done(runs(j,'milling2'))<j.Required?[urgentToggle(j)]:[]));
+if(j.SourceChanged)list.append(node('dt','확인 사항'),node('dd','ERP 수량 변경 · 관리자 확인 필요'));}
 
 function dueDate(value){const raw=String(value||'').trim(),m=raw.match(/^(\d{4}|\d{2})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})\.?(?:[T\s].*)?$/);if(!m)return {key:null,text:raw||'미등록'};const year=Number(m[1])+(m[1].length===2?2000:0),month=Number(m[2]),day=Number(m[3]),d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return {key:null,text:raw||'미등록'};return {key:year*10000+month*100+day,text:String(year).slice(-2)+'.'+String(month).padStart(2,'0')+'.'+String(day).padStart(2,'0')};}
 function dueRows(j){const rows=[],seen=new Set();for(const source of (j.Sources?.length?j.Sources:[{}])){const purchase=source.Purchase||j.Purchase||'미등록',date=dueDate(source.Due),id=purchase+'|'+(date.key??date.text);if(seen.has(id))continue;seen.add(id);rows.push({purchase,...date});}return rows.sort((a,b)=>(a.key===null)-(b.key===null)||(a.key??0)-(b.key??0)||a.purchase.localeCompare(b.purchase));}
@@ -90,7 +92,7 @@ function robots(j){return [...new Set((j.Sources||[]).map(s=>s.Robot))];}
 function baseLength(part){const values=[...String(part||'').matchAll(/(?:^|[^0-9.])(\d+(?:\.\d+)?)L(?=$|[^A-Za-z0-9])/gi)].map(m=>Number(m[1]));return values.length===1&&Number.isFinite(values[0])?values[0]:null;}
 function match(j){const tokens=$('#machining-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean),hay=[baseLength(j.Part)??'',j.Order,j.Project,j.Purchase,j.Part,...robots(j)].join(' ').toLowerCase();return tokens.every(q=>hay.includes(q));}
 function phaseStatus(j){const status=state(j);if(status==='done')return '입고 확인 완료';if(status==='receipt')return '가공 2차 완료';for(const p of ['milling2','milling1','cutting'])if(active(runs(j,p)))return phaseName(p)+' 진행';if(firstDone(j)>done(runs(j,'milling2')))return '가공 2차 대기';if(done(runs(j,'cutting'))>firstDone(j))return '가공 1차 대기';return '절단 대기';}
-async function refresh(){if(loading||busy||resizing||document.querySelector('#machining-stage-edit').open||actionDialog.open||document.activeElement?.classList.contains('completion-quantity'))return;const revision=writeRevision;loading=true;try{const r=await fetch('/machining/status',{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'로그인이 필요합니다. 화면을 다시 열어 주세요.':'작업목록을 불러오지 못했습니다.');const data=await r.json();if(revision!==writeRevision)return;jobs=data.jobs||[];const period=data.erp_query;$('#machining-erp-period').textContent=period?.from&&period?.to?period.from+' ~ '+period.to+(period.enabled?'':' · 자동 조회 꺼짐'):'미설정';updateWorkViews();const last=data.last_import;$('#machining-last-import').textContent=last?'최근 ERP 목록 반영 '+fmt(last.At)+' · '+last.Filename:'아직 ERP 목록이 없습니다. 관리자에게 목록 가져오기를 요청해 주세요.';if(document.querySelector('#machining-item-summary').open)summaryInfo();}catch(e){message(e.message);}finally{loading=false;}}
+async function refresh(){if(loading||busy||resizing||markingUrgent||document.querySelector('#machining-stage-edit').open||actionDialog.open||document.activeElement?.classList.contains('completion-quantity'))return;const revision=writeRevision;loading=true;try{const r=await fetch('/machining/status',{cache:'no-store'});if(!r.ok)throw new Error(r.status===401?'로그인이 필요합니다. 화면을 다시 열어 주세요.':'작업목록을 불러오지 못했습니다.');const data=await r.json();if(revision!==writeRevision)return;jobs=data.jobs||[];const period=data.erp_query;$('#machining-erp-period').textContent=period?.from&&period?.to?period.from+' ~ '+period.to+(period.enabled?'':' · 자동 조회 꺼짐'):'미설정';updateWorkViews();const last=data.last_import;$('#machining-last-import').textContent=last?'최근 ERP 목록 반영 '+fmt(last.At)+' · '+last.Filename:'아직 ERP 목록이 없습니다. 관리자에게 목록 가져오기를 요청해 주세요.';if(document.querySelector('#machining-item-summary').open)summaryInfo();}catch(e){message(e.message);}finally{loading=false;}}
 // Receipt order belongs only to completed admin jobs. Preserve the regular grid sort.
 const receiptSort=$('#machining-receipt-sort'),receiptOption=$('#machining-mobile-sort option[value=receiptAt]');
 const receiptPreference='alpha-machining-done-receipt-sort';
@@ -209,13 +211,17 @@ if(blackFinish){
 }else{
   partCell.textContent=j.Part;
 }
+if(j.Urgent){
+  tr.classList.add('machining-pinned-row');
+  partCell.prepend(node('span','긴급','machining-pinned-badge'));
+}
 if(isCompact)partCell.append(admin?node('small','납기 '+dueText(j),'machining-mobile-due'):mobileProjectLine(j));
 const dueCell=node('td',undefined,'machining-due');for(const text of [...new Set(dueRows(j).map(r=>r.text))])dueCell.append(node('span',text));const completed=done(runs(j,'milling2'));
 const quantity=node('td',completed+'/'+j.Required,'machining-quantity');
 quantity.title='가공 2차 완료 '+completed+'개 / 전체 '+j.Required+'개';
 tr.append(partCell,quantity,dueCell);
 const status=node('td'),badge=node('span',phaseStatus(j),'machining-status');if(compact()&&rowStatus!=='waiting')partCell.append(badge);else status.append(badge);const robotCell=node('td',undefined,'machining-robots');for(const robot of robots(j))robotCell.append(node('span',robot));tr.append(status,node('td',admin?(j.Purchase||'—'):j.Order),robotCell,node('td',j.Project,'machining-project'));
-const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));const receiptNeeded=owed(j),statusCell=compact()?partCell:status;
+const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);if(app.dataset.canMarkUrgent==='true'&&!isCompact&&completed<j.Required)action.append(urgentToggle(j));if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));const receiptNeeded=owed(j),statusCell=compact()?partCell:status;
 if(completedList){
   badge.classList.add('machining-confirmed');
   statusCell.append(receiptStamp(receipts.get(j)));
@@ -374,5 +380,39 @@ function updateStageEditFields(){
 $('#stage-edit-action').addEventListener('change', updateStageEditFields);
 document.querySelector('#stage-edit-cancel').addEventListener('click',()=>{if(!busy)document.querySelector('#machining-stage-edit').close()});
 document.querySelector('#stage-edit-form').addEventListener('submit',async e=>{e.preventDefault();if(busy||!stagePending)return;busy=true;writeRevision++;let updated=false;const button=document.querySelector('#stage-edit-save');button.disabled=true;try{const {j,p,run}=stagePending;const response=await fetch('/machining-admin/action',{method:'POST',body:new URLSearchParams({csrf,id:j.ID,phase:p,run:run.ID,revision:String(j.Revision),action:document.querySelector('#stage-edit-action').value,quantity:document.querySelector('#stage-edit-quantity').value,reason:document.querySelector('#stage-edit-reason').value})});const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'저장하지 못했습니다');document.querySelector('#machining-stage-edit').close();stagePending=null;updated=applySavedJob(data.job);}catch(error){document.querySelector('#stage-edit-error').textContent=error.message}finally{busy=false;button.disabled=false;if(!document.querySelector('#machining-stage-edit').open&&!updated)refresh()}});
+let markingUrgent = false;
+function urgentToggle(job) {
+  const label = job.Urgent ? '긴급 해제' : '긴급 표시';
+  const button = node('button', label, 'machining-urgent-toggle');
+  button.type = 'button';
+  button.setAttribute('aria-pressed', String(!!job.Urgent));
+  button.setAttribute('aria-label', [job.Part, job.Purchase, job.Order, label].join(' '));
+  button.disabled = markingUrgent;
+  button.addEventListener('click', async () => {
+    if (markingUrgent || busy) return;
+    markingUrgent = true;
+    writeRevision++;
+    message('');
+    document.querySelectorAll('.machining-urgent-toggle').forEach(el => el.disabled = true);
+    try {
+      const body = new URLSearchParams({csrf, job:job.ID, action:job.Urgent ? 'clear' : 'mark'});
+      const response = await fetch('/machining-admin/urgent', {method:'POST',body});
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok || result.job?.ID !== job.ID) {
+        throw Error(result?.error || '긴급 표시를 저장하지 못했습니다. 권한과 연결을 확인해 주세요.');
+      }
+      applySavedJob(result.job);
+      if ($('#machining-item-summary').open) summaryInfo();
+    } catch (error) {
+      if ($('#machining-item-summary').open) $('#machining-item-summary').close();
+      message(error.message);
+    } finally {
+      markingUrgent = false;
+      document.querySelectorAll('.machining-urgent-toggle').forEach(el => el.disabled = false);
+    }
+  });
+  return button;
+}
+
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});refresh();setInterval(()=>{if(!document.hidden)refresh();},15000);
 })();

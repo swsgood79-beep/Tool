@@ -89,16 +89,22 @@ func (a *App) nativeLoginPublicHTTP(w http.ResponseWriter, r *http.Request) bool
 		csrf = token()
 	}
 	s := Session{CSRF: csrf, Expires: time.Now().Add(365 * 24 * time.Hour), AccountID: g.AccountID, AccountRevision: g.AccountRevision, NativeGrantID: id}
-	if err := a.commitAnnouncement(func(st *State) error {
-		v := nativeLogin(st, id)
-		v.SessionHash = hashToken(s.CSRF)
-		if d := nativeDevice(st, v.DeviceID); d != nil && d.AccountID == v.AccountID {
-			d.SessionHash = v.SessionHash
+	// Returning Android devices send their original CSRF hint. A matching
+	// grant can resume without rewriting the full server data on each launch.
+	device := nativeDevice(&a.state, g.DeviceID)
+	sameHash := g.SessionHash == hashToken(s.CSRF) && (device == nil || device.AccountID != g.AccountID || device.SessionHash == g.SessionHash)
+	if !sameHash || !machiningSession(&a.state, s) {
+		if err := a.commitAnnouncement(func(st *State) error {
+			v := nativeLogin(st, id)
+			v.SessionHash = hashToken(s.CSRF)
+			if d := nativeDevice(st, v.DeviceID); d != nil && d.AccountID == v.AccountID {
+				d.SessionHash = v.SessionHash
+			}
+			return nil
+		}); err != nil {
+			http.Error(w, "앱 로그인 연결을 저장하지 못했습니다.", 500)
+			return true
 		}
-		return nil
-	}); err != nil {
-		http.Error(w, "앱 로그인 연결을 저장하지 못했습니다.", 500)
-		return true
 	}
 	a.clearNativeGrantSessions(map[string]bool{id: true})
 	a.sessions[hashToken(value)] = s
@@ -156,6 +162,7 @@ func (a *App) nativeLoginEnroll(w http.ResponseWriter, r *http.Request, session 
 	a.clearNativeGrantSessions(oldIDs)
 	if cookie, err := r.Cookie(a.sessionCookie()); err == nil {
 		session.NativeGrantID = grant
+		session.MachiningRemember = false
 		session.Expires = time.Now().Add(365 * 24 * time.Hour)
 		http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: cookie.Value, Path: "/", HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode, MaxAge: 365 * 24 * 3600})
 		a.sessions[hashToken(cookie.Value)] = session

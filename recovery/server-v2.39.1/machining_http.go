@@ -75,6 +75,19 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 	if r.Method == "POST" {
 		var err error
 		switch path {
+		case "/machining-admin/urgent":
+			if !canMarkMachiningUrgent(&a.state, s) {
+				http.Error(w, "가공 관리 권한이 필요합니다", http.StatusForbidden)
+				return true
+			}
+			id := r.FormValue("job")
+			if err := a.markMachiningUrgent(id, r.FormValue("action")); err != nil {
+				w.WriteHeader(http.StatusConflict)
+				jsonReply(w, map[string]any{"ok": false, "error": err.Error()})
+			} else {
+				jsonReply(w, map[string]any{"ok": true, "job": machiningFind(&a.state, id)})
+			}
+			return true
 		case "/machining-admin/bridge":
 			if s.AccountID != "" {
 				http.Error(w, "대표 관리자만 설정할 수 있습니다", 403)
@@ -224,6 +237,9 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		http.NotFound(w, r)
 		return true
 	}
+	if machine && path == "/machining" {
+		a.renewMachiningBrowser(w, r, s)
+	}
 	ownerPreview := path == "/machining" && s.AccountID == "" && r.URL.Query().Get("preview") == "1"
 	if path == "/machining" && !machine && !ownerPreview {
 		http.Redirect(w, r, "/machining-admin", 303)
@@ -235,6 +251,7 @@ func (a *App) machiningHTTP(w http.ResponseWriter, r *http.Request, s Session) b
 		page = "erp-settings.html"
 	}
 	view := map[string]any{"CSRF": s.CSRF, "Name": actor.Name, "Account": actor.ID, "Admin": !machine && !ownerPreview, "Owner": s.AccountID == "", "ReadOnly": ownerPreview, "Saved": r.URL.Query().Get("saved") == "1", "BridgeEnabled": a.machiningBridgeEnabled(), "BridgeStatus": a.machiningBridgeStatus(), "NativeApp": nativeAdminAgent(r)}
+	view["CanMarkUrgent"] = path == "/machining-admin" && canMarkMachiningUrgent(&a.state, s)
 	if path == "/machining-admin" {
 		if purchasingSession(&a.state, s) {
 			view["PurchasingURL"] = "/purchasing"

@@ -78,10 +78,14 @@ func (a *App) restoreBrowserSessions() {
 	}
 	var checkpoint browserSessionCheckpoint
 	if json.Unmarshal(data, &checkpoint) != nil || checkpoint.BoardHash != hashToken(a.state.Board) ||
-		checkpoint.SavedAt.After(time.Now()) || time.Since(checkpoint.SavedAt) > browserSessionRestartWindow {
+		checkpoint.SavedAt.After(time.Now()) {
 		return
 	}
+	withinRestartWindow := time.Since(checkpoint.SavedAt) <= browserSessionRestartWindow
 	for key, session := range checkpoint.Sessions {
+		if !withinRestartWindow && !(session.MachiningRemember && machiningSession(&a.state, session)) {
+			continue
+		}
 		if session.BrowserOrigin == "" || session.NativeGrantID != "" || !validAccountSession(&a.state, session) {
 			continue
 		}

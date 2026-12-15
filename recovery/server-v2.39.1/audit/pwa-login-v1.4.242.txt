@@ -1,0 +1,6 @@
+=== RUN   TestMachiningRememberPWA
+    machining_login_test.go:186: PASS worker PWA shell, cross-site frame to top-level login, Chromium restart without QR or password, manual logout; simulated HTTPS and endpoint, service worker disabled
+
+--- PASS: TestMachiningRememberPWA (6.63s)
+PASS
+ok  	wanryotalk-reconstructed-server	6.899s

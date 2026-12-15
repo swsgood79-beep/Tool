@@ -110,7 +110,12 @@ func (a *App) issueAccountSession(w http.ResponseWriter, r *http.Request, u *Adm
 		}
 	}
 	value := token()
-	a.sessions[hashToken(value)] = Session{BrowserOrigin: browserSessionOrigin(r), CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: u.ID, AccountRevision: u.Revision}
+	session := Session{BrowserOrigin: browserSessionOrigin(r), CSRF: token(), Expires: time.Now().Add(8 * time.Hour), AccountID: u.ID, AccountRevision: u.Revision}
+	if u.Role == "machining" && !a.testMode && (secureRequest(r) || localRequest(r)) {
+		a.rememberMachiningBrowser(w, r, value, session)
+		return
+	}
+	a.sessions[hashToken(value)] = session
 	http.SetCookie(w, &http.Cookie{Name: a.sessionCookie(), Value: value, Path: "/", HttpOnly: true, Secure: secureRequest(r), SameSite: http.SameSiteStrictMode, MaxAge: 8 * 3600})
 }
 func validAccountRole(role string) bool {

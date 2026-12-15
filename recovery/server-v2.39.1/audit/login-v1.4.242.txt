@@ -1,0 +1,10 @@
+=== RUN   TestMachiningRememberBrowser
+--- PASS: TestMachiningRememberBrowser (0.03s)
+=== RUN   TestMachiningRememberNative
+--- PASS: TestMachiningRememberNative (0.04s)
+=== RUN   TestMachiningRememberChromium
+    machining_login_test.go:166: PASS full Chromium close and reopen with same browser profile, logout survives reopen
+
+--- PASS: TestMachiningRememberChromium (3.95s)
+PASS
+ok  	wanryotalk-reconstructed-server	4.312s

@@ -127,6 +127,7 @@ type State struct {
 }
 type Session struct {
 	restoredBrowserSession bool
+	MachiningRemember      bool `json:",omitempty"`
 	BrowserOrigin          string
 	BrowserReconnectHash   string `json:",omitempty"`
 	NativeGrantID          string

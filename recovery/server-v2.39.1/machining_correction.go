@@ -107,6 +107,7 @@ func (a *App) correctMachining(session Session, id, phase, runID, action, reason
 			}
 		}
 		if phase == "milling2" && audit.After != nil {
+			j.clearUrgencyIfComplete()
 			machiningCompletionNotice(s, j, phase, *audit.After, audit.At)
 			s.TeamNotices[len(s.TeamNotices)-1].Phase = "가공 2차 정정"
 		}

@@ -28,6 +28,7 @@ type MachiningRun struct {
 	ReceiptBy          *MachiningActor `json:",omitempty"`
 }
 type MachiningJob struct {
+	Urgent                             bool                  `json:",omitempty"`
 	Test                               bool                  `json:",omitempty"`
 	Corrections                        []MachiningCorrection `json:",omitempty"`
 	ID, Purchase, Order, Project, Part string
@@ -263,6 +264,7 @@ func (a *App) actMachiningAs(actor MachiningActor, id, phase, action, runID stri
 			}
 			active.Completed = &now
 			active.CompletedBy = &actor
+			j.clearUrgencyIfComplete()
 			machiningCompletionNotice(s, j, phase, *active, now)
 		default:
 			return errors.New("작업 요청을 확인해 주세요")
@@ -317,6 +319,7 @@ func (a *App) machiningAdminAction(session Session, id, action, runID string, re
 			// Retain every deliberate correction, rather than silently rewriting totals.
 			s.MachiningAdjustments = append(s.MachiningAdjustments, MachiningAdjustment{JobID: id, Before: j.Required, After: quantity, At: time.Now(), Actor: actor})
 			j.Required = quantity
+			j.clearUrgencyIfComplete()
 			j.SourceChanged = false
 			j.Revision++
 			return nil

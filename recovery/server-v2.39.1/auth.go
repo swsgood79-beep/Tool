@@ -24,7 +24,18 @@ func (a *App) session(r *http.Request) (Session, bool) {
 		return Session{}, false
 	}
 	s, ok := a.sessions[hashToken(c.Value)]
-	return s, ok && (!s.restoredBrowserSession || s.BrowserOrigin == browserSessionOrigin(r)) && validAccountSession(&a.state, s)
+	if !ok || !validAccountSession(&a.state, s) {
+		return s, false
+	}
+	if (s.restoredBrowserSession || s.MachiningRemember) && s.BrowserOrigin != browserSessionOrigin(r) {
+		// A local login can be upgraded for the HTTPS-only device enrollment
+		// on the identical loopback host and port. Never transfer restored cookies.
+		upgrade := !s.restoredBrowserSession && s.MachiningRemember && r.Method == http.MethodPost &&
+			r.URL.Path == "/native-admin/session/enroll" && localRequest(r) && secureRequest(r) &&
+			s.BrowserOrigin == "http://"+strings.ToLower(r.Host)
+		return s, upgrade
+	}
+	return s, true
 }
 func (a *App) admin(w http.ResponseWriter, r *http.Request) (Session, bool) {
 	s, ok := a.session(r)
@@ -82,6 +93,12 @@ const ownerUsername = "wssong"
 const loginPage = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/admin-accounts-v1.4.54.css"><title>로그인 · 알파</title></head><body class="account-login-page"><header><span class="brand"><span class="mark">α</span> 알파</span></header><main><section class="card account-login-card"><h1>{{if .Setup}}관리자 비밀번호 만들기{{else}}로그인{{end}}</h1><p class="muted">{{if .Setup}}관리자 아이디 wssong의 비밀번호를 설정해 주세요.{{else}}아이디와 비밀번호를 입력해 주세요.{{end}}</p>{{if .Error}}<p class="account-error" role="alert">{{.Error}}</p>{{end}}<form method="post" action="/login"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="login_mode" value="account"><label>아이디<input name="username" value="{{.Username}}" {{if .Setup}}readonly{{end}} required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디"></label><label>비밀번호<input type="password" name="password" minlength="{{if .Setup}}12{{else}}8{{end}}" maxlength="72" required autocomplete="{{if .Setup}}new-password{{else}}current-password{{end}}"></label>{{if .Setup}}<label>비밀번호 확인<input type="password" name="confirm" minlength="12" maxlength="72" required autocomplete="new-password"></label>{{end}}<button class="primary full">{{if .Setup}}비밀번호 설정{{else}}로그인{{end}}</button></form></section></main></body></html>`
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		if s, ok := a.session(r); ok && s.MachiningRemember && machiningSession(&a.state, s) {
+			http.Redirect(w, r, "/machining", http.StatusSeeOther)
+			return
+		}
+	}
 	setup := a.state.PasswordHash == ""
 
 	username := ""
