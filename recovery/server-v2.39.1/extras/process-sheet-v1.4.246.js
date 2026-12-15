@@ -3,46 +3,71 @@
 const $=id=>document.getElementById(id);
 const form=$('search'), robots=$('robots'), pages=$('pages'), status=$('status');
 const url='/machining-admin/process-sheet';
-const meta=['ticket','designer','worker'];
+const meta=['ticket','designer','worker','robotQty'];
+const robotQty=$('robotQty');
+let batch=null;
 let groups=[],selection=[],listed=[],selectedOrder='',running=false;
 const text=(tag,value)=>{
   const el=document.createElement(tag);el.textContent=value;return el;
 };
 function clearSheet(){
   pages.replaceChildren();$('parts').replaceChildren();$('print').disabled=true;
+  batch=null;robotQty.disabled=true;robotQty.setCustomValidity('');
   $('settings').hidden=true;selection=[];listed=[];meta.forEach(id=>$(id).value='');
 }
 function reset(){
   clearSheet();groups=[];selectedOrder='';
   robots.replaceChildren(new Option('수주번호로 조회하세요',''));robots.disabled=true;
 }
+// One order quantity per order line, even when many parts refer to it.
+// Keep different sites and component lists separate for inspection.
+function groupOrders(rows){
+  const lines=new Map(),batches=new Map();
+  for(const part of rows){
+    const key=JSON.stringify([part.unit,part.order,part.line,part.robot]);
+    if(!lines.has(key))lines.set(key,[]);
+    lines.get(key).push(part);
+  }
+  for(const parts of lines.values()){
+    const r=parts[0],amount=qty(r.robot_qty);
+    const valid=/^[1-9]\d{0,8}$/.test(amount)&&parts.every(p=>qty(p.robot_qty)===amount);
+    const components=parts.map(p=>JSON.stringify([p.code,p.spec,p.name])).sort();
+    const key=JSON.stringify([r.unit,r.order,r.robot,components,valid&&parts.every(p=>p.code)?null:r.line]);
+    if(!batches.has(key))batches.set(key,{rows:[],lines:[],quantity:0});
+    const batch=batches.get(key);
+    batch.rows.push(...parts);
+    batch.lines.push(r.line);
+    batch.quantity+=valid?Number(amount):0;
+  }
+  return Array.from(batches.values());
+}
 function show(data){
   status.textContent=data.message;
   if(!data.rows?.length)return;
   selectedOrder=data.order;
-  const byRobot=new Map();
-  for(const row of data.rows){
-    const key=JSON.stringify([row.unit,row.line,row.robot]);
-    if(!byRobot.has(key))byRobot.set(key,[]);
-    byRobot.get(key).push(row);
-  }
-  groups=Array.from(byRobot.values());
+  groups=groupOrders(data.rows);
   robots.replaceChildren(new Option('출력할 로봇을 선택하세요',''));
-  groups.forEach(([r,...rest],i)=>robots.add(new Option(r.robot+'  ·  '+r.line+'행  ·  사업장 '+r.unit+'  ·  부품 '+(rest.length+1)+'행',String(i))));
+  groups.forEach(({rows,lines,quantity},i)=>{
+    const r=rows[0],count=quantity&&quantity<=999999999?quantity+'대':'수량 확인';
+    robots.add(new Option(r.robot+'  ·  '+count+'  ·  '+lines.join(', ')+'행  ·  사업장 '+r.unit,String(i)));
+  });
   robots.disabled=false;
   if(groups.length===1){robots.value='0';choose()}
 }
 function choose(){
   clearSheet();
   if(robots.value==='')return;
-  listed=groups[Number(robots.value)];
+  batch=groups[Number(robots.value)];
+  listed=batch.rows;
+  robotQty.disabled=false;
+  robotQty.value=batch.quantity&&batch.quantity<=999999999?String(batch.quantity):'';
   $('settings').hidden=false;
   $('choices').open=false;
   const list=document.createDocumentFragment();
   listed.forEach((p,i)=>{
     const label=document.createElement('label'),check=document.createElement('input');
     check.type='checkbox';p.section=category(p);check.checked=p.section>0;check.value=String(i);
-    label.append(check,text('span',p.name||'품명 미등록'),text('span',[p.code,p.spec].filter(Boolean).join(' / ')),text('span',qty(p.qty)));
+    label.append(check,text('span',(batch.lines.length>1?p.line+'행 · ':'')+(p.name||'품명 미등록')),text('span',[p.code,p.spec].filter(Boolean).join(' / ')),text('span',qty(p.qty)));
     const group=document.createElement('select');
     group.setAttribute('aria-label',(p.name||p.code)+' 인쇄 구분');
     sections.forEach((s,i)=>group.add(new Option(s.title,String(i))));
@@ -58,8 +83,9 @@ function qty(v){return (v||'—').replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')}
 function newPage(){
   const page=$('sheet').content.firstElementChild.cloneNode(true);
   const r=listed[0];
-  const fields={robot:r.robot,order:'수주번호  '+r.order+'　 /　수주 순번  '+r.line+'　 /　사업장  '+r.unit};
+  const fields={robot:r.robot,order:'수주번호  '+r.order+'　 /　수주 순번  '+batch.lines.join(', ')+'　 /　사업장  '+r.unit};
   for(const id of meta)fields[id]=$(id).value.trim();
+  if(fields.robotQty)fields.robotQty+='대';
   for(const [k,v] of Object.entries(fields))page.querySelector('[data-field='+k+']').textContent=v;
   pages.append(page);
   return page;
@@ -150,10 +176,22 @@ function fits(page){
 function render(){
   pages.replaceChildren();$('print').disabled=true;
   if(!listed.length)return;
+  const amount=robotQty.value.trim();
+  const invalid=amount!==''&&!/^[1-9]\d{0,8}$/.test(amount);
+  robotQty.setCustomValidity(invalid?'양의 정수를 입력하세요.':'');
+  if(invalid){status.textContent='로봇 수량은 1 이상의 정수로 입력하거나 수기 기입용으로 비워 주세요.';return}
   let page=newPage();
   for(let index=0;index<sections.length;index++){
     const s=sections[index];
-    const parts=selection.filter(p=>p.section===index);
+    let parts=selection.filter(p=>p.section===index);
+    if(batch.lines.length>1){
+      const seen=new Set();
+      parts=parts.filter(p=>{
+        const key=JSON.stringify([p.code,p.name,p.spec]);
+        if(seen.has(key))return false;
+        seen.add(key);return true;
+      });
+    }
     if(!parts.length&&s.label)parts.push(null);
     const rows=[...parts.map(p=>partRow(p,s)),...s.checks.map(checkRow)];
     // Keep a section intact whenever it fits a fresh page. A very long group
@@ -180,7 +218,8 @@ function render(){
   }
   const total=pages.children.length;
   Array.from(pages.children).forEach((el,i)=>el.querySelector('[data-field=page]').textContent=(i+1)+' / '+total);
-  status.textContent=selectedOrder+'  ·  청구 '+listed.length+'행 중 '+selection.length+'행 반영  ·  A4 '+total+'장'+(selection.length?'':'  ·  자동으로 연결한 부품이 없습니다. 출력 부품 선택에서 품명을 확인하세요.');
+  const source=!amount?'수량 수기 기입':(Number(amount)===batch.quantity?'수주 수량 ':'직접 기입 ')+amount+'대';
+  status.textContent=selectedOrder+'  ·  '+source+'  ·  1부  ·  청구 '+listed.length+'행 중 '+selection.length+'행 반영  ·  A4 '+total+'장'+(selection.length?'':'  ·  자동으로 연결한 부품이 없습니다. 출력 부품 선택에서 품명을 확인하세요.');
   $('print').disabled=false;
 }
 function refresh(){
@@ -197,6 +236,7 @@ $('none').onclick=()=>filter(()=>false);
 $('mainOnly').onclick=()=>{listed.forEach((p,i)=>{p.section=category(p);$('parts').children[i].querySelector('select').value=String(p.section)});filter(p=>p.section>0)};
 $('parts').onchange=refresh;
 meta.forEach(id=>$(id).addEventListener('input',render));
+robotQty.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
 robots.onchange=choose;
 $('order').addEventListener('input',reset);
 $('print').onclick=()=>{if(!running&&listed.length&&!$('print').disabled)window.print()};

@@ -11,11 +11,12 @@
   <label>수주번호<input id="order" type="text" placeholder="수주번호 입력" required maxlength="100" autocomplete="off"></label>
   <button type="submit" id="find">청구 조회</button>
   <label class="picker">로봇 품번 · 수주 순번<select id="robots" disabled><option>수주번호로 조회하세요</option></select></label>
+  <label>로봇 수량 (대)<input id="robotQty" inputmode="numeric" type="text" maxlength="9" placeholder="수기 기입" disabled autocomplete="off"></label>
   <button type="button" id="print" disabled>인쇄 / PDF 저장</button>
  </form>
  <p id="status" role="status">조립 전에 ERP 청구현황으로 인쇄합니다. 생산지시번호와 시리얼은 필요 없습니다.</p>
  <div id="settings" hidden>
-  <p class="hint">청구 품명으로 주요 부품을 연결합니다. 품번과 규격을 확인하고, 빠진 부품은 아래에서 직접 선택하세요. 수량은 수주 순번 기준입니다.</p>
+  <p class="hint">청구 품명으로 주요 부품을 연결합니다. 품번과 규격을 확인하고, 빠진 부품은 아래에서 직접 선택하세요. 부품 청구 수량과 로봇 수주 수량은 별도입니다.</p>
   <details id="choices"><summary>출력 부품 선택 <span id="count"></span></summary>
    <div class="filters"><button type="button" id="all">전체 선택</button><button type="button" id="mainOnly">주요 부품 자동 선택</button><button type="button" id="none">전체 해제</button></div>
    <div id="parts"></div>
@@ -35,7 +36,7 @@
    </div>
    <div class="identity">
     <b>이동표번호</b><div data-field="ticket"></div><div class="dates"><span> / </span><span> / </span><span> / </span></div>
-    <b>검사일자</b><div></div><b>설 계 자</b><div data-field="designer"></div>
+    <b>검사일자</b><div class="date-qty"><b>수 량</b><strong data-field="robotQty"></strong></div><b>설 계 자</b><div data-field="designer"></div>
     <b>품　명</b><strong data-field="robot"></strong><b>작 업 자</b><div data-field="worker"></div>
    </div>
    <div class="orderline"><span data-field="order"></span><span data-field="page"></span></div>

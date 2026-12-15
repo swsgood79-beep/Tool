@@ -22,6 +22,7 @@ type processPart struct {
 	Name     string `json:"name"`
 	Spec     string `json:"spec"`
 	Quantity string `json:"qty"`
+	RobotQty string `json:"robot_qty"`
 }
 type processSheetJob struct {
 	ID      string        `json:"id"`

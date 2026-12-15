@@ -5,6 +5,7 @@ header a{color:white}header strong{font-size:17px}
 #controls{background:white;border:1px solid #d1ddea;border-radius:10px;margin:20px auto;padding:20px;max-width:1060px}
 #search,.meta,.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 #search label,.meta label{display:grid;gap:5px;min-width:0;font-weight:bold}
+#robotQty{width:110px}
 .picker{flex:1 1 300px}
 input,select,button{border:1px solid #afc0d7;color:inherit;font:inherit;height:42px;padding:0 12px;min-width:0;border-radius:6px;background:white}
 button,summary{cursor:pointer;font-weight:bold}button:disabled{background:#dae3ef!important;color:#536982!important;cursor:default}button:hover{filter:brightness(.96)}
@@ -34,6 +35,9 @@ details{border-top:1px solid #e2e8f1;padding:9px 0 0;margin-top:9px}
 .identity [data-field=ticket]{grid-column:2/5;margin-right:33.72%}
 .identity .dates{grid-column:2/5;grid-row:1;display:grid;margin-left:66.28%;padding:0;border-left:0}
 .identity [data-field=ticket]{grid-row:1}
+.identity .date-qty{display:grid;grid-template-columns:55% 18% 27%;padding:0;align-items:stretch}
+.date-qty b,.date-qty strong{display:grid;place-items:center;border-left:.25mm solid;padding:1mm}
+.date-qty b{grid-column:2}
 .dates span{display:grid;place-items:center;height:100%}
 .orderline{border-block:.32mm solid;display:flex;align-items:center;justify-content:space-between;gap:2mm;padding:1.4mm 2.3mm;font-size:9pt;overflow-wrap:anywhere}
 .orderline span:last-child{white-space:nowrap}

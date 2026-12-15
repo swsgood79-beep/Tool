@@ -21,19 +21,29 @@ func sheetFixture(order string) ERPDBReport {
 	if order == "EMPTY" {
 		return r
 	}
-	for line, count := range []int{8, 39} {
+	counts := []int{8, 39}
+	amounts := []string{"10.000", "2"}
+	if order == "SPLIT" {
+		counts = []int{8, 8}
+		amounts = []string{"4.00", "6"}
+	}
+	if order == "UNKNOWN" {
+		counts = []int{8}
+		amounts = []string{""}
+	}
+	for line, count := range counts {
 		for i := 0; i < count; i++ {
 			name := []string{"LM GUIDE", "LM BLOCK", "SENSOR", "MOTOR", "REDUCER", "TIMING BELT", "MOTOR PULLEY", "SCREW PULLEY"}[i%8]
 			code := []string{"TEST-LM-20", "TEST-BLOCK-20", "TEST-SENSOR-01", "TEST-MOTOR-400", "TEST-R10", "TEST-BELT-S3M", "TEST-PULLEY-1", "TEST-PULLEY-2"}[i%8]
 			spec := ""
-			if line == 1 && i == 1 {
+			if count == 39 && i == 1 {
 				spec = strings.Repeat("가상 긴 규격 ", 12)
 				code = strings.Repeat("LONG-CODE-", 10)
 			}
-			if line == 1 && i == 2 {
+			if count == 39 && i == 2 {
 				name = "<b>TEST</b>"
 			}
-			r.ProcessParts = append(r.ProcessParts, processPart{Unit: "100", Order: order, Line: fmt.Sprint(line + 1), Robot: "MR080-NR-1300-40N-R10-V3", Date: "20260101", Request: "SAMPLE", Sequence: fmt.Sprint(100*line + i + 1), Name: name, Code: code, Spec: spec, Quantity: []string{"2.000", "4", "3", "1", "1", "1", "1", "1"}[i%8]})
+			r.ProcessParts = append(r.ProcessParts, processPart{Unit: "100", RobotQty: amounts[line], Order: order, Line: fmt.Sprint(line + 1), Robot: "MR080-NR-1300-40N-R10-V3", Date: "20260101", Request: "SAMPLE", Sequence: fmt.Sprint(100*line + i + 1), Name: name, Code: code, Spec: spec, Quantity: []string{"2.000", "4", "3", "1", "1", "1", "1", "1"}[i%8]})
 		}
 	}
 	return r
@@ -70,7 +80,12 @@ func TestProcessSheetQuality(t *testing.T) {
 		t.Fatal("command mapping")
 	}
 	if regexp.MustCompile(`(?i)\b(INSERT|DELETE|MERGE|EXEC|DROP|UPDATE|ALTER|CREATE|PDTCMD_MST|PDTCMD_HIS|INSCER_MST)\b`).MatchString(erpProcessPartsScript) {
-		t.Fatal("must be requisition-only")
+		t.Fatal("must be a read-only pre-assembly query")
+	}
+	for _, clause := range []string{"FROM dbo.RCVORD_HIS h", "MAX(h.RCV_QTY)", "HAVING COUNT(*)=1", "r.UNT_CD=d.UNT_CD", "r.RCVORD_NO=d.RCVORD_NO", "r.RCVORD_SEQ=d.RCVORD_SEQ", "r.ITM_CD=d.MITM_CD"} {
+		if !strings.Contains(erpProcessPartsScript, clause) {
+			t.Fatal("missing robot quantity condition", clause)
+		}
 	}
 }
 func TestProcessSheetHTTP(t *testing.T) {
@@ -109,7 +124,7 @@ func TestProcessSheetHTTP(t *testing.T) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	if j.Busy || len(j.Rows) != 47 || j.Order != "TEST" || a.erpCertificates != nil || before != string(jsonRaw(a.state)) {
+	if j.Busy || len(j.Rows) != 47 || j.Rows[0].RobotQty != "10.000" || j.Order != "TEST" || a.erpCertificates != nil || before != string(jsonRaw(a.state)) {
 		t.Fatal("requisition before assembly", j.Message)
 	}
 }
