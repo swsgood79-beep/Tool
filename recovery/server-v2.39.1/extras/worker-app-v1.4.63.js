@@ -1,4 +1,24 @@
 (()=>{'use strict';const cfg=document.getElementById('worker-app-config');if(!cfg)return;const board=cfg.dataset.board,parentOrigin='https://swsgood79-beep.github.io',valid=/^[A-Za-z0-9_-]{43}$/;if(!valid.test(board||''))return;
+// Use the stable worker app only when both sides support device login.
+let deviceReady=false;
+if(cfg.dataset.device==='1'){
+ addEventListener('message',e=>{
+  if(parent!==window&&e.source===parent&&e.origin===parentOrigin&&e.data?.board===board&&e.data.type==='alpha-device-ready')deviceReady=true;
+ });
+ if(parent!==window)parent.postMessage({type:'alpha-device-capable',board},parentOrigin);
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a.worker-login-button,a.design-menu-link');
+  if(!a||!e.isTrusted||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||a.href!==location.origin+'/login')return;
+  if(parent===window){
+   if(location.protocol!=='https:'||!location.hostname.endsWith('.trycloudflare.com'))return;
+   e.preventDefault();
+   location.assign(parentOrigin+'/Tool/app/#k='+board+'&signin=1');
+  }else if(deviceReady){
+   e.preventDefault();
+   parent.postMessage({type:'alpha-device-login',board},parentOrigin);
+  }
+ },true);
+}
 if(parent===window){const append=()=>{const menu=document.querySelector('.design-menu');if(!menu||menu.querySelector('.worker-app-install'))return;const a=document.createElement('a');a.className='worker-app-install';a.href=parentOrigin+'/Tool/app/#k='+board;a.textContent='알파 앱 설치 · QR 없이 실행';a.rel='noopener';a.target='_blank';menu.append(a)};append();addEventListener('DOMContentLoaded',append,{once:true});return}
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const u=new URL(a.href,location.href);if(u.origin===location.origin&&u.pathname.startsWith('/mobile-admin')){e.preventDefault();window.open(u.href,'_blank','noopener')}},true);
 const themes=['system','light','dark'];const cookie=value=>{try{document.cookie='alpha-app-theme-pwa-v1='+value+'; Path=/; Max-Age=31536000; Secure; SameSite=None; Partitioned'}catch(_){}};

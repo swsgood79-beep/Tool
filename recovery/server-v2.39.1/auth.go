@@ -90,7 +90,7 @@ func localRequest(r *http.Request) bool {
 }
 
 const ownerUsername = "wssong"
-const loginPage = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/admin-accounts-v1.4.54.css"><title>로그인 · 알파</title></head><body class="account-login-page"><header><span class="brand"><span class="mark">α</span> 알파</span></header><main><section class="card account-login-card"><h1>{{if .Setup}}관리자 비밀번호 만들기{{else}}로그인{{end}}</h1><p class="muted">{{if .Setup}}관리자 아이디 wssong의 비밀번호를 설정해 주세요.{{else}}아이디와 비밀번호를 입력해 주세요.{{end}}</p>{{if .Error}}<p class="account-error" role="alert">{{.Error}}</p>{{end}}<form method="post" action="/login"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="login_mode" value="account"><label>아이디<input name="username" value="{{.Username}}" {{if .Setup}}readonly{{end}} required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디"></label><label>비밀번호<input type="password" name="password" minlength="{{if .Setup}}12{{else}}8{{end}}" maxlength="72" required autocomplete="{{if .Setup}}new-password{{else}}current-password{{end}}"></label>{{if .Setup}}<label>비밀번호 확인<input type="password" name="confirm" minlength="12" maxlength="72" required autocomplete="new-password"></label>{{end}}<button class="primary full">{{if .Setup}}비밀번호 설정{{else}}로그인{{end}}</button></form></section></main></body></html>`
+const loginPage = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/admin-accounts-v1.4.54.css"><title>로그인 · 알파</title></head><body class="account-login-page"><header><span class="brand"><span class="mark">α</span> 알파</span></header><main><section class="card account-login-card"><h1>{{if .Setup}}관리자 비밀번호 만들기{{else}}로그인{{end}}</h1><p class="muted">{{if .Setup}}관리자 아이디 wssong의 비밀번호를 설정해 주세요.{{else}}아이디와 비밀번호를 입력해 주세요.{{end}}</p>{{if .Error}}<p class="account-error" role="alert">{{.Error}}</p>{{end}}{{if .Device}}<p class="muted">가공팀 계정으로 로그인하면 이 기기에서 로그인이 유지됩니다. 공용 기기에서는 사용 후 로그아웃해 주세요.</p>{{end}}<form method="post" action="/login"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="login_mode" value="account"><label>아이디<input name="username" value="{{.Username}}" {{if .Setup}}readonly{{end}} required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="아이디"></label><label>비밀번호<input type="password" name="password" minlength="{{if .Setup}}12{{else}}8{{end}}" maxlength="72" required autocomplete="{{if .Setup}}new-password{{else}}current-password{{end}}"></label>{{if .Setup}}<label>비밀번호 확인<input type="password" name="confirm" minlength="12" maxlength="72" required autocomplete="new-password"></label>{{end}}<button class="primary full">{{if .Setup}}비밀번호 설정{{else}}로그인{{end}}</button></form></section></main></body></html>`
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -108,6 +108,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	var account *AdminAccount
 	named := false
 	message := ""
+	devicePublic := ""
 	if r.Method == "POST" {
 		c, e := r.Cookie(a.nonceCookie())
 		nonce := r.FormValue("csrf")
@@ -116,6 +117,9 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		if e != nil || !ok || !ticket.Expires.After(time.Now()) || !equal(c.Value, nonce) {
 			http.Error(w, "로그인 화면을 다시 열어 주세요.", 403)
 			return
+		}
+		if ticket.DevicePublic != "" && ticket.DeviceOrigin == browserSessionOrigin(r) && a.deviceOriginAllowed(ticket.DeviceOrigin) && r.URL.Path == "/login" {
+			devicePublic = ticket.DevicePublic
 		}
 		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
 		now := time.Now()
@@ -209,6 +213,10 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 					http.Redirect(w, r, "/work/"+a.state.Board, 303)
 					return
 				}
+				if account.Role == "machining" && devicePublic != "" {
+					a.enrollMachiningDevice(w, r, account, devicePublic)
+					return
+				}
 				a.issueAccountSession(w, r, account)
 				if account.Role == "machining" {
 					http.Redirect(w, r, "/machining", 303)
@@ -239,6 +247,10 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	a.loginForm(w, r, username, message, devicePublic)
+}
+func (a *App) loginForm(w http.ResponseWriter, r *http.Request, username, message, devicePublic string) {
+	setup := a.state.PasswordHash == ""
 	if setup {
 		username = ownerUsername
 	}
@@ -252,10 +264,10 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "잠시 후 다시 시도하세요.", 429)
 		return
 	}
-	a.challenges[nonce] = Ticket{Expires: time.Now().Add(10 * time.Minute), Next: safeNext(r.URL.Query().Get("next"))}
-	http.SetCookie(w, &http.Cookie{Name: a.nonceCookie(), Value: nonce, Path: "/login", HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: 600})
+	a.challenges[nonce] = Ticket{DevicePublic: devicePublic, DeviceOrigin: browserSessionOrigin(r), Expires: time.Now().Add(10 * time.Minute), Next: safeNext(r.URL.Query().Get("next"))}
+	http.SetCookie(w, &http.Cookie{Name: a.nonceCookie(), Secure: secureRequest(r), Value: nonce, Path: "/login", HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: 600})
 	t := template.Must(template.New("login").Parse(loginPage))
-	a.renderTemplate(w, t, "login", map[string]any{"Setup": setup, "Error": message, "CSRF": nonce, "Username": username, "Next": safeNext(r.URL.Query().Get("next"))})
+	a.renderTemplate(w, t, "login", map[string]any{"Device": devicePublic != "", "Setup": setup, "Error": message, "CSRF": nonce, "Username": username, "Next": safeNext(r.URL.Query().Get("next"))})
 }
 
 func (a *App) passwordMatches(pw string) bool {

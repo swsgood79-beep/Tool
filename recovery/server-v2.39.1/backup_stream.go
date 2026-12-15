@@ -386,6 +386,10 @@ func (a *App) applyVerifiedPortable(v verifiedPortable) error {
 	return a.applyRestoredState(v.Manifest.State)
 }
 func (a *App) applyRestoredState(next State) error {
+	next.MachiningDevices = nil
+	if next.MachiningPCSeed == "" {
+		next.MachiningPCSeed = token()
+	}
 	next.TeamReceiptEpoch = token()
 	next.LegacySourceHash = ""
 	next.LegacyHashes = nil

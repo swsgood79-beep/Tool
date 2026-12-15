@@ -98,6 +98,8 @@ type State struct {
 	InspectionAudits          []InspectionAudit            `json:",omitempty"`
 	PurchasingCalls           []PurchasingCall             `json:",omitempty"`
 	PurchasingRecipient       string                       `json:",omitempty"`
+	MachiningPCSeed           string                       `json:",omitempty"`
+	MachiningDevices          []MachiningDevice            `json:",omitempty"`
 	NativeAdminLogins         []NativeAdminLogin           `json:",omitempty"`
 	NativeAdminPush           *NativeAdminPushConfig       `json:",omitempty"`
 	AdminAccounts             []AdminAccount               `json:",omitempty"`
@@ -127,7 +129,8 @@ type State struct {
 }
 type Session struct {
 	restoredBrowserSession bool
-	MachiningRemember      bool `json:",omitempty"`
+	MachiningDeviceID      string `json:",omitempty"`
+	MachiningRemember      bool   `json:",omitempty"`
 	BrowserOrigin          string
 	BrowserReconnectHash   string `json:",omitempty"`
 	NativeGrantID          string
@@ -137,10 +140,12 @@ type Session struct {
 	Expires                time.Time
 }
 type Ticket struct {
-	Expires time.Time
-	Next    string
+	DevicePublic, DeviceOrigin string
+	Expires                    time.Time
+	Next                       string
 }
 type App struct {
+	deviceChallenges      map[string]deviceChallenge
 	reportAsync           chan struct{}
 	reportAsyncDone       chan struct{}
 	reportRevision        uint64
@@ -311,6 +316,9 @@ func newApp(dir string) (*App, error) {
 	n, e := clone(a.state)
 	if e != nil {
 		return nil, e
+	}
+	if n.MachiningPCSeed == "" {
+		n.MachiningPCSeed = token()
 	}
 	removedPhotos := pruneCancelledShippingRecords(&n)
 	if e = a.persist(&n); e != nil {

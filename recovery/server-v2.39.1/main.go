@@ -635,7 +635,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.specialHTTP(w, r) {
 		return
 	}
-	if a.browserReconnectHTTP(w, r) || a.teamAlertConfirmHTTP(w, r) {
+	if a.machiningDeviceHTTP(w, r) || a.browserReconnectHTTP(w, r) || a.teamAlertConfirmHTTP(w, r) {
 		return
 	}
 	if !a.allowedRequest(r) {

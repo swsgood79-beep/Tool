@@ -59,6 +59,9 @@ func adminAccountByUsername(s *State, username string) *AdminAccount {
 	return nil
 }
 func validAccountSession(s *State, session Session) bool {
+	if session.MachiningDeviceID != "" && !validDeviceSession(s, session) {
+		return false
+	}
 	if session.NativeGrantID != "" {
 		g := nativeLogin(s, session.NativeGrantID)
 		if g == nil || !nativeLoginValid(s, *g) {
@@ -133,6 +136,7 @@ func validNewAccountUsername(username string) bool {
 }
 
 func removeAccountConnections(s *State, id string) {
+	s.MachiningDevices = slices.DeleteFunc(s.MachiningDevices, func(d MachiningDevice) bool { return d.AccountID == id })
 	s.NativeAdminLogins = slices.DeleteFunc(s.NativeAdminLogins, func(v NativeAdminLogin) bool { return v.AccountID == id })
 	if s.NativeAdminPush != nil {
 		s.NativeAdminPush.Devices = slices.DeleteFunc(s.NativeAdminPush.Devices, func(v NativeAdminDevice) bool { return v.AccountID == id })
@@ -262,6 +266,9 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 	}
 	if u.Revision != number(r.FormValue("revision")) {
 		return errors.New("계정 정보가 변경되었습니다. 화면을 다시 확인해 주세요.")
+	}
+	if action == "disconnect-device" {
+		return a.revokeMachiningDevice(r.FormValue("device"), u.ID)
 	}
 	if action == "edit" || action == "delete" {
 		return a.editAdminAccount(r, u)
@@ -394,6 +401,9 @@ func (a *App) accountHTTP(w http.ResponseWriter, r *http.Request, session Sessio
 	}
 	v["OwnerName"], v["OwnerOriginal"] = ownerDisplayName(&a.state), a.state.OwnerName
 	v["Accounts"] = rows
+	if path == "/admin-accounts" {
+		v["Devices"] = deviceViews(&a.state)
+	}
 	v["AccountCount"] = len(rows) + 1
 	if u := adminAccount(&a.state, session.AccountID); u != nil {
 		v["AccountName"], v["AccountUsername"] = u.Name, u.Username

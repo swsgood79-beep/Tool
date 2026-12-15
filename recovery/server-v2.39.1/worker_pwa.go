@@ -26,7 +26,11 @@ func (a *App) workerAppMarkup(s, name string, value any) string {
 	if !workerAlarmPage(name, root) || a.testMode {
 		return s
 	}
-	config := `<div id="worker-app-config" hidden data-board="` + template.HTMLEscapeString(a.state.Board) + `" data-release="` + releaseVersion + `"></div>`
+	device := "0"
+	if a.deviceOriginAllowed(a.state.Integration.Connection.PublicURL) {
+		device = "1"
+	}
+	config := `<div id="worker-app-config" hidden data-device="` + device + `" data-board="` + template.HTMLEscapeString(a.state.Board) + `" data-release="` + releaseVersion + `"></div>`
 	assets := `<link rel="stylesheet" href="/worker-app-v1.4.63.css"><script defer src="/worker-app-v1.4.63.js"></script>`
 	s = strings.Replace(s, "<head>", `<head><script src="/worker-app-theme-bootstrap-v1.4.63.js"></script>`, 1)
 	s = strings.Replace(s, "</head>", assets+"</head>", 1)

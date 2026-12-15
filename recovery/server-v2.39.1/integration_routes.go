@@ -369,6 +369,7 @@ func (a *App) integrationPOST(w http.ResponseWriter, r *http.Request, s Session)
 			} else if action != "revoke" {
 				return errors.New("요청 구분 오류")
 			}
+			st.MachiningDevices = nil
 			st.Integration.Revision++
 			return nil
 		})

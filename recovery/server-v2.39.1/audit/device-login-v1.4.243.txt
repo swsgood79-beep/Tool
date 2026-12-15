@@ -1,0 +1,28 @@
+=== RUN   TestMachiningDevicePWA
+    machining_device_test.go:68: PASS 1 first password enrollment
+    machining_device_test.go:68: PASS 2 new PC hostname and profile restart, no password
+    machining_device_test.go:68: PASS 3 browser QR via stable home on third hostname, no password, then logout
+    machining_device_test.go:68: PASS 4 fourth hostname requires password again
+    machining_device_test.go:68: PASS 5 different PC key rejected before signing
+--- PASS: TestMachiningDevicePWA (15.22s)
+=== RUN   TestMachiningDeviceSecurity
+--- PASS: TestMachiningDeviceSecurity (0.06s)
+=== RUN   TestMachiningRememberBrowser
+--- PASS: TestMachiningRememberBrowser (0.03s)
+=== RUN   TestMachiningRememberNative
+--- PASS: TestMachiningRememberNative (0.03s)
+=== RUN   TestMachiningRememberChromium
+    machining_login_test.go:168: PASS full Chromium close and reopen with same browser profile, logout survives reopen
+
+--- PASS: TestMachiningRememberChromium (4.49s)
+=== RUN   TestMachiningRememberPWA
+    machining_login_test.go:186: PASS worker PWA shell, cross-site frame to top-level login, Chromium restart without QR or password, manual logout; simulated HTTPS and endpoint, service worker disabled
+
+--- PASS: TestMachiningRememberPWA (7.97s)
+=== RUN   TestMachiningAccountLoginAndNativePersistence
+--- PASS: TestMachiningAccountLoginAndNativePersistence (0.76s)
+=== RUN   TestWorkerHeaderLoginBrowser
+PASS: machining-only administrator can switch between worker and machining management without signing in again
+--- PASS: TestWorkerHeaderLoginBrowser (6.47s)
+PASS
+ok  	wanryotalk-reconstructed-server	35.312s
