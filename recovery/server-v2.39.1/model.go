@@ -163,6 +163,7 @@ type App struct {
 	foodBlogImageSearch   func(context.Context, FoodSettings, string) ([]foodBlogImageCandidate, error)
 	foodBusy              bool
 	foodResearch          func(context.Context, string, FoodSettings) (FoodResearch, error)
+	processSheet          *processSheetJob
 	erpCertificates       *erpCertificateJob
 	erpCertificateProbe   func(context.Context, string) ERPDBReport
 

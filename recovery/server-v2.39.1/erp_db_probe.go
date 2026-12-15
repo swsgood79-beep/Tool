@@ -28,6 +28,7 @@ type ERPDBForeignKey struct {
 	RefColumn string `json:"ref_column"`
 }
 type ERPDBReport struct {
+	ProcessParts []processPart       `json:"process_parts,omitempty"`
 	Certificates []ERPCertificateRow `json:"certificates,omitempty"`
 
 	Customers       []ERPDBCustomer       `json:"customer_candidates,omitempty"`
@@ -122,14 +123,18 @@ func decodeDBProbe(raw []byte) ERPDBReport {
 		r.ConfigReason = ""
 	}
 	switch r.Stage {
-	case "process_job", "process_start", "process_attach", "process_wait", "process_exit", "response_decode", "order_outstanding", "purchase_preview", "config_path", "config_read", "config_parse", "connection_options", "connect", "columns", "relations", "certificates", "done":
+	case "process_job", "process_start", "process_attach", "process_wait", "process_exit", "response_decode", "order_outstanding", "purchase_preview", "config_path", "config_read", "config_parse", "connection_options", "connect", "columns", "relations", "certificates", "process_parts", "done":
 	default:
 		r.Stage = ""
 	}
 	switch r.Status {
-	case "certificates", "order_outstanding", "purchase_preview", "ok", "config_missing", "ambiguous", "config_invalid", "timeout", "unsupported", "login_failed", "database_denied", "tls_failed", "metadata_failed", "failed":
+	case "process_parts", "certificates", "order_outstanding", "purchase_preview", "ok", "config_missing", "ambiguous", "config_invalid", "timeout", "unsupported", "login_failed", "database_denied", "tls_failed", "metadata_failed", "failed":
 	default:
 		r.Status = "failed"
+	}
+	if len(r.ProcessParts) > 5000 {
+		r.ProcessParts = r.ProcessParts[:5000]
+		r.Truncated = true
 	}
 	if len(r.Certificates) > 5000 {
 		r.Certificates = r.Certificates[:5000]

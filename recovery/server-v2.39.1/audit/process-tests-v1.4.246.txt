@@ -1,0 +1,13 @@
+=== RUN   TestERPCertificateScopeSnapshotAndXLSX
+--- PASS: TestERPCertificateScopeSnapshotAndXLSX (0.02s)
+=== RUN   TestERPCertificateQueryReadOnlyAndKeys
+--- PASS: TestERPCertificateQueryReadOnlyAndKeys (0.02s)
+=== RUN   TestProcessSheetQuality
+--- PASS: TestProcessSheetQuality (0.00s)
+=== RUN   TestProcessSheetHTTP
+--- PASS: TestProcessSheetHTTP (0.02s)
+=== RUN   TestProcessSheetBrowser246
+PASS before assembly, same robot different lines, quantity, XSS text, part toggles, empty, print, six notes per page. Long rows pages 3
+--- PASS: TestProcessSheetBrowser246 (3.92s)
+PASS
+ok  	wanryotalk-reconstructed-server	4.279s

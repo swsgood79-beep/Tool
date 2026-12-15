@@ -1,0 +1,61 @@
+{{define "process-sheet.html"}}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공정검사성적서 인쇄 · 알파</title>
+<link rel="stylesheet" href="/process-sheet-v1.4.246.css">
+<script defer src="/process-sheet-v1.4.246.js"></script>
+</head><body>
+<header class="screen"><strong>α 알파 · 공정검사성적서</strong><a href="/">관리자 화면</a></header>
+<div id="controls" class="screen">
+ <form id="search" data-csrf="{{.CSRF}}">
+  <label>수주번호<input id="order" type="text" placeholder="수주번호 입력" required maxlength="100" autocomplete="off"></label>
+  <button type="submit" id="find">청구 조회</button>
+  <label class="picker">로봇 품번 · 수주 순번<select id="robots" disabled><option>수주번호로 조회하세요</option></select></label>
+  <button type="button" id="print" disabled>인쇄 / PDF 저장</button>
+ </form>
+ <p id="status" role="status">조립 전에 ERP 청구현황으로 인쇄합니다. 생산지시번호와 시리얼은 필요 없습니다.</p>
+ <div id="settings" hidden>
+  <p class="hint">청구 수량은 수주 순번 기준입니다. 여러 대의 합계인지 확인하세요. 검사일과 서명은 현장에서 작성합니다.</p>
+  <details id="choices"><summary>출력 부품 선택 <span id="count"></span></summary>
+   <div class="filters"><button type="button" id="all">전체 선택</button><button type="button" id="mainOnly">주요 부품만</button><button type="button" id="none">전체 해제</button></div>
+   <div id="parts"></div>
+  </details>
+  <details><summary>이동표번호 · 설계자 · 작업자 미리 기입</summary>
+   <div class="meta"><label>이동표번호<input id="ticket" maxlength="42"></label><label>설계자<input id="designer" maxlength="16"></label><label>작업자<input id="worker" maxlength="16"></label></div>
+  </details>
+ </div>
+</div>
+<main id="pages" aria-label="인쇄 미리보기"></main>
+<template id="sheet">
+ <article class="paper">
+  <div class="sheet">
+   <div class="mast">
+    <h1>공정검사성적서</h1>
+    <div class="sign"><span>작 성</span><span>검 토</span><span>승 인</span></div>
+   </div>
+   <div class="identity">
+    <b>이동표번호</b><div data-field="ticket"></div><div class="dates"><span> / </span><span> / </span><span> / </span></div>
+    <b>검사일자</b><div></div><b>설 계 자</b><div data-field="designer"></div>
+    <b>품　명</b><strong data-field="robot"></strong><b>작 업 자</b><div data-field="worker"></div>
+   </div>
+   <div class="orderline"><span data-field="order"></span><span data-field="page"></span></div>
+   <table class="items"><colgroup><col style="width:7%"><col style="width:21%"><col style="width:42%"><col style="width:10%"><col style="width:10%"><col style="width:10%"></colgroup>
+    <thead><tr><th rowspan="2">NO</th><th colspan="3">검사 항목</th><th colspan="2">검사 결과</th></tr>
+    <tr><th>품명</th><th>ERP 청구 품번 / 규격</th><th>청구 수량</th><th>일치</th><th>불일치</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <div class="memo">특이사항</div>
+   <div class="bottom">
+    <ol>
+     <li>작업일로 / 공정검사 규정에 따라 검사를 하고 그 결과를 본 용지에 기록</li>
+     <li>판정결과란의 표시는 OK, NG에 “○”로 체크, 수치가 필요한 항목은 수치로 기록</li>
+     <li>본 SHEET는 생산담당자가 기록</li>
+     <li>검사방법 a. 검사대상-LOT별(대수) b. JIG 검사 / TESTER / 관능검사</li>
+     <li>검사결과의 1차 확인은 주임, 2차 확인은 팀장 승인을 하고 일보를 보관</li>
+     <li>판정결과 OK이면 합격도장을 날인하고 NG시 부적합 보고서를 작성</li>
+    </ol>
+    <div class="judgment"><b>판 정</b><div>OK　NG</div></div>
+   </div>
+  </div>
+ </article>
+</template></body></html>{{end}}

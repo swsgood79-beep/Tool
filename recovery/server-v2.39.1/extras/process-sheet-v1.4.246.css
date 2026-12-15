@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f9;color:#122746;font:14px/1.5 "Malgun Gothic","Noto Sans CJK KR",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;background:#0757c9;color:white;padding:14px 4vw;gap:14px}
+header a{color:white}header strong{font-size:17px}
+#controls{background:white;border:1px solid #d1ddea;border-radius:10px;margin:20px auto;padding:20px;max-width:1060px}
+#search,.meta,.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+#search label,.meta label{display:grid;gap:5px;min-width:0;font-weight:bold}
+.picker{flex:1 1 300px}
+input,select,button{border:1px solid #afc0d7;color:inherit;font:inherit;height:42px;padding:0 12px;min-width:0;border-radius:6px;background:white}
+button,summary{cursor:pointer;font-weight:bold}button:disabled{background:#dae3ef!important;color:#536982!important;cursor:default}button:hover{filter:brightness(.96)}
+#find,#print{color:white;background:#095bc9;border:0;padding:0 20px}
+#print{background:#066356}
+#status{margin:13px 0 0;overflow-wrap:anywhere;color:#174f9c}
+.hint{margin:6px 0 14px;color:#475d76}
+details{border-top:1px solid #e2e8f1;padding:9px 0 0;margin-top:9px}
+.filters,.meta{margin:10px 0}
+#parts{max-height:280px;overflow:auto}#parts label{display:grid;align-items:center;grid-template-columns:22px minmax(120px,1fr) 2fr 60px;gap:8px;padding:6px;border-bottom:1px solid #e7ecf4;overflow-wrap:anywhere}
+#parts input{width:17px;height:17px}#count{color:#12604c}
+@media screen and (max-width:680px){#controls{margin:10px;padding:12px}#search label:first-child{flex:1 1 130px}#parts label{grid-template-columns:22px 1fr 1.4fr 40px;font-size:12px}.meta label{width:100%}}
+#pages{overflow:auto;padding:0 0 20px}
+.paper{background:white;color:black;width:210mm;height:296mm;margin:0 auto 18px;padding:11mm 12mm;box-shadow:0 3px 14px #0019361f;line-height:1.25;font-size:10pt}
+.sheet{border:.5mm solid black;height:100%;display:flex;flex-direction:column}
+.sheet>*{flex-shrink:0}
+.mast{display:grid;grid-template-columns:71% 29%;height:22mm}
+.mast h1{margin:auto;font:600 22pt "Batang","Noto Serif CJK KR",serif;letter-spacing:1mm}
+.sign,.dates{display:grid;grid-template-columns:repeat(3,1fr)}
+.sign span,.dates span{border-left:.25mm solid black;text-align:center}
+.sign span{border-bottom:.25mm solid black;line-height:6mm;height:6mm;font-size:9pt}
+.sign span{position:relative}
+.sign span:after{content:"";position:absolute;top:100%;left:-.25mm;height:16mm;border-left:.25mm solid black}
+.identity{display:grid;grid-template-columns:14% 52% 14% 20%;grid-auto-rows:minmax(10mm,auto);text-align:center}
+.identity>*{display:flex;justify-content:center;align-items:center;padding:1mm;border-top:.25mm solid;border-left:.25mm solid;overflow-wrap:anywhere}
+.identity>b:first-child,.identity>b:nth-child(4),.identity>b:nth-child(8){border-left:none}
+.identity [data-field=ticket]{grid-column:2/5;margin-right:33.72%}
+.identity .dates{grid-column:2/5;grid-row:1;display:grid;margin-left:66.28%;padding:0;border-left:0}
+.identity [data-field=ticket]{grid-row:1}
+.dates span{display:grid;place-items:center;height:100%}
+.orderline{border-block:.32mm solid;display:flex;align-items:center;justify-content:space-between;gap:2mm;padding:1.4mm 2.3mm;font-size:9pt;overflow-wrap:anywhere}
+.orderline span:last-child{white-space:nowrap}
+.items{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.6pt}
+.items th,.items td{border-right:.23mm solid;border-bottom:.23mm solid;text-align:center;word-break:normal;overflow-wrap:anywhere;padding:1mm}
+.items tr>*:last-child{border-right:none}
+.items th{height:6.7mm;font-size:9.1pt;padding:.6mm}
+.items td{height:10.5mm}
+.items td:nth-child(2),.items td:nth-child(3){text-align:left;padding-left:2mm}
+.items td:nth-child(3){font-weight:bold}
+.items small{display:block;font-size:8.6pt;font-weight:400}
+.tick{display:inline-block;vertical-align:middle;width:4.6mm;height:4.6mm;border:.34mm solid black}
+.memo{flex:1 0 15mm;min-height:15mm;padding:2.5mm;font-size:9.2pt}
+.bottom{border-top:.4mm solid;display:grid;grid-template-columns:86% 14%;min-height:29mm}
+.bottom ol{font-size:8.35pt;line-height:1.39;padding-left:6.8mm;padding-right:1mm;margin:auto 0;letter-spacing:-.07mm}
+.judgment{display:flex;flex-direction:column;text-align:center;align-items:stretch;border-left:.35mm solid}
+.judgment b{border-bottom:.27mm solid;line-height:8.4mm;font-size:12pt}
+.judgment div{margin:auto;font-size:11.5pt}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body,#pages{margin:0!important;background:white!important;padding:0!important;overflow:visible!important;color-scheme:light}
+ body>*:not(#pages),.screen{display:none!important}
+ .paper{break-inside:avoid;break-after:page;box-shadow:none;margin:0}
+ .paper:last-child{break-after:auto}
+}

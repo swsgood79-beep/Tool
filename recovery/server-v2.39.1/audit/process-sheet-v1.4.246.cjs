@@ -1,0 +1,48 @@
+const {chromium}=require('playwright'), assert=require('node:assert/strict');
+(async()=>{
+const [origin,raw]=process.argv.slice(2),cookie=JSON.parse(raw);
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+try{
+ const context=await browser.newContext({viewport:{width:1400,height:1080},deviceScaleFactor:1.5});
+ await context.addCookies([{...cookie,url:origin}]);
+ const p=await context.newPage(),errors=[];
+ p.setDefaultTimeout(5500);
+ p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
+ p.on('response',r=>{if(r.status()>=400)console.log('response',r.status(),r.url().split('?')[0])});
+ await p.goto(origin+'/');
+ await p.getByRole('link',{name:'공정검사성적서 인쇄',exact:true}).first().click();
+ await p.fill('#order','TEST-001');
+ await p.click('#find');
+ await p.waitForSelector('#robots:enabled');
+ assert.equal(await p.locator('#robots option').count(),3);
+ await p.selectOption('#robots','0');
+ await p.waitForSelector('.tick');
+ await p.evaluate(()=>document.fonts.ready);
+ const n=sel=>p.locator(sel).count();
+ assert.equal(await n('.paper'),1);assert.equal(await n('.tick'),16);assert.equal(await n('.bottom li'),6);
+ assert.ok(!(await p.locator('#pages').innerText()).includes('PASS'));
+ await p.locator('.paper').screenshot({path:'audit/process-form-v1.4.246.png'});
+ await p.screenshot({path:'audit/process-screen-v1.4.246.png',fullPage:true});
+ const pdf={format:'A4',preferCSSPageSize:true,printBackground:true};
+ await p.pdf({...pdf,path:'audit/process-form-v1.4.246.pdf'});
+ await p.click('#choices summary');await p.click('#none');assert.equal(await n('.paper'),0);
+ await p.click('#mainOnly');assert.equal(await n('.tick'),16);
+ await p.locator('#parts input').first().uncheck();assert.equal(await n('.tick'),14);
+ await p.locator('details:not(#choices) summary').click();await p.fill('#ticket','TEST-002');
+ assert.equal(await p.locator('[data-field=ticket]').textContent(),'TEST-002');
+ await p.selectOption('#robots','1');
+ assert.equal(await p.inputValue('#ticket'),'');
+ assert.equal(await n('.tick'),78);assert.equal(await n('.items td b'),0);
+ const count=await n('.paper');
+ assert(count>=3);
+ assert.equal(await n('.bottom li'),6*count);
+ assert(await p.evaluate(()=>[...document.querySelectorAll('.sheet')].every(el=>el.scrollHeight<=el.clientHeight+1)));
+ await p.pdf({...pdf,path:'audit/process-many-v1.4.246.pdf'});
+ await p.evaluate(()=>{window.print=()=>window.printed=true});
+ await p.click('#print');assert(await p.evaluate(()=>window.printed));
+ await p.fill('#order','EMPTY');assert.equal(await n('.paper'),0);await p.click('#find');
+ await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('없습니다'));
+ assert(await p.isDisabled('#print'));assert.deepEqual(errors,[]);
+ console.log('PASS before assembly, same robot different lines, quantity, XSS text, part toggles, empty, print, six notes per page. Long rows pages',count);
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

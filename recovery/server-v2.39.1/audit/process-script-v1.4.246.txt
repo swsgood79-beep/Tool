@@ -1,0 +1,1 @@
+PASS PowerShell syntax, mock reader, Korean name, decimal quantity, single-row array
