@@ -1,8 +1,8 @@
 {
-  "version": "1.4.241",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.241.zip",
-  "sha256": "6e5c93ed2fcb8f61998eed690fb10405ebbe596e4aacfd55dac55df1b4758174",
-  "exe_sha256": "f0853a277375459995dd02bdf7ddfe656ac32a15a7873da29f6b0983e2c58f02",
-  "bytes": 40034734,
-  "notes": "가공 관리 완료 목록에 ERP 입고 확인 시각과 최신순·오래된순 정렬 추가"
+  "version": "1.4.242",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.242.zip",
+  "sha256": "c3d6eadc03057135f70faded32d04e888aa77cd11c4dba65e8a5bd94fc0449ed",
+  "exe_sha256": "d036452d04a8897afed71030828c5e16f4afd469c03de4ad275a6dd3213d048d",
+  "bytes": 40043535,
+  "notes": "가공팀 공용 목록에 긴급 표시·해제 추가, 가공팀 브라우저 로그인 유지 및 안드로이드 앱 재접속 개선"
 }
