@@ -1,0 +1,30 @@
+{
+  "worker_app_commit": "20050e275cddd9fde9fa4153e436b1a20cf924f8",
+  "version": "1.4.244",
+  "release_commit": "f85ebf572caf7744f8308660afa15cc9e23cb39e",
+  "verified_utc": "2026-12-15T02:45:18.745034+00:00",
+  "updater_head_and_pinned_manifest_verified": true,
+  "observed_branch_manifest_version": "1.4.244",
+  "refs_heads_manifest_version": "1.4.244",
+  "downloads": [
+    {
+      "file": "AlphaWorkComplete-Recovered-Windows-x64-v1.4.244.zip",
+      "sha256": "6494669785dec2e7682ad3f8f660cff17d9d1405ce522db5170eebd256e1de94",
+      "bytes": 40055981,
+      "verified": true
+    },
+    {
+      "file": "AlphaWorkComplete-Recovered-source-PC-v1.4.244-App-v1.0.11.zip",
+      "sha256": "e2a7d41b00710782512d6c1ea555589a5f62fdb1e3ece6f078e28b429e7a6bc0",
+      "bytes": 40181471,
+      "verified": true
+    }
+  ],
+  "source_rebuild_identical": true,
+  "company_devices_tested": false,
+  "desktop_urgency_column_checked": true,
+  "mobile_urgency_controls_checked": true,
+  "receipt_order_checked": true,
+  "worker_app_changed": false,
+  "apk_changed": false
+}
