@@ -46,24 +46,32 @@ function rememberGrid(){try{localStorage.setItem(storageKey,JSON.stringify({widt
 // expanding one column keeps the rightmost action within the viewport.
 const desktopColumnMinimums=[58,82,38,60,62,72,91,82,76];
 const desktopPreferredWidths=[86,444,62,96,122,112,325,477,94];
+// Leave long part numbers readable when the last two columns share a row.
+const urgentPreferredWidths=[86,460,62,96,122,112,295,405,94];
 function applyTableWidths(wrap,table){
   const desktop=!mobileMedia.matches;
   const total=widths.reduce((sum,width)=>sum+width,0);
   wrap.style.width=desktop?'100%':(total+2)+'px';
   table.style.width=desktop?'100%':total+'px';
-  const available=wrap.clientWidth;
+  // Keep the nine saved user widths independent of the PC-only urgency control.
+  const urgentCol=table.querySelector('col.machining-urgent-col');
+  const preferredWidths=urgentCol?urgentPreferredWidths:desktopPreferredWidths;
+  const totalWidth=wrap.clientWidth,urgentWidth=urgentCol?86:0;
+  const available=totalWidth-urgentWidth;
+  if(urgentCol)urgentCol.style.width=urgentWidth+'px';
   const minimumTotal=desktopColumnMinimums.reduce((sum,width)=>sum+width,0);
   // Apply existing column adjustments on top of the wider desktop defaults.
   const weights=widths.map((width,index)=>{
-    const preferred=desktopPreferredWidths[index]*width/defaultWidths[index];
+    const preferred=preferredWidths[index]*width/defaultWidths[index];
     return Math.max(1,preferred-desktopColumnMinimums[index]);
   });
   const weightTotal=weights.reduce((sum,weight)=>sum+weight,0);
   const desktopWidths=weights.map((weight,index)=>desktop && available>=minimumTotal
     ?desktopColumnMinimums[index]+(available-minimumTotal)*weight/weightTotal
-    :available*widths[index]/total);
+    :urgentCol?desktopColumnMinimums[index]*available/minimumTotal:available*widths[index]/total);
   table.querySelectorAll('col').forEach((col,i)=>{
-    col.style.width=desktop && available ? (desktopWidths[i]/available*100)+'%' : widths[i]+'px';
+    if(col===urgentCol)return;
+    col.style.width=desktop && available>0 ? (desktopWidths[i]/totalWidth*100)+'%' : widths[i]+'px';
   });
   table.querySelectorAll('.machining-resize').forEach((handle,i)=>handle.setAttribute('aria-valuenow',String(widths[i])));
 }
@@ -172,7 +180,11 @@ if(byReceipt){
 list.replaceChildren();
 if(items.length){const wrap=node('div',undefined,'machining-list-scroll');wrap.tabIndex=0;wrap.setAttribute('aria-label','BASE 품목');
 const table=node('table',undefined,'machining-flat-table'),head=node('thead'),hr=node('tr');
-const cols=node('colgroup');widths.forEach(()=>cols.append(node('col')));table.append(cols);
+const canMark=app.dataset.canMarkUrgent==='true';
+const separateUrgent=canMark&&!mobileMedia.matches&&!completedList;
+const cols=node('colgroup');widths.forEach(()=>cols.append(node('col')));
+if(separateUrgent)cols.append(node('col',undefined,'machining-urgent-col'));
+table.append(cols);
 columnLabels.forEach((defaultLabel,index)=>{
   const key=columnKeys[index],th=node('th');
   const workerMobile=!admin&&mobileMedia.matches;
@@ -189,7 +201,13 @@ columnLabels.forEach((defaultLabel,index)=>{
     th.append(sort);
   }else th.textContent=label;
   resizeHandle(th,index,label);hr.append(th);
-});head.append(hr);table.append(head);
+});
+if(separateUrgent){
+  const th=node('th','긴급');
+  th.scope='col';th.dataset.column='urgent';
+  hr.append(th);
+}
+head.append(hr);table.append(head);
 const body=node('tbody');for(const j of items){const tr=node('tr');tr.addEventListener('click',e=>{if(compact()&&!e.target.closest('button,input,a'))openSummary(j)});tr.dataset.job=j.ID;const jobState=state(j);tr.dataset.state=jobState;const rowStatus=jobState==='done'?'received':jobState==='receipt'?'done':jobState;tr.dataset.rowStatus=rowStatus;
 const length=baseLength(j.Part),len=node('td',length===null?'미확인':String(length),'machining-length');tr.append(len);
 const partCell=node('td',undefined,'machining-part');
@@ -221,7 +239,16 @@ const quantity=node('td',completed+'/'+j.Required,'machining-quantity');
 quantity.title='가공 2차 완료 '+completed+'개 / 전체 '+j.Required+'개';
 tr.append(partCell,quantity,dueCell);
 const status=node('td'),badge=node('span',phaseStatus(j),'machining-status');if(compact()&&rowStatus!=='waiting')partCell.append(badge);else status.append(badge);const robotCell=node('td',undefined,'machining-robots');for(const robot of robots(j))robotCell.append(node('span',robot));tr.append(status,node('td',admin?(j.Purchase||'—'):j.Order),robotCell,node('td',j.Project,'machining-project'));
-const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);if(app.dataset.canMarkUrgent==='true'&&!isCompact&&completed<j.Required)action.append(urgentToggle(j));if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));const receiptNeeded=owed(j),statusCell=compact()?partCell:status;
+const action=node('td'),button=node('button','작업 열기','machining-open');button.type='button';button.setAttribute('aria-label',j.Part+' 작업 열기');button.addEventListener('click',()=>{openJob(j)});action.append(button);
+tr.append(action);
+const urgentCell=separateUrgent?node('td',undefined,'machining-urgent-cell'):action;
+if(separateUrgent){
+  action.className='machining-open-cell';
+  tr.append(urgentCell);
+}
+if(canMark&&!isCompact&&completed<j.Required)urgentCell.append(urgentToggle(j));
+if(j.SourceChanged)action.append(node('small','수량 확인 필요','warn'));
+const receiptNeeded=owed(j),statusCell=compact()?partCell:status;
 if(completedList){
   badge.classList.add('machining-confirmed');
   statusCell.append(receiptStamp(receipts.get(j)));
@@ -230,7 +257,7 @@ if(j.Missing)statusCell.append(node('small','ERP 목록 제외','machining-erp-e
 if(receiptNeeded>0){
   statusCell.append(node('small','입고 확인 필요 · '+receiptNeeded+'개','machining-receipt-needed'));
 }
-tr.append(action);body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);wrap.scrollLeft=position.left;wrap.scrollTop=scrollToTop?0:position.top}
+body.append(tr)}table.append(body);wrap.append(table);list.append(wrap);applyTableWidths(wrap,table);wrap.scrollLeft=position.left;wrap.scrollTop=scrollToTop?0:position.top}
 const orders=new Set(items.map(j=>j.Order)),units=items.reduce((n,j)=>n+j.Required,0);
 $('#machining-summary').textContent=`BASE ${items.length}품목 · 수주 ${orders.size}건 · 작업 수량 ${units}개`;
 if(!items.length)list.append(node('p','검색 조건에 맞는 작업이 없습니다.','muted'));

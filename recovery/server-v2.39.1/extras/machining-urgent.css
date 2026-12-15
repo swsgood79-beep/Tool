@@ -32,3 +32,15 @@
   font-size: 14px;
   margin: 10px 0;
 }
+
+#machining-app .machining-flat-table :is(.machining-open-cell, .machining-urgent-cell) {
+  padding-inline: 4px;
+  text-align: center;
+  vertical-align: middle;
+}
+.machining-urgent-cell .machining-urgent-toggle {
+  margin: 0 auto;
+  min-height: 36px;
+  font-size: 13px;
+  white-space: nowrap;
+}
