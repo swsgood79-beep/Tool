@@ -1,6 +1,13 @@
 (()=>{'use strict';const app=document.getElementById('alpha-admin-app');if(!app)return;
 const meta=document.getElementById('alpha-design'),home='/mobile-admin?design-tab=orders';
 const heading=document.querySelector('.design-orders-title h1');if(heading)heading.textContent='진행 중인 수주';
+// The orders tab hides the desktop toolbar. Reuse its permission-filtered
+// navigation without moving the desktop settings or duplicating alert controls.
+const teams=document.getElementById('team-home-menu');
+if(teams && heading && meta?.dataset.page==='admin.html'){
+  heading.before(teams);
+  teams.querySelector('a[href="/"]')?.setAttribute('aria-current','page');
+}
 // Any worker-style back link returns to the authenticated app work/calendar tab.
 for(const a of document.querySelectorAll('a[href]')){let u;try{u=new URL(a.href,location.href)}catch(_){continue}if(u.origin===location.origin&&u.pathname==='/work/'+app.dataset.board){u.pathname='/mobile-admin';u.searchParams.delete('entry');if(u.searchParams.get('design-tab')!=='calendar'&&u.searchParams.get('design-tab')!=='menu')u.searchParams.set('design-tab','orders');a.href=u.pathname+u.search}}
 const link=document.querySelector('.design-bottom-nav [data-tab=inspection]');let busy=false;

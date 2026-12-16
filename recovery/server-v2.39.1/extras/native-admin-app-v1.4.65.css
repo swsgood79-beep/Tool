@@ -16,3 +16,33 @@ html[data-admin-app=true] .admin-orders-header>h2{font-size:20px}
 html[data-admin-app=true] .design-profile{margin-bottom:16px}
 html[data-admin-app=true][data-alpha-design=modern] h1{color:var(--ui-ink)}
 html[data-admin-app=true] #order-panel>.section-heading{display:none}
+
+/* Administrator app only. Use the title's tab visibility and theme. */
+html[data-admin-app=true] .design-orders-title #team-home-menu {
+  margin:0 0 16px;
+}
+html[data-admin-app=true] .design-orders-title #team-home-menu .team-menu-cards {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+html[data-admin-app=true] .design-orders-title #team-home-menu .team-menu-cards a {
+  flex:1 1 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  min-width:0;
+  min-height:44px;
+  padding:8px 2px;
+  font-size:clamp(12px,3.5vw,14px);
+  text-align:center;
+  line-height:1.35;
+  word-break:keep-all;
+  border-radius:10px;
+}
+html[data-admin-app=true] .design-orders-title #team-home-menu a[aria-current=page] {
+  background:#165ec2;
+  color:white;
+  border-color:#165ec2;
+}

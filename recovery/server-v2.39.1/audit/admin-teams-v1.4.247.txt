@@ -1,0 +1,9 @@
+=== RUN   TestAdminTeamAppBrowser247
+PASS admin teams 320 light
+PASS admin teams 390 dark
+PASS admin teams 430 light
+PASS admin teams 800 dark
+PASS permission filtering, original PC and worker navigation
+--- PASS: TestAdminTeamAppBrowser247 (9.44s)
+PASS
+ok  	wanryotalk-reconstructed-server	9.739s
