@@ -1,8 +1,8 @@
 {
-  "version": "1.4.245",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.245.zip",
-  "sha256": "6374c0e9d35c0440d4c11d726be37be426f5ccbe787678e491b2b3d2af46650b",
-  "exe_sha256": "ae1ec6b1ef994dcdd52f9284aceafe84392d703e1d6601103faedef6255abaeb",
-  "bytes": 40056794,
-  "notes": "가공 관리와 가공팀 목록에서 긴급 작업을 맨 위에 고정하고 정렬·스크롤 시에도 우선 표시"
+  "version": "1.4.247",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.247.zip",
+  "sha256": "db45a36681ca2bfe34a111dc6ece20766fcc1a65677d5b409c09aa2579375ffd",
+  "exe_sha256": "eb13a69b8bcb2830a6f1a8e85d59125602368be8b88577b6e4d50df0ee1f5c47",
+  "bytes": 40057371,
+  "notes": "관리자 전용 앱 수주 목록 상단에 구매팀·생산팀·가공팀 메뉴 표시 (계정 권한별)"
 }
