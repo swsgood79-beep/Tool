@@ -1,8 +1,8 @@
 {
-  "version": "1.4.247",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.247.zip",
-  "sha256": "db45a36681ca2bfe34a111dc6ece20766fcc1a65677d5b409c09aa2579375ffd",
-  "exe_sha256": "eb13a69b8bcb2830a6f1a8e85d59125602368be8b88577b6e4d50df0ee1f5c47",
-  "bytes": 40057371,
-  "notes": "관리자 전용 앱 수주 목록 상단에 구매팀·생산팀·가공팀 메뉴 표시 (계정 권한별)"
+  "version": "1.4.248",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.248.zip",
+  "sha256": "7ab90981ac34b6061f0ec8304cf3650b1aed9584e5952f3c251fa1afc3831233",
+  "exe_sha256": "5e04171df244c50268e7a015d242df43cb2760023f9147dd9a9998095dabe9c8",
+  "bytes": 40058720,
+  "notes": "업체 원본 삭제 시 연결된 수주의 공통 글과 사진 제거, 이전에 남은 글은 관리자 특이사항 화면에서 정리"
 }
