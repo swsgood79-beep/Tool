@@ -85,7 +85,7 @@ func init() {
 	workMarkup = strings.Replace(workMarkup, "</head>", `<link rel="stylesheet" href="/worker-login-v1.4.184.css?v=199"></head>`, 1)
 	templates = template.Must(templates.Parse(workMarkup))
 	// Keep extracted web assets intact; enrich both initial and polled card templates.
-	for _, path := range []string{"web/admin-order-items.html", "web/project-card.html", "web/inspection-review.html", "web/project-info.html", "web/today-shipment.html", "web/admin.html"} {
+	for _, path := range []string{"web/admin-order-items.html", "web/project-card.html", "web/inspection-review.html", "web/project-info.html", "web/today-shipment.html", "web/admin.html", "web/client-notes.html"} {
 		data, err := web.ReadFile(path)
 		if err != nil {
 			panic(err)
@@ -111,7 +111,11 @@ func init() {
 			markup = strings.Replace(markup, `{{if .InfoURL}}`, materialButton+`{{if .InfoURL}}`, 1)
 			markup = strings.Replace(markup, `data-project="{{.ProjectID}}"`, `data-project="{{.ProjectID}}" data-supplied-materials="{{.SuppliedMaterials}}" data-supplied-materials-color="{{.SuppliedMaterialsColor}}"`, 1)
 		}
+		if path == "web/client-notes.html" {
+			markup = strings.Replace(markup, "원본을 삭제해도 수주에는 마지막 내용이 남습니다.", "원본을 삭제하면 연결된 수주의 업체 글과 사진도 사라집니다. 수주별 추가 메모와 사진, 출하 기록은 유지됩니다.", 1)
+		}
 		if path == "web/project-info.html" {
+			markup = strings.Replace(markup, "{{if .AdditionalInstructions}}", `{{template "project-note-clear" $}}{{if .AdditionalInstructions}}`, 1)
 			markup = strings.Replace(markup, `{{if .ShippingDueDate}}<p class="shipping-due-chip">출고 예정 {{.ShippingDueDate}}</p>{{end}}{{if .DesignerCallURL}}<a class="designer-call" href="{{.DesignerCallURL}}">☎ 설계담당자 {{.DesignerName}} · {{.DesignerPhone}}</a>{{end}}`, `{{template "project-info-meta" .}}`, 1)
 		}
 		if path == "web/inspection-review.html" {
@@ -206,7 +210,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/worker-special-review-v1.4.19.css"></head>`, 1)
 	}
 	if name == "project-info.html" {
-		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/project-info-layout-v1.4.30.css"></head>`, 1)
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/project-info-layout-v1.4.30.css?v=248"></head>`, 1)
 	}
 	if name == "work.html" {
 		s = strings.ReplaceAll(s, `/due-view.js`, `/worker-due-view-v1.4.105.js`)

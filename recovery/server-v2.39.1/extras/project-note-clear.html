@@ -1,0 +1,13 @@
+{{define "project-note-clear"}}
+{{if .AdminInfo}}{{range .Projects}}{{if and (not .ClientID) (not .Completed) .SpecialInstructions}}
+<details class="order-note-clear">
+<summary>이 수주 특이사항 정리</summary>
+<form method="post" action="/projects/{{.ID}}/clear-instructions">
+<input type="hidden" name="csrf" value="{{$.CSRF}}">
+<input type="hidden" name="revision" value="{{.InfoRevision}}">
+<p class="small muted">이 글은 업체 원본과 연결되어 있지 않습니다. 위 특이사항 글만 지우고 수주별 추가 메모와 사진은 유지합니다.</p>
+<button type="submit" class="danger" name="confirm" value="clear-text">특이사항 글 지우기</button>
+</form>
+</details>
+{{end}}{{end}}{{end}}
+{{end}}

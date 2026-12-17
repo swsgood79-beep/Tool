@@ -351,7 +351,7 @@ func TestDirectoriesLinkedPhotosAndEscaping(t *testing.T) {
 		t.Fatal(r.Code, r.Body.String())
 	}
 	v = a.projectView(a.state.Projects[0])
-	if v.ClientID != "" || len(v.Photos) != 1 || !strings.Contains(v.SpecialInstructions, "수정 내용") {
-		t.Fatal("deleting master lost snapshot")
+	if v.ClientID != "" || len(v.Photos) != 0 || v.SpecialInstructions != "" || v.HasSpecialInstructions {
+		t.Fatal("deleted company note still shown on linked order")
 	}
 }

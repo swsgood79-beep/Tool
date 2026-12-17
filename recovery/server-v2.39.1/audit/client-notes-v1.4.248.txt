@@ -1,0 +1,6 @@
+=== RUN   TestClientUnlinkBrowser248
+PASS company removal updates open admin and worker views and keeps order memo
+PASS explicit admin cleanup, worker read-only and mobile widths
+--- PASS: TestClientUnlinkBrowser248 (15.95s)
+PASS
+ok  	wanryotalk-reconstructed-server	16.261s

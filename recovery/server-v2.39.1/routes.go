@@ -262,6 +262,9 @@ func (a *App) adminPOST(w http.ResponseWriter, r *http.Request, session Session)
 	case len(p) == 3 && p[0] == "projects":
 		id := number(p[1])
 		switch p[2] {
+		case "clear-instructions":
+			err = a.clearOrderInstructions(r, id)
+			redirect = "/projects/" + fmtID(id) + "/info"
 		case "edit":
 			err = a.saveProject(r, id)
 		case "inspection":
@@ -515,6 +518,24 @@ func (a *App) saveDesigner(r *http.Request) error {
 		return errors.New("담당자를 찾을 수 없습니다.")
 	})
 }
+
+// Earlier versions saved an unmarked copy when unlinking a client. Only
+// an administrator looking at that exact revision can clear its main text.
+func (a *App) clearOrderInstructions(r *http.Request, id int64) error {
+	return a.transaction(func(s *State) error {
+		p := s.project(id)
+		if p == nil || p.ClientID != "" || p.Shipping.Completed != nil || p.LegacyCompleted || p.SpecialInstructions == "" {
+			return errors.New("이 수주에서는 특이사항 글을 지울 수 없습니다.")
+		}
+		if r.PostFormValue("confirm") != "clear-text" || r.PostFormValue("revision") != fmtID(p.InfoRevision) {
+			return errors.New("특이사항을 다시 확인한 뒤 지워 주세요.")
+		}
+		p.SpecialInstructions = ""
+		p.touch()
+		return nil
+	})
+}
+
 func (a *App) saveClient(r *http.Request) error {
 	photos, e := a.uploadPhotos(r)
 	if e != nil {
@@ -532,6 +553,9 @@ func (a *App) saveClient(r *http.Request) error {
 			}
 			s.ClientNotes = append(s.ClientNotes, ClientNote{token(), name, text, 1, photos})
 			return nil
+		}
+		if id == "" {
+			return errors.New("업체 원본을 선택하세요.")
 		}
 		for i, c := range s.ClientNotes {
 			if c.ID != id {
@@ -551,34 +575,35 @@ func (a *App) saveClient(r *http.Request) error {
 			if action == "save" && (len(updated.Photos) > 5 || (text == "" && len(updated.Photos) == 0)) {
 				return errors.New("업체 원본에는 글 또는 사진이 필요하며 최대 5장입니다.")
 			}
+			if action == "delete" {
+				// Capture archive evidence before unlinking live orders. This also
+				// covers older archives that only know the original project ID.
+				for j, record := range s.ShippingRecords {
+					archived := shippingCurrentNotes(s, record)
+					if archived.ClientSourceID == id {
+						archived.ClientSourceID = ""
+						archived.ClientSourcePhotoIDs = nil
+						archived.ClientSourceRevision = 0
+						s.ShippingRecords[j] = archived
+					}
+				}
+			}
 			for j := range s.Projects {
 				p := &s.Projects[j]
 				if p.ClientID == id {
 					p.Photos = a.clientOrderOnlyPhotos(s, *p, c)
 					if action == "delete" {
-						p.SpecialInstructions = c.Text
-						p.Photos = append(append([]Photo{}, c.Photos...), p.Photos...)
+						p.SpecialInstructions = ""
 						p.ClientID = ""
 					} else if len(updated.Photos)+len(p.Photos) > 5 {
 						return errors.New("연결된 수주와 합쳐 사진이 5장을 넘습니다.")
 					}
-					if action == "save" {
-						p.ClientPhotosSelected = false
-						p.ClientPhotoIDs = nil
-					}
+					p.ClientPhotosSelected = false
+					p.ClientPhotoIDs = nil
 					p.touch()
 				}
 			}
 			if action == "delete" {
-				// Freeze the last source before removing it, including detached archives.
-				for j := range s.ShippingRecords {
-					r := shippingCurrentNotes(s, s.ShippingRecords[j])
-					if r.ClientSourceID == id {
-						r.ClientSourceID = ""
-						r.ClientSourcePhotoIDs = nil
-					}
-					s.ShippingRecords[j] = r
-				}
 				s.ClientNotes = append(s.ClientNotes[:i], s.ClientNotes[i+1:]...)
 			} else {
 				s.ClientNotes[i] = updated
