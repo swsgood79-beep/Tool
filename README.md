@@ -1,9 +1,10 @@
-# POP 공정 등록 도우미 0.12
+# POP 공정 등록 도우미 0.13
 
-[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.12-Windows.zip)
+[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.13-Windows.zip)
 
 압축을 푼 후 PopAssistant.exe를 실행하세요. Windows와 .NET Framework 4.8이 필요합니다.
 
+- 등록 도중 Esc로 멈춘 뒤 같은 목록에서 전체 선택을 누르면 멈춘 축만 다시 확인합니다. 미완료면 자동 선택합니다. POP에 열린 사원창이나 알림이 있으면 먼저 처리하세요.
 - 전체 선택은 포장 종료까지 확인된 축과 확인 필요 항목을 제외합니다. 시리얼이 발급된 미완료 축은 포함합니다.
 - 다음 지시와 축으로 이동할 때 읽는 행을 줄이고 체크 대기를 단축했습니다.
 - 생산지시를 한 번씩 방문해 축과 공정 상태를 함께 표시합니다. 조회 중에 등록을 누르면 조회를 멈춘 뒤 등록 확인창을 표시합니다.
@@ -24,4 +25,4 @@
 실제 POP에 공정과 작업자가 기록됩니다. 실제 작업을 끝낸 축 한 건으로 먼저 확인하세요.
 회사 POP에서의 실제 등록 동작은 검증 전입니다. 상세 사용법은 ZIP의 사용방법.txt를 확인하세요.
 
-ZIP SHA-256 `90fcfd8a7cf06d0a6c09c49cdc7a5f05980f9cbcb72f331e3009dbb8328f0494`
+ZIP SHA-256 `8490a2a469823854ddc675d69cf5779d7f616ed3eb61aaa1049c55a81d0a4fa4`
