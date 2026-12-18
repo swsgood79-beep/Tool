@@ -1,9 +1,11 @@
-# POP 공정 등록 도우미 0.6
+# POP 공정 등록 도우미 0.7
 
-[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.6-Windows.zip)
+[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.7-Windows.zip)
 
 압축을 푼 후 PopAssistant.exe를 실행하세요. Windows와 .NET Framework 4.8이 필요합니다.
 
+- 수주를 불러올 때 중복 조회와 고정 대기 시간을 줄였습니다. 등록 직전에는 공정을 다시 확인합니다.
+- 등록을 시작할 때 진행 창을 구분합니다. 자동 전환이 안 되면 15초 안에 POP 제목 표시줄을 클릭하세요.
 - 수주 전체 불러오기 한 번으로 축별 진행 상태를 표시합니다. 이때 POP에 체크하지 않습니다.
 - 담당자와 축을 선택한 뒤 선택 축 POP 등록 · 이어서 버튼을 누르고 확인하면 POP에 입력합니다. 등록 중 단계와 경과 시간을 표시합니다.
 - 시작과 종료 체크칸에서 Checked와 Unchecked 형식을 인식하고 실제 작업자·일자와 대조합니다.
@@ -15,4 +17,4 @@
 실제 POP에 공정과 작업자가 기록됩니다. 실제 작업을 끝낸 축 한 건으로 먼저 확인하세요.
 회사 POP에서의 실제 등록 동작은 검증 전입니다. 상세 사용법은 ZIP의 사용방법.txt를 확인하세요.
 
-ZIP SHA-256 `05e08f0aec0a8046600d54d974dee75d4fb879f5f7aa0128b43dcddd06245c01`
+ZIP SHA-256 `c50cc029e0ed944e20f511940b8d2becffa9b9b044de156983e2f001bd5b9976`
