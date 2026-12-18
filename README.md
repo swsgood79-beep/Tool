@@ -1,11 +1,11 @@
-# POP 공정 등록 도우미 0.9
+# POP 공정 등록 도우미 0.10
 
-[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.9-Windows.zip)
+[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.10-Windows.zip)
 
 압축을 푼 후 PopAssistant.exe를 실행하세요. Windows와 .NET Framework 4.8이 필요합니다.
 
-- 축 목록을 먼저 불러옵니다. 상태 확인 중에 등록을 누르면 조회를 멈춘 뒤 등록 확인창을 표시합니다.
-- 등록 중 중복 조회와 대기 시간을 줄였습니다. 포장까지 순서대로 진행하며 출하검사 종료 시 완료수량은 POP가 계산합니다.
+- 생산지시를 한 번씩 방문해 축과 공정 상태를 함께 표시합니다. 조회 중에 등록을 누르면 조회를 멈춘 뒤 등록 확인창을 표시합니다.
+- 체크할 때 사원 선택과 POP 응답 대기를 줄였습니다. 진단 복사에서 가장 오래 걸린 체크와 재조회 시간을 볼 수 있습니다. 포장까지 순서대로 진행하며 출하검사 종료 시 완료수량은 POP가 계산합니다.
 - 도우미는 완료수량을 읽기만 합니다. 수량 이상이 감지되면 클릭을 중지하고 다시 조회합니다.
 - 실제 등록 시 POP 체크칸의 현재 위치를 찾아 마우스를 움직여 클릭합니다. 등록 중에는 마우스와 키보드를 조작하지 마세요. 중지는 Esc입니다.
 - 수입검사 시작 체크와 작업자를 재조회에서 확인한 뒤 종료로 진행합니다. 종료 후 체크가 사라지면 다시 클릭하지 않고 재조회합니다.
@@ -22,4 +22,4 @@
 실제 POP에 공정과 작업자가 기록됩니다. 실제 작업을 끝낸 축 한 건으로 먼저 확인하세요.
 회사 POP에서의 실제 등록 동작은 검증 전입니다. 상세 사용법은 ZIP의 사용방법.txt를 확인하세요.
 
-ZIP SHA-256 `f435f6bc18847832dd3adb7cca06677a4dccb3a4548efde0182a3edf0acbadd1`
+ZIP SHA-256 `db20686500f78749207c2ab9567056a86fbb7bcb2d35fcd1186311f341e0e890`
