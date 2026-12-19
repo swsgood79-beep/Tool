@@ -1,8 +1,8 @@
 {
-  "version": "1.4.251",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.251.zip",
-  "sha256": "65502b280bb393200a3796bebc4e08aee76341d8f7002cf0382fe69ee064c9ab",
-  "exe_sha256": "ba7c03bc47edbfc06c908e263a11fe501a0d19c559052feca5cf29b688797d5e",
-  "bytes": 40083638,
-  "notes": "미입고 현황 · 발주 기간과 관계없이 전체 ERP 거래처 조회 및 두 글자 검색 추천"
+  "version": "1.4.252",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.252.zip",
+  "sha256": "3b1c026a287b71186dad87495e03bbcd1c11da9ed47f6e5918034aca4c77c109",
+  "exe_sha256": "5b88ee32882e346a3dc507e38a0a35c9288f70386c2b4f9f3ff0eb5d436425d7",
+  "bytes": 40082763,
+  "notes": "미입고 현황 · 거래처별 발주 프로젝트 및 수주번호 검색, 프로젝트 전체 미입고 품목 조회"
 }
