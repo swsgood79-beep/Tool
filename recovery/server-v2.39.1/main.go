@@ -694,6 +694,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if machiningBlocked {
 		return
 	}
+	if a.pendingHTTP(w, r) {
+		return
+	}
 	if a.speechAudioHTTP(w, r) {
 		return
 	}

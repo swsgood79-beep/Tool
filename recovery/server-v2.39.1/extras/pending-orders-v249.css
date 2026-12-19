@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#132b44;font:15px/1.45 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.02em}
+main,header>div{max-width:830px;margin:auto;padding:0 16px}
+header{background:#132e4b;color:white}
+header>div,.filters,.stamp,.count,.meta,.line,.due,.qty{display:flex;align-items:center;gap:8px}
+header>div{height:64px;justify-content:space-between}
+header a{width:76px;color:#d8e8fa;text-decoration:none;font-size:17px;font-weight:650}
+h1{font-size:19px;margin:0}
+button,input,select{color:inherit;font:inherit;border:1px solid #cbd6e2;background:white;border-radius:10px;min-height:43px}
+button{padding:0 12px;cursor:pointer;font-weight:600;white-space:nowrap;font-size:14px}
+button:disabled{opacity:.65}
+header button{width:76px;padding:0;font-size:13px;border-color:#61778d;background:#203e5f;color:white;min-height:36px}
+.stamp,.count,.meta,.line{justify-content:space-between}
+.stamp,.count,footer{font-size:13px;color:#53667b}
+.stamp{margin:16px 0 10px;font-weight:550}
+.search{display:flex;align-items:center;gap:10px;padding:0 12px;background:white;color:#48637e;border:1px solid #b6c8dc;border-radius:12px}
+.search:focus-within{outline:2px solid #1d67cf}
+input{min-width:0;flex:1;padding:0;border:0;outline:0;color:#102b45;font-size:16px;min-height:48px}
+.filters{margin:10px 0 19px}
+select{flex:1;min-width:0;text-overflow:ellipsis;padding:0 8px;font-size:16px}
+#late[aria-pressed=true]{background:#ffe8e5;border-color:#edaba6;color:#ae2820}
+#warning{padding:12px;border-radius:10px;background:#fff0d6;color:#844700}
+.count{margin:0 0 10px}
+#count{font-size:16px;color:#164d8f}
+article{padding:15px 16px;margin:0 0 11px;background:white;border:1px solid #dce4ec;border-radius:14px;overflow-wrap:anywhere}
+.meta{align-items:baseline;font-size:14px}
+.meta strong{color:#105a86}
+.meta span{color:#607084;text-align:right;font-size:13px}
+h2{font-size:18px;margin:10px 0 2px;line-height:1.35}
+.code{color:#425872;font-size:15px;font-variant-numeric:tabular-nums}
+.line{margin-top:13px;border-top:1px solid #e7eef4;padding-top:10px;font-size:12px;color:#596e80}
+.due,.qty{align-items:baseline;flex-wrap:wrap;gap:3px 6px}
+.due b,.qty b{font-size:15px;color:#193b5e;font-variant-numeric:tabular-nums}
+.qty{justify-content:flex-end}.qty b{font-size:20px;color:#005f56}
+.over b{color:#bc3229}.over b::before{content:'지연 ';font-size:12px}
+#more{width:100%}
+footer{text-align:center;padding:20px 0 34px;line-height:1.7}
+@media(max-width:380px){main,header>div{padding:0 10px}article{padding:12px}.due,.qty{align-items:flex-start;flex-direction:column}.qty{align-items:flex-end}button{padding:0 8px}.stamp{font-size:12px}}

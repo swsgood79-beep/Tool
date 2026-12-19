@@ -12,7 +12,7 @@ const ua='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile
     return page;
   };
   const selector='.design-orders-title #team-home-menu';
-  const labels=['구매팀 메뉴','생산팀 메뉴','가공팀 메뉴'];
+  const labels=['구매팀 메뉴','생산팀 메뉴','가공팀 메뉴','미입고 현황'];
   const paths=['/purchasing-admin','/','/machining-admin'];
   for(const [width,theme] of [[320,'light'],[390,'dark'],[430,'light'],[800,'dark']]){
     const page=await pages(width,theme,owner);
@@ -27,7 +27,7 @@ const ua='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile
     assert(boxes.every(b=>b.y===boxes[0].y&&b.x>=0&&b.right<=width+1&&b.height>=44));
     assert(boxes[0].bottom<=(await page.locator('.design-orders-title h1').boundingBox()).y);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    if(width===390||width===320)await page.screenshot({path:'/workspace/work/admin247/admin-'+width+'.png'});
+    if(width===390||width===320)await page.screenshot({path:'/workspace/work/pending249/admin-'+width+'.png'});
     await page.locator('.design-nav-item[data-tab=calendar]').click();
     await nav.waitFor({state:'hidden'});
     await page.locator('.design-nav-item[data-tab=orders]').click();
@@ -48,7 +48,7 @@ const ua='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile
   const restricted=await pages(390,'dark',member);
   await restricted.goto(origin+'/mobile-admin');
   await restricted.locator(selector).waitFor();
-  assert.deepEqual(await restricted.locator(selector+' a:visible').allTextContents(),['생산팀 메뉴']);
+  assert.deepEqual(await restricted.locator(selector+' a:visible').allTextContents(),['생산팀 메뉴','미입고 현황']);
   for(const path of [paths[0],paths[2]])assert.equal((await restricted.request.get(origin+path)).status(),403);
   const pc=await pages(1220,'light',owner,false);
   await pc.goto(origin+'/');

@@ -1,0 +1,23 @@
+{{define "pending-orders.html"}}<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>미입고 현황 · 알파</title>
+<link rel="stylesheet" href="/pending-orders-v249.css">
+<script defer src="/pending-orders-v249.js"></script>
+</head>
+<body>
+<header><div><a href="/team-menu" aria-label="알파 팀 메뉴로 돌아가기">‹ 알파</a><h1>미입고 현황</h1><button id="refresh">새로고침</button></div></header>
+<main>
+<section aria-label="발주 조회">
+<div class="stamp"><span>최근 90일 발주</span><span id="time" role="status">ERP 조회 중…</span></div>
+<label class="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autocomplete="off" placeholder="프로젝트, 거래처, 품번, 품명 검색" aria-label="미입고 검색"></label>
+<div class="filters"><select id="vendor" aria-label="거래처"><option value="">전체 거래처</option></select><button id="late" aria-pressed="false">납기 지연</button><button id="clear">초기화</button></div>
+</section>
+<p id="warning" role="alert" hidden></p>
+<div class="count"><strong id="count" aria-live="polite"></strong><span>납기예정일 빠른 순</span></div>
+<div id="items"></div>
+<button id="more" hidden>더 보기</button>
+<footer>미입고 수량 = 발주 수량 − 입고 수량<br>사업장 100 · 화면을 열어 두면 1분마다 갱신됩니다.</footer>
+</main></body></html>{{end}}

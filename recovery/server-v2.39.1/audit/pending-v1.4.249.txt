@@ -1,0 +1,21 @@
+=== RUN   TestAdminTeamAppBrowser247
+PASS admin teams 320 light
+PASS admin teams 390 dark
+PASS admin teams 430 light
+PASS admin teams 800 dark
+PASS permission filtering, original PC and worker navigation
+--- PASS: TestAdminTeamAppBrowser247 (12.05s)
+=== RUN   TestPendingQuery
+--- PASS: TestPendingQuery (0.00s)
+=== RUN   TestPendingAccounts
+--- PASS: TestPendingAccounts (0.02s)
+=== RUN   TestPendingConcurrentRevoke
+--- PASS: TestPendingConcurrentRevoke (0.01s)
+=== RUN   TestPendingBrowser249
+PASS 390 app owner
+PASS 320 app inspector
+PASS 390 browser inspector
+PASS 1000 browser owner
+--- PASS: TestPendingBrowser249 (7.50s)
+PASS
+ok  	wanryotalk-reconstructed-server	19.895s

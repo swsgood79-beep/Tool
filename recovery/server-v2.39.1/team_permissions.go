@@ -104,7 +104,7 @@ func (a *App) teamHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 		http.Error(w, "구매팀 메뉴 권한이 없습니다", 403)
 		return true
 	}
-	v := map[string]any{"CSRF": s.CSRF, "Menus": m, "Name": nativeAccountLabel(&a.state, s.AccountID), "Purchasing": r.URL.Path == "/purchasing-admin", "Calls": a.state.PurchasingCalls}
+	v := map[string]any{"CSRF": s.CSRF, "Menus": m, "Name": nativeAccountLabel(&a.state, s.AccountID), "Purchasing": r.URL.Path == "/purchasing-admin", "Calls": a.state.PurchasingCalls, "Pending": s.MachiningDeviceID == ""}
 	if r.URL.Path == "/team-menu" && m.machiningOnly() {
 		v["WorkerURL"] = "/work/" + a.state.Board
 	}
@@ -116,7 +116,7 @@ func (a *App) teamMarkup(html string, session Session) string {
 	if !managerAccount(&a.state, session) && !m.Machining {
 		return html
 	}
-	cfg := `<div id="team-admin-config" hidden data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/receipt-window-v1.4.238.js"></script><script defer src="/team-admin-v1.4.175.js?v=238"></script>`
+	cfg := `<div id="team-admin-config" hidden data-pending="` + fmtBool(managerAccount(&a.state, session) && session.MachiningDeviceID == "") + `" data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/receipt-window-v1.4.238.js"></script><script defer src="/team-admin-v1.4.175.js?v=249"></script>`
 	html = strings.Replace(html, "</head>", `<link rel="stylesheet" href="/team-admin-v1.4.175.css?v=203"></head>`, 1)
 	return strings.Replace(html, "</body>", cfg+"</body>", 1)
 }

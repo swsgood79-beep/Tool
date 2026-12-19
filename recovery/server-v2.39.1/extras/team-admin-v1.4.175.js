@@ -22,6 +22,12 @@ const links=[
   menu.append(link);
   return [key,link];
 });
+const canSeePending=cfg.dataset.pending==='true' && !workerPage;
+if(canSeePending){
+  const pending=node('a','미입고 현황');
+  pending.href='/pending-orders';
+  menu.append(pending);
+}
 menu.append(alertButton);
 const notificationSettings=node('div');
 notificationSettings.className='team-notification-settings';
@@ -101,7 +107,7 @@ function updateAlertBadge(menusState){
   alertButton.textContent=homeMenu?String(notices.length):label;
   alertButton.setAttribute('aria-label',label);
   alertButton.title=label;
-  menu.hidden=alertButton.hidden&&links.every(([,link])=>link.hidden)&&pcButton.hidden;
+  menu.hidden=!canSeePending&&alertButton.hidden&&links.every(([,link])=>link.hidden)&&pcButton.hidden;
 }
 async function poll(){
   if(loading||saving)return;
