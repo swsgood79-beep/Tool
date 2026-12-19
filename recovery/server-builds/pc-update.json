@@ -1,8 +1,8 @@
 {
-  "version": "1.4.248",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.248.zip",
-  "sha256": "7ab90981ac34b6061f0ec8304cf3650b1aed9584e5952f3c251fa1afc3831233",
-  "exe_sha256": "5e04171df244c50268e7a015d242df43cb2760023f9147dd9a9998095dabe9c8",
-  "bytes": 40058720,
-  "notes": "업체 원본 삭제 시 연결된 수주의 공통 글과 사진 제거, 이전에 남은 글은 관리자 특이사항 화면에서 정리"
+  "version": "1.4.249",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.249.zip",
+  "sha256": "11ab2676e28ccb27c3069bfcf4cb518fb9fb81056467b337a6d8c4e5823b655d",
+  "exe_sha256": "098ee4a09f0bc97020106efd8310d8ae2ac161b70bbea65b722677bc7c76266f",
+  "bytes": 40071100,
+  "notes": "대표 관리자와 검사 관리자 전용 미입고 현황 · 거래처, 프로젝트, 품번, 품명 검색 및 납기 지연 조회"
 }
