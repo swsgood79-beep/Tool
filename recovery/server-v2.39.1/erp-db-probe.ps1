@@ -70,12 +70,14 @@ ORDER BY VendorName
  }elseif($PendingPurchases){
   $report.stage='pending_purchases'
   $schema=$conn.CreateCommand()
-  $schema.CommandText="SELECT COL_LENGTH('dbo.PURORD_HIS','CST_CD'),COL_LENGTH('dbo.CSTMST_INFO','UNT_CD')"
+  $schema.CommandText="SELECT COL_LENGTH('dbo.PURORD_HIS','CST_CD'),COL_LENGTH('dbo.CSTMST_INFO','UNT_CD'),COL_LENGTH('dbo.PURORD_HIS','RCVORD_NO')"
   $reader=$schema.ExecuteReader()
   try{
    if(!$reader.Read()){throw 'missing metadata'}
    $customerExpr='m.CST_CD'
    if(!$reader.IsDBNull(0)){$customerExpr="COALESCE(NULLIF(LTRIM(RTRIM(h.CST_CD)),''),m.CST_CD)"}
+   $orderExpr='m.RCVORD_NO'
+   if(!$reader.IsDBNull(2)){$orderExpr="COALESCE(NULLIF(LTRIM(RTRIM(h.RCVORD_NO)),''),m.RCVORD_NO)"}
    $unitExpr='1=1'
    if(!$reader.IsDBNull(1)){$unitExpr='LTRIM(RTRIM(c.UNT_CD))=@unit'}
   }finally{$reader.Close();$schema.Dispose()}
@@ -84,7 +86,7 @@ SELECT TOP (20001) m.PROJECT,h.ITM_CD,
  (SELECT CASE WHEN MIN(i.ITM_NM)=MAX(i.ITM_NM) THEN MIN(i.ITM_NM) END
   FROM dbo.ITMMST_INFO i WHERE i.ITM_CD=h.ITM_CD AND i.PARTS_TYPE=h.PARTS_TYPE) AS ItemName,
  h.SCH_DATE,ISNULL(h.PUR_QTY,0),ISNULL(h.IN_QTY,0),h.PURORD_NO,
- v.Supplier,CONVERT(varchar(32),h.PURORD_DATE,112)
+ v.Supplier,CONVERT(varchar(32),h.PURORD_DATE,112),__ORDER__ AS SalesOrder
 FROM dbo.PURORD_MST m JOIN dbo.PURORD_HIS h
  ON h.UNT_CD=m.UNT_CD AND h.PURORD_DATE=m.PURORD_DATE AND h.PURORD_NO=m.PURORD_NO
 LEFT JOIN (
@@ -105,7 +107,7 @@ WHERE h.UNT_CD=@unit AND ISNULL(h.PUR_QTY,0)>ISNULL(h.IN_QTY,0)
 ORDER BY h.PURORD_DATE DESC,h.PURORD_NO DESC,h.PURORD_SEQ
 '@
   $cmd=$conn.CreateCommand()
-  $cmd.CommandText=$pendingSql.Replace('__CLIENT__',$customerExpr).Replace('__UNIT__',$unitExpr)
+  $cmd.CommandText=$pendingSql.Replace('__CLIENT__',$customerExpr).Replace('__UNIT__',$unitExpr).Replace('__ORDER__',$orderExpr)
   $cmd.CommandTimeout=20
   [void]$cmd.Parameters.Add('@unit',[Data.SqlDbType]::VarChar,12);$cmd.Parameters['@unit'].Value='100'
   [void]$cmd.Parameters.Add('@start',[Data.SqlDbType]::VarChar,8);$cmd.Parameters['@start'].Value=$DateFrom
@@ -117,7 +119,7 @@ ORDER BY h.PURORD_DATE DESC,h.PURORD_NO DESC,h.PURORD_SEQ
    if($due -is [datetime]){$due=$due.ToString('yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)}
    $vendor=([string]$rd[7]).Trim()
    $purchase=([string]$rd[6]).Trim()
-   $rows.Add([ordered]@{project=([string]$rd[0]).Trim();code=([string]$rd[1]).Trim();item=([string]$rd[2]).Trim();due=([string]$due).Trim();quantity=([decimal]$rd[4]-[decimal]$rd[5]);vendor=$vendor;purchase=$purchase;ordered=([string]$rd[8]).Trim()})
+   $rows.Add([ordered]@{project=([string]$rd[0]).Trim();code=([string]$rd[1]).Trim();item=([string]$rd[2]).Trim();due=([string]$due).Trim();quantity=([decimal]$rd[4]-[decimal]$rd[5]);vendor=$vendor;purchase=$purchase;order=([string]$rd[9]).Trim();ordered=([string]$rd[8]).Trim()})
   }}finally{$rd.Close();$cmd.Dispose()}
   $report.pending_rows=@($rows.ToArray());$report.status='pending_purchases';$report.stage='done'
  }elseif($OutstandingOrder -or $OutstandingOrders){

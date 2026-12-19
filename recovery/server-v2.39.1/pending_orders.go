@@ -11,6 +11,7 @@ import (
 
 type pendingPeriodKey struct{}
 type pendingLine struct {
+	Order    string  `json:"order"`
 	Purchase string  `json:"purchase"`
 	Project  string  `json:"project"`
 	Vendor   string  `json:"vendor"`
@@ -98,6 +99,8 @@ func pendingList(report ERPDBReport, period erpDBPreviewRange, at time.Time) pen
 		}
 		row.Due = pendingDate(row.Due)
 		row.Purchase = strings.TrimSpace(row.Purchase)
+		row.Order = strings.TrimSpace(row.Order)
+		row.Project = strings.TrimSpace(row.Project)
 		row.Vendor = strings.TrimSpace(row.Vendor)
 		if row.Vendor == "" {
 			row.Vendor = "거래처명 미확인"

@@ -69,3 +69,23 @@ body:has(#directory[open]){overflow:hidden}
 #suggestions button{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-top:1px solid #e3ecf4;border-radius:0;font-size:15px;min-height:46px}
 #suggestions button:focus-visible{outline:2px solid #165ec2;outline-offset:-2px}
 #suggestions .more-vendors{color:#165ec2;text-align:center}
+.project-choice{display:block;width:100%;text-align:left;color:#132b44;background:#fff;border-radius:14px;padding:15px;margin:0 0 11px;border:1px solid #cedcea;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.project-choice:hover,.project-choice:focus-visible{border-color:#3272bb;background:#f9fcff}
+.project-choice strong{display:block;font-size:18px;margin:4px 0 12px}
+.project-ref,.project-summary,.vendor-heading,.project-due{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.project-ref{color:#165ea5;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.project-ref::after{content:'›';color:#326da7;font-size:24px;line-height:1}
+.project-summary{color:#4d647e;border-top:1px solid #e2eaf3;padding-top:10px;font-size:13px;font-weight:500;flex-wrap:wrap}
+.project-summary b{font-size:15px;color:#056858}
+.project-due{margin-top:6px;font-size:13px;color:#53667b;font-weight:500}
+.project-due em{color:#b93322;font-weight:650;font-style:normal}
+#focus-project{background:#143756;color:#fff;border-radius:14px;padding:12px 15px 15px;overflow-wrap:anywhere}
+#focus-project h2{font-size:20px;margin:8px 0 4px}
+#project-number{font-size:14px;color:#cde4f7}
+#back-projects{background:transparent;color:#e2f1ff;border:0;min-height:38px;padding:0}
+#focus-project:not([hidden])+.filters #vendor{display:none}
+#focus-project:not([hidden])+.filters{justify-content:flex-end;margin-bottom:12px}
+.vendor-heading{font-size:16px;margin:15px 0 8px;padding:10px 12px;background:#dceaf7;color:#133b5b;border-radius:10px;overflow-wrap:anywhere}
+.vendor-heading span{white-space:nowrap;font-size:13px;font-weight:600}
+#count{overflow-wrap:anywhere}
+#ordering{white-space:nowrap}

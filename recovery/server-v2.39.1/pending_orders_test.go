@@ -32,10 +32,13 @@ func pendingFixture(ctx context.Context, folder string) ERPDBReport {
 		if i%2 == 1 {
 			vendor = "푸른정밀"
 		}
+		if i >= 48 {
+			vendor = "한빛테크"
+		}
 		if i == 53 {
 			vendor = ""
 		}
-		report.PendingRows = append(report.PendingRows, pendingDBRow{pendingLine: pendingLine{Project: "시범 자동화 라인", Purchase: fmt.Sprintf("TEST-%05d", i+1), Vendor: vendor, Code: fmt.Sprintf("DEMO-AX-%03d", i), Item: "모터 브래킷", Quantity: float64(i) + 1.5, Due: day.AddDate(0, 0, i-2).Format("20060102")}, Ordered: period.From})
+		report.PendingRows = append(report.PendingRows, pendingDBRow{pendingLine: pendingLine{Project: "시범 자동화 라인", Order: fmt.Sprintf("AB1234-%03d", i/6+1), Purchase: fmt.Sprintf("TEST-%05d", i+1), Vendor: vendor, Code: fmt.Sprintf("DEMO-AX-%03d", i), Item: "모터 브래킷", Quantity: float64(i) + 1.5, Due: day.AddDate(0, 0, i-2).Format("20060102")}, Ordered: period.From})
 	}
 	return report
 }
@@ -52,7 +55,7 @@ func TestPendingQuery(t *testing.T) {
 	}
 	_, q, _ := strings.Cut(s, "$pendingSql=@'")
 	q, _, _ = strings.Cut(q, "'@")
-	if !strings.Contains(q, "h.PURORD_DATE,112") || !strings.Contains(q, "BETWEEN @start AND @end") || !strings.Contains(q, "ISNULL(h.PUR_QTY,0)>ISNULL(h.IN_QTY,0)") || !strings.Contains(q, "h.UNT_CD=@unit") {
+	if !strings.Contains(q, "__ORDER__ AS SalesOrder") || !strings.Contains(s, "h.RCVORD_NO") || !strings.Contains(s, "m.RCVORD_NO") || !strings.Contains(q, "h.PURORD_DATE,112") || !strings.Contains(q, "BETWEEN @start AND @end") || !strings.Contains(q, "ISNULL(h.PUR_QTY,0)>ISNULL(h.IN_QTY,0)") || !strings.Contains(q, "h.UNT_CD=@unit") {
 		t.Fatal(q)
 	}
 	for _, bad := range []string{"TRY_", "UPDATE ", "INSERT ", "DELETE ", "EXEC ", "SELECT *"} {
@@ -61,7 +64,7 @@ func TestPendingQuery(t *testing.T) {
 		}
 	}
 	r := decodeDBProbe([]byte(`{"status":"pending_purchases","connected":true,"pending_rows":[
- {"project":"project","vendor":"v1","code":"P","item":"N","quantity":3.25,"due":"2026.01.02","ordered":"2026-01-01"},
+ {"project":"project","order":"  DEMO-001  ","vendor":"v1","code":"P","item":"N","quantity":3.25,"due":"2026.01.02","ordered":"2026-01-01"},
  {"item":"late","ordered":"20260101","quantity":1,"due":"2025/12/29"},
  {"item":"other","ordered":"20260101","quantity":1},
  {"item":"zero","ordered":"20260101","quantity":0},
@@ -69,7 +72,7 @@ func TestPendingQuery(t *testing.T) {
  {"item":"old","ordered":"20251003","quantity":4},
  {"item":"future","ordered":"20260102","quantity":1}]}`))
 	data := pendingList(r, p, time.Now())
-	if len(data.Rows) != 3 || data.Rows[0].Item != "late" || data.Rows[1].Quantity != 3.25 || data.Rows[1].Due != "2026-01-02" || data.Rows[2].Due != "" {
+	if len(data.Rows) != 3 || data.Rows[0].Item != "late" || data.Rows[1].Order != "DEMO-001" || data.Rows[1].Quantity != 3.25 || data.Rows[1].Due != "2026-01-02" || data.Rows[2].Due != "" {
 		t.Fatalf("%+v", data)
 	}
 }
@@ -140,8 +143,8 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		t.Fatal("revoked session read ERP")
 	}
 }
-func TestPendingBrowser251(t *testing.T) {
-	if os.Getenv("ALPHA251_BROWSER") != "1" {
+func TestPendingBrowser252(t *testing.T) {
+	if os.Getenv("ALPHA252_BROWSER") != "1" {
 		t.Skip("browser")
 	}
 	a := fixture(t)
@@ -151,7 +154,7 @@ func TestPendingBrowser251(t *testing.T) {
 	member := memberInspectorCookie(a, "quality")
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-pending-v1.4.251.cjs", srv.URL, owner.Name, owner.Value, member.Value)
+	cmd := exec.Command("node", "audit/browser-pending-v1.4.252.cjs", srv.URL, owner.Name, owner.Value, member.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
