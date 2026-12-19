@@ -1,8 +1,8 @@
 {
-  "version": "1.4.250",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.250.zip",
-  "sha256": "4cde5c62137ec7827b8d5be4036ca8c6c281b51577ef73d1e3db92e114cef071",
-  "exe_sha256": "0f898dcb3656f15a07f9d4ab1bb3122560b6791754e3e2befad42c1701743000",
-  "bytes": 40073368,
-  "notes": "미입고 현황 · 거래처명과 발주번호 표시, 발주 기간 직접 조회 및 자동 갱신"
+  "version": "1.4.251",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.251.zip",
+  "sha256": "65502b280bb393200a3796bebc4e08aee76341d8f7002cf0382fe69ee064c9ab",
+  "exe_sha256": "ba7c03bc47edbfc06c908e263a11fe501a0d19c559052feca5cf29b688797d5e",
+  "bytes": 40083638,
+  "notes": "미입고 현황 · 발주 기간과 관계없이 전체 ERP 거래처 조회 및 두 글자 검색 추천"
 }
