@@ -1,8 +1,8 @@
 {
-  "version": "1.4.253",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.253.zip",
-  "sha256": "1a9fcd55689fb604b6ac04973341161bef2ae40e621b4dcd7dc871f0cce7ffa6",
-  "exe_sha256": "86c8d66b5266fc1f5a6a453801741a0d5d8a87cb92d1d74a3d6484a0739879c2",
-  "bytes": 40084245,
-  "notes": "미입고 현황 · 프로젝트에서 업체를 선택하면 업체명 아래에 제품명, 발주번호, 미입고 수량만 표시합니다."
+  "version": "1.4.254",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.254.zip",
+  "sha256": "8268153881b453dbc2c5a5679dcdfd41e6e00aef27477cbd34bb72dea5e801ba",
+  "exe_sha256": "c2963bafaa0f18ccfb34f423fbdc461a872ef46a88b04ce8d303542ed5f9d32f",
+  "bytes": 40084911,
+  "notes": "미입고 현황 · 팝업 안에서 업체를 누르면 바로 아래에 제품명, 발주번호, 미입고 수량이 펼쳐집니다."
 }
