@@ -58,18 +58,30 @@ try {
    if(!$reader.Read()){throw 'missing metadata'}
    $customerExpr='m.CST_CD'
    if(!$reader.IsDBNull(0)){$customerExpr="COALESCE(NULLIF(LTRIM(RTRIM(h.CST_CD)),''),m.CST_CD)"}
-   $unitExpr=''
-   if(!$reader.IsDBNull(1)){$unitExpr=' AND c.UNT_CD=h.UNT_CD'}
+   $unitExpr='1=1'
+   if(!$reader.IsDBNull(1)){$unitExpr='LTRIM(RTRIM(c.UNT_CD))=@unit'}
   }finally{$reader.Close();$schema.Dispose()}
   $pendingSql=@'
 SELECT TOP (20001) m.PROJECT,h.ITM_CD,
  (SELECT CASE WHEN MIN(i.ITM_NM)=MAX(i.ITM_NM) THEN MIN(i.ITM_NM) END
   FROM dbo.ITMMST_INFO i WHERE i.ITM_CD=h.ITM_CD AND i.PARTS_TYPE=h.PARTS_TYPE) AS ItemName,
- h.SCH_DATE,ISNULL(h.PUR_QTY,0),ISNULL(h.IN_QTY,0),__CLIENT__,
- (SELECT CASE WHEN MIN(c.CST_NM)=MAX(c.CST_NM) THEN MIN(c.CST_NM) END
-  FROM dbo.CSTMST_INFO c WHERE c.CST_CD=__CLIENT__ __UNIT__) AS Supplier,CONVERT(varchar(32),h.PURORD_DATE,112)
+ h.SCH_DATE,ISNULL(h.PUR_QTY,0),ISNULL(h.IN_QTY,0),h.PURORD_NO,
+ v.Supplier,CONVERT(varchar(32),h.PURORD_DATE,112)
 FROM dbo.PURORD_MST m JOIN dbo.PURORD_HIS h
  ON h.UNT_CD=m.UNT_CD AND h.PURORD_DATE=m.PURORD_DATE AND h.PURORD_NO=m.PURORD_NO
+LEFT JOIN (
+ SELECT src.SupplierCode,
+  CASE WHEN MIN(src.LocalName)=MAX(src.LocalName) THEN MIN(src.LocalName)
+       WHEN MIN(src.LocalName) IS NULL AND MIN(src.AnyName)=MAX(src.AnyName) THEN MIN(src.AnyName)
+  END AS Supplier
+ FROM (
+  SELECT LTRIM(RTRIM(c.CST_CD)) AS SupplierCode,LTRIM(RTRIM(c.CST_NM)) AS AnyName,
+   CASE WHEN __UNIT__ THEN LTRIM(RTRIM(c.CST_NM)) END AS LocalName
+  FROM dbo.CSTMST_INFO c
+  WHERE LTRIM(RTRIM(c.CST_CD))<>'' AND LTRIM(RTRIM(c.CST_NM))<>''
+   AND LTRIM(RTRIM(c.CST_NM))<>LTRIM(RTRIM(c.CST_CD))
+ ) src GROUP BY src.SupplierCode
+) v ON v.SupplierCode=LTRIM(RTRIM(__CLIENT__))
 WHERE h.UNT_CD=@unit AND ISNULL(h.PUR_QTY,0)>ISNULL(h.IN_QTY,0)
  AND LEFT(REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(CONVERT(varchar(32),h.PURORD_DATE,112))),'-',''),'/',''),'.',''),8) BETWEEN @start AND @end
 ORDER BY h.PURORD_DATE DESC,h.PURORD_NO DESC,h.PURORD_SEQ
@@ -86,8 +98,8 @@ ORDER BY h.PURORD_DATE DESC,h.PURORD_NO DESC,h.PURORD_SEQ
    $due=$rd[3]
    if($due -is [datetime]){$due=$due.ToString('yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)}
    $vendor=([string]$rd[7]).Trim()
-   if(!$vendor){$vendor=([string]$rd[6]).Trim()}
-   $rows.Add([ordered]@{project=([string]$rd[0]).Trim();code=([string]$rd[1]).Trim();item=([string]$rd[2]).Trim();due=([string]$due).Trim();quantity=([decimal]$rd[4]-[decimal]$rd[5]);vendor=$vendor;ordered=([string]$rd[8]).Trim()})
+   $purchase=([string]$rd[6]).Trim()
+   $rows.Add([ordered]@{project=([string]$rd[0]).Trim();code=([string]$rd[1]).Trim();item=([string]$rd[2]).Trim();due=([string]$due).Trim();quantity=([decimal]$rd[4]-[decimal]$rd[5]);vendor=$vendor;purchase=$purchase;ordered=([string]$rd[8]).Trim()})
   }}finally{$rd.Close();$cmd.Dispose()}
   $report.pending_rows=@($rows.ToArray());$report.status='pending_purchases';$report.stage='done'
  }elseif($OutstandingOrder -or $OutstandingOrders){

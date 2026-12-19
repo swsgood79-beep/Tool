@@ -25,19 +25,22 @@ func pendingFixture(ctx context.Context, folder string) ERPDBReport {
 		if i%2 == 1 {
 			vendor = "푸른정밀"
 		}
-		report.PendingRows = append(report.PendingRows, pendingDBRow{pendingLine: pendingLine{Project: "시범 자동화 라인", Vendor: vendor, Code: fmt.Sprintf("DEMO-AX-%03d", i), Item: "모터 브래킷", Quantity: float64(i) + 1.5, Due: day.AddDate(0, 0, i-2).Format("20060102")}, Ordered: period.From})
+		if i == 53 {
+			vendor = ""
+		}
+		report.PendingRows = append(report.PendingRows, pendingDBRow{pendingLine: pendingLine{Project: "시범 자동화 라인", Purchase: fmt.Sprintf("TEST-%05d", i+1), Vendor: vendor, Code: fmt.Sprintf("DEMO-AX-%03d", i), Item: "모터 브래킷", Quantity: float64(i) + 1.5, Due: day.AddDate(0, 0, i-2).Format("20060102")}, Ordered: period.From})
 	}
 	return report
 }
 func TestPendingQuery(t *testing.T) {
 	p := pendingPeriod(time.Date(2026, 1, 1, 17, 30, 0, 0, time.UTC))
-	if p.From != "20251004" || p.To != "20260101" {
+	if p.From != "20260101" || p.To != "20260101" {
 		t.Fatal(p)
 	}
 	cmd := erpDBPowerShellCommand(context.WithValue(context.Background(), pendingPeriodKey{}, p), "")
 	b, _ := io.ReadAll(cmd.Stdin)
 	s := string(b)
-	if !strings.Contains(s, "$PendingPurchases=$true\n$DateFrom='20251004'\n$DateTo='20260101'") {
+	if !strings.Contains(s, "$PendingPurchases=$true\n$DateFrom='20260101'\n$DateTo='20260101'") {
 		t.Fatal("period")
 	}
 	_, q, _ := strings.Cut(s, "$pendingSql=@'")
@@ -51,7 +54,7 @@ func TestPendingQuery(t *testing.T) {
 		}
 	}
 	r := decodeDBProbe([]byte(`{"status":"pending_purchases","connected":true,"pending_rows":[
- {"project":"project","vendor":"v1","code":"P","item":"N","quantity":3.25,"due":"2026.01.02","ordered":"2025-10-04"},
+ {"project":"project","vendor":"v1","code":"P","item":"N","quantity":3.25,"due":"2026.01.02","ordered":"2026-01-01"},
  {"item":"late","ordered":"20260101","quantity":1,"due":"2025/12/29"},
  {"item":"other","ordered":"20260101","quantity":1},
  {"item":"zero","ordered":"20260101","quantity":0},
@@ -120,7 +123,7 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		t.Fatal("probe not running")
 	}
 	a.mu.Lock()
-	if a.pendingRead("", time.Now()) != a.pendingOrders {
+	if a.pendingRead("", pendingPeriod(time.Now()), time.Now(), true) != a.pendingOrders {
 		t.Fatal("job not shared")
 	}
 	delete(a.sessions, hashToken(c.Value))
@@ -130,8 +133,8 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		t.Fatal("revoked session read ERP")
 	}
 }
-func TestPendingBrowser249(t *testing.T) {
-	if os.Getenv("ALPHA249_BROWSER") != "1" {
+func TestPendingBrowser250(t *testing.T) {
+	if os.Getenv("ALPHA250_BROWSER") != "1" {
 		t.Skip("browser")
 	}
 	a := fixture(t)
@@ -141,9 +144,69 @@ func TestPendingBrowser249(t *testing.T) {
 	member := memberInspectorCookie(a, "quality")
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-pending-v1.4.249.cjs", srv.URL, owner.Name, owner.Value, member.Value)
+	cmd := exec.Command("node", "audit/browser-pending-v1.4.250.cjs", srv.URL, owner.Name, owner.Value, member.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestPendingRangeAndVendors(t *testing.T) {
+	a := fixture(t)
+	c := adminCookie(a)
+	a.erpDBProbe = pendingFixture
+	for _, bad := range []string{"from=2024-02-28", "to=2024-02-29", "from=2025-02-29&to=2025-03-01", "from=2025-01-01&to=2024-12-31", "from=2025-01-01&to=2025-01-02&to=2025-03-02", "from=xxx&to=xxx"} {
+		if w := call(a, "GET", "/pending-orders/data?"+bad, nil, c); w.Code != 400 {
+			t.Fatal(bad, w.Code)
+		}
+	}
+	for _, day := range []string{"2024-02-29", "2025-01-01", "2024-02-29"} {
+		w := call(a, "GET", "/pending-orders/data?from="+day+"&to="+day, nil, c)
+		if w.Code != 200 {
+			t.Fatal(w.Code)
+		}
+		for _, want := range []string{`"from":"` + day + `"`, `"to":"` + day + `"`, `"today":"` + time.Now().Format(time.DateOnly) + `"`, `"purchase":"TEST-00001"`, `"vendor":"거래처명 미확인"`} {
+			if !strings.Contains(w.Body.String(), want) {
+				t.Fatal(want)
+			}
+		}
+	}
+	q, _, _ := strings.Cut(erpDBScript, "}elseif($OutstandingOrder")
+	for _, required := range []string{"GROUP BY src.SupplierCode", "MIN(src.LocalName) IS NULL", "MIN(src.AnyName)=MAX(src.AnyName)", "h.PURORD_NO,", "$purchase=([string]$rd[6]).Trim()", "purchase=$purchase"} {
+		if !strings.Contains(q, required) {
+			t.Fatal(required)
+		}
+	}
+	if strings.Contains(q, "$vendor=([string]$rd[6]") {
+		t.Fatal("supplier code exposed")
+	}
+}
+
+func TestPendingRefresh(t *testing.T) {
+	a := fixture(t)
+	c := adminCookie(a)
+	count := 0
+	a.erpDBProbe = func(ctx context.Context, folder string) ERPDBReport {
+		count++
+		return pendingFixture(ctx, folder)
+	}
+	for _, test := range []struct {
+		suffix string
+		want   int
+	}{{"", 1}, {"", 1}, {"&refresh=1", 2}, {"", 2}} {
+		w := call(a, "GET", "/pending-orders/data?from=2024-02-29&to=2024-03-01"+test.suffix, nil, c)
+		if w.Code != 200 || count != test.want {
+			t.Fatal(w.Code, count, test)
+		}
+	}
+}
+
+func TestPendingCurrentMonth(t *testing.T) {
+	for _, day := range []string{"2024-02-29", "2024-03-01", "2026-12-19", "2027-01-01"} {
+		now, _ := time.Parse(time.DateOnly, day)
+		period, ok := requestedPendingPeriod("refresh=1", now)
+		if !ok || pendingDate(period.From) != day[:8]+"01" || pendingDate(period.To) != day {
+			t.Fatal(day, period)
+		}
 	}
 }

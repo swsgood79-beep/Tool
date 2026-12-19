@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 
 type pendingPeriodKey struct{}
 type pendingLine struct {
+	Purchase string  `json:"purchase"`
 	Project  string  `json:"project"`
 	Vendor   string  `json:"vendor"`
 	Code     string  `json:"code"`
@@ -22,6 +24,7 @@ type pendingDBRow struct {
 	Ordered string `json:"ordered"`
 }
 type pendingResult struct {
+	To        string        `json:"to"`
 	Rows      []pendingLine `json:"rows"`
 	AsOf      string        `json:"asOf"`
 	Today     string        `json:"today"`
@@ -53,7 +56,25 @@ func pendingDate(s string) string {
 	return d.Format(time.DateOnly)
 }
 func pendingPeriod(now time.Time) erpDBPreviewRange {
-	return erpDBPreviewRange{From: now.AddDate(0, 0, -89).Format("20060102"), To: now.Format("20060102")}
+	return erpDBPreviewRange{From: now.Format("200601") + "01", To: now.Format("20060102")}
+}
+func requestedPendingPeriod(raw string, now time.Time) (erpDBPreviewRange, bool) {
+	q, err := url.ParseQuery(raw)
+	if err != nil {
+		return erpDBPreviewRange{}, false
+	}
+	if !q.Has("from") && !q.Has("to") {
+		return pendingPeriod(now), true
+	}
+	if len(q["from"]) != 1 || len(q["to"]) != 1 {
+		return erpDBPreviewRange{}, false
+	}
+	from, errFrom := time.Parse(time.DateOnly, q.Get("from"))
+	to, errTo := time.Parse(time.DateOnly, q.Get("to"))
+	if errFrom != nil || errTo != nil || from.Year() == 0 || to.Before(from) {
+		return erpDBPreviewRange{}, false
+	}
+	return erpDBPreviewRange{From: from.Format("20060102"), To: to.Format("20060102")}, true
 }
 func pendingList(report ERPDBReport, period erpDBPreviewRange, at time.Time) pendingResult {
 	if report.Status != "pending_purchases" || !report.Connected {
@@ -69,13 +90,18 @@ func pendingList(report ERPDBReport, period erpDBPreviewRange, at time.Time) pen
 		}
 		return pendingResult{Error: msg}
 	}
-	result := pendingResult{From: pendingDate(period.From), Today: pendingDate(period.To), AsOf: at.Format("2006-01-02 15:04:05"), Rows: make([]pendingLine, 0, len(report.PendingRows)), Truncated: report.Truncated}
+	result := pendingResult{From: pendingDate(period.From), To: pendingDate(period.To), Today: at.Format(time.DateOnly), AsOf: at.Format("2006-01-02 15:04:05"), Rows: make([]pendingLine, 0, len(report.PendingRows)), Truncated: report.Truncated}
 	for _, row := range report.PendingRows {
 		ordered := pendingDate(row.Ordered)
-		if ordered < result.From || ordered > result.Today || row.Quantity <= 0 {
+		if ordered < result.From || ordered > result.To || row.Quantity <= 0 {
 			continue
 		}
 		row.Due = pendingDate(row.Due)
+		row.Purchase = strings.TrimSpace(row.Purchase)
+		row.Vendor = strings.TrimSpace(row.Vendor)
+		if row.Vendor == "" {
+			row.Vendor = "거래처명 미확인"
+		}
 		result.Rows = append(result.Rows, row.pendingLine)
 	}
 	sort.SliceStable(result.Rows, func(i, j int) bool {
@@ -92,9 +118,8 @@ func pendingList(report ERPDBReport, period erpDBPreviewRange, at time.Time) pen
 }
 
 // The caller holds a.mu. Share one in-flight read, never run PowerShell under the application lock.
-func (a *App) pendingRead(folder string, now time.Time) *pendingLoad {
-	period := pendingPeriod(now)
-	if job := a.pendingOrders; job != nil && folder == job.folder && period == job.period && (job.expires.IsZero() || job.expires.After(now)) {
+func (a *App) pendingRead(folder string, period erpDBPreviewRange, now time.Time, refresh bool) *pendingLoad {
+	if job := a.pendingOrders; job != nil && folder == job.folder && period == job.period && (job.expires.IsZero() || !refresh && job.expires.After(now)) {
 		return job
 	}
 	job := &pendingLoad{folder: folder, period: period, done: make(chan struct{})}
@@ -155,7 +180,29 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		return true
 	}
-	job := a.pendingRead(a.erpDBSyncConfig().Folder, time.Now())
+	period, ok := requestedPendingPeriod(r.URL.RawQuery, time.Now())
+	if !ok {
+		a.mu.Unlock()
+		http.Error(w, "발주일 시작일과 종료일을 확인하세요.", 400)
+		return true
+	}
+	// Different ranges must never share a result. Wait without holding the application lock.
+	for a.pendingOrders != nil && a.pendingOrders.expires.IsZero() && a.pendingOrders.period != period {
+		done := a.pendingOrders.done
+		a.mu.Unlock()
+		select {
+		case <-r.Context().Done():
+			return true
+		case <-done:
+		}
+		a.mu.Lock()
+		if !a.pendingAllowed(r) {
+			a.mu.Unlock()
+			http.Error(w, "조회 권한이 변경되었습니다", 403)
+			return true
+		}
+	}
+	job := a.pendingRead(a.erpDBSyncConfig().Folder, period, time.Now(), r.URL.Query().Get("refresh") == "1")
 	a.mu.Unlock()
 	select {
 	case <-job.done:
