@@ -1,8 +1,8 @@
 {
-  "version": "1.4.252",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.252.zip",
-  "sha256": "3b1c026a287b71186dad87495e03bbcd1c11da9ed47f6e5918034aca4c77c109",
-  "exe_sha256": "5b88ee32882e346a3dc507e38a0a35c9288f70386c2b4f9f3ff0eb5d436425d7",
-  "bytes": 40082763,
-  "notes": "미입고 현황 · 거래처별 발주 프로젝트 및 수주번호 검색, 프로젝트 전체 미입고 품목 조회"
+  "version": "1.4.253",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.253.zip",
+  "sha256": "1a9fcd55689fb604b6ac04973341161bef2ae40e621b4dcd7dc871f0cce7ffa6",
+  "exe_sha256": "86c8d66b5266fc1f5a6a453801741a0d5d8a87cb92d1d74a3d6484a0739879c2",
+  "bytes": 40084245,
+  "notes": "미입고 현황 · 프로젝트에서 업체를 선택하면 업체명 아래에 제품명, 발주번호, 미입고 수량만 표시합니다."
 }
