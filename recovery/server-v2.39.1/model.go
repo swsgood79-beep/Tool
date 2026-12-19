@@ -146,6 +146,7 @@ type Ticket struct {
 }
 type App struct {
 	pendingOrders         *pendingLoad
+	pendingVendors        *pendingDirectory
 	deviceChallenges      map[string]deviceChallenge
 	reportAsync           chan struct{}
 	reportAsyncDone       chan struct{}

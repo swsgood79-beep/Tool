@@ -46,3 +46,26 @@ footer{text-align:center;padding:20px 0 34px;line-height:1.7}
 #time{white-space:nowrap}
 @media(max-width:410px){#dates{gap:5px}#dates input{font-size:13px;padding:0 4px}#apply{min-width:50px;padding:0 8px}.search input::placeholder{font-size:14px}}
 @media(max-width:350px){#dates{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#apply{grid-column:1/-1;min-height:38px}.search input::placeholder{font-size:13px}}
+#vendor{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:7px;text-align:left;font-weight:550}
+#chosen{overflow:hidden;text-overflow:ellipsis}
+#vendor:after{content:"";width:7px;height:7px;flex:none;border:solid #446382;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px 0}
+#vendor.selected,#vendor-list button[aria-pressed=true]{background:#e6f1ff;color:#124f9e;border-color:#a4c7f4}
+#directory{color:#132b44;border:0;border-radius:18px;padding:16px;width:min(460px,94vw);max-height:85vh;max-height:85dvh;box-shadow:0 12px 40px #10254238}
+#directory[open]{display:flex;flex-direction:column}
+#directory::backdrop{background:#0f233d80}
+body:has(#directory[open]){overflow:hidden}
+.directory-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.directory-head h2{margin:0}
+#dismiss{min-height:38px;color:#234965}
+#vendor-search{flex:none;border:1px solid #a4b9d1;padding:0 12px;width:100%;min-height:44px}
+#vendor-search:focus{outline:2px solid #165ec2}
+#directory-status{color:#51667c;font-size:13px;margin:13px 0 9px}
+#vendor-list{overflow:auto;overscroll-behavior:contain;min-height:0}
+#vendor-list button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-top:1px solid #e6ebf2;min-height:47px;border-radius:0;font-size:15px;font-weight:550}
+#vendor-list button:focus-visible{outline:2px solid #165ec2;outline-offset:-2px}
+#vendor-list .more-vendors{color:#165ec2;text-align:center}
+#suggestions{max-height:min(290px,36vh);overflow:auto;overscroll-behavior:contain;background:white;border:1px solid #c3d6ec;border-radius:10px;box-shadow:0 6px 16px #15325412;margin-top:5px}
+#suggestions .matches{font-size:13px;font-weight:600;color:#425c77;padding:8px 12px;background:#f7faff}
+#suggestions button{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-top:1px solid #e3ecf4;border-radius:0;font-size:15px;min-height:46px}
+#suggestions button:focus-visible{outline:2px solid #165ec2;outline-offset:-2px}
+#suggestions .more-vendors{color:#165ec2;text-align:center}

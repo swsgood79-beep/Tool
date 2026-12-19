@@ -28,6 +28,7 @@ type ERPDBForeignKey struct {
 	RefColumn string `json:"ref_column"`
 }
 type ERPDBReport struct {
+	VendorNames  []string            `json:"vendor_names,omitempty"`
 	PendingRows  []pendingDBRow      `json:"pending_rows,omitempty"`
 	Certificates []ERPCertificateRow `json:"certificates,omitempty"`
 
@@ -123,12 +124,12 @@ func decodeDBProbe(raw []byte) ERPDBReport {
 		r.ConfigReason = ""
 	}
 	switch r.Stage {
-	case "process_job", "process_start", "process_attach", "process_wait", "process_exit", "response_decode", "pending_purchases", "order_outstanding", "purchase_preview", "config_path", "config_read", "config_parse", "connection_options", "connect", "columns", "relations", "certificates", "done":
+	case "process_job", "process_start", "process_attach", "process_wait", "process_exit", "response_decode", "pending_vendors", "pending_purchases", "order_outstanding", "purchase_preview", "config_path", "config_read", "config_parse", "connection_options", "connect", "columns", "relations", "certificates", "done":
 	default:
 		r.Stage = ""
 	}
 	switch r.Status {
-	case "certificates", "pending_purchases", "order_outstanding", "purchase_preview", "ok", "config_missing", "ambiguous", "config_invalid", "timeout", "unsupported", "login_failed", "database_denied", "tls_failed", "metadata_failed", "failed":
+	case "certificates", "pending_vendors", "pending_purchases", "order_outstanding", "purchase_preview", "ok", "config_missing", "ambiguous", "config_invalid", "timeout", "unsupported", "login_failed", "database_denied", "tls_failed", "metadata_failed", "failed":
 	default:
 		r.Status = "failed"
 	}

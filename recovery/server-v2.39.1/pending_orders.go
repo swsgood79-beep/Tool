@@ -153,7 +153,7 @@ func (a *App) pendingAllowed(r *http.Request) bool {
 }
 func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 	path := r.URL.Path
-	if path != "/pending-orders" && path != "/pending-orders/data" {
+	if path != "/pending-orders" && path != "/pending-orders/data" && path != "/pending-orders/vendors" {
 		return false
 	}
 	if r.Method != "GET" {
@@ -180,6 +180,19 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 		}
 		return true
 	}
+	if path == "/pending-orders/vendors" {
+		job := a.pendingVendorRead(a.erpDBSyncConfig().Folder, time.Now())
+		a.mu.Unlock()
+		if !a.waitPending(w, r, job.done, job.folder) {
+			return true
+		}
+		if job.names == nil {
+			http.Error(w, "ERP 거래처 목록을 불러오지 못했습니다.", 502)
+			return true
+		}
+		jsonReply(w, map[string]any{"vendors": job.names})
+		return true
+	}
 	period, ok := requestedPendingPeriod(r.URL.RawQuery, time.Now())
 	if !ok {
 		a.mu.Unlock()
@@ -204,17 +217,7 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 	}
 	job := a.pendingRead(a.erpDBSyncConfig().Folder, period, time.Now(), r.URL.Query().Get("refresh") == "1")
 	a.mu.Unlock()
-	select {
-	case <-job.done:
-	case <-r.Context().Done():
-		return true
-	}
-	// An administrator may have changed roles or logged out while the ERP was busy.
-	a.mu.Lock()
-	valid := a.pendingAllowed(r) && a.erpDBSyncConfig().Folder == job.folder
-	a.mu.Unlock()
-	if !valid {
-		http.Error(w, "조회 권한 또는 ERP 설정이 변경되었습니다", 403)
+	if !a.waitPending(w, r, job.done, job.folder) {
 		return true
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -223,4 +226,73 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 	}
 	jsonReply(w, job.result)
 	return true
+}
+
+func (a *App) waitPending(w http.ResponseWriter, r *http.Request, done <-chan struct{}, folder string) bool {
+	select {
+	case <-done:
+	case <-r.Context().Done():
+		return false
+	}
+	// An administrator may have changed roles or logged out while the ERP was busy.
+	a.mu.Lock()
+	valid := a.pendingAllowed(r) && a.erpDBSyncConfig().Folder == folder
+	a.mu.Unlock()
+	if !valid {
+		http.Error(w, "조회 권한 또는 ERP 설정이 변경되었습니다", 403)
+		return false
+	}
+
+	return true
+}
+
+type pendingVendorsKey struct{}
+type pendingDirectory struct {
+	folder  string
+	done    chan struct{}
+	names   []string
+	expires time.Time
+}
+
+// Keep the ERP directory independent of order dates, result limits and order refreshes.
+// The caller holds a.mu. A nil list denotes failure; an empty list is a valid ERP result.
+func (a *App) pendingVendorRead(folder string, now time.Time) *pendingDirectory {
+	if job := a.pendingVendors; job != nil && folder == job.folder && (job.expires.IsZero() || job.expires.After(now)) {
+		return job
+	}
+	job := &pendingDirectory{folder: folder, done: make(chan struct{})}
+	a.pendingVendors = job
+	probe := a.erpDBProbe
+	if probe == nil && !a.testMode {
+		probe = platformERPDBProbe
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+		defer cancel()
+		report := ERPDBReport{}
+		if probe != nil {
+			report = probe(context.WithValue(ctx, pendingVendorsKey{}, true), folder)
+		}
+		var names []string
+		if report.Status == "pending_vendors" && report.Connected && !report.Truncated && report.VendorNames != nil {
+			names = make([]string, 0, len(report.VendorNames))
+			seen := make(map[string]bool, len(report.VendorNames))
+			for _, name := range report.VendorNames {
+				name = strings.TrimSpace(name)
+				if name != "" && !seen[name] {
+					names = append(names, name)
+					seen[name] = true
+				}
+			}
+		}
+		a.mu.Lock()
+		job.names = names
+		job.expires = time.Now().Add(time.Minute)
+		if names == nil {
+			job.expires = time.Now()
+		}
+		close(job.done)
+		a.mu.Unlock()
+	}()
+	return job
 }

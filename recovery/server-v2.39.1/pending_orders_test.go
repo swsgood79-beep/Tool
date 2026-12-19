@@ -14,6 +14,13 @@ import (
 )
 
 func pendingFixture(ctx context.Context, folder string) ERPDBReport {
+	if directory, _ := ctx.Value(pendingVendorsKey{}).(bool); directory {
+		names := []string{"한빛테크", "푸른정밀", "  한빛테크 ", "", " 한빛 부품 ", "해솔정밀기계"}
+		for i := 0; i < 125; i++ {
+			names = append(names, fmt.Sprintf("예시상사 %03d", i))
+		}
+		return ERPDBReport{Connected: true, Status: "pending_vendors", VendorNames: names}
+	}
 	period, ok := ctx.Value(pendingPeriodKey{}).(erpDBPreviewRange)
 	if !ok {
 		return ERPDBReport{Connected: true, Status: "order_outstanding"}
@@ -74,7 +81,7 @@ func TestPendingAccounts(t *testing.T) {
 		id := "example" + role
 		a.state.AdminAccounts = append(a.state.AdminAccounts, AdminAccount{ID: id, Enabled: true, Revision: 1, Role: role, Menus: &AdminMenus{Purchasing: true}})
 		c := memberInspectorCookie(a, id)
-		for _, url := range []string{"/pending-orders", "/pending-orders/data"} {
+		for _, url := range []string{"/pending-orders", "/pending-orders/data", "/pending-orders/vendors"} {
 			w := call(a, "GET", url, nil, c)
 			if (w.Code == 200) != (role == "admin" || role == "") {
 				t.Fatal(role, url, w.Code)
@@ -133,8 +140,8 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		t.Fatal("revoked session read ERP")
 	}
 }
-func TestPendingBrowser250(t *testing.T) {
-	if os.Getenv("ALPHA250_BROWSER") != "1" {
+func TestPendingBrowser251(t *testing.T) {
+	if os.Getenv("ALPHA251_BROWSER") != "1" {
 		t.Skip("browser")
 	}
 	a := fixture(t)
@@ -144,7 +151,7 @@ func TestPendingBrowser250(t *testing.T) {
 	member := memberInspectorCookie(a, "quality")
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-pending-v1.4.250.cjs", srv.URL, owner.Name, owner.Value, member.Value)
+	cmd := exec.Command("node", "audit/browser-pending-v1.4.251.cjs", srv.URL, owner.Name, owner.Value, member.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
@@ -208,5 +215,66 @@ func TestPendingCurrentMonth(t *testing.T) {
 		if !ok || pendingDate(period.From) != day[:8]+"01" || pendingDate(period.To) != day {
 			t.Fatal(day, period)
 		}
+	}
+}
+
+func TestPendingVendorDirectory(t *testing.T) {
+	a := fixture(t)
+	owner := adminCookie(a)
+	const path = "/pending-orders/vendors"
+	if call(a, "GET", path, nil).Code != 403 || call(a, "POST", path, nil, owner).Code != 405 {
+		t.Fatal("directory authorization")
+	}
+	calls := 0
+	a.erpDBProbe = func(ctx context.Context, folder string) ERPDBReport {
+		calls++
+		if ctx.Value(pendingPeriodKey{}) != nil || ctx.Value(pendingVendorsKey{}) != true {
+			return ERPDBReport{}
+		}
+		return decodeDBProbe([]byte(`{"status":"pending_vendors","connected":true,"vendor_names":["미발주 업체"," 미발주 업체 "," ","공통 업체"],"private":"hidden"}`))
+	}
+	for _, suffix := range []string{"", "?from=2024-01-01&to=2024-01-01"} {
+		w := call(a, "GET", path+suffix, nil, owner)
+		if w.Code != 200 || strings.TrimSpace(w.Body.String()) != `{"vendors":["미발주 업체","공통 업체"]}` || w.Header().Get("Cache-Control") != "no-store" {
+			t.Fatal(w.Code, w.Body.String())
+		}
+	}
+	if calls != 1 {
+		t.Fatal(calls)
+	}
+	ctx := context.WithValue(context.Background(), pendingVendorsKey{}, true)
+	cmd := erpDBPowerShellCommand(ctx, "")
+	b, _ := io.ReadAll(cmd.Stdin)
+	if !strings.Contains(string(b), "$PendingVendors=$true") {
+		t.Fatal("vendor query not dispatched")
+	}
+	_, q, _ := strings.Cut(string(b), "$vendorSql=@'")
+	q, _, _ = strings.Cut(q, "'@")
+	if !strings.Contains(q, "FROM dbo.CSTMST_INFO") || strings.Contains(q, "PURORD") || strings.Contains(q, "@unit") || strings.Contains(q, "TOP ") {
+		t.Fatal(q)
+	}
+}
+func TestPendingVendorRevocation(t *testing.T) {
+	a := fixture(t)
+	c := adminCookie(a)
+	started, release := make(chan struct{}), make(chan struct{})
+	a.erpDBProbe = func(ctx context.Context, folder string) ERPDBReport {
+		close(started)
+		<-release
+		return pendingFixture(ctx, folder)
+	}
+	result := make(chan int, 1)
+	go func() { result <- call(a, "GET", "/pending-orders/vendors", nil, c).Code }()
+	select {
+	case <-started:
+	case <-time.After(3 * time.Second):
+		t.Fatal("directory not running")
+	}
+	a.mu.Lock()
+	delete(a.sessions, hashToken(c.Value))
+	a.mu.Unlock()
+	close(release)
+	if <-result != 403 {
+		t.Fatal("revoked access")
 	}
 }

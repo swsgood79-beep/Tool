@@ -49,6 +49,24 @@ try {
  $conn.Open();$report.connected=$true
  if($CertificateOrder){
  # CERTIFICATE_SCRIPT
+ }elseif($PendingVendors){
+  $report.stage='pending_vendors'
+  $vendorSql=@'
+SELECT DISTINCT LTRIM(RTRIM(c.CST_NM)) AS VendorName
+FROM dbo.CSTMST_INFO c
+WHERE LTRIM(RTRIM(c.CST_NM))<>''
+ AND (c.CST_CD IS NULL OR LTRIM(RTRIM(c.CST_NM))<>LTRIM(RTRIM(c.CST_CD)))
+ORDER BY VendorName
+'@
+  $cmd=$conn.CreateCommand()
+  $cmd.CommandText=$vendorSql
+  $cmd.CommandTimeout=20
+  $rd=$cmd.ExecuteReader();$names=New-Object 'Collections.Generic.List[string]'
+  try{while($rd.Read()){
+   $names.Add(([string]$rd[0]).Trim())
+  }}finally{$rd.Close();$cmd.Dispose()}
+  $report.vendor_names=$names.ToArray()
+  $report.status='pending_vendors';$report.stage='done'
  }elseif($PendingPurchases){
   $report.stage='pending_purchases'
   $schema=$conn.CreateCommand()
