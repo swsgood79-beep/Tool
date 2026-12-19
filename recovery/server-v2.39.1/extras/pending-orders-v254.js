@@ -97,7 +97,7 @@
      const collator=new Intl.Collator('ko',{numeric:true});
      names=data.vendors.sort(collator.compare).map(name=>({name,key:normalize(name).replace(/\s+/g,'')}));
      loadedAt=Date.now();
-     if(suggesting&&!focused)render(false);
+     if(suggesting)render(false);
      updatePicker();
    }catch(e){
      if(req!==directoryRequest)return;
@@ -172,7 +172,6 @@
  // Qualify a project on the matching line, then open all its suppliers.
  const compact=s=>normalize(s).replace(/[\s-]+/g,'');
  const projects=new Map();
- let focused='',returnLimit=50,returnY=0;
  function indexProjects(){
    projects.clear();
    for(const r of rows){
@@ -212,23 +211,38 @@
    return groups;
  }
  const suppliers=$('suppliers'), supplierList=$('supplier-list');
- let popupKey='',activeSupplier='',supplierLimit=80;
+ let popupKey='',activeSupplier='',supplierLimit=80,itemLimit=50;
  function projectLines(group,delays){
    const lines=group?.rows||[];
    return delays?lines.filter(overdue):lines;
+ }
+ function drawItems(panel,entries){
+   panel.replaceChildren(...entries.slice(0,itemLimit).map(supplierItem));
+   if(entries.length>itemLimit){
+     const more=node('button','품목 더 보기 ('+itemLimit+' / '+entries.length+')','more-items');
+     more.onclick=()=>{
+       const y=supplierList.scrollTop;
+       itemLimit+=50;
+       drawItems(panel,entries);
+       supplierList.scrollTop=y;
+     };
+     panel.append(more);
+   }
  }
  function drawSuppliers(){
    const group=projects.get(popupKey);
    const delays=late.getAttribute('aria-pressed')==='true';
    const choices=byField(projectLines(group,delays),'vendor');
-   const current=focused?activeSupplier:vendor.value;
+   const current=vendor.value;
    const names=Array.from(choices.keys());
-   // Keep the searched or currently selected supplier within easy reach.
+   // Keep supplier order stable while expanding a row.
    if(choices.has(current))names.unshift(...names.splice(names.indexOf(current),1));
+   if(!choices.has(activeSupplier))activeSupplier='';
+   if(activeSupplier)supplierLimit=Math.max(supplierLimit,names.indexOf(activeSupplier)+1);
    $('supplier-project').textContent=group?[group.title||'프로젝트 미지정',group.order].filter(Boolean).join(' · '):'조회 기간에 해당 프로젝트가 없습니다.';
-   $('supplier-status').textContent=names.length?(delays?'납기 지연 업체 ':'미입고 업체 ')+number.format(names.length)+'곳 · 업체를 선택하세요':
+   $('supplier-status').textContent=names.length?(delays?'납기 지연 업체 ':'미입고 업체 ')+number.format(names.length)+'곳 · 업체를 눌러 품목 보기':
      truncated?'표시 범위에 내역 없음':delays?'납기 지연 내역 없음':'현재 미입고 내역 없음';
-   const buttons=names.slice(0,supplierLimit).map(name=>{
+   const buttons=names.slice(0,supplierLimit).map((name,index)=>{
      const entries=choices.get(name);
      const b=node('button','','supplier-option');
      const label=node('span');
@@ -237,13 +251,34 @@
      label.append(node('small','첫 납기 '+(first.due||'미정'),overdue(first)?'delayed':''));
      b.append(label,node('b','미입고 '+number.format(entries.length)+'건'));
      if(name===current)b.classList.add('preferred');
+     const row=node('div','','supplier-row');
+     const panel=node('div','','supplier-items');
+     panel.id='supplier-items-'+index;
+     b.setAttribute('aria-controls',panel.id);
+     b.setAttribute('aria-expanded',String(name===activeSupplier));
+     panel.hidden=name!==activeSupplier;
+     if(!panel.hidden)drawItems(panel,entries);
      b.onclick=()=>{
-       if(!focused){returnLimit=limit;returnY=window.scrollY}
-       focused=popupKey;activeSupplier=name;
-       suppliers.close();render();window.scrollTo(0,0);
-       $('switch-supplier').focus({preventScroll:true});
+       const previous=supplierList.querySelector('[aria-expanded="true"]');
+       if(previous){
+         previous.setAttribute('aria-expanded','false');
+         previous.nextElementSibling.hidden=true;
+         previous.nextElementSibling.replaceChildren();
+       }
+       activeSupplier=previous===b?'':name;
+       itemLimit=50;
+       if(activeSupplier){
+         b.setAttribute('aria-expanded','true');
+         panel.hidden=false;
+         drawItems(panel,entries);
+       }
+       // Move only the dialog list, leaving the project results in place.
+       const top=b.getBoundingClientRect().top-supplierList.getBoundingClientRect().top;
+       const needed=b.offsetHeight+(panel.firstElementChild?.offsetHeight||0);
+       if(top<0||top+needed>supplierList.clientHeight)supplierList.scrollTop+=top;
      };
-     return b;
+     row.append(b,panel);
+     return row;
    });
    if(names.length>supplierLimit){
      const more=node('button','업체 더 보기','more-suppliers');
@@ -256,28 +291,16 @@
  }
  function openSuppliers(key){
    hideSuggestions();query.blur();
-   popupKey=key;supplierLimit=80;
+   popupKey=key;activeSupplier='';supplierLimit=80;itemLimit=50;
    drawSuppliers();suppliers.showModal();supplierList.scrollTop=0;
  }
  function resetSuppliers(){
    if(suppliers.open)suppliers.close();
-   popupKey='';supplierList.replaceChildren();
+   popupKey='';activeSupplier='';supplierList.replaceChildren();
    $('supplier-project').textContent=$('supplier-status').textContent='';
  }
  suppliers.onclose=()=>{if(!suppliers.open)resetSuppliers()};
- $('close-suppliers').onclick=()=>suppliers.close();
- $('switch-supplier').onclick=()=>openSuppliers(focused);
- function detail(group,delays){
-   $('project-name').textContent=group?.title||'프로젝트 미지정';
-   $('project-number').textContent=group?.order?'수주번호 '+group.order:'수주번호 미등록';
-   $('active-supplier').textContent=activeSupplier;
-   const lines=projectLines(group,delays).filter(r=>r.vendor===activeSupplier);
-   $('count').textContent=lines.length?'미입고 '+number.format(lines.length)+'건':
-     truncated?'표시 범위에 내역 없음':delays?'납기 지연 내역 없음':'현재 미입고 내역 없음';
-   $('ordering').textContent='납기예정일 빠른 순';
-   items.replaceChildren(...lines.slice(0,limit).map(supplierItem));
-   return lines.length;
- }
+ $('close-suppliers').onclick=resetSuppliers;
  function results(delays){
    const terms=searchWords(query.value).map(compact).filter(Boolean);
    const lines=rows.filter(r=>(!vendor.value||vendor.value===r.vendor)&&(!delays||overdue(r)));
@@ -304,21 +327,14 @@
  function render(reset=true){
    if(reset)limit=50;
    if(!available)return;
-   $('lookup').hidden=!!focused;
-   $('focus-project').hidden=!focused;
    const delays=late.getAttribute('aria-pressed')==='true';
-   const total=focused?detail(projects.get(focused),delays):results(delays);
+   const total=results(delays);
    if(suppliers.open)drawSuppliers();
    $('more').hidden=total<=limit;
    $('more').textContent='더 보기 ('+limit+' / '+total+')';
  }
- $('back-projects').onclick=()=>{
-   focused='';limit=returnLimit;render(false);window.scrollTo(0,returnY);
- };
  function clearData(){
-   resetSuppliers();activeSupplier='';$('active-supplier').textContent='';
-   projects.clear();focused='';$('lookup').hidden=false;$('focus-project').hidden=true;
-   $('project-name').textContent=$('project-number').textContent='';
+   resetSuppliers();projects.clear();
    rows=[];available=false;items.replaceChildren();$('more').hidden=true;$('count').textContent='';
  }
  function warning(text){
@@ -359,7 +375,7 @@
  }
  query.oninput=()=>{render();suggest()};
  late.onclick=()=>{late.setAttribute('aria-pressed',String(late.getAttribute('aria-pressed')!=='true'));render()};
- $('clear').onclick=()=>{focused='';query.value='';late.setAttribute('aria-pressed','false');pickVendor('')};
+ $('clear').onclick=()=>{query.value='';late.setAttribute('aria-pressed','false');pickVendor('')};
  $('more').onclick=()=>{limit+=50;render(false)};
  function reload(){
    if(busy)return;
