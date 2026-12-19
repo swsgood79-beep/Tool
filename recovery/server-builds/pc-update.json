@@ -1,8 +1,8 @@
 {
-  "version": "1.4.249",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.249.zip",
-  "sha256": "11ab2676e28ccb27c3069bfcf4cb518fb9fb81056467b337a6d8c4e5823b655d",
-  "exe_sha256": "098ee4a09f0bc97020106efd8310d8ae2ac161b70bbea65b722677bc7c76266f",
-  "bytes": 40071100,
-  "notes": "대표 관리자와 검사 관리자 전용 미입고 현황 · 거래처, 프로젝트, 품번, 품명 검색 및 납기 지연 조회"
+  "version": "1.4.250",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.250.zip",
+  "sha256": "4cde5c62137ec7827b8d5be4036ca8c6c281b51577ef73d1e3db92e114cef071",
+  "exe_sha256": "0f898dcb3656f15a07f9d4ab1bb3122560b6791754e3e2befad42c1701743000",
+  "bytes": 40073368,
+  "notes": "미입고 현황 · 거래처명과 발주번호 표시, 발주 기간 직접 조회 및 자동 갱신"
 }
