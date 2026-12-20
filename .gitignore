@@ -1,0 +1,17 @@
+.refs/
+__pycache__/
+*.exe
+*.pyz
+*.zip
+*.pem
+*.pfx
+*.key
+*.ini
+*.log
+*.db
+*.sqlite*
+*.bak
+*.env
+build/
+test-copy/
+runtime/

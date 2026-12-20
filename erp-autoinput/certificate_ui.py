@@ -1,0 +1,811 @@
+"""Windows UI Automation routing for PrimeERP's normal certificate form."""
+import re
+import time
+import bridge, cell_grid, certificate_tabs
+from engine import norm
+from bridge import require
+
+LIST=certificate_tabs.LIST
+DATA=certificate_tabs.DATA
+FORM='검사성적서등록및조회'
+PAGE_ID={LIST:'xtratabpage1',DATA:'xtratabpage2'}
+
+def label(el):
+    return norm(el.window_text() or '').replace('&','').replace('데이터','데이타')
+
+def value(el):
+    try:return (cell_grid.value_pattern(el).CurrentValue or '').strip().upper()
+    except Exception:return ''
+
+def selected(el):
+    try:
+        if el.iface_selection_item.CurrentIsSelected:return True
+    except Exception:pass
+    try:return bool(cell_grid.legacy(el).CurrentState&2)
+    except Exception:return False
+
+def child_layout(hwnd):
+    """Cheap native change detector. Never use it to decide what to enter."""
+    import win32gui as win
+    ids=set()
+    def visit(child,_):
+        if win.IsWindowVisible(child):ids.add((child,win.GetParent(child)))
+        return True
+    win.EnumChildWindows(hwnd,visit,None)
+    if not ids:raise LookupError("No native layout")
+    return frozenset(ids)
+
+
+class Navigation:
+    """Per-run, single COM thread. Remember where to look, never report values."""
+    def __init__(self,grid):
+        self.hwnd=grid.hwnd
+        self.win=grid.win
+        self.reader=grid.reader
+        self.element_info=self.win.element_info
+        self.views={}
+        self.index=RowIndex()
+        self.form=None
+        self.available=True
+
+    def descendants(self,*a,**kw):
+        return self.win.descendants(*a,**kw)
+
+    def controls(self):
+        if not self.available:return None,None
+        try:
+            key=child_layout(self.hwnd)
+            if key in self.views:
+                tables,labels,handles=self.views[key]
+                if all(t.is_visible() and t.element_info.handle==handle and
+                       norm(t.element_info.automation_id)==ident
+                       for t,(handle,ident) in zip(tables,handles)):
+                    return tables,labels
+                self.views.pop(key)
+            # A single filtered traversal replaces independent searches for
+            # Table, DataGrid, the report labels and the outer form.
+            nodes=self.reader.navigation(self.element_info.element,FORM)
+            tables=[]
+            labels=[]
+            for raw in nodes:
+                el=bridge.wrap_cell(raw)
+                if el.element_info.control_type in ('Table','DataGrid'):
+                    if el.is_visible():tables.append(el)
+                elif norm(el.element_info.automation_id) in ('labelcnt_sn','labelcnt_pn'):
+                    labels.append(el)
+                elif el.is_visible() and FORM in label(el):
+                    self.form=el
+            handles=[(t.element_info.handle,norm(t.element_info.automation_id)) for t in tables]
+            if (tables and any(ident in ('gridcontrol1','gridcontrol2') for h,ident in handles)
+                    and all(h and any(h==child for child,_ in key) for h,ident in handles)
+                    and key==child_layout(self.hwnd)):
+                if len(self.views)>=4:self.views.clear()
+                self.views[key]=(tables,labels,handles)
+            if tables:return tables,labels
+        except Exception:
+            self.views.clear()
+            self.available=False
+        return None,None
+
+    def report(self):
+        _,labels=self.controls()
+        if labels:
+            try:
+                if sorted(norm(x.element_info.automation_id) for x in labels)==['labelcnt_pn','labelcnt_sn'] and all(
+                        x.is_visible() for x in labels):return labels
+            except Exception:pass
+            self.views.clear()
+        return report_labels(self.win)
+
+
+class RowIndex:
+    """Only unique numbered pairs in one live list. Never store click positions."""
+    def __init__(self):
+        self.table=None
+        self.entries={}
+        self.visible_pair=None
+        self.unsupported=None
+
+    def build(self,table,reader):
+        self.unsupported=table
+        self.table=None
+        self.entries.clear()
+        self.visible_pair=None
+        products={}
+        serials={}
+        for cell in reader.list_cells(table.element_info.element):
+            field,row=column(cell.window_text())
+            if not field:continue
+            if not hasattr(cell,'iface_value'):raise LookupError('No cell value')
+            if row is None:
+                rect=cell.rectangle()
+                if rect.bottom<=rect.top:raise LookupError('No row position')
+                row=('y',rect.top)
+            text=cell.iface_value.CurrentValue.strip().upper()
+            if field=='serialno':
+                if not text:raise LookupError('Missing serial value')
+                serials[text]=None if text in serials else (row,cell.raw)
+            else:
+                products[row]=None if row in products else (text,cell.raw)
+        for sn,pair in serials.items():
+            if not pair:continue
+            product=products.get(pair[0])
+            if product:self.entries[sn]=(product[0],pair[1],product[1])
+        if self.entries:
+            # Live named columns also identify the list without enumerating
+            # all descendants to locate nested column headers.
+            _,sn,pn=next(iter(self.entries.values()))
+            self.visible_pair=bridge.wrap_cell(sn),bridge.wrap_cell(pn)
+            self.unsupported=None
+            self.table=table
+
+    def confirms_list(self,table):
+        if self.table is not table or not self.visible_pair:return False
+        try:
+            serial,product=self.visible_pair
+            if serial.is_visible() and product.is_visible():
+                a,row=column(serial.window_text())
+                b,other=column(product.window_text())
+                return a=='serialno' and b in ('품번','로봇품번') and row==other and row is not None
+        except Exception:pass
+        return False
+
+    def get(self,table,reader,job):
+        if table is self.unsupported:raise LookupError('Use standard search')
+        if table is not self.table:self.build(table,reader)
+        item=self.entries.get(job.serial.strip().upper())
+        if not item or item[0]!=job.product.strip().upper():raise LookupError('No unique pair')
+        serial,product=map(bridge.wrap_cell,item[1:])
+        same_cells(serial,product,job)
+        self.visible_pair=serial,product
+        return table,serial,product
+
+
+def prepare_navigation(holder,cancel):
+    """Read-only warmup while the user reviews the confirmation message."""
+    try:
+        from screen_reader import windows
+        if cancel.is_set():return
+        hwnd=bridge.automatic_target(windows()[0])
+        grid=bridge.PrimeGrid(hwnd,background=True)
+        if not grid.reader or cancel.is_set():return
+        view=Navigation(grid)
+        tables,_=view.controls()
+        if not tables or cancel.is_set():return
+        holder.append((grid.owner,view))
+        lists=[t for t in tables if norm(t.element_info.automation_id)=='gridcontrol1']
+        if len(lists)==1 and not cancel.is_set():view.index.build(lists[0],view.reader)
+    except Exception:pass
+
+
+def report_labels(win):
+    """PG15S3300 fills these two labels from the focused gridView1 row."""
+    if isinstance(win,Navigation):return win.report()
+    try:
+        from pywinauto.uia_defines import IUIA
+        api=IUIA()
+        prop=api.UIA_dll.UIA_AutomationIdPropertyId
+        condition=api.iuia.CreateOrCondition(*[
+            api.iuia.CreatePropertyCondition(prop,key) for key in ('labelCnt_SN','labelCnt_PN')])
+        raw=win.element_info.element.FindAll(api.tree_scope['descendants'],condition)
+        if raw.Length:
+            return [bridge.wrap_cell(raw.GetElement(i)) for i in range(raw.Length)]
+    except Exception:pass
+    return win.descendants(control_type='Text')
+
+def preview_issue(win,job):
+    labels=report_labels(win)
+    fields=[(norm(el.element_info.automation_id),el) for el in labels]
+    for key,expected,title in (('labelcnt_sn',job.serial,'시리얼'),('labelcnt_pn',job.product,'품번')):
+        targets=[el for k,el in fields if k==key]
+        if len(targets)>1:return f'우측 보고서 {title} 표시가 여러 개입니다.'
+        expected=expected.strip().upper()
+        if targets:
+            el=targets[0]
+            if not el.is_visible():return f'우측 보고서 {title} 칸이 안 보입니다. ERP 창을 최대화하세요.'
+            actual=(el.window_text() or '').strip().upper() or value(el)
+            if not actual:return f'우측 보고서 {title} 값이 비어 있습니다.'
+            if actual!=expected:return f'우측 보고서 {title} 불일치 · 표시 {actual[:56]}'
+        else:
+            # Providers without AutomationId must expose separate report text
+            # to the right of the active grid. Never use the list or search box.
+            left=[t.rectangle().right for t in visible_tables(win) if table_page(t)]
+            if len(left)!=1 or not any(el.is_visible() and el.element_info.control_type=='Text'
+                    and (el.window_text() or '').strip().upper()==expected and el.rectangle().left>=left[0]
+                    for k,el in fields if k not in ('labelcnt_pn','labelcnt_sn')):
+                return f'우측 보고서 {title} 칸을 읽지 못했습니다. ERP 창을 최대화하세요.'
+    return ''
+
+def preview_matches(win,job):
+    return not preview_issue(win,job)
+
+def action(el,select=False,tab=False):
+    if select:
+        try:return el.iface_selection_item.Select
+        except Exception:pass
+        if not tab:
+            try:pattern=cell_grid.legacy(el)
+            except Exception:pattern=None
+            if pattern is not None and pattern.CurrentRole==0x1d:
+                return lambda:pattern.Select(3) # take focus and selection
+            raise ValueError("시리얼 셀 선택 기능을 찾지 못했습니다.")
+    try:return el.iface_invoke.Invoke
+    except Exception:pass
+    try:
+        legacy=cell_grid.legacy(el)
+        if legacy.CurrentDefaultAction:return legacy.DoDefaultAction
+        if tab and legacy.CurrentRole==0x25:return lambda:legacy.Select(3)
+    except Exception:pass
+    raise ValueError("ERP에서 해당 버튼 또는 탭의 실행 기능을 제공하지 않습니다.")
+
+def column(name):
+    n=norm(name).replace('_','').replace('.','')
+    pattern=r'(serialno|품번|로봇품번)'
+    m=re.fullmatch(pattern+r'[,:-]?(?:행|row)[:#]?(\d+)',n)
+    if m:return m[1],m[2]
+    m=re.fullmatch(r'(?:행|row)[:#]?(\d+)[,:-]?'+pattern,n)
+    if m:return m[2],m[1]
+    m=re.fullmatch(pattern+r'(?:\((?:row|행)([0-9]+)\)|[,:-]([0-9]+)행)',n)
+    if m:return m[1],m[2] or m[3]
+    if re.fullmatch(pattern,n):return n,None
+    return None,None
+
+def visible_tables(win):
+    if isinstance(win,Navigation):
+        tables,_=win.controls()
+        if tables is not None:return tables
+    return [el for kind in ('Table','DataGrid') for el in win.descendants(control_type=kind)
+            if el.is_visible()]
+
+def table_page(table,reader=None):
+    """Use visible headers or named cells within one table, never the filter bar or report."""
+    meta=getattr(table,'element_info',None)
+    identity=norm(getattr(meta,'automation_id',''))
+    if identity=='gridcontrol3':return None
+    if reader is not None:
+        try:headers=reader.headers(meta.element)
+        except Exception:headers=()
+        page=classify_labels(headers,identity)
+        if page:return page
+    try:
+        grid=table.iface_grid
+        headers=bridge.read_headers(table,grid,grid.CurrentColumnCount)
+    except Exception:pass
+    else:
+        page=classify_labels(headers,identity)
+        if page:return page
+    if reader is not None:
+        try:cells=reader.children(meta.element,True)
+        except Exception:cells=[]
+        if cells:
+            page=classify_cells(cells,identity)
+            if page:return page
+    # Custom and Edit cells are omitted by the fast Header/DataItem reader.
+    return classify_cells(table.descendants(),identity)
+
+def classify_cells(cells,identity):
+    return classify_labels((cell.window_text() or '' for cell in cells
+        if cell.element_info.control_type in ('Header','HeaderItem','DataItem','Custom','Text','Edit')
+        and cell.is_visible()),identity)
+
+def classify_labels(names,identity):
+    fields=set()
+    for name in names:
+        field,_=column(name)
+        if field:fields.add(field)
+        title=cell_grid.title(name)
+        key=cell_grid.named_cell(title)
+        fields.add(key[0] if key else title)
+        if 'serialno' in fields and fields.intersection(('품번','로봇품번')):
+            if identity!='gridcontrol2':return LIST
+        if identity!='gridcontrol1' and set(cell_grid.COLUMNS)<=fields:return DATA
+        if identity=='gridcontrol2' and set(cell_grid.COLUMNS)<=set(cell_grid.headers(fields)):return DATA
+    return None
+
+def current_page(win,table,reader):
+    if (isinstance(win,Navigation) and norm(table.element_info.automation_id)=='gridcontrol1'
+            and win.index.confirms_list(table)):
+        return LIST
+    return table_page(table,reader)
+
+def visible_page(win,reader=None):
+    pages=[page for t in visible_tables(win) if (page:=current_page(win,t,reader))]
+    require(len(pages)<=1,'검사성적서 목록 또는 입력 표가 여러 개입니다. 대상 화면 하나만 열어 주세요.')
+    return pages[0] if pages else None
+
+def row_cells(tables,job,reader=None):
+    if reader is not None:
+        try:
+            table,serial,product=match_cells(tables,job,reader)
+            serial,product=bridge.wrap_cell(serial.raw),bridge.wrap_cell(product.raw)
+        except LookupError:pass
+        except ValueError:raise
+        except Exception:pass
+        else:
+            same_cells(serial,product,job)
+            return table,serial,product
+    return match_cells(tables,job,None)
+
+def match_cells(tables,job,reader):
+    matches=[]
+    for table in tables:
+        cells=[]
+        if norm(getattr(getattr(table,'element_info',None),'automation_id','')) in ('gridcontrol2','gridcontrol3'):continue
+        elements=reader.list_cells(table.element_info.element) if reader else table.descendants()
+        for el in elements:
+            if el.element_info.control_type not in ('DataItem','Custom','Edit','Text'):continue
+            field,row=column(el.window_text())
+            if field:cells.append((field,row,el))
+        for field,row,el in cells:
+            if field!='serialno':continue
+            if reader and not hasattr(el,'iface_value'):raise LookupError('No cached serial')
+            current=el.iface_value.CurrentValue.strip().upper() if reader else value(el)
+            if current!=job.serial.upper():continue
+            products=[other for key,k,other in cells if key in ('품번','로봇품번') and
+                      ((row is not None and k==row) or (row is None and
+                       el.rectangle().top==other.rectangle().top and el.rectangle().height()>0))]
+            if reader and (not products or not hasattr(products[0],'iface_value')):
+                raise LookupError('No cached product')
+            require(len(products)==1 and value(products[0])==job.product.upper(),
+                    "시리얼 행에서 같은 품번을 확인하지 못했습니다.")
+            matches.append((table,el,products[0]))
+    if reader and not matches:raise LookupError("No cached match")
+    require(len(matches)==1,"목록에서 품번과 SERIAL_NO가 일치하는 행을 하나로 찾지 못했습니다. 조회 기간과 표시 열을 확인하세요.")
+    return matches[0]
+
+def find_row(tables,job):
+    return row_cells(tables,job)[1]
+
+def same_cells(serial,product,job):
+    field,row=column(serial.window_text())
+    other,index=column(product.window_text())
+    require(field=='serialno' and other in ('품번','로봇품번') and row==index and
+            value(serial)==job.serial.strip().upper() and value(product)==job.product.strip().upper(),
+            '행 이동 직전에 품번 또는 시리얼이 바뀌었습니다.')
+    if row is None:
+        require(serial.rectangle().top==product.rectangle().top,'시리얼과 품번의 행 위치가 바뀌었습니다.')
+
+def serial_point(table,cell):
+    grid=table.rectangle()
+    box=cell.rectangle()
+    left,right=max(grid.left,box.left),min(grid.right,box.right)
+    top,bottom=max(grid.top,box.top),min(grid.bottom,box.bottom)
+    require(cell.is_visible() and cell.is_enabled() and right-left>=10 and bottom-top>=6,
+            'SERIAL_NO 칸이 가려졌습니다. ERP 목록의 가로 스크롤을 확인하세요.')
+    return (left+right)//2,(top+bottom)//2
+
+def native_parent(info):
+    # Virtual grid cells can have no own HWND. Stop at the first native parent.
+    for _ in range(5):
+        if info is None:break
+        if getattr(info,'handle',0):return info.handle
+        info=getattr(info,'parent',None)
+    return 0
+
+def click_serial(hwnd,table,serial,product,job,guard):
+    """Only the read-only SERIAL_NO cell of the live list may receive the local click."""
+    import win32gui as win,win32process
+    from pywinauto.uia_element_info import UIAElementInfo
+    guard()
+    same_cells(serial,product,job)
+    point=serial_point(table,serial)
+    grid=win.WindowFromPoint(point)
+    require(grid and win.IsChild(hwnd,grid) and win.IsWindowEnabled(grid) and
+            win32process.GetWindowThreadProcessId(grid)[1]==win32process.GetWindowThreadProcessId(hwnd)[1],
+            'ERP 목록 위에 다른 창이 있습니다.')
+    handle=native_parent(table.element_info)
+    identity=norm(getattr(table.element_info,'automation_id',''))
+    native,_=certificate_tabs.metadata(grid)
+    require((handle==grid or (not table.element_info.handle and native=='gridcontrol1')) and
+            not any(x.startswith('gridcontrol') and x!='gridcontrol1' for x in (identity,native)),
+            'SERIAL_NO 칸이 ERP 품번 목록에 속하는지 확인하지 못했습니다.')
+    # If the provider exposes a hit-tested cell, it too must match. Some
+    # DevExpress versions expose only the containing grid at a point.
+    hit=UIAElementInfo.from_point(*point)
+    field,row=column(hit.name or '')
+    if field:
+        require(field=='serialno' and row==column(serial.window_text())[1] and
+                value(bridge.wrap_cell(hit.element))==job.serial.upper(),
+                'SERIAL_NO 위치에서 다른 셀이 감지되었습니다.')
+    else:
+        require(hit.control_type in ('Table','DataGrid','Pane','Custom') and native_parent(hit)==grid
+                and (hit.handle==grid or not hit.name or re.fullmatch(r'(행|row)[:#]?\d+',norm(hit.name))),
+                'SERIAL_NO 위치가 다른 컨트롤과 겹칩니다.')
+    x,y=win.ScreenToClient(grid,point)
+    _,_,width,height=win.GetClientRect(grid)
+    require(0<=x<width and 0<=y<height,'시리얼이 화면 밖에 있습니다.')
+    same_cells(serial,product,job)
+    require(serial_point(table,serial)==point and win.WindowFromPoint(point)==grid and
+            win.ClientToScreen(grid,(x,y))==point,'SERIAL_NO 칸이 이동했습니다.')
+    guard()
+    certificate_tabs.press(grid,x,y)
+
+def save_button(buttons):
+    candidates=[b for b in buttons if b.is_visible() and
+                label(b) in ('저장','저장[f3]','저장(f3)','저장f3')]
+    exact=[b for b in candidates if norm(b.element_info.automation_id)=='tsbupdate']
+    if exact:candidates=exact
+    require(len(candidates)==1 and candidates[0].is_enabled(),
+            "활성화된 상단 저장 버튼을 하나로 식별할 수 없습니다.")
+    return candidates[0]
+
+class CertificateUI:
+    def __init__(self,stop,prepared=None):
+        self.stop=stop
+        self.route=None
+        self.metrics={'시리얼':0.,'탭':0.}
+        self.first_delays=[]
+        self.first_parts=[]
+        self.hwnd=bridge.activate_erp()
+        self.grid=bridge.PrimeGrid(self.hwnd)
+        self.win=self.grid.win
+        self.guard()
+        self.reader=getattr(self.grid,'reader',None)
+        self.bar_routes=set()
+        if self.reader is not None and hasattr(self.reader,'navigation'):
+            ready=prepared[0] if prepared else None
+            if ready and ready[0]==self.grid.owner and ready[1].hwnd==self.hwnd:
+                self.win=ready[1]
+            else:self.win=Navigation(self.grid)
+            if self.win.controls()[0] is None:self.win=self.grid.win
+        named=[]
+        if isinstance(self.win,Navigation) and self.win.form is not None:
+            try:
+                if self.win.form.is_visible() and FORM in label(self.win.form):named=[self.win.form]
+            except Exception:pass
+        if not named:named=self.named([FORM])
+        require(any(x.is_visible() and FORM in label(x) for x in named) or
+                any(FORM in label(x) for x in self.win.descendants() if x.is_visible()),
+                "검사성적서등록및조회 창을 여세요.")
+        require(visible_page(self.win,self.reader) in (LIST,DATA) or self.active(LIST) or self.active(DATA),
+                "검사성적서등록및조회에서 같은 수주를 검색하세요. 품번·시리얼 목록과 일반 입력표를 모두 인식하지 못했습니다.")
+
+    def named(self,names,ids=()):
+        if self.reader is None:return []
+        try:
+            raw=self.reader.named(self.win.element_info.element,names,ids)
+            return [bridge.wrap_cell(x) for x in raw]
+        except Exception:return []
+
+    def guard(self):
+        require(not self.stop(),"사용자가 중지했습니다.")
+        require(self.grid.same_foreground(),"ERP 창이 변경됐습니다. 팝업과 저장 상태를 확인하세요.")
+
+    def active(self,name):
+        # The form title and actual grids identify the page even without TabItems.
+        page=visible_page(self.win,getattr(self.grid,'reader',None))
+        if page is not None:return page==name
+        tabs=[x for x in self.win.descendants(control_type='TabItem')
+              if x.is_visible() and label(x)==name and x.is_enabled()]
+        return len(tabs)==1 and selected(tabs[0])
+
+    def until(self,condition,message,timeout=6):
+        deadline=time.monotonic()+timeout
+        while True:
+            self.guard()
+            if condition():return
+            if time.monotonic()>=deadline:raise ValueError(message)
+            time.sleep(.025 if timeout<=6 else .1)
+
+    def page_action(self,name):
+        # An inactive DevExpress page may be exposed as a legacy control or Pane.
+        # Never treat the outer form, a product tab or the DESKTOP page as a target.
+        tabs=self.win.descendants(control_type='TabItem')
+        for group in (tabs,None):
+            candidates=[]
+            if group is None:
+                named=self.named([name,name.replace('데이타','데이터')],
+                                 ['xtraTabPage1' if name==LIST else 'xtraTabPage2'])
+                group=named or self.win.descendants()
+            for el in group:
+                ident=norm(getattr(el.element_info,'automation_id',''))
+                caption=label(el)
+                if caption!=name and ident!=PAGE_ID[name]:continue
+                if not el.is_visible() or not el.is_enabled():continue
+                if ident in PAGE_ID.values() and ident!=PAGE_ID[name]:continue
+                if ident=='xtratabpage3':continue
+                if caption!=name:
+                    # These page IDs are generic. Require the certificate tab container
+                    # and a named sibling to bind an unlabeled page to this viewer.
+                    try:
+                        parent=el.parent()
+                        if norm(parent.element_info.automation_id)!='xtratabcontrol1':continue
+                        other=LIST if name==DATA else DATA
+                        if not any(label(x)==other for x in parent.children()):continue
+                        if caption not in ('',ident):continue
+                    except Exception:continue
+                try:candidates.append(action(el,True,True))
+                except ValueError:continue
+            if len(candidates)==1:return candidates[0]
+            if candidates:break
+        return None
+
+    def switch(self,name):
+        started=time.perf_counter()
+        try:return self._switch(name)
+        finally:self.metrics['탭']+=time.perf_counter()-started
+
+    def _switch(self,name):
+        self.guard()
+        # On the known WinForms control, use its verified local tab strip
+        # without searching every cell for a selectable tab first.
+        if isinstance(self.win,Navigation):
+            current=[(t,p) for t in visible_tables(self.win) if (p:=current_page(self.win,t,self.reader))]
+            require(len(current)<=1,'검사성적서 표가 여러 개입니다.')
+            if current:
+                table,page=current[0]
+                if page==name:return
+                idx=1 if page==LIST else 2
+                if norm(table.element_info.automation_id)==f'gridcontrol{idx}':
+                    if self.move_tab(table,page,name):return
+        # Standard UIA fallback for providers without a verified native tab strip.
+        direct=name in self.bar_routes
+        if not direct and self.active(name):return
+        invoke=None if direct else self.page_action(name)
+        self.guard()
+        if invoke is not None:
+            try:invoke()
+            except Exception:pass  # Some providers advertise an unsupported action.
+            deadline=time.monotonic()+.35
+            while True:
+                self.guard()
+                if self.active(name):return
+                if time.monotonic()>=deadline:break
+                time.sleep(.025)
+        # Some XtraTabControl versions expose only the active container to UIA.
+        # Never dispatch into a different window, the right report or a grid.
+        source=DATA if name==LIST else LIST
+        reader=getattr(self.grid,'reader',None)
+        pages=[(t,page) for t in visible_tables(self.win) if (page:=table_page(t,reader))]
+        require(len(pages)==1,'검사성적서등록및조회에서 전환할 표를 하나로 확인하지 못했습니다.')
+        table,page=pages[0]
+        if page==name:return
+        require(page==source,'ERP 검사 화면이 변경되었습니다.')
+        if not self.move_tab(table,source,name):
+            route='목록 → 일반 입력표' if name==DATA else '일반 입력표 → 목록'
+            raise ValueError(f'{route} · 검사표와 성적서 탭 위치를 대조할 수 없어 이동을 중지했습니다.')
+
+    def move_tab(self,table,source,name):
+        reader=self.reader
+        route='목록 → 일반 입력표' if name==DATA else '일반 입력표 → 목록'
+        try:sent=certificate_tabs.change(self.hwnd,table,source,1 if source==LIST else 2,self.guard)
+        except ValueError as ex:raise ValueError(f'{route} · {ex}') from ex
+        if sent:
+            self.until(lambda:visible_page(self.win,reader)==name,
+                       f'{route} · ERP 표 전환을 확인하지 못해 중지했습니다.')
+            self.guard()
+            self.bar_routes.add(name)
+            return True
+        return False
+
+    def return_to_list(self):
+        self.switch(LIST)
+
+    def wait_report(self,job,seconds):
+        end=time.monotonic()+seconds
+        while True:
+            self.guard()
+            issue=preview_issue(self.win,job)
+            if not issue or time.monotonic()>=end:return issue
+            time.sleep(.025)
+
+    def lookup_row(self,job):
+        tables=visible_tables(self.win)
+        if isinstance(self.win,Navigation):
+            candidates=[t for t in tables if norm(t.element_info.automation_id) not in ('gridcontrol2','gridcontrol3')]
+            if len(candidates)==1 and norm(candidates[0].element_info.automation_id)=='gridcontrol1':
+                try:return self.win.index.get(candidates[0],self.reader,job)
+                except Exception:
+                    # Reordered, recycled, unnumbered or inaccessible row.
+                    # Run the original duplicate-aware search with fresh data.
+                    self.win.index.table=None
+        return row_cells(tables,job,self.reader)
+
+    def select_serial(self,job):
+        started=time.perf_counter()
+        try:return self._select_serial(job)
+        finally:self.metrics['시리얼']+=time.perf_counter()-started
+
+    def _select_serial(self,job):
+        table,el,product=self.lookup_row(job)
+        if not el.is_visible():
+            try:scroll=el.iface_scroll_item.ScrollIntoView
+            except Exception:raise ValueError("시리얼 행으로 자동 이동할 수 없습니다. 해당 행이 보이도록 스크롤하세요.")
+            self.guard()
+            scroll()
+            def visible():
+                nonlocal table,el,product
+                table,el,product=self.lookup_row(job)
+                return el.is_visible()
+            self.until(visible,'목록 스크롤 실패')
+        if preview_matches(self.win,job):return
+        same_cells(el,product,job)
+        self.guard()
+        fast=isinstance(self.win,Navigation) and norm(table.element_info.automation_id)=='gridcontrol1'
+        # Learn the successful method only, not the position, page or value.
+        # A local click is never repeated, even on delayed responses.
+        if not fast or self.route not in ('focus','click'):
+            try:select=action(el,True)
+            except ValueError:select=None
+            if select:
+                self.guard()
+                try:select()
+                except Exception:pass
+                if not self.wait_report(job,.075):return
+        if not fast or self.route!='click':
+            self.guard()
+            try:same_cells(el,product,job)
+            except ValueError:raise
+            except Exception:
+                table,el,product=self.lookup_row(job)
+                same_cells(el,product,job)
+            self.guard()
+            try:legacy=cell_grid.legacy(el)
+            except Exception:legacy=None
+            self.guard()
+            try:
+                if legacy is not None and legacy.CurrentRole==0x1d:legacy.Select(3)
+                else:el.element_info.element.SetFocus()
+            except Exception:pass
+            if not self.wait_report(job,.10):
+                if fast:self.route='focus'
+                return
+        self.guard()
+        table,el,product=self.lookup_row(job)
+        require(current_page(self.win,table,self.reader)==LIST,'ERP 목록이 바뀌었습니다. 시리얼 이동을 중지했습니다.')
+        if preview_matches(self.win,job):return
+        click_serial(self.hwnd,table,el,product,job,self.guard)
+        issue=self.wait_report(job,6)
+        require(not issue,'시리얼 행 이동 후 '+issue)
+        if fast:self.route='click'
+
+    def open(self,job,d):
+        self.switch(LIST)
+        self.guard()
+        self.select_serial(job)
+        self.guard()
+        self.switch(DATA)
+        entered=time.monotonic()
+        self.guard()
+        issue=self.wait_report(job,2)
+        require(not issue,'일반 입력표 전환 후 '+issue)
+        grid=PreviewGrid(self.hwnd)
+        grid.entered=entered
+        grid.report_window=self.win
+        self.job=job
+        # Do not rely on the previous list selection for edit authorization.
+        # The caller re-identifies the serial and product on the edit page.
+        return grid
+
+    def preflight(self,grid):
+        self.guard()
+        if getattr(grid,'buttons',None):
+            try:
+                button=save_button([bridge.wrap_cell(raw) for raw in grid.buttons])
+                action(button)  # resolve only, never invoke here
+            except Exception:pass
+            else:
+                require(self.active(DATA),"일반 성적서 입력 탭을 확인하세요.")
+                return
+        self.action()
+
+    def action(self):
+        self.guard()
+        require(self.active(DATA),"일반 성적서 입력 탭을 확인하세요.")
+        return self.save_control()
+
+    def save_control(self):
+        # Resolve the live control while the read-only proof request runs.
+        # save() verifies the actual page and right-hand labels at dispatch.
+        self.guard()
+        button=save_button(self.win.descendants(control_type='Button'))
+        return button,action(button)
+
+    def save(self,command):
+        button,invoke=command
+        require(self.active(DATA) and button.is_visible() and button.is_enabled()
+                and save_button([button]) is button,"저장 직전 탭 또는 저장 버튼이 변경되었습니다.")
+        require(preview_matches(self.grid.win,self.job),"저장 직전 우측 시리얼 불일치")
+        self.guard()
+        invoke()
+        self.guard()
+
+class PreviewGrid(bridge.PrimeGrid):
+    def begin_planning(self):
+        """Request extra UIA properties only for this axis's first batch scan."""
+        self.planning=True
+        self.initial={}
+        self.buttons=[]
+        self.editor_possible=None
+        if self.reader is not None:
+            self.reader.planning=True
+            self.reader.one_pass=True
+            self.reader.native_layout=lambda hwnd=self.hwnd:child_layout(hwnd)
+            if hasattr(self.reader,'enable_runtime_ids'):self.reader.enable_runtime_ids()
+
+    def collect_initial(self,table,controls):
+        # Called while the correctly scoped input table still has its fresh
+        # snapshot cells. The right-hand report may have the same row names.
+        self.scan_nodes=controls
+        self.buttons=[c.raw for c in controls if c.element_info.control_type=='Button'
+                      and label(c) in ('저장','저장[f3]','저장(f3)','저장f3')]
+        self.initial={(i,col):node.obj for i,row in enumerate(table.rows)
+                      for col,node in row.items()}
+
+    def end_planning(self):
+        self.planning=False
+        self.scan_nodes=()
+        if self.reader is not None:self.reader.planning=False
+        self.initial={}
+        self.buttons=[]
+
+    def initial_cell(self,i,col):
+        if not getattr(self,'planning',False) or not getattr(self,'fast_batch',False):return None
+        if col!='항목명' and self.row_map is not None:i=self.row_map[i]
+        return self.initial.get((i,col))
+
+    def read(self,i,col):
+        cell=self.initial_cell(i,col)
+        if cell is not None:
+            val=getattr(cell,'plan_value',None)
+            if isinstance(val,str) and (col!='항목명' or val.strip()):return val
+        return super().read(i,col)
+
+    def writable(self,i,col):
+        cell=self.initial_cell(i,col)
+        if cell is not None and getattr(cell,'plan_writable',None) is True:return True
+        return super().writable(i,col)
+
+    def matching_edit(self,i,col,val):
+        if getattr(self,'planning',False):
+            if self.editor_possible is None:
+                try:
+                    kind=bridge.active_editor.focused_control().element_info.control_type
+                    self.editor_possible=not kind or kind=='Edit'
+                except Exception:self.editor_possible=True
+            if not self.editor_possible:return False
+        return super().matching_edit(i,col,val)
+
+    def final_cells(self,job,items,fields):
+        """Fresh bulk read after the last edit. No values from preparation."""
+        if not (self.fast_batch and self.reader and self.structure):return None
+        require(bridge.foreground()==self.hwnd and self.same_foreground(),"ERP 창이 바뀌었습니다.")
+        try:
+            controls=self.reader.children(self.win.element_info.element)
+            if not self.same_layout(job,controls):return None
+            table=cell_grid.find_cells(controls,[x.window_text() or '' for x in controls],[])
+            if not table or table.CurrentRowCount!=len(self.item_names):return None
+            rows=[]
+            for i,row in enumerate(table.rows):
+                for col in ('항목명',*fields):
+                    if row[col].name!=self.table.rows[i][col].name:return None
+                actual=row['항목명'].obj.iface_value.CurrentValue
+                if not actual:return None
+                require(actual==self.item_names[i],"검사 항목이 변경됐습니다.")
+                rows.append(tuple(row[col].obj.iface_value.CurrentValue.strip() for col in fields))
+        except ValueError:raise
+        except Exception:return None
+        # same_layout verifies live product and serial above. save() also
+        # checks both report fields independently immediately before Invoke.
+        require(self.same_foreground(),"ERP 창이 바뀌었습니다.")
+        return tuple(rows)
+
+    def verify(self,job,items):
+        native=None
+        if self.reader is not None:
+            self.reader.scoped=None
+            if getattr(self,'planning',False):
+                try:native=self.reader.native_layout()
+                except Exception:pass
+        super().verify(job,items)
+        if getattr(self,'planning',False) and self.reader and self.fast_batch and self.structure:
+            try:
+                if native and native==self.reader.native_layout():
+                    self.reader.bind_tables(self.scan_nodes,self.structure,native)
+            except Exception:self.reader.scoped=None
+        require(preview_matches(getattr(self,"report_window",self.win),job),"우측 성적서 품번·시리얼 불일치")
+        # The same fast path as single-axis preparation. Each recheck still
+        # takes a fresh snapshot and verifies the live identity and row map.
+        if self.fast_batch and getattr(self,'structure',None):self.prepared=True
+        if getattr(self,'planning',False):self.table_ready=time.monotonic()
+

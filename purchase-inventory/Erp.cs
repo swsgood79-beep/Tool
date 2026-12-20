@@ -1,0 +1,438 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace PurchaseInventory
+{
+    internal sealed class ItemResult
+    {
+        internal readonly Item Item;
+        internal readonly Totals Erp;
+        internal ItemResult(Item item, Totals erp) { Item = item; Erp = erp; }
+    }
+
+    internal sealed class OrderDetails
+    {
+        internal static readonly OrderDetails Missing = new OrderDetails(null, null);
+        internal readonly string EndCustomer, Project;
+
+        internal OrderDetails(string endCustomer, string project)
+        {
+            EndCustomer = Display(endCustomer);
+            Project = Display(project);
+        }
+
+        private static string Display(string name)
+        {
+            return String.IsNullOrWhiteSpace(name) ? "—" : name.Replace('\r',' ').Replace('\n',' ').Trim();
+        }
+    }
+
+    internal interface ICatalog : IDisposable
+    {
+        string SourceKey { get; }
+        List<Site> Sites();
+        string MovementStamp();
+        string QualityDiagnostic {get;}
+        List<Inspection> Inspections(CountRecord[] tracked);
+        ReceiptReport Receipts(string site,string code);
+        Dictionary<string,string> Deliveries(string site);
+        Dictionary<string,OrderDetails> OrderNames(string site,string[] orders);
+        List<PartUse> Parts(string site, string[] orders);
+        List<ItemResult> Find(ItemSearch term, string site);
+        Dictionary<string, Totals> Snapshots(IEnumerable<CountRecord> records);
+        Dictionary<string, Totals> Snapshots(string site, string[] codes);
+    }
+
+    internal sealed partial class ErpDatabase : ICatalog
+    {
+        internal const int BatchSize = 200;
+        internal const string ItemFilter = @"(@term = N'' OR CHARINDEX(@term,I.ITM_CD) > 0
+            OR CHARINDEX(@term,I.ITM_NM) > 0 OR CHARINDEX(@term,I.ITM_SIZE) > 0
+            OR CHARINDEX(@term,I.PART_NO) > 0)
+        AND (@code=N'' OR (@family=0 AND CHARINDEX(UPPER(@code),UPPER(I.ITM_CD))>0)
+             OR (@family=1 AND (UPPER(I.ITM_CD)=UPPER(@code) OR CHARINDEX(UPPER(@prefix),UPPER(I.ITM_CD))=1)))
+        AND (@itemName=N'' OR (@exact=0 AND CHARINDEX(UPPER(@itemName),UPPER(I.ITM_NM))>0)
+             OR (@exact=1 AND UPPER(LTRIM(RTRIM(I.ITM_NM)))=UPPER(@itemName)))";
+        internal const string SummarySql = @"WITH Ranked AS (
+    SELECT I.ITM_CD,I.ITM_NM,I.ITM_SIZE,I.PART_NO,I.STD_UNIT1,
+        ROW_NUMBER() OVER(PARTITION BY I.ITM_CD
+            ORDER BY I.PARTS_TYPE,I.ITM_NM,I.ITM_SIZE,I.PART_NO,I.STD_UNIT1) AS row_no
+    FROM dbo.ITMMST_INFO I
+    WHERE I.ITM_CD <> '' AND " + ItemFilter + @"
+), Inventory AS (
+    SELECT W.ITM_CD,SUM(COALESCE(W.WHO_QTY,0)) AS Received,SUM(COALESCE(W.DEV_QTY,0)) AS Issued
+    FROM dbo.INVENT_WRK W
+    WHERE W.UNT_CD = @site
+    GROUP BY W.ITM_CD
+)
+SELECT R.ITM_CD,R.ITM_NM,R.ITM_SIZE,R.PART_NO,R.STD_UNIT1,I.Received,I.Issued
+FROM Ranked R LEFT JOIN Inventory I ON I.ITM_CD=R.ITM_CD
+WHERE R.row_no=1
+ORDER BY R.ITM_CD";
+        internal const string SitesSql = @"SELECT DISTINCT UNT_CD,UNT_NM FROM dbo.UNTMST_INFO
+WHERE UNT_CD = '100' ORDER BY UNT_CD,UNT_NM";
+        internal const string SnapshotSql = @"SELECT ITM_CD,SUM(COALESCE(WHO_QTY,0)),SUM(COALESCE(DEV_QTY,0))
+FROM dbo.INVENT_WRK WHERE UNT_CD=@site AND ITM_CD IN ({0}) GROUP BY ITM_CD";
+
+        // Document rows and stock movements have different granularity. Never join them on date.
+        // Match the vendor on the receipt and the project on the original purchase order.
+        // Return one row per receipt line even if reference data is missing or duplicated.
+        internal const string ReceiptSql = @"WITH Headers AS (
+    SELECT UNT_CD,PDTWHS_DATE,PDTWHS_NO,
+        CASE WHEN MIN(CST_CD)=MAX(CST_CD) THEN MIN(CST_CD) END AS CST_CD
+    FROM dbo.PDTWHS_MST WHERE UNT_CD=@site
+    GROUP BY UNT_CD,PDTWHS_DATE,PDTWHS_NO
+)
+SELECT H.PDTWHS_DATE,H.WHS_QTY,
+    (SELECT CASE WHEN MIN(C.CST_NM)=MAX(C.CST_NM) THEN MIN(C.CST_NM) END
+     FROM dbo.CSTMST_INFO C WHERE C.CST_CD=M.CST_CD AND M.CST_CD<>'') AS Supplier,
+    (SELECT CASE WHEN MIN(P.PROJECT)=MAX(P.PROJECT) THEN MIN(P.PROJECT) END
+     FROM dbo.PURORD_MST P WHERE P.UNT_CD=H.UNT_CD AND P.CST_CD=M.CST_CD
+        AND P.PURORD_DATE=H.PURORD_DATE AND P.PURORD_NO=H.PURORD_NO
+        AND H.PURORD_NO<>'' AND M.CST_CD<>'') AS ProjectName,H.PURORD_NO
+FROM dbo.PDTWHS_HIS H
+JOIN Headers M ON M.UNT_CD=H.UNT_CD AND M.PDTWHS_DATE=H.PDTWHS_DATE AND M.PDTWHS_NO=H.PDTWHS_NO
+WHERE H.UNT_CD=@site AND H.ITM_CD=@code
+ORDER BY H.PDTWHS_DATE DESC,H.PDTWHS_NO DESC,H.PDTWHS_SEQ";
+        internal const string ReceiptStockSql = @"SELECT TRD_DATE,SUM(COALESCE(WHO_QTY,0)),SUM(COALESCE(DEV_QTY,0))
+FROM dbo.INVENT_WRK WHERE UNT_CD=@site AND ITM_CD=@code GROUP BY TRD_DATE";
+
+        public ReceiptReport Receipts(string site,string code)
+        {
+            if (site!=Site.Alpha.Code || String.IsNullOrWhiteSpace(code) || code.Length>256)
+                throw new InvalidDataException("입고 내역의 사업장과 품번을 확인하세요.");
+            var report=new ReceiptReport();
+            using (var cmd=Command(ReceiptSql+";"+ReceiptStockSql))
+            {
+                cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=site;
+                cmd.Parameters.Add("@code",SqlDbType.VarChar,256).Value=code;
+                using (var reader=cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                        report.Lines.Add(new ReceiptLine(ReceiptReport.Day(reader.GetValue(0)),Quantity(reader,1),
+                            Text(reader,2),Text(reader,3),Text(reader,4)));
+                    if (!reader.NextResult()) throw new InvalidDataException("ERP 재고 입고 집계를 읽지 못했습니다.");
+                    while (reader.Read()) report.AddStock(ReceiptReport.Day(reader.GetValue(0)),Quantity(reader,1),Quantity(reader,2));
+                }
+            }
+            return report;
+        }
+
+        // Detect committed changes by part and order. The watch query is only a wake-up
+        // signal. Never post its totals directly or count a shipment more than once.
+        internal const string MovementSql = @"SELECT ITM_CD,SUM(COALESCE(WHO_QTY,0)),SUM(COALESCE(DEV_QTY,0))
+FROM dbo.INVENT_WRK
+WHERE UNT_CD=@site AND (TRD_DATE>=@since OR TRD_DATE IN (@todayISO,@priorISO))
+GROUP BY ITM_CD ORDER BY ITM_CD;
+SELECT RCVORD_NO,SUM(CAST(DEV_QTY AS bigint))
+FROM dbo.PDTDEV_HIS
+WHERE UNT_CD=@site AND RCVORD_NO<>'' AND (PDTDEV_DATE>=@since OR PDTDEV_DATE IN (@todayISO,@priorISO))
+GROUP BY RCVORD_NO ORDER BY RCVORD_NO";
+
+        public string MovementStamp()
+        {
+            // Include yesterday at midnight. Keep indexed date columns unwrapped.
+            var today=DateTime.Today;
+            var prior=today.AddDays(-1);
+            using(var cmd=Command(MovementSql))
+            {
+                cmd.CommandTimeout=4;
+                cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+                cmd.Parameters.Add("@since",SqlDbType.VarChar,8).Value=prior.ToString("yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture);
+                cmd.Parameters.Add("@priorISO",SqlDbType.VarChar,10).Value=prior.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);
+                cmd.Parameters.Add("@todayISO",SqlDbType.VarChar,10).Value=today.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);
+                using(var reader=cmd.ExecuteReader())
+                using(var data=new MemoryStream())
+                using(var writer=new BinaryWriter(data))
+                using(var sha=SHA256.Create()){
+                    for(int i=0;i<2;i++){
+                        if(i>0 && !reader.NextResult())throw new InvalidDataException("납품 변동을 확인하지 못했습니다.");
+                        while(reader.Read()){
+                            writer.Write((byte)i);
+                            writer.Write(Text(reader,0));
+                            writer.Write(Quantity(reader,1));
+                            if(i==0)writer.Write(Quantity(reader,2));
+                        }
+                    }
+                    writer.Flush();
+                    data.Position=0;
+                    return Convert.ToBase64String(sha.ComputeHash(data));
+                }
+            }
+        }
+
+        // One live order per business site even if delivery has multiple lines or slips.
+        internal const string DeliverySql = @"SELECT H.RCVORD_NO,MIN(H.PDTDEV_DATE)
+FROM dbo.PDTDEV_HIS H
+WHERE H.UNT_CD=@site AND H.RCVORD_NO <> ''
+GROUP BY H.RCVORD_NO
+HAVING SUM(CAST(H.DEV_QTY AS bigint)) > 0";
+        internal const string PartsSql = @"SELECT D.RCVORD_NO,D.TITM_CD,SUM(CAST(D.REQ_QTY AS bigint))
+FROM dbo.DEMREQ_HIS D
+WHERE D.UNT_CD=@site AND D.RCVORD_NO IN ({0}) AND D.TITM_CD <> ''
+GROUP BY D.RCVORD_NO,D.TITM_CD
+HAVING SUM(CAST(D.REQ_QTY AS bigint)) > 0";
+
+        public Dictionary<string,string> Deliveries(string site)
+        {
+            var active = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+            using (var cmd = Command(DeliverySql))
+            {
+                cmd.Parameters.Add("@site", SqlDbType.VarChar, 32).Value = site;
+                using (var reader = cmd.ExecuteReader())
+                    while (reader.Read())
+                    {
+                        string order = Text(reader, 0);
+                        if (order.Length > 0) active[order] = ReceiptReport.Day(reader.GetValue(1));
+                    }
+            }
+            return active;
+        }
+
+        // Keep customer and project display independent from the orders that drive deductions.
+        // Duplicated or ambiguous headers must never create extra movements.
+        internal const string OrderNamesSql = @"SELECT RCVORD_NO,
+ CASE WHEN MIN(EndCustomer)=MAX(EndCustomer) THEN MIN(EndCustomer) END,
+ CASE WHEN MIN(ProjectName)=MAX(ProjectName) THEN MIN(ProjectName) END
+FROM (
+ SELECT R.RCVORD_NO, NULLIF(LTRIM(RTRIM(R.CLIENT)),'') AS EndCustomer,
+        NULLIF(LTRIM(RTRIM(R.PROJECT)),'') AS ProjectName
+ FROM dbo.RCVORD_MST R
+ WHERE R.UNT_CD=@site AND R.RCVORD_NO IN ({0})
+) AS names
+GROUP BY RCVORD_NO";
+
+        public Dictionary<string,OrderDetails> OrderNames(string site,string[] orders)
+        {
+            var result=new Dictionary<string,OrderDetails>(StringComparer.OrdinalIgnoreCase);
+            for(int offset=0;offset<orders.Length;offset+=BatchSize){
+                var batch=orders.Skip(offset).Take(BatchSize).ToArray();
+                var names=batch.Select((_,i)=>"@order"+i).ToArray();
+                using(var cmd=Command(String.Format(OrderNamesSql,String.Join(",",names)))){
+                    cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=site;
+                    for(int i=0;i<batch.Length;i++)cmd.Parameters.Add(names[i],SqlDbType.VarChar,256).Value=batch[i];
+                    using(var reader=cmd.ExecuteReader())
+                        while(reader.Read())result[Text(reader,0)]=new OrderDetails(Text(reader,1),Text(reader,2));
+                }
+            }
+            return result;
+        }
+
+        public List<PartUse> Parts(string site, string[] orders)
+        {
+            var parts = new List<PartUse>();
+            for (int offset = 0; offset < orders.Length; offset += BatchSize)
+            {
+                var batch = orders.Skip(offset).Take(BatchSize).ToArray();
+                var names = batch.Select((_,i) => "@ord" + i).ToArray();
+                using (var cmd = Command(String.Format(PartsSql, String.Join(",", names))))
+                {
+                    cmd.Parameters.Add("@site", SqlDbType.VarChar, 32).Value = site;
+                    for (int i = 0; i < batch.Length; i++)
+                        cmd.Parameters.Add(names[i], SqlDbType.VarChar, 256).Value = batch[i];
+                    using (var reader = cmd.ExecuteReader())
+                        while (reader.Read())
+                            parts.Add(new PartUse(Text(reader, 0), Text(reader, 1), Quantity(reader, 2)));
+                }
+            }
+            return parts;
+        }
+
+        private readonly SqlConnection connection;
+        public string SourceKey { get; private set; }
+
+        internal ErpDatabase(string folder)
+        {
+            var settings = ConnectionSettings(Locate(folder));
+            using (var hash = SHA256.Create())
+            {
+                var location = settings.DataSource.Trim().ToUpperInvariant() + "\n" + settings.InitialCatalog.Trim().ToUpperInvariant();
+                SourceKey = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(location))).Replace("-", "");
+            }
+            connection = new SqlConnection(settings.ConnectionString);
+            try
+            {
+                connection.Open();
+            }
+            catch
+            {
+                connection.Dispose();
+                throw;
+            }
+        }
+
+        private static string Locate(string folder)
+        {
+            if (String.IsNullOrWhiteSpace(folder))
+            {
+                var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var name in new[] { "PrimeXAR", "PrimeERP" })
+                foreach (var process in Process.GetProcessesByName(name))
+                {
+                    using (process)
+                    {
+                        try { folders.Add(Path.GetDirectoryName(process.MainModule.FileName)); }
+                        catch (System.ComponentModel.Win32Exception) { }
+                        catch (InvalidOperationException) { }
+                    }
+                }
+                if (folders.Count != 1)
+                    throw new InvalidDataException("ERP 폴더에서 PrimeERP 또는 PrimeXAR 설치 폴더를 선택하세요.");
+                folder = folders.Single();
+            }
+            if (!Regex.IsMatch(folder, @"^[A-Za-z]:[\\/]"))
+                throw new InvalidDataException("이 PC에 있는 ERP 설치 폴더를 선택하세요.");
+            string trimmed = folder.TrimEnd('\\', '/');
+            string ini = Path.GetFileName(trimmed).Equals("ini", StringComparison.OrdinalIgnoreCase) ? trimmed : Path.Combine(folder, "ini");
+            var candidates = new[] { "DB_Information.ini", "DB_Information" }
+                .Select(name => Path.Combine(ini, name)).Where(File.Exists).ToArray();
+            if (candidates.Length != 1 || new FileInfo(candidates[0]).Length > 65536)
+                throw new InvalidDataException("선택한 폴더의 ERP 연결 설정 파일을 확인하세요.");
+            return candidates[0];
+        }
+
+        private static SqlConnectionStringBuilder ConnectionSettings(string ini)
+        {
+            string section = "";
+            string value = null;
+            foreach (string line in File.ReadLines(ini, Encoding.Default))
+            {
+                string text = line.Trim();
+                if (text.StartsWith("[", StringComparison.Ordinal))
+                    section = text;
+                else if (section.Equals("[DB_Information]", StringComparison.OrdinalIgnoreCase))
+                {
+                    Match match = Regex.Match(text, @"^DatabasePath\s*=(.+)$", RegexOptions.IgnoreCase);
+                    if (!match.Success)
+                        continue;
+                    if (value != null)
+                        throw new InvalidDataException("ERP 연결 설정이 여러 개입니다.");
+                    value = match.Groups[1].Value.Trim();
+                }
+            }
+            var settings = new SqlConnectionStringBuilder(value ?? "");
+            if (settings.DataSource == "" || settings.InitialCatalog == "" || settings.AttachDBFilename != "" || settings.UserInstance || settings.ContextConnection)
+                throw new InvalidDataException("ERP 연결 설정의 서버와 데이터베이스 항목을 확인하세요.");
+            return ApplyErpSettings(settings);
+        }
+
+        internal static SqlConnectionStringBuilder ApplyErpSettings(SqlConnectionStringBuilder settings)
+        {
+            settings.ApplicationIntent = ApplicationIntent.ReadOnly;
+            settings.PersistSecurityInfo = false;
+            settings.Encrypt = true;
+            // The internal ERP uses a private certificate. Scope compatibility to this SQL connection.
+            settings.TrustServerCertificate = true;
+            settings.ApplicationName = "Purchase Inventory";
+            settings.ConnectTimeout = 8;
+            return settings;
+        }
+
+        private SqlCommand Command(string sql)
+        {
+            return new SqlCommand(sql, connection) { CommandTimeout = 18 };
+        }
+
+        private static string Text(SqlDataReader reader, int col)
+        {
+            return reader.IsDBNull(col) ? "" : Convert.ToString(reader.GetValue(col)).Trim();
+        }
+
+        private static decimal Quantity(SqlDataReader reader, int col)
+        {
+            return reader.IsDBNull(col) ? 0 : Math.Round(Convert.ToDecimal(reader.GetValue(col)), 6);
+        }
+
+        public List<Site> Sites()
+        {
+            var sites = new List<Site>();
+            using (var command = Command(SitesSql))
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                    sites.Add(new Site(Text(reader, 0), Text(reader, 1)));
+            }
+            return sites.Where(site => site.Code != "").GroupBy(site => site.Code, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First()).ToList();
+        }
+
+        public List<ItemResult> Find(ItemSearch term, string site)
+        {
+            var at = DateTime.UtcNow;
+            var rows = new List<ItemResult>();
+            using (var command = Command(SummarySql))
+            {
+                command.Parameters.Add("@term", SqlDbType.NVarChar, 120).Value = term.Term;
+                command.Parameters.Add("@code",SqlDbType.NVarChar,120).Value=term.Code;
+                command.Parameters.Add("@prefix",SqlDbType.NVarChar,121).Value=term.Code+"-";
+                command.Parameters.Add("@family",SqlDbType.Bit).Value=term.FamilyOnly;
+                command.Parameters.Add("@itemName",SqlDbType.NVarChar,120).Value=term.Name;
+                command.Parameters.Add("@exact",SqlDbType.Bit).Value=term.ExactName;
+                command.CommandTimeout = 60;
+                command.Parameters.Add("@site", SqlDbType.VarChar, 32).Value = site;
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var item = new Item(Text(reader, 0), Text(reader, 1), Text(reader, 2), Text(reader, 3), Text(reader, 4));
+                        rows.Add(new ItemResult(item, new Totals(Quantity(reader, 5), Quantity(reader, 6), at, !reader.IsDBNull(5))));
+                    }
+                }
+            }
+            return rows;
+        }
+
+        public Dictionary<string, Totals> Snapshots(IEnumerable<CountRecord> records)
+        {
+            var values = new Dictionary<string, Totals>(StringComparer.OrdinalIgnoreCase);
+            foreach (var group in records.GroupBy(row => row.Site.Code))
+            {
+                var codes = group.Select(row => row.Item.Code).ToArray();
+                for (int offset = 0; offset < codes.Length; offset += BatchSize)
+                {
+                    foreach (var pair in Snapshots(group.Key, codes.Skip(offset).Take(BatchSize).ToArray()))
+                        values[pair.Key] = pair.Value;
+                }
+            }
+            return values;
+        }
+
+        public Dictionary<string, Totals> Snapshots(string site, string[] codes)
+        {
+            var at = DateTime.UtcNow;
+            var result = codes.ToDictionary(code => InventoryStore.Key(site, code),
+                code => new Totals(0, 0, at, false), StringComparer.OrdinalIgnoreCase);
+            if (codes.Length == 0)
+                return result;
+            if (site == "" || codes.Length > BatchSize)
+                throw new InvalidDataException("동기화할 사업장과 품번을 확인하세요.");
+            var names = codes.Select((_, index) => "@item" + index).ToArray();
+            using (var command = Command(String.Format(SnapshotSql, String.Join(",", names))))
+            {
+                command.Parameters.Add("@site", SqlDbType.VarChar, 32).Value = site;
+                for (int i = 0; i < names.Length; i++)
+                    command.Parameters.Add(names[i], SqlDbType.VarChar, 256).Value = codes[i];
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string key = InventoryStore.Key(site, Text(reader, 0));
+                        if (result.ContainsKey(key))
+                            result[key] = new Totals(Quantity(reader, 1), Quantity(reader, 2), at);
+                    }
+                }
+            }
+            return result;
+        }
+
+        public void Dispose() { connection.Dispose(); }
+    }
+}

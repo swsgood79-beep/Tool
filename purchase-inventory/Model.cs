@@ -1,0 +1,513 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Xml;
+
+
+namespace PurchaseInventory
+{
+    internal sealed class Site
+    {
+        internal static readonly Site Alpha = new Site("100", "(주)알파로보틱스");
+        public string Code { get; private set; }
+        public string Name { get; private set; }
+
+        internal Site(string code, string name)
+        {
+            Code = code;
+            Name = name;
+        }
+
+        public override string ToString()
+        {
+            return Code == "" ? Name : Code + " · " + Name;
+        }
+    }
+
+    internal sealed class Item
+    {
+        public string Code { get; set; }
+        public string Name { get; set; }
+        public string Spec { get; set; }
+        public string PartNumber { get; set; }
+        public string Unit { get; set; }
+
+        internal Item(string code, string name, string spec, string partNumber, string unit)
+        {
+            Code = code;
+            Name = name;
+            Spec = spec;
+            PartNumber = partNumber;
+            Unit = unit;
+        }
+
+        internal bool Matches(string term)
+        {
+            return new[] { Code, Name, Spec, PartNumber }
+                .Any(value => value.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+    }
+
+    internal sealed class Totals
+    {
+        internal readonly decimal Received;
+        internal readonly decimal Issued;
+        internal readonly DateTime ReadAt;
+        internal readonly bool HasRecords;
+
+        internal Totals(decimal received, decimal issued, DateTime readAt, bool hasRecords = true)
+        {
+            Received = received;
+            Issued = issued;
+            ReadAt = readAt;
+            HasRecords = hasRecords;
+        }
+
+        internal decimal OnHand { get { return Received - Issued; } }
+    }
+
+    internal sealed class PartUse
+    {
+        internal readonly string Order, Code;
+        internal readonly decimal Qty;
+        internal PartUse(string order, string code, decimal qty)
+        {
+            Order = order; Code = code; Qty = qty;
+        }
+    }
+
+    internal sealed class Movement
+    {
+        internal readonly string Order, DeliveryDate;
+        internal readonly decimal Qty;
+        internal readonly DateTime At;
+        // Presentation only. Hidden movements still participate in all stock and reversal calculations.
+        internal bool Hidden;
+        internal Movement(string order, string date, decimal qty, DateTime at)
+        {
+            Order = order; DeliveryDate = date; Qty = qty; At = at;
+        }
+    }
+
+    internal sealed class DeliveryState
+    {
+        internal HashSet<string> Active = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        internal Dictionary<string,DateTime> Pending = new Dictionary<string,DateTime>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    internal sealed class CountRecord
+    {
+        internal readonly Item Item;
+        internal readonly Site Site;
+        internal readonly decimal Physical;
+        internal readonly Totals Baseline;
+        internal Totals Last { get; private set; }
+
+        internal CountRecord(Item item, Site site, decimal physical, Totals baseline, Totals last)
+        {
+            Item = item;
+            Site = site;
+            Physical = physical;
+            Baseline = baseline;
+            Last = last;
+        }
+
+        internal decimal ReceivedAfter { get { return Last.Received - Baseline.Received; } }
+        internal readonly List<Movement> History = new List<Movement>();
+        internal decimal Carried;
+        internal decimal IssuedAfter { get { return History.Sum(move => move.Qty); } }
+        internal QualityLedger Quality=new QualityLedger();
+        internal readonly List<Deduction> Deductions=new List<Deduction>();
+        internal int CountedThrough;
+        internal decimal ManualAfter => Deductions.Skip(CountedThrough).Sum(d=>d.Qty);
+        internal decimal Managed { get { return Physical + ReceivedAfter - Carried - IssuedAfter + Quality.Adjustment - ManualAfter; } }
+
+        internal bool Update(Totals snapshot)
+        {
+            if (snapshot.ReadAt < Last.ReadAt)
+                return false;
+            Last = snapshot;
+            return true;
+        }
+    }
+
+    internal sealed partial class InventoryStore
+    {
+        private readonly Dictionary<string,DeliveryState> states = new Dictionary<string,DeliveryState>(StringComparer.OrdinalIgnoreCase);
+        private bool legacy, upgrade, stockFormat, revisionFormat;
+        internal string QualityWarning="";
+        internal int Missing { get { return states.Values.Sum(v => v.Pending.Count); } }
+        internal string[] PendingOrders()
+        {
+            return states.Where(p=>scope==null || p.Key==scope).SelectMany(p => p.Value.Pending.Select(o =>
+                p.Key + "    " + o.Key + "    " + o.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")))
+                .OrderBy(v => v).ToArray();
+        }
+        private readonly string folder;
+        internal ItemListFile Removed => new ItemListFile(folder);
+        internal ItemListFile Favorites => new ItemListFile(folder,true);
+        private readonly string file;
+        private static readonly CultureInfo Format = CultureInfo.InvariantCulture;
+
+        private readonly string scope;
+        internal InventoryStore(string folder, string scope = null)
+        {
+            this.scope = scope;
+            this.folder = folder;
+            file = Path.Combine(folder, "inventory.xml");
+        }
+
+        internal static string Key(string site, string item)
+        {
+            return site.Trim() + "\t" + item.Trim();
+        }
+
+        private static string Attr(XmlElement element, string name)
+        {
+            XmlAttribute value = element.Attributes[name];
+            if (value == null)
+                throw new InvalidDataException("재고 저장 파일의 형식을 확인하세요.");
+            return value.Value;
+        }
+
+        private static decimal Number(XmlElement element, string name)
+        {
+            return Decimal.Parse(Attr(element, name), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, Format);
+        }
+
+        private static void WriteSnapshot(XmlWriter writer, string name, Totals totals)
+        {
+            writer.WriteStartElement(name);
+            writer.WriteAttributeString("in", XmlConvert.ToString(totals.Received));
+            writer.WriteAttributeString("out", XmlConvert.ToString(totals.Issued));
+            writer.WriteAttributeString("read", XmlConvert.ToString(totals.ReadAt.ToUniversalTime().Ticks));
+            writer.WriteAttributeString("active", XmlConvert.ToString(totals.HasRecords));
+            writer.WriteEndElement();
+        }
+
+        private static Totals ParseSnapshot(XmlElement element)
+        {
+            if (element == null)
+                throw new InvalidDataException("ERP 입출고 기준 정보가 없습니다.");
+            return new Totals(Number(element, "in"), Number(element, "out"),
+                new DateTime(Int64.Parse(Attr(element, "read"), Format), DateTimeKind.Utc),
+                XmlConvert.ToBoolean(Attr(element, "active")));
+        }
+
+        internal Dictionary<string, CountRecord> Load()
+        {
+            states.Clear();
+            Minimums.Clear();
+            revisionFormat = stockFormat = upgrade = legacy = false;
+            var rows = new Dictionary<string, CountRecord>(StringComparer.OrdinalIgnoreCase);
+            if (!File.Exists(file))
+                return rows;
+            var document = new XmlDocument { XmlResolver = null };
+            using (var stream = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+                document.Load(reader);
+            XmlElement root = document.DocumentElement;
+            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5"))
+                throw new InvalidDataException("재고 저장 파일의 형식을 확인하세요.");
+            revisionFormat=root.GetAttribute("version")=="5";
+            stockFormat=revisionFormat || root.GetAttribute("version")=="4";
+            ReadMinimums(root);
+            upgrade=root.GetAttribute("version")=="2" ||
+                (root.GetAttribute("version")=="3" && root.GetAttribute("qualityVersion")!="2");
+            legacy = root.GetAttribute("version") == "1";
+            foreach (XmlElement ledger in root.SelectNodes("deliveries"))
+            {
+                var state = new DeliveryState();
+                foreach (XmlElement order in ledger.SelectNodes("order"))
+                {
+                    string id = Attr(order, "id");
+                    state.Active.Add(id);
+                    if (order.HasAttribute("waiting"))
+                        state.Pending.Add(id, new DateTime(XmlConvert.ToInt64(Attr(order, "waiting")), DateTimeKind.Utc));
+                }
+                states.Add(Attr(ledger, "site"), state);
+            }
+            foreach (XmlElement row in root.ChildNodes.OfType<XmlElement>())
+            {
+                if (row.Name != "item")
+                    continue;
+                var item = new Item(Attr(row, "code"), Attr(row, "name"), Attr(row, "spec"), Attr(row, "part"), Attr(row, "unit"));
+                var site = new Site(Attr(row, "site"), Attr(row, "siteName"));
+                var record = new CountRecord(item, site, Number(row, "physical"),
+                    ParseSnapshot(row["baseline"]), ParseSnapshot(row["last"]));
+                ReadDeductions(row,record);
+                record.Quality.Read(row["quality"],item.Code);
+                record.Carried = legacy ? record.Last.Issued - record.Baseline.Issued : Number(row, "carried");
+                foreach (XmlElement entry in row.SelectNodes("movement"))
+                    record.History.Add(new Movement(Attr(entry,"order"), Attr(entry,"date"), Number(entry,"quantity"),
+                        new DateTime(XmlConvert.ToInt64(Attr(entry,"time")), DateTimeKind.Utc)) { Hidden=entry.GetAttribute("hidden")=="true" });
+                if (!legacy && !states.ContainsKey(site.Code) && row.GetAttribute("untracked") != "true")
+                    throw new InvalidDataException("사업장별 납품등록 기준을 확인하세요.");
+                rows.Add(Key(site.Code, item.Code), record);
+            }
+            return rows;
+        }
+
+        private void Save(Dictionary<string, CountRecord> rows)
+        {
+            bool firstEdit=!revisionFormat && rows.Values.Any(r=>r.Deductions.Any(d=>d.Edits.Count>0));
+            bool stockUpgrade=!stockFormat && (Minimums.Count>0 || rows.Values.Any(r=>r.Deductions.Count>0));
+            string temp = Path.Combine(folder, "inventory-" + Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Indent = true }))
+                    {
+                        writer.WriteStartElement("purchaseInventory");
+                        writer.WriteAttributeString("version", revisionFormat || firstEdit ? "5" : stockFormat || stockUpgrade ? "4" : "3");
+                        writer.WriteAttributeString("qualityVersion","2");
+                        WriteMinimums(writer);
+                        foreach (var pair in states)
+                        {
+                            writer.WriteStartElement("deliveries");
+                            writer.WriteAttributeString("site", pair.Key);
+                            foreach (string order in pair.Value.Active)
+                            {
+                                writer.WriteStartElement("order");
+                                writer.WriteAttributeString("id", order);
+                                DateTime waiting;
+                                if (pair.Value.Pending.TryGetValue(order, out waiting))
+                                    writer.WriteAttributeString("waiting", XmlConvert.ToString(waiting.Ticks));
+                                writer.WriteEndElement();
+                            }
+                            writer.WriteEndElement();
+                        }
+                        foreach (CountRecord row in rows.Values)
+                        {
+                            writer.WriteStartElement("item");
+                            if (!states.ContainsKey(row.Site.Code)) writer.WriteAttributeString("untracked", "true");
+                            writer.WriteAttributeString("code", row.Item.Code);
+                            writer.WriteAttributeString("name", row.Item.Name);
+                            writer.WriteAttributeString("spec", row.Item.Spec);
+                            writer.WriteAttributeString("part", row.Item.PartNumber);
+                            writer.WriteAttributeString("unit", row.Item.Unit);
+                            writer.WriteAttributeString("site", row.Site.Code);
+                            writer.WriteAttributeString("siteName", row.Site.Name);
+                            writer.WriteAttributeString("physical", XmlConvert.ToString(row.Physical));
+                            writer.WriteAttributeString("carried", XmlConvert.ToString(row.Carried));
+                            if(row.Deductions.Count>0){
+                                writer.WriteAttributeString("countedThrough",XmlConvert.ToString(row.CountedThrough));
+                                foreach(var deduction in row.Deductions)deduction.Write(writer);
+                            }
+                            foreach (var move in row.History)
+                            {
+                                writer.WriteStartElement("movement");
+                                writer.WriteAttributeString("order", move.Order);
+                                writer.WriteAttributeString("date", move.DeliveryDate);
+                                writer.WriteAttributeString("time", XmlConvert.ToString(move.At.Ticks));
+                                writer.WriteAttributeString("quantity", XmlConvert.ToString(move.Qty));
+                                if(move.Hidden)writer.WriteAttributeString("hidden","true");
+                                writer.WriteEndElement();
+                            }
+                            row.Quality.Write(writer);
+                            WriteSnapshot(writer, "baseline", row.Baseline);
+                            WriteSnapshot(writer, "last", row.Last);
+                            writer.WriteEndElement();
+                        }
+                        writer.WriteEndElement();
+                    }
+                    stream.Flush(true);
+                }
+                if (File.Exists(file))
+                    File.Replace(temp, file, (legacy || upgrade || stockUpgrade || firstEdit) ? Path.Combine(folder, (firstEdit?"inventory-pre-0.33-":legacy?"inventory-0.1-":upgrade?"inventory-pre-quality-":"inventory-pre-0.28-") + Guid.NewGuid().ToString("N") + ".bak") : null);
+                else
+                    File.Move(temp, file);
+            }
+            finally
+            {
+                if (File.Exists(temp))
+                    File.Delete(temp);
+            }
+        }
+
+        private Dictionary<string, CountRecord> Change(Func<Dictionary<string, CountRecord>, bool> edit)
+        {
+            Directory.CreateDirectory(folder);
+            FileStream gate = null;
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                try
+                {
+                    gate = new FileStream(Path.Combine(folder, "inventory.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    break;
+                }
+                catch (IOException) when (attempt < 11)
+                {
+                    Thread.Sleep(50);
+                }
+            }
+
+            using (gate)
+            {
+                var rows = Load();
+                if (edit(rows))
+                    Save(rows);
+                return rows;
+            }
+        }
+
+        // A history is append-only until the next physical count. Use its original
+        // positions, not the display positions or order numbers (which may repeat).
+        internal Dictionary<string,CountRecord> SetDeliveryHidden(CountRecord snapshot, int[] positions, bool hidden)
+        {
+            var key=Key(snapshot.Site.Code,snapshot.Item.Code);
+            const string stale="납품 내역이 변경되었습니다. 동기화 후 다시 선택하세요.";
+            return Change(rows=>{
+                if((scope!=null && scope!=snapshot.Site.Code) || !rows.TryGetValue(key,out var current) ||
+                    current.Baseline.ReadAt!=snapshot.Baseline.ReadAt)throw new InvalidDataException(stale);
+                foreach(int pos in positions.Distinct()){
+                    if(pos<0 || pos>=snapshot.History.Count || pos>=current.History.Count)
+                        throw new InvalidDataException(stale);
+                    var before=snapshot.History[pos];
+                    var now=current.History[pos];
+                    if(now.Order!=before.Order || now.At!=before.At || now.DeliveryDate!=before.DeliveryDate ||
+                        now.Qty!=before.Qty || now.Hidden!=before.Hidden)throw new InvalidDataException(stale);
+                    now.Hidden=hidden;
+                }
+                return positions.Length>0;
+            });
+        }
+
+        private void ApplyDeliveries(ICatalog db, string site, Dictionary<string,CountRecord> rows, DateTime now)
+        {
+            var deliveries = db.Deliveries(site);
+            var active = new HashSet<string>(deliveries.Keys, StringComparer.OrdinalIgnoreCase);
+            DeliveryState state;
+            if (!states.TryGetValue(site, out state))
+            {
+                // First count or upgrade. Exclude everything already registered.
+                states.Add(site, new DeliveryState { Active = active });
+                return;
+            }
+            var removed = new HashSet<string>(state.Active, StringComparer.OrdinalIgnoreCase);
+            removed.ExceptWith(active);
+            foreach (var order in removed) state.Pending.Remove(order);
+            if (removed.Count != 0)
+            {
+                foreach (var row in rows.Values.Where(r => String.Equals(r.Site.Code, site, StringComparison.OrdinalIgnoreCase)))
+                {
+                    var groups = row.History.Where(m => removed.Contains(m.Order))
+                        .GroupBy(m => m.Order, StringComparer.OrdinalIgnoreCase).ToList();
+                    foreach (var g in groups)
+                    {
+                        decimal applied = g.Sum(m => m.Qty);
+                        if (applied > 0)
+                            row.History.Add(new Movement(g.Key, g.Last().DeliveryDate, -applied, now));
+                    }
+                }
+            }
+
+            foreach (string order in active)
+                if (!state.Active.Contains(order)) state.Pending.Add(order, now);
+
+            if (state.Pending.Count != 0)
+            {
+                var uses = db.Parts(site, state.Pending.Keys.ToArray());
+                foreach (var group in uses.Where(u => u.Code != "" && u.Qty > 0).GroupBy(u => u.Order, StringComparer.OrdinalIgnoreCase))
+                {
+                    DateTime firstSeen = state.Pending[group.Key];
+                    foreach (var use in group)
+                    {
+                        CountRecord row;
+                        if (rows.TryGetValue(Key(site, use.Code), out row) && row.Baseline.ReadAt < firstSeen)
+                            row.History.Add(new Movement(group.Key, deliveries[group.Key], use.Qty, now));
+                    }
+                    state.Pending.Remove(group.Key);
+                }
+            }
+            state.Active = active;
+        }
+
+        private bool ApplyQuality(ICatalog db,CountRecord[] tracked,DateTime now,Item item=null,Site site=null)
+        {
+            bool changed=false;
+            QualityWarning="";
+            if(tracked.Length!=0){
+                List<Inspection> inspections=null;
+                try { inspections=db.Inspections(tracked); }
+                catch(Exception ex) when(ex is System.Data.SqlClient.SqlException || ex is InvalidDataException || ex is IOException || ex is InvalidCastException || ex is OverflowException || ex is FormatException){
+                    if(item!=null && tracked.Any(r=>r.Item.Code==item.Code && r.Quality.Held>0))throw new InvalidDataException("수입검사를 확인할 수 없어 재실사를 보류합니다. 기존 수량은 유지됩니다.",ex);
+                    var sql=ex as System.Data.SqlClient.SqlException;
+                    QualityWarning="수입검사 조회 실패"+(sql==null?"":" ("+sql.Number+")")+" · 이전 불량수량 유지";
+                }
+                if(inspections!=null){
+                    var byCode=inspections.ToLookup(r=>r.Code,StringComparer.OrdinalIgnoreCase);
+                    int warnings=0;
+                    foreach(var rec in tracked){
+                        bool counting=item!=null && rec.Site.Code==site.Code && String.Equals(item.Code,rec.Item.Code,StringComparison.OrdinalIgnoreCase);
+                        int before=rec.Quality.Events.Count;
+                        bool ready=rec.Quality.Ready;
+                        int problems=rec.Quality.Apply(byCode[rec.Item.Code],now,rec.Baseline.ReadAt,counting);
+                        if(counting && problems>0 && rec.Quality.Held>0)throw new InvalidDataException("수입검사 판정과 불량수량을 확인한 뒤 실사를 등록하세요.");
+                        changed |= !ready || before!=rec.Quality.Events.Count;
+                        warnings+=problems;
+                    }
+                    if(db.QualityDiagnostic!="")QualityWarning=db.QualityDiagnostic;
+                    else if(warnings>0)QualityWarning="수입검사 "+warnings+"건 확인 필요 · 해당 건 기존 수량 유지";
+                }
+            }
+            return changed;
+        }
+
+        internal bool PollQuality(ICatalog db)
+        {
+            bool changed=false;
+            Change(rows=>{
+                var tracked=rows.Values.Where(r=>r.Site.Code==Site.Alpha.Code && (scope==null || scope==r.Site.Code)).ToArray();
+                changed=ApplyQuality(db,tracked,DateTime.UtcNow);
+                return changed;
+            });
+            return changed;
+        }
+
+        // Keep the order checkpoint, per-item debits and receipts in one atomic file.
+        internal Dictionary<string,CountRecord> Refresh(ICatalog db, Item item = null, Site site = null, decimal physical = 0)
+        {
+            if (item != null && (site == null || (scope != null && site.Code != scope) || site.Code == "" || item.Code == "" || physical < 0))
+                throw new InvalidDataException("사업장과 실사 수량을 확인하세요.");
+            return Change(rows =>
+            {
+                // Keep other sites in the same file without querying or updating their balances.
+                var selected = rows.Where(p => scope == null || p.Value.Site.Code == scope).ToArray();
+                if (selected.Length == 0 && item == null) return false;
+                var now = DateTime.UtcNow;
+                var sites = new HashSet<string>(selected.Select(p => p.Value.Site.Code), StringComparer.OrdinalIgnoreCase);
+                if (item != null) sites.Add(site.Code);
+                foreach (string code in sites) ApplyDeliveries(db, code, rows, now);
+                var values = db.Snapshots(selected.Select(p => p.Value));
+                foreach (var pair in selected)
+                {
+                    Totals value;
+                    if (!values.TryGetValue(pair.Key, out value) || !pair.Value.Update(value))
+                        throw new InvalidDataException("ERP 조회 시각과 PC 시간을 확인하세요. 재고는 변경되지 않았습니다.");
+                }
+                if (item != null)
+                {
+                    string key = Key(site.Code, item.Code);
+                    Totals baseline;
+                    if (!values.TryGetValue(key, out baseline))
+                        baseline = db.Snapshots(site.Code, new[]{item.Code})[key];
+                    rows.TryGetValue(key,out var prior);
+                    rows[key] = new CountRecord(item, site, physical, baseline, baseline);
+                    if(prior!=null){
+                        rows[key].Quality=prior.Quality;
+                        rows[key].Deductions.AddRange(prior.Deductions);
+                        rows[key].CountedThrough=prior.Deductions.Count;
+                    }
+                }
+                var tracked=rows.Values.Where(r=>r.Site.Code==Site.Alpha.Code && sites.Contains(r.Site.Code)).ToArray();
+                ApplyQuality(db,tracked,now,item,site);
+                return true;
+            });
+        }
+    }
+}

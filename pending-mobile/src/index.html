@@ -1,0 +1,132 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12364a"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow"><title>미입고 현황</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#132f40;font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:750px;margin:auto;padding-bottom:48px}header{padding:21px 18px 26px;background:#12364a;color:white}h1{margin:0;font-size:24px;letter-spacing:-.7px}
+button,input,select{font:inherit;min-height:44px;background:white;color:inherit;padding:9px 11px;border:1px solid #cbd9e0;border-radius:10px;max-width:100%}button{cursor:pointer;font-size:14px;font-weight:600}header button{background:#234c5f;border-color:#426377;color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #19ada3}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.stamp{font-size:14px;color:#c0e4e4;margin-top:6px}
+.box,article{border:1px solid #dbe3e9;border-radius:14px;background:white;margin:0 12px 10px;padding:15px}
+.box{margin-top:-12px;display:grid;gap:10px}input{width:100%;min-width:0}#reset{flex:none}
+select{width:100%;appearance:none;padding-right:36px;overflow:hidden;text-overflow:ellipsis;font-weight:650;color:#025e5a;background:#eaf7f5;border-color:#a0d6cd}
+.pick{position:relative;min-width:0}.pick:after{content:'';position:absolute;right:15px;top:17px;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid currentColor;border-bottom:2px solid currentColor;pointer-events:none}
+nav{display:flex;gap:5px;flex-wrap:wrap}nav button{flex:1;padding:7px;white-space:nowrap;border-radius:24px;min-height:40px}
+button[aria-pressed=true],.primary{background:#006e66;color:white;border-color:#006e66}
+#notice:not(:empty){margin:14px 12px;padding:14px;color:#764300;background:#fff1ce;border-radius:10px}
+#totals{padding:4px 16px 12px;font-size:15px;font-weight:650}
+.vendor{font-size:14px;color:#006e66;font-weight:700}
+.project{font-size:14px;color:#526b7c;margin:4px 0}
+.item{font-weight:740;font-size:18px}.part{font-size:15px;color:#344e60;font-weight:550;user-select:all}
+.foot{border-top:1px solid #e5ebef;padding-top:10px;margin-top:12px;align-items:flex-end;font-variant-numeric:tabular-nums}
+.foot small{display:block;font-size:14px;color:#506979;margin-bottom:2px}
+.foot b{line-height:1.2;font-size:18px}.foot .qty{text-align:right}.qty b{font-size:22px}
+.tag{border-radius:6px;color:#a23429;background:#ffede8;padding:4px 8px;white-space:nowrap;font-size:13px;font-weight:650}
+.today{background:#fff1cc;color:#835100}.late{color:#b4342d}
+#more{width:calc(100% - 24px);margin:4px 12px}#period{margin:12px 16px;color:#516a79;font-size:14px}
+[hidden]{display:none!important}.empty{padding:30px 16px;text-align:center;color:#456072}
+#gate{display:block}#gate p{margin:10px 0 20px}#gate button{width:100%}
+</style></head><body><main>
+<header><div class="row"><h1>미입고 현황</h1><button id="sync" hidden>새로고침</button></div><div class="stamp" id="stamp" aria-live="polite">발주 대비 미입고 · 조회 전용</div></header>
+<section class="box" id="gate"><b>회사 PC에서 만든 링크로 열어 주세요</b><p>PC의 미입고 현황에서 ‘전용 링크 복사’를 누른 뒤 본인 휴대폰에서 해당 링크를 여세요.</p><button id="sample" class="primary">예시 화면 보기</button></section>
+<section class="box" id="filter" hidden>
+<div class="pick"><select id="vendor" aria-label="거래처 선택"><option value="">전체 거래처</option></select></div>
+<div class="row"><input id="q" type="search" aria-label="통합 검색" autocomplete="off" placeholder="거래처, 품번, 품명, 프로젝트"><button id="reset">초기화</button></div>
+<nav id="nav" aria-label="납기 상태"></nav></section>
+<div id="notice" role="status"></div><div id="totals" aria-live="polite"></div><div id="list"></div>
+<button id="more" hidden>더 보기</button><div id="period"></div>
+</main><script>
+'use strict'
+const el=id=>document.getElementById(id),enc=s=>new TextEncoder().encode(s)
+const bytes=hex=>Uint8Array.from(hex.match(/../g),s=>parseInt(s,16))
+const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('')
+const node=(tag,cls,s)=>{const e=document.createElement(tag);e.className=cls;if(s!=null)e.textContent=s;return e}
+const cred=location.hash.match(/^#([0-9a-f]{64})\.([0-9a-f]{64})$/)
+let data,scope='전체',limit=50,busy=false,last=0
+function tag(r){return !r.due?'미정':r.due<data.today?'지연':r.due===data.today?'오늘':'예정'}
+function vendor(r){return r.vendor||r.customerCode||'거래처 미등록'}
+function vendorKey(r){return JSON.stringify([vendor(r),r.customerCode||''])}
+function render(){
+ const chosen=el('vendor').value,terms=el('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+ const result=data.rows.filter(r=>(!chosen||vendorKey(r)===chosen)&&(scope==='전체'||scope===tag(r))&&terms.every(t=>[vendor(r),r.code,r.item,r.project,r.due,r.left].join(' ').toLowerCase().includes(t)))
+ el('totals').textContent='미입고 '+result.length.toLocaleString('ko-KR')+'건 · 납기 빠른 순'
+ for(const b of el('nav').children)b.setAttribute('aria-pressed',String(b.dataset.name===scope))
+ const list=el('list');list.replaceChildren()
+ for(const r of result.slice(0,limit)){
+  const card=node('article',''),head=node('div','row'),foot=node('div','row foot'),d=node('div',''),qty=node('div','qty'),t=tag(r)
+  head.append(node('div','vendor',vendor(r)))
+  if(t==='지연'||t==='오늘')head.append(node('span',t==='지연'?'tag':'tag today',t==='오늘'?'오늘 납기':'납기 지연'))
+  d.append(node('small','','납기예정일'),node('b',t==='지연'?'late':'',r.due||'미정'))
+  qty.append(node('small','','미입고 수량'),node('b','',Number(r.left).toLocaleString('ko-KR',{maximumFractionDigits:8})))
+  foot.append(d,qty)
+  card.append(head,node('div','project',r.project||'프로젝트 미등록'),node('div','item',r.item||'품명 미등록'),node('div','part',r.code||'품번 미등록'),foot)
+  list.append(card)
+ }
+ if(!result.length)list.append(node('div','empty',chosen&&!data.rows.some(r=>vendorKey(r)===chosen)?'선택한 거래처의 미입고 품목이 없습니다.':'조건에 맞는 미입고 품목이 없습니다.'))
+ el('more').hidden=result.length<=limit
+}
+function update(value,demo=false){
+ data=value
+ data.rows=data.rows.filter(r=>r.left>0).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))
+ const pick=el('vendor'),chosen=pick.value,old=pick.selectedOptions[0].textContent
+ const vendors=new Map(data.rows.map(r=>[vendorKey(r),vendor(r)]))
+ if(chosen&&!vendors.has(chosen))vendors.set(chosen,old)
+ const counts=new Map()
+ for(const n of vendors.values())counts.set(n,(counts.get(n)||0)+1)
+ pick.replaceChildren(new Option('전체 거래처',''))
+ for(const [k,v] of [...vendors].sort((a,b)=>a[1].localeCompare(b[1],'ko')))pick.add(new Option(counts.get(v)>1?v+' · '+JSON.parse(k)[1]:v,k))
+ pick.value=chosen
+ el('stamp').textContent=demo?'예시 자료 · 실제 ERP 연결 안 됨':'회사 PC 갱신  '+data.asOf
+ el('period').textContent=demo?'예시 자료입니다.':'발주일  '+data.start+' ~ '+data.today+' · 사업장 100'
+ el('notice').textContent=data.truncated?'미입고가 20,000건을 넘어 일부만 표시됩니다.':''
+ el('gate').hidden=true;el('filter').hidden=false
+ render()
+}
+function resetLimit(){limit=50;render()}
+for(const n of ['전체','지연','오늘','예정']){
+ const b=node('button','',n==='오늘'?'오늘 납기':n);b.dataset.name=n;b.onclick=()=>{scope=n;resetLimit()};el('nav').append(b)
+}
+el('q').oninput=resetLimit;el('vendor').onchange=resetLimit
+el('reset').onclick=()=>{el('q').value='';el('vendor').value='';scope='전체';resetLimit()}
+el('more').onclick=()=>{limit+=50;render()}
+el('sample').onclick=()=>update({today:'2026-05-15',rows:[
+ {project:'조립 설비 2호기',vendor:'한빛정밀',code:'ST-120-25',item:'슬라이드 테이블',due:'2026-05-12',left:18},
+ {project:'조립 설비 2호기',vendor:'한빛정밀',code:'MB-080',item:'모터 브래킷',due:'2026-05-15',left:12},
+ {project:'포장 라인',vendor:'미래기공',code:'LM-015',item:'리니어 가이드',due:'2026-05-17',left:5}
+]},true)
+async function get(url,headers={}){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),25000)
+ try{
+  const r=await fetch(url,{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers,signal:ctrl.signal})
+  if(!r.ok)throw Error('offline')
+  return await r.json()
+ }finally{clearTimeout(timer)}
+}
+async function fetchOrders(id,seed){
+ const subtle=crypto.subtle
+ const k=await subtle.importKey('raw',bytes(seed),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ const derive=t=>subtle.sign('HMAC',k,enc(t))
+ const addr=await get('/v1/'+id)
+ if(!/^https:\/\/[a-z0-9]+(-[a-z0-9]+)+\.trycloudflare\.com$/.test(addr.endpoint)||addr.proof!==hex(await derive('endpoint:'+id+':'+addr.endpoint)))throw Error('link')
+ const nonce=hex(crypto.getRandomValues(new Uint8Array(16)))
+ const packet=await get(addr.endpoint+'/api/orders',{'X-Viewer':nonce+'.'+hex(await derive('request:'+nonce))})
+ if(packet.proof!==hex(await derive('payload:'+nonce+':'+packet.iv+':'+packet.body)))throw Error('check')
+ const aes=await subtle.importKey('raw',await derive('data'),'AES-CBC',false,['decrypt'])
+ const plain=await subtle.decrypt({name:'AES-CBC',iv:bytes(packet.iv)},aes,Uint8Array.from(atob(packet.body),s=>s.charCodeAt(0)))
+ return JSON.parse(new TextDecoder().decode(plain))
+}
+async function reload(){
+ if(busy||!cred)return
+ busy=true;el('sync').disabled=true;el('sync').textContent='조회 중'
+ try{update(await fetchOrders(cred[1],cred[2]));last=Date.now()}
+ catch(e){el('notice').textContent=(data?'갱신 실패 · 이전 조회 결과입니다. ':'')+'회사 PC의 조회 상태와 전용 링크를 확인하세요. 자동으로 다시 연결합니다.'
+ if(!data)el('stamp').textContent='회사 PC 연결 대기'}
+ finally{busy=false;el('sync').disabled=false;el('sync').textContent='새로고침'}
+}
+if(cred&&location.protocol==='https:'){
+ el('gate').hidden=true;el('sync').hidden=false;el('sync').onclick=reload;el('stamp').textContent='회사 PC 연결 중…'
+ reload();setInterval(()=>{if(!document.hidden&&Date.now()-last>=59000)reload()},15000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reload()})
+ window.addEventListener('hashchange',()=>location.reload())
+}
+</script></body></html>

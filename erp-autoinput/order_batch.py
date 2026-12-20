@@ -1,0 +1,278 @@
+"""One reviewed serial at a time. The only commit is the ERP toolbar action."""
+from collections import Counter
+from dataclasses import dataclass, replace
+import time
+import bridge, br_rules, engine, sample_values
+from bridge import require
+
+FIELDS=('기준치','측정값1','비고')
+READINGS={2:'소음',4:'반복정밀도',7:'LM 평행도'}
+
+def unique(jobs):
+    serials=Counter(j.serial.strip().upper() for j in jobs)
+    keys=Counter(j.key for j in jobs)
+    return [j.input_blocker() or ("" if serials[j.serial.strip().upper()]==keys[j.key]==1
+                                 else "중복 시리얼 또는 생산지시") for j in jobs]
+
+@dataclass(frozen=True)
+class Record:
+    names:tuple
+    values:tuple
+    codes:tuple
+
+    def complete(self):
+        return bool(self.values) and all(row[1] for row in self.values)
+
+def record(job,records,items):
+    rows=records.get(job.serial,[])
+    require(rows,"ERP에서 해당 시리얼을 조회하지 못했습니다.")
+    for r in rows:
+        key='/'.join(r[k] for k in ('unit','cmdDate','cmdNo','cmdSeq'))
+        require((key,r['ord'],r['line'],r['product'].upper(),r['serial'])==
+                (job.key,job.order,job.seq,job.product.upper(),job.serial) and
+                r['otherSerial'] in ('',job.serial),"성적서의 수주·생산지시·품번·시리얼 불일치")
+    if len(rows)==1 and not rows[0]['code'] and not rows[0]['sheet']:
+        return Record((),(),())
+    codes=tuple((r['sheet'],r['code']) for r in rows)
+    require(all(a and b for a,b in codes) and len(set(codes))==len(rows)
+            and len({a for a,b in codes})==1,"성적서 항목 연결 중복 또는 누락")
+    names=[r['item'] for r in rows]
+    if len(names)!=len(items) and not (br_rules.supported(engine.parse_product(job.product)) and len(names)==len(items)-1):
+        raise ValueError(f'검사 항목 수 불일치 · ERP {len(names)}행 / 도우미 {len(items)}행')
+    if br_rules.supported(engine.parse_product(job.product)):
+        bridge.br_layout(names,items)
+    else:bridge.validate_rows(names,items)
+    return Record(tuple(names),tuple((r['standard'],r['measured'],r['note']) for r in rows),codes)
+
+def included(d,old):
+    return [i for i in range(len(d.names))
+            if not (i==10 and len(old.names)==len(d.names)-1)]
+
+@dataclass(frozen=True)
+class Review:
+    source:tuple
+    changes:tuple
+    keep:bool
+    shared:bool=False
+
+def row_source(d,old,i):
+    physical=included(d,old).index(i)
+    original=old.values[physical] if old.values else ('','','')
+    code=old.codes[physical] if old.codes else ()
+    return (d.names[i],code,original,(d.std[i],d.result[i],d.notes[i]))
+
+def differences(i,prior,proposed):
+    return tuple(k for k in (0,2) if prior[k] and proposed[k] and prior[k]!=proposed[k]
+                 and not (i==4 and k==0 and prior[k]=='±100' and proposed[k]=='100'))
+
+def speed(text):
+    v=br_rules.reading(text,'Max Speed')
+    require(v and float(v)>0,'Max Speed는 0보다 큰 숫자로 입력하세요. 단위는 mm/s입니다.')
+    return v
+
+def review(d,old,i,changes,keep=False):
+    """Authorise only this proposal and this exact persisted row."""
+    source=row_source(d,old,i)
+    prior,proposed=source[2:]
+    require(not differences(i,prior,proposed) or keep,'도우미 값과 다른 ERP 값을 확인하고 기존 값 유지를 선택하세요.')
+    values=[None]*3
+    for k,text in changes.items():
+        require(k in (0,1,2) and not prior[k],'이미 저장된 ERP 값은 수정할 수 없습니다.')
+        require(isinstance(text,str) and len(text)<=120 and all(c.isprintable() for c in text),
+                '한 줄에 120자 이내로 입력하세요.')
+        text=text.strip()
+        require(text or k==2,'기준치 또는 측정값을 입력하세요.')
+        if i==3 and k in (0,1):text=speed(text)
+        if i in READINGS and k==1:
+            raise ValueError('실측값은 실측 입력란에 반영하세요.')
+        values[k]=text
+    if i==3 and not prior[0] and not proposed[0] and values[0] is None and values[1]:
+        values[0]=values[1]
+    return Review(source,tuple(values),bool(keep))
+
+def numeric_reading(i,value):
+    if i not in READINGS or not value:return False
+    try:return bool(br_rules.reading(value,READINGS[i],i!=2))
+    except ValueError:return False
+
+def prepare(d,old,actual,examples=None,edits=None,*,replace_readings=False):
+    """Only numeric results of three reviewed readings may replace existing data."""
+    replace_readings=replace_readings and not old.complete()
+    plan=replace(d,assigned={},replace_readings=replace_readings,std=d.std.copy(),result=d.result.copy(),notes=d.notes.copy(),hints=d.hints.copy())
+    errors=[]
+    edits=edits or {}
+    for k,i in enumerate(included(d,old)):
+        prior=old.values[k] if old.values else ('','','')
+        std,res,note=prior
+        edit=edits.get(i)
+        if edit and edit.source!=row_source(d,old,i):
+            errors.append(f'{i+1}행 변경됨 · 다시 확인')
+            plan.hints[i]='저장값 또는 설정 변경 · 더블클릭 후 다시 확인'
+            edit=None
+        conflict=differences(i,prior,(d.std[i],d.result[i],d.notes[i]))
+        change=replace_readings and numeric_reading(i,res) and d.result[i]!='N/A'
+        if i in READINGS and d.result[i]!='N/A' and (not res or change):
+            try:plan.result[i]=br_rules.reading(actual.get(i,d.result[i]),READINGS[i],i!=2)
+            except ValueError as exc:errors.append(str(exc))
+            else:
+                if not plan.result[i] and examples and i in examples:
+                    plan.assigned[i]=examples[i][0]
+                    plan.result[i]=plan.assigned[i]
+        if edit:
+            for field,(array,val) in enumerate(zip((plan.std,plan.result,plan.notes),edit.changes)):
+                if val is not None and not prior[field]:array[i]=val
+            if any(v is not None for v in edit.changes):plan.hints[i]='직접 입력'+(' · mm/s' if i==3 else '')
+            if edit.shared:plan.hints[i]='동일 품번 적용 · mm/s'
+        if conflict:
+            if edit and edit.keep:plan.hints[i]='ERP 기존 값 유지 · 확인 완료'
+            else:
+                errors.append(f'{i+1}행 기존 기준치·비고 확인')
+                plan.hints[i]='ERP 값 다름 · 더블클릭 후 확인'
+        for array,value in zip((plan.std,plan.result,plan.notes),prior):
+            if value and not (array is plan.result and change and numeric_reading(i,plan.result[i])):
+                array[i]=value
+        if not plan.result[i]:
+            errors.append(READINGS.get(i) or d.hints[i] or d.names[i])
+        if i==3 and res and plan.alternative_speed:
+            plan.hints[i]='ERP 기존 측정값' if std else 'ERP 기존 측정값 · 기준치 '+plan.hints[i]
+        if note==sample_values.ORIGIN:
+            errors.append(f'{i+1}행 이전 선정값 확인 필요')
+        if i in READINGS and plan.result[i] not in ('','N/A'):
+            try:
+                val=float(plan.result[i].removeprefix('±'))
+                limit=float(plan.std[i].removeprefix('±')) if plan.std[i] else None
+                if limit is not None and val>limit:errors.append(READINGS[i]+' 기준 초과')
+            except ValueError:errors.append(READINGS[i]+' 기준·실측 확인')
+    return plan,errors
+
+def snapshot(grid,d):
+    return tuple(tuple(grid.read(i,col).strip() for col in FIELDS)
+                 for i in range(len(d.names)) if not grid.row_map or grid.row_map[i] is not None)
+
+def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
+    if cells is None:cells=snapshot(grid,d)
+    if old.values:
+        require(len(old.values)==len(cells),"ERP의 저장 항목 수가 바뀌었습니다.")
+        bridge.validate_rows(grid.item_names,list(old.names))
+    target=[]
+    for k,row in enumerate(cells):
+        i=k+int(len(cells)<len(d.names) and k>=10)
+        want=(d.std[i],d.result[i],d.notes[i])
+        previous=old.values[k] if old.values else ('','','')
+        for col,(value,expected,prior) in enumerate(zip(row,want,previous)):
+            key=(i,FIELDS[col])
+            if final and replacements and key in replacements:
+                require(value==expected,f'{i+1}행 {FIELDS[col]} 교체 결과 불일치')
+                continue
+            if prior:require(value==prior,f'{i+1}행 기존 {FIELDS[col]} 변경 감지')
+            if (not final and replacements is not None and d.replace_readings and col==1
+                    and value!=expected and numeric_reading(i,value) and numeric_reading(i,expected)):
+                replacements[key]=value
+                continue
+            if value and expected and value!=expected:
+                require(i==4 and col==0 and value=='±100' and expected=='100',
+                        f'{i+1}행 {FIELDS[col]} 불일치 · 다른 축의 값 또는 수정 여부 확인')
+            if value and not prior and col in (1,2) and not expected:
+                raise ValueError(f'{i+1}행 검토하지 않은 {FIELDS[col]} 확인')
+            if final and expected:require(bool(value),f'{i+1}행 {FIELDS[col]} 미입력')
+        require(want[1],f'{i+1}행 측정값 확인 필요')
+        target.append(tuple(w if replacements and (i,field) in replacements else v or w
+                            for field,v,w in zip(FIELDS,row,want)))
+    return tuple(target)
+
+def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
+    """Run in a single COM apartment. Never retry a potentially dispatched save."""
+    def guard():
+        require(not stop(),"중지 요청 · ERP에서 마지막 축을 확인하세요.")
+    require(tasks and len({j.order for j,_,_ in tasks})==1,"수주를 확인하세요.")
+    for reason in unique([j for j,_,_ in tasks]):require(not reason,reason)
+    if not probe:
+        for job,d,old in tasks:
+            if not d.assigned:continue
+            require(approved,"선정값 사용 확인이 필요합니다.")
+            sample_values.validate(engine.parse_product(job.product),d.assigned)
+            require(all(d.result[r]==v for r,v in d.assigned.items()),"검토한 선정값이 변경됐습니다.")
+    for job,d,old in tasks:
+        guard()
+        report(job,"저장 내역 대조")
+        current=read(job,d)
+        if current.complete():
+            report(job,"기존 작성 완료")
+            continue
+        require(current==old,"검토 이후 저장값이 변경됐습니다. 다시 조회하세요.")
+        guard()
+        report(job,"시리얼 이동 · 일반 탭 확인")
+        grid=ui.open(job,d)
+        if probe:
+            grid.verify(job,d.names)
+            ui.action()
+            report(job,"화면 확인 완료")
+            return
+        target=None
+        replacements={}
+        if d.replace_readings:require(approved,'기존 측정값 교체 확인이 필요합니다.')
+        def precheck():
+            nonlocal target
+            guard()
+            if hasattr(ui,'preflight'):ui.preflight(grid)
+            else:ui.action()  # resolve the save control before any edits
+            cells=snapshot(grid,d)
+            target=validate_screen(grid,d,old,cells=cells,replacements=replacements)
+            if replacements:
+                # A tab switch may expose the previous serial's values briefly.
+                # Re-identify the target and rebuild the plan from live cells.
+                if hasattr(grid,'end_planning'):grid.end_planning()
+                grid.prepared=False
+                guard()
+                grid.verify(job,d.names)
+                ui.action()
+                cells=snapshot(grid,d)
+                first=dict(replacements)
+                replacements.clear()
+                target=validate_screen(grid,d,old,cells=cells,replacements=replacements)
+                require(all(first.get(k)==v for k,v in replacements.items()),
+                        '화면을 다시 읽는 동안 교체 대상이 바뀌었습니다. ERP를 확인하세요.')
+                require(read(job,d)==old,'교체 전 ERP 저장값 변경 · 다시 조회하세요.')
+            guard()
+            report(job,"측정값 교체 및 입력 중" if replacements else "빈칸 입력 중")
+            indices=(r for r in range(len(d.names)) if not grid.row_map or grid.row_map[r] is not None)
+            return {r:dict(zip(FIELDS,row)) for r,row in zip(indices,cells)}
+        # Feed selections through the same validation and write path as single-axis entry.
+        results=['' if r in d.assigned else v for r,v in enumerate(d.result)]
+        notes=['' if r in d.assigned else v for r,v in enumerate(d.notes)]
+        action=None
+        def final_check():
+            nonlocal action
+            guard()
+            if hasattr(ui,'first_delays') and hasattr(grid,'entered') and getattr(grid,'first_send',None) is not None:
+                ui.first_delays.append(grid.first_send-grid.entered)
+                if hasattr(ui,'first_parts') and hasattr(grid,'table_ready') and hasattr(grid,'plan_ready'):
+                    ui.first_parts.append((grid.table_ready-grid.entered,
+                        grid.plan_ready-grid.table_ready,grid.first_send-grid.plan_ready,
+                        int(bool(getattr(grid.reader,'local_count',0)))))
+            report(job,"저장 전 대조")
+            if begin_read:begin_read(job.serial)
+            action=ui.save_control() if hasattr(ui,"save_control") else ui.action()
+            cells=grid.final_cells(job,d.names,FIELDS) if hasattr(grid,'final_cells') else None
+            if cells is None:
+                grid.verify(job,d.names)
+                cells=snapshot(grid,d)
+            require(validate_screen(grid,d,old,True,cells=cells,replacements=replacements)==target,"입력 중 표가 변경되어 중지했습니다.")
+            guard()
+            require(read(job,d)==old,"입력 중 ERP 저장값이 변경됐습니다. 저장하지 않았습니다.")
+        bridge.write_cells(grid,job,d.names,d.std,notes,stop,results=results,
+                           assigned=d.assigned,precheck=precheck,final_check=final_check,replacements=replacements)
+        guard()
+        require(action is not None,"저장 버튼을 확인하지 못했습니다.")
+        report(job,"저장 요청 · 결과 확인 중")
+        ui.save(action)
+        for delay in (0,.09,.23,.63):
+            if delay:time.sleep(delay)
+            guard()
+            proof=read(job,d)
+            if proof.values==target and (not old.codes or proof.codes==old.codes):
+                bridge.validate_rows(list(proof.names),grid.item_names)
+                break
+            guard()
+        else:raise ValueError("저장 결과 불일치 · 다시 저장하지 않고 중지했습니다.")
+        report(job,"저장 확인 완료")

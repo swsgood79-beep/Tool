@@ -1,0 +1,48 @@
+[
+  {
+    "name": "purchase-inventory",
+    "version": "0.34",
+    "commit": "ca5918f2112d851603805377bda2dd0dcc99bb63",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/ca5918f2112d851603805377bda2dd0dcc99bb63/PurchaseInventory-0.34-Windows.zip",
+    "zip_sha256": "92cfd7ddbf2dab28d9408c4e961cd772c0ccdca08528d9c0ab01df0e93b6a040",
+    "exe": "build/PurchaseInventory.exe",
+    "exe_sha256": "536229ca673a99bdf58d10f342e5aaa920a13ed75927082a34377b81c5168bb5"
+  },
+  {
+    "name": "pop-assistant",
+    "version": "0.13",
+    "commit": "6060ae776d1179e73a0ce1b5dcf046da520afd4e",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/6060ae776d1179e73a0ce1b5dcf046da520afd4e/PopAssistant-0.13-Windows.zip",
+    "zip_sha256": "8490a2a469823854ddc675d69cf5779d7f616ed3eb61aaa1049c55a81d0a4fa4",
+    "exe": "PopAssistant.exe",
+    "exe_sha256": "8640021e9967901bf56c4b1d753dcaa22008d79988c2b1a09d8fe7b38767ac3d"
+  },
+  {
+    "name": "order-inspection",
+    "version": "1.8.4",
+    "commit": "8e2f8f3593c2c15483023d8cb1e52189d1661474",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/8e2f8f3593c2c15483023d8cb1e52189d1661474/OrderInspection-1.8.4-Windows.zip",
+    "zip_sha256": "4a3525f514a2f1a8d916ff7468d63bd7e65a16e7490a0ffa2c9549666874ec53",
+    "exe": "test-copy/공정검사 성적서.exe",
+    "exe_sha256": "c86d3d6a5c2dc9bea5204854fb37ec385f8e186864ab41d3f368c88c5124e189"
+  },
+  {
+    "name": "pending-mobile",
+    "version": "0.3",
+    "commit": "4ff048a63cdc297e0396b96e72e1c2d5059a2f57",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/4ff048a63cdc297e0396b96e72e1c2d5059a2f57/PendingMobile-0.3-Portable.zip",
+    "zip_sha256": "0df308e911d8ff963ba3ad46c4a2bc3eab089dfe3f36a20fc38cb8deec74dde0",
+    "exe": "build/PendingMobile.exe",
+    "exe_sha256": "3f84339ad615d1ba6bb5f374abf3124e4277cd1d061531c8c8d5d6577ba6fefd"
+  },
+  {
+    "name": "erp-autoinput",
+    "version": "0.51",
+    "commit": "b61a29d06d108725f2a2ccf53e405b4550ef26c6",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/b61a29d06d108725f2a2ccf53e405b4550ef26c6/ERP_AutoInput_0.51_Windows.zip",
+    "zip_sha256": "21b9a15df56cf034673dc8bb5381411b005142c05732bacbe58cbfdb209e0859",
+    "exe": "ERP_AutoInput.exe",
+    "exe_sha256": "ad838509714b01b68634bc4703ba5126993a84821b5bb7305737470ba0019c95",
+    "pyz_sha256": "6f25b18bcf5d7b3ec8301c8e817ef28c66d634a2cf2eab741cde7e234b782601"
+  }
+]
