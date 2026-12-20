@@ -1,8 +1,8 @@
 {
-  "version": "1.4.254",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.254.zip",
-  "sha256": "8268153881b453dbc2c5a5679dcdfd41e6e00aef27477cbd34bb72dea5e801ba",
-  "exe_sha256": "c2963bafaa0f18ccfb34f423fbdc461a872ef46a88b04ce8d303542ed5f9d32f",
-  "bytes": 40084911,
-  "notes": "미입고 현황 · 팝업 안에서 업체를 누르면 바로 아래에 제품명, 발주번호, 미입고 수량이 펼쳐집니다."
+  "version": "1.4.255",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.255.zip",
+  "sha256": "c16242425468c9d2e2556cb8a7f51d952dca3a3d51bc0d4cfed519912ee7aee3",
+  "exe_sha256": "77bbf8f18e92e447e646c5f9dea1461bcac957e413c63984d4f69b976a409ebf",
+  "bytes": 40315623,
+  "notes": "미입고 현황 · 수주번호, 프로젝트명, 지연 건수를 구분하고 업체 아래에 제품 목록을 들여쓰기와 연결선으로 표시합니다."
 }
