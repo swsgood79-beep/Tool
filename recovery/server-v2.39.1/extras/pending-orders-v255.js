@@ -188,14 +188,23 @@
  }
  function projectButton(group,hits){
    const b=node('button','','project-choice');
-   const ref=group.order?'수주번호 '+group.order:group.title?'수주번호 미등록':'발주번호 '+(hits[0].purchase||'미등록');
-   const stats=node('span','','project-summary');
-   stats.append(node('b','미입고 '+number.format(hits.length)+'건'),
-     node('span','프로젝트 미입고 업체 '+number.format(new Set(projectLines(group,late.getAttribute('aria-pressed')==='true').map(r=>r.vendor)).size)+'곳'));
-   const due=node('span','첫 납기 '+(hits[0].due||'미정'),'project-due');
+   const head=node('span','','project-head');
+   const ref=node('span','','project-ref');
+   const purchaseOnly=!group.order&&!group.title;
+   ref.append(node('span',purchaseOnly?'발주번호':'수주번호'),node('b',(purchaseOnly?hits[0].purchase:group.order)||'미등록'));
+   head.append(ref);
    const delayed=hits.filter(overdue).length;
-   if(delayed)due.append(node('em','지연 '+number.format(delayed)+'건'));
-   b.append(node('span',ref,'project-ref'),node('strong',group.title||'프로젝트 미지정'),stats,due);
+   if(delayed)head.append(node('span','지연 '+number.format(delayed)+'건','delay-badge'));
+   const title=node('strong',group.title||'프로젝트 미지정','project-title');
+   title.prepend(node('span','프로젝트','sr-label'));
+   const vendorCount=new Set(projectLines(group,late.getAttribute('aria-pressed')==='true').map(r=>r.vendor)).size;
+   const stats=node('span','','project-summary');
+   for(const [label,value] of [['미입고',number.format(hits.length)+'건'],['미입고 업체',number.format(vendorCount)+'곳'],['첫 납기',hits[0].due||'미정']]){
+     const metric=node('span');
+     metric.append(node('small',label),node('b',value));
+     stats.append(metric);
+   }
+   b.append(head,title,stats);
    b.setAttribute('aria-haspopup','dialog');
    b.setAttribute('aria-controls','suppliers');
    b.onclick=()=>openSuppliers(group.key);
