@@ -148,20 +148,18 @@
  }
  function supplierItem(r){
    const box=node('article','','supplier-item');
-   const info=node('div');
-   const purchase=node('div','발주번호 ','purchase');
-   purchase.append(node('b',r.purchase||'미확인'));
    const heading=node('div','','item-heading');
    const code=node('span','','part-number');
-   code.append(node('small','품번'),node('b',r.code?.trim()||'미등록'));
+   code.append(node('b',r.code?.trim()||'미등록'));
    heading.append(node('h2',r.item||'품명 미등록'),code);
-   info.append(heading,purchase);
    const qty=quantityLabel(r);
    const amount=number.format(r.quantity);
+   const label=qty.textContent;
+   qty.replaceChildren(node('b',amount));
+   qty.setAttribute('aria-label',label+' '+amount);
    if(amount.length>6)qty.classList.add('long-quantity');
    if(amount.length>10)box.classList.add('wide-quantity');
-   qty.append(node('b',amount));
-   box.append(info,qty);
+   box.append(heading,qty);
    return box;
  }
  function card(r){
@@ -186,6 +184,13 @@
  const suppliersInPeriod=new Set();
  // Keep the earliest due date and the original display order. Never merge
  // unknown identifiers or use fuzzy search normalization as an identity.
+ function addQuantity(total,quantity){
+   // Preserve fractional quantities when accumulating many rows.
+   const delta=quantity-total.correction;
+   const sum=total.quantity+delta;
+   total.correction=(sum-total.quantity)-delta;
+   total.quantity=sum;
+ }
  function sumParts(lines,delays){
    const result=[],totals=new Map();
    for(const line of lines){
@@ -201,11 +206,7 @@
        result.push(row);
        continue;
      }
-     // Compensate for rounding on fractional quantities across many rows.
-     const delta=line.quantity-total.correction;
-     const sum=total.quantity+delta;
-     total.correction=(sum-total.quantity)-delta;
-     total.quantity=sum;
+     addQuantity(total,line.quantity);
      total.parts++;
      if(!total.item)total.item=line.item;
      if(!total.project)total.project=line.project;
@@ -269,8 +270,39 @@
  }
  const suppliers=$('suppliers'), supplierList=$('supplier-list');
  let popupKey='',activeSupplier='',supplierLimit=80,itemLimit=50;
+ function purchaseSection(lines,count){
+   // The ERP response is ordered by due date, with undated rows last.
+   const first=lines[0];
+   const section=node('section','','purchase-group');
+   const head=node('h3','','purchase-head');
+   const purchase=node('span','발주번호 ','purchase');
+   purchase.append(node('b',first.purchase||'미확인'));
+   const date=node('span','첫 납기 ','purchase-date');
+   date.append(node('b',first.due||'미정'));
+   head.append(purchase,date);
+   const labels=node('div','','purchase-labels');
+   labels.append(node('span','품명 / 품번'),node('span','미입고 수량'));
+   section.append(head,labels,...lines.slice(0,count).map(supplierItem));
+   return section;
+ }
  function drawItems(panel,entries){
-   panel.replaceChildren(...entries.slice(0,itemLimit).map(supplierItem));
+   // Group before paging so interleaved orders never split across headings.
+   const orders=new Map();
+   const total={quantity:0,correction:0};
+   for(const line of entries){
+     const key=line.purchase||line;
+     if(!orders.has(key))orders.set(key,[]);
+     orders.get(key).push(line);
+     addQuantity(total,line.quantity);
+   }
+   const sections=[];
+   let remaining=itemLimit;
+   for(const lines of orders.values()){
+     if(remaining<=0)break;
+     sections.push(purchaseSection(lines,remaining));
+     remaining-=lines.length;
+   }
+   panel.replaceChildren(...sections);
    if(entries.length>itemLimit){
      const more=node('button','품목 더 보기 ('+itemLimit+' / '+entries.length+')','more-items');
      more.onclick=()=>{
@@ -281,6 +313,10 @@
      };
      panel.append(more);
    }
+   const summary=node('div','','supplier-total');
+   const label=truncated?'조회분 미입고 수량':late.getAttribute('aria-pressed')==='true'?'지연 미입고 수량':'총 미입고 수량';
+   summary.append(node('span',label),node('strong',number.format(total.quantity)+'개'));
+   panel.append(summary);
  }
  function drawSuppliers(){
    const group=projects.get(popupKey);
@@ -293,8 +329,9 @@
    if(!choices.has(activeSupplier))activeSupplier='';
    if(activeSupplier)supplierLimit=Math.max(supplierLimit,names.indexOf(activeSupplier)+1);
    const banner=$('supplier-project');
-   if(group)banner.replaceChildren(projectRef(group),projectTitle(group));
+   if(group)banner.replaceChildren(projectTitle(group),projectRef(group));
    else banner.textContent='조회 기간에 해당 프로젝트가 없습니다.';
+   $('supplier-status').classList.toggle('visually-hidden',names.length===1&&!delays);
    $('supplier-status').textContent=names.length?(delays?'납기 지연 업체 ':'미입고 업체 ')+number.format(names.length)+'곳 · 업체를 누르면 품목이 펼쳐집니다':
      truncated?'표시 범위에 내역 없음':delays?'납기 지연 내역 없음':'현재 미입고 내역 없음';
    const buttons=names.slice(0,supplierLimit).map((name,index)=>{

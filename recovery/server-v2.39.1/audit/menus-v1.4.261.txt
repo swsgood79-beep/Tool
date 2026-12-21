@@ -1,0 +1,8 @@
+=== RUN   TestTeamHome260
+PASS owner checkbox changes logged-in mobile access
+PASS pc 16 grants, legacy, owner
+PASS phone 16 grants, legacy, owner
+PASS app 16 grants, legacy, owner
+--- PASS: TestTeamHome260 (56.80s)
+PASS
+ok  	wanryotalk-reconstructed-server	57.320s
