@@ -5,7 +5,7 @@ const alertURL=()=>'/team-alerts'+(mobileAlerts?'?display=mobile':'');
 const homeMenu=document.getElementById('team-home-menu');
 const design=document.getElementById('alpha-design');
 const hasDesign=!!design,workerPage=design?.dataset.page==='work.html';
-const menu=node('nav');
+const menu=homeMenu?.querySelector('nav.team-menu-cards')||node('nav');
 menu.className='team-menu-cards';
 menu.setAttribute('aria-label','팀별 메뉴');
 const alertButton=node('button');
@@ -17,14 +17,14 @@ const links=[
   ['Production','생산팀 메뉴','/'],
   ['Machining','가공팀 메뉴','/machining-admin']
 ].map(([key,label,href])=>{
-  const link=node('a',label);
+  const link=menu.querySelector('a[href="'+href+'"]')||node('a',label);
   link.href=href;
   menu.append(link);
   return [key,link];
 });
-const canSeePending=cfg.dataset.pending==='true' && !workerPage;
+const canSeePending=cfg.dataset.pending==='true' && (!workerPage||!!homeMenu);
 if(canSeePending){
-  const pending=node('a','미입고 현황');
+  const pending=menu.querySelector('a[href="/pending-orders"]')||node('a','미입고 현황');
   pending.href='/pending-orders';
   menu.append(pending);
 }
@@ -34,6 +34,7 @@ notificationSettings.className='team-notification-settings';
 function placeMenu(){
   if(homeMenu&&!menu.isConnected)homeMenu.append(menu);
   if(!hasDesign&&!homeMenu&&!menu.isConnected)document.querySelector('main')?.prepend(menu);
+  if(workerPage)return;
   const settings=document.querySelector('.design-menu-links');
   if(settings&&!settings.contains(notificationSettings))settings.append(notificationSettings);
 }
@@ -41,7 +42,7 @@ const dialog=node('dialog');dialog.id='team-alert-dialog';const title=node('h2')
 const pcButton=node('button','PC 팝업 알림 켜기');pcButton.className='team-pc-notifications';pcButton.type='button';pcButton.addEventListener('click',async()=>{if(!('Notification'in window)){alert('이 브라우저는 PC 알림을 지원하지 않습니다. 화면 내 완료 알림은 계속 표시됩니다.');return}let result='denied';try{result=await Notification.requestPermission()}catch{}pcButton.textContent=result==='granted'?'PC 팝업 알림 켜짐':'화면 내 알림 사용';});
 if(hasDesign||homeMenu)notificationSettings.append(pcButton);
 else menu.append(pcButton);
-if(!workerPage){
+if(!workerPage||homeMenu){
   placeMenu();
   if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
 }

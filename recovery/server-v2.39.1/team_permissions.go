@@ -77,7 +77,7 @@ func (a *App) teamPermissionCheck(w http.ResponseWriter, r *http.Request, s Sess
 		}
 		if r.Method == "GET" && (p == "/" || p == "/mobile-admin") {
 			target := "/team-menu"
-			if p == "/" && m.machiningOnly() {
+			if p == "/" && m.machiningOnly() && !nativeAdminAgent(r) && s.NativeGrantID == "" {
 				target = "/work/" + a.state.Board
 			}
 			http.Redirect(w, r, target, http.StatusSeeOther)
@@ -105,19 +105,29 @@ func (a *App) teamHTTP(w http.ResponseWriter, r *http.Request, s Session) bool {
 		return true
 	}
 	v := map[string]any{"CSRF": s.CSRF, "Menus": m, "Name": nativeAccountLabel(&a.state, s.AccountID), "Purchasing": r.URL.Path == "/purchasing-admin", "Calls": a.state.PurchasingCalls, "Pending": s.MachiningDeviceID == ""}
-	if r.URL.Path == "/team-menu" && m.machiningOnly() {
+	if r.URL.Path == "/team-menu" && m.machiningOnly() && !nativeAdminAgent(r) && s.NativeGrantID == "" {
 		v["WorkerURL"] = "/work/" + a.state.Board
 	}
 	a.renderTemplate(w, templates, "team-menu.html", v)
 	return true
+}
+
+// Render shortcuts with the initial response, even before alert polling starts.
+func (a *App) teamHomeLinks(session Session) string {
+	var out strings.Builder
+	data := map[string]any{"Menus": adminMenus(&a.state, session), "Pending": managerAccount(&a.state, session) && session.MachiningDeviceID == ""}
+	if err := templates.ExecuteTemplate(&out, "team-home-links", data); err != nil {
+		return `<div id="team-home-menu"><a href="/team-menu">팀 메뉴</a></div>`
+	}
+	return out.String()
 }
 func (a *App) teamMarkup(html string, session Session) string {
 	m := adminMenus(&a.state, session)
 	if !managerAccount(&a.state, session) && !m.Machining {
 		return html
 	}
-	cfg := `<div id="team-admin-config" hidden data-pending="` + fmtBool(managerAccount(&a.state, session) && session.MachiningDeviceID == "") + `" data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/receipt-window-v1.4.238.js"></script><script defer src="/team-admin-v1.4.175.js?v=249"></script>`
-	html = strings.Replace(html, "</head>", `<link rel="stylesheet" href="/team-admin-v1.4.175.css?v=203"></head>`, 1)
+	cfg := `<div id="team-admin-config" hidden data-pending="` + fmtBool(managerAccount(&a.state, session) && session.MachiningDeviceID == "") + `" data-csrf="` + template.HTMLEscapeString(session.CSRF) + `" data-account="` + template.HTMLEscapeString(session.AccountID) + `" data-purchasing="` + fmtBool(m.Purchasing) + `" data-production="` + fmtBool(m.Production) + `" data-machining="` + fmtBool(m.Machining) + `" data-machining-alerts-off="` + fmtBool(m.MachiningAlertsOff) + `"></div><script defer src="/receipt-window-v1.4.238.js"></script><script defer src="/team-admin-v1.4.175.js?v=257"></script>`
+	html = strings.Replace(html, "</head>", `<link rel="stylesheet" href="/team-admin-v1.4.175.css?v=257"></head>`, 1)
 	return strings.Replace(html, "</body>", cfg+"</body>", 1)
 }
 func fmtBool(b bool) string {

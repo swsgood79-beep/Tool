@@ -90,3 +90,26 @@ html[data-alpha-theme=dark] #team-home-menu .team-menu-cards a {
     max-height:calc(100dvh - 94px - env(safe-area-inset-bottom));
   }
 }
+
+/* The browser's order tab normally hides all content except the order list.
+   Native app navigation already moves the shortcuts into the orders title. */
+html[data-alpha-design=modern]:not([data-admin-app=true]) .admin-page[data-design-tab=orders] main>.team-home-toolbar {
+  display:flex!important;
+}
+html[data-alpha-design=modern] .admin-page[data-design-tab=orders] .team-home-settings {
+  display:none;
+}
+.team-page .team-home-toolbar h1 { margin:0 }
+@media(max-width:700px){
+  .team-home-toolbar #team-home-menu { width:100% }
+  .team-home-toolbar #team-home-menu .team-menu-cards a {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:1 1 106px;
+    min-height:44px;
+    text-align:center;
+    word-break:keep-all;
+    box-sizing:border-box;
+  }
+}
