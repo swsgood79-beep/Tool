@@ -1,8 +1,8 @@
 {
-  "version": "1.4.256",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.256.zip",
-  "sha256": "0039ed7911057b02fddcc08a1a2b7274f36d1daace4c6d8930c6dc24d93be04a",
-  "exe_sha256": "dff5005ea47f4edbccfb36a508910537db821bd923fdcaf58fbef4d9a2cb44ba",
-  "bytes": 40290447,
-  "notes": "미입고 현황 · 전체 거래처에서 프로젝트별로 표시하고, 목록과 업체 팝업의 미입고 건수를 빨간 배지로 강조합니다."
+  "version": "1.4.257",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.257.zip",
+  "sha256": "d40205f35aa3f28d01fdebf38e2e238113508d7d907bb04939a98a632ec9d757",
+  "exe_sha256": "071d1797e7521a3f978f379b485acb2613c37a02578a97b514b9a9cf8cc85a62",
+  "bytes": 40248519,
+  "notes": "관리자 첫 화면 · PC와 모바일에서 로그인한 관리자에게 허용된 메뉴만 상단 버튼으로 표시합니다."
 }
