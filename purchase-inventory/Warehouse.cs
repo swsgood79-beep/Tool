@@ -27,11 +27,13 @@ internal sealed class WarehouseLink {
     write=Hex(data.Take(32).ToArray());secret=data.Skip(32).ToArray();
     using(var sha=SHA256.Create())Id=Hex(sha.ComputeHash(Encoding.ASCII.GetBytes(write)));
   }
-  internal static WarehouseLink Load(string source,bool reset){
-    if(!Regex.IsMatch(source,@"\A[0-9A-F]{64}\z"))throw new InvalidDataException("ERP를 연결하세요.");
+  internal static bool ValidSource(string source)=>Regex.IsMatch(source??"",@"\A[0-9A-F]{64}\z");
+  internal static WarehouseLink Load(string source,bool reset,bool existingOnly=false){
+    if(!ValidSource(source))throw new InvalidDataException("ERP를 연결하세요.");
     var FileName=Path.Combine(Dir,source+".bin");
     Directory.CreateDirectory(Dir);
     if(!reset&&File.Exists(FileName))return new WarehouseLink(ProtectedData.Unprotect(File.ReadAllBytes(FileName),null,DataProtectionScope.CurrentUser));
+    if(existingOnly)throw new InvalidDataException("저장된 전용 링크를 찾지 못했습니다. 휴대폰 연결을 다시 설정하세요.");
     var b=new byte[64];using(var rng=RandomNumberGenerator.Create())rng.GetBytes(b);
     var next=FileName+".new";File.WriteAllBytes(next,ProtectedData.Protect(b,null,DataProtectionScope.CurrentUser));
     if(File.Exists(FileName))File.Replace(next,FileName,null);else File.Move(next,FileName);

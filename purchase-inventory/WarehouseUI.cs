@@ -11,49 +11,129 @@ namespace PurchaseInventory {
     private readonly Button phoneButton;
     private Warehouse phone;
     private bool phoneWriting;
+    private PhoneStartup startup;
+    private bool startupEnabled;
+    private readonly System.Diagnostics.Stopwatch startupRetry=new System.Diagnostics.Stopwatch();
+    private FileStream phoneLease;
+
+    private void ReadStartup(){
+        try{startupEnabled=startup!=null && startup.Enabled;}
+        catch{startupEnabled=false;Inform("Windows 시작 프로그램 설정을 읽지 못했습니다. 휴대폰 연결 설정을 확인하세요.");}
+    }
+    private bool RetryStartupLoad(){
+        // The usual ERP poll needs a loaded list. At sign-in the network may
+        // not yet be ready, so retry the first load separately.
+        if(!startupEnabled||sampleMode||IsDisposed||!CanSync||dialogOpen||shownSource!=""||
+           !WarehouseLink.ValidSource(lastSource)||startupRetry.ElapsedMilliseconds<20000)return false;
+        LoadPage(ItemSearch.Empty,true);
+        return true;
+    }
+    private void ResumePhoneAfterSync(){
+        if(!startupEnabled||phone!=null||sampleMode||!connected||lastSync==default(DateTime)||
+           !WarehouseLink.ValidSource(shownSource)||shownSource!=lastSource||!Admin.Configured)return;
+        try{
+            var link=WarehouseLink.Load(shownSource,false,true);
+            if(!startup.Matches(shownSource,link)){
+                Inform("자동 연결 대상이 다릅니다. 휴대폰 연결에서 다시 설정하세요.");return;
+            }
+            StartPhone(shownSource,link);
+            Inform("휴대폰 자동 연결 준비 중 · 저장한 전용 링크를 그대로 사용하세요.");
+        }catch(InvalidDataException ex){Inform(ex.Message);}
+        catch{Inform("휴대폰 자동 연결을 시작하지 못했습니다. 휴대폰 연결 설정을 확인하세요.");}
+    }
     private void StopPhone(){
         var old=phone;phone=null;old?.Dispose();
+        phoneLease?.Dispose();phoneLease=null;
         if(phoneButton!=null&&!phoneButton.IsDisposed)phoneButton.Text="휴대폰 연결";
+    }
+    private void StartPhone(string source,WarehouseLink link){
+        if(phone!=null){
+            if(phone.Source==source&&phone.Access.Id==link.Id)return;
+            StopPhone();
+        }
+        try{
+            Directory.CreateDirectory(home);
+            // Two program windows must not publish different routes for the same link.
+            try{phoneLease=File.Open(Path.Combine(home,"phone-session.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
+            catch(IOException){throw new InvalidDataException("다른 구매재고 창의 휴대폰 연결을 먼저 꺼 주세요.");}
+            Warehouse active=null;
+            active=new Warehouse(source,link,msg=>{
+                if(IsDisposed||!IsHandleCreated)return;
+                try{
+                    BeginInvoke((Action)(()=>{
+                        if(phone==active){Inform(msg);UpdateControls();}
+                    }));
+                }catch(InvalidOperationException){}
+            },PhoneRequest);
+            phone=active;active.Start();
+        }catch{StopPhone();throw;}
+    }
+    private bool DisablePhoneStartup(){
+        StopPhone();
+        try{
+            if(startupEnabled)startup.Disable();
+            startupEnabled=false;
+            Inform("휴대폰 연결과 Windows 로그인 시 자동 실행을 껐습니다.");
+            return true;
+        }catch{
+            MessageBox.Show(this,"현재 연결은 꺼졌지만 Windows 시작 프로그램 설정을 해제하지 못했습니다. Windows 시작 앱에서 구매재고를 확인하세요.","자동 실행 해제");
+            return false;
+        }
     }
     private void PhoneSettings(){
         if(busy||dialogOpen)return;
+        ReadStartup();
         if(phone==null&&(sampleMode||!connected||shownSource==""||!Admin.Configured)){
-            MessageBox.Show(this,"ERP 동기화와 관리자 비밀번호 설정 후 이용하세요. 예시 모드에서는 연결할 수 없습니다.","휴대폰 연결");return;
+            if(startupEnabled&&!sampleMode){
+                if(MessageBox.Show(this,"ERP 연결 또는 비밀번호 설정을 확인하세요.\nWindows 로그인 시 자동 실행과 휴대폰 자동 연결을 해제할까요?",
+                    "자동 실행 설정",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)DisablePhoneStartup();
+            }else MessageBox.Show(this,"ERP 동기화와 관리자 비밀번호 설정 후 이용하세요. 예시 모드에서는 연결할 수 없습니다.","휴대폰 연결");
+            return;
         }
         var source=shownSource;
         var admin=Admin;
         var running=phone!=null;
-        StockDialog("구매재고 · 휴대폰 연결",390,w=>{
-            Label(w,running?(phone.Ready?"연결됨 · 링크를 복사해 휴대폰에서 여세요.":"연결 준비 중 · PC 하단 상태를 확인하세요."):
-             "전용 링크를 한 번 열고 휴대폰 홈 화면에 추가하세요.",20,14,465,38,11,true,Ink);
-            Label(w,"링크를 가진 사람은 사용 품목과 재고를 볼 수 있습니다.\n실사와 수기 차감은 관리자 비밀번호가 필요합니다.\nPC에서 켜 두는 동안 Cloudflare를 통해 연결됩니다.",20,56,470,87,10,false,Muted);
-            var password=Field(w,"관리자 비밀번호",152,true);
-            var replace=new CheckBox{Text="기존 링크 폐기 후 새 링크 발급",AutoSize=true,Location=new Point(20,210)};
+        StockDialog("구매재고 · 휴대폰 연결",466,w=>{
+            Label(w,running?(phone.Ready?"연결됨 · 저장한 휴대폰 아이콘을 사용하세요.":"연결 준비 중 · PC 하단 상태를 확인하세요."):
+             "전용 링크를 한 번 열고 휴대폰 홈 화면에 추가하세요.",20,12,465,38,11,true,Ink);
+            Label(w,"링크를 가진 사람은 사용 품목과 재고를 볼 수 있습니다.\n실사와 수기 차감은 저장할 때마다 비밀번호를 확인합니다.",
+                20,54,470,54,10,false,Muted);
+            var password=Field(w,"관리자 비밀번호",126,true);
+            var auto=new CheckBox{Text="Windows 로그인 시 구매재고 실행 및 휴대폰 자동 연결",
+                Checked=startupEnabled,AutoSize=true,ForeColor=Teal,Location=new Point(20,179)};
+            w.Controls.Add(auto);
+            Label(w,"이 Windows 계정에서 ERP 동기화 후 Cloudflare로 연결합니다.\n기존 링크는 유지되며 비밀번호는 자동 실행에 저장하지 않습니다.",
+                20,207,467,62,9,false,Muted);
+            var replace=new CheckBox{Text="기존 링크 폐기 후 새 링크 발급",AutoSize=true,Location=new Point(20,280)};
             w.Controls.Add(replace);
-            if(running)Btn(w,"연결 끄기",344,202,135,()=>{
-                StopPhone();Inform("휴대폰 연결을 껐습니다.");w.Close();
+            if(running||startupEnabled)Btn(w,"연결 끄기",343,272,138,()=>{
+                if(DisablePhoneStartup())w.Close();
             });
-            Label(w,"PC 프로그램을 다시 열면 같은 링크로 연결을 다시 켜세요.",20,246,468,30,9,false,Muted);
-            Submit(w,running?"전용 링크 복사":"켜고 링크 복사",()=>{
-                var secret=password.Text;var reset=replace.Checked;
+            Label(w,"‘연결 끄기’를 누르면 다음 로그인부터 자동 실행도 해제됩니다.",20,315,468,34,9,false,Muted);
+            Submit(w,"저장·링크 복사",()=>{
+                var secret=password.Text;var reset=replace.Checked;var enable=auto.Checked;
                 return ()=>{
-                    var link=admin.WithPassword(secret,()=>WarehouseLink.Load(source,reset));
+                    var link=admin.WithPassword(secret,()=>{
+                        var selected=WarehouseLink.Load(source,reset);
+                        if(enable||startupEnabled){
+                            try{
+                                if(enable)startup.Enable(source,selected);
+                                else startup.Disable();
+                            }catch(InvalidDataException){throw;}
+                            catch{throw new InvalidDataException("Windows 시작 프로그램을 변경하지 못했습니다. PC의 시작 앱 설정과 저장 권한을 확인하세요.");}
+                        }
+                        return selected;
+                    });
                     return ()=>{
-                        if(reset)StopPhone();
-                        if(phone==null) {
-                            Warehouse active=null;
-                            active=new Warehouse(source,link,msg=>{
-                                if(IsDisposed||!IsHandleCreated)return;
-                                BeginInvoke((Action)(()=>{
-                                    if(phone==active){Inform(msg);UpdateControls();}
-                                }));
-                            },PhoneRequest);
-                            phone=active;
-                            try{active.Start();}catch{StopPhone();throw;}
+                        startupEnabled=enable;
+                        try{StartPhone(source,link);}
+                        catch(Exception ex){
+                            var message=ex is InvalidDataException?ex.Message:"현재 연결을 열 수 없습니다. 휴대폰 연결에서 다시 시도하세요.";
+                            MessageBox.Show(this,message,"휴대폰 연결",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
                         }
                         try{
                             Clipboard.SetText(link.Url);
-                            Inform("전용 링크 복사 완료 · 본인 휴대폰에서 열고 홈 화면에 추가하세요.");
+                            Inform((enable?"자동 실행 켜짐 · ":"")+"전용 링크 복사 완료 · 휴대폰 홈 화면에 추가하세요.");
                         }catch{Inform("자동 복사 실패 · 휴대폰 연결에서 다시 복사하세요.");}
                     };
                 };

@@ -14,7 +14,7 @@ foreach ($name in 'Windows.Foundation.FoundationContract','Windows.Foundation.Un
 }
 $references.Add([Microsoft.CodeAnalysis.MetadataReference]::CreateFromFile((Join-Path $PSScriptRoot "../.refs/system.runtime.windowsruntime/ref/netstandard1.0/System.Runtime.WindowsRuntime.dll")))
 $trees = [System.Collections.Generic.List[Microsoft.CodeAnalysis.SyntaxTree]]::new()
-$sources = @('Model.cs','Warehouse.cs','WarehouseUI.cs','Transfer.cs','TransferView.cs','Stock.cs','StockView.cs','Combined.cs','ItemSearch.cs','Quality.cs','QualityErp.cs','QualityView.cs','Details.cs','Receipts.cs','DeliveryHistory.cs','LocalList.cs','Favorites.cs','Drawings.cs','DrawingIndex.cs','DrawingPdf.cs','Erp.cs','Sample.cs','Update.cs','App.cs')
+$sources = @('Model.cs','PhoneStartup.cs','Warehouse.cs','WarehouseUI.cs','Transfer.cs','TransferView.cs','Stock.cs','StockView.cs','Combined.cs','ItemSearch.cs','Quality.cs','QualityErp.cs','QualityView.cs','Details.cs','Receipts.cs','DeliveryHistory.cs','LocalList.cs','Favorites.cs','Drawings.cs','DrawingIndex.cs','DrawingPdf.cs','Erp.cs','Sample.cs','Update.cs','App.cs')
 $kind = [Microsoft.CodeAnalysis.OutputKind]::WindowsApplication
 $output = 'build/PurchaseInventory.exe'
 $entry = 'PurchaseInventory.Program'

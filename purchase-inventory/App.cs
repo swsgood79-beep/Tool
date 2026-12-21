@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.36.0.0")]
+[assembly: AssemblyVersion("0.37.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -68,6 +68,7 @@ namespace PurchaseInventory
             adminFolder=storage ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
                 "AlphaRobot","PurchaseInventory","Security");
             demoFolder = Path.Combine(Path.GetTempPath(), "purchase-inventory-demo-" + Guid.NewGuid().ToString("N"));
+            if(storage==null)startup=PhoneStartup.Windows(home);
             Text = "구매팀 품목·재고 관리 " + UpdateFeed.Display(UpdateFeed.Current);
             Font = new Font(Environment.OSVersion.Platform == PlatformID.Win32NT ? "Malgun Gothic" : "Noto Sans CJK KR", 9.5F);
             ClientSize = new Size(1180, 720);
@@ -225,7 +226,10 @@ namespace PurchaseInventory
             status = Label(layout, "", 0, 480, 1140, 36, 9, false, Muted);
             status.Anchor = AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
             timer = new System.Windows.Forms.Timer { Interval = 1000 };
-            timer.Tick += async (sender,e) => { if(!sampleMode) await CheckMovements(); };
+            timer.Tick += async (sender,e) => {
+                if(sampleMode)return;
+                if(!RetryStartupLoad())await CheckMovements();
+            };
             timer.Start();
             FormClosing += (sender,e) => { if(phoneWriting)e.Cancel=true; };
             FormClosed += (sender,e) =>
@@ -245,6 +249,7 @@ namespace PurchaseInventory
             Inform(FavoritesHint());
             Shown += (sender, e) =>
             {
+                ReadStartup();
                 if (lastSource != "")
                     LoadPage(ItemSearch.Empty,favoritesOnly:true);
             };
@@ -389,6 +394,7 @@ namespace PurchaseInventory
         {
             bool isSample = sampleMode;
             string erpFolder = folder;
+            if(!isSample&&shownSource=="")startupRetry.Restart();
             Run("ERP 품목과 재고를 조회하는 중…", () =>
             {
                 using (var db = Open(isSample, erpFolder))
@@ -635,7 +641,7 @@ namespace PurchaseInventory
             history.Enabled = counted;
             adminButton.Enabled=!busy;
             phoneButton.Enabled=!busy;
-            phoneButton.Text=phone==null?"휴대폰 연결":phone.Ready?"휴대폰 연결 중 ✓":"연결 확인";
+            phoneButton.Text=phone==null?"휴대폰 연결":phone.Ready?(startupEnabled?"자동 연결 중 ✓":"휴대폰 연결 중 ✓"):"연결 확인";
             if(phone!=null && (phone.Source!=shownSource || sampleMode))StopPhone();
             transferButton.Enabled=!busy && !sampleMode;
             minimumButton.Enabled=SetCount.Enabled;
@@ -919,6 +925,7 @@ namespace PurchaseInventory
                 Inform("동기화 " + lastSync.ToString("HH:mm:ss") + " · 사용 품목 " + Q(favoriteCount) + "개 · "
                     + (waiting.Length > 0 ? "청구 부품 미확인 " + waiting.Length + "건 · 다음 조회 때 재확인" : isSample ? "예시 데이터" : failedProbe ? "변동 확인 지연 · 60초 전체 대조 유지" :
                         "입고·납품 1초 · 수입검사 5초 · 전체 대조 60초"));
+                if(!isSample)ResumePhoneAfterSync();
             }, DelayWatch);
         }
 
@@ -940,7 +947,7 @@ namespace PurchaseInventory
                 if (ex is System.Data.SqlClient.SqlException || ex is TimeoutException) connected = false;
                 string message = ErrorSummary(ex);
                 if (!sampleMode && lastSource != "" && shownSource == "")
-                    message += " 저장한 수량은 ‘사용 품목’에서 확인할 수 있습니다.";
+                    message += startupEnabled ? " ERP 연결을 자동으로 다시 시도합니다." : " 저장한 수량은 ‘사용 품목’에서 확인할 수 있습니다.";
                 Inform(message);
             }
             finally
