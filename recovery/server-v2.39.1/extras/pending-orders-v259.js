@@ -56,7 +56,7 @@
    const options=hits.slice(0,vendorLimit).map(v=>vendorOption(v.name));
    if(!terms.length){
      options.unshift(vendorOption(''));
-     if(rows.some(r=>r.vendor==='거래처명 미확인')&&!names.some(v=>v.name==='거래처명 미확인'))options.push(vendorOption('거래처명 미확인'));
+     if(sourceRows.some(r=>r.vendor==='거래처명 미확인')&&!names.some(v=>v.name==='거래처명 미확인'))options.push(vendorOption('거래처명 미확인'));
    }
    if(hits.length>vendorLimit){
      const more=node('button','더 보기 · '+number.format(hits.length-vendorLimit)+'곳 남음','more-vendors');
@@ -141,6 +141,11 @@
    if(e.key==='ArrowDown'&&!suggestions.hidden){e.preventDefault();suggestions.querySelector('button')?.focus()}
  };
  document.addEventListener('click',e=>{if(e.target!==query&&!suggestions.contains(e.target))hideSuggestions()});
+ function quantityLabel(r){
+   const qty=node('div',r.parts>1?'미입고 합계':'미입고 수량','qty');
+   if(r.parts>1)qty.title=number.format(r.parts)+'건 합산';
+   return qty;
+ }
  function supplierItem(r){
    const box=node('article','','supplier-item');
    const info=node('div');
@@ -151,7 +156,7 @@
    code.append(node('small','품번'),node('b',r.code?.trim()||'미등록'));
    heading.append(node('h2',r.item||'품명 미등록'),code);
    info.append(heading,purchase);
-   const qty=node('div','미입고 수량','qty');
+   const qty=quantityLabel(r);
    const amount=number.format(r.quantity);
    if(amount.length>6)qty.classList.add('long-quantity');
    if(amount.length>10)box.classList.add('wide-quantity');
@@ -162,7 +167,7 @@
  function card(r){
    const box=node('article'), meta=node('div','','meta'), line=node('div','','line');
    meta.append(node('strong',r.vendor||'거래처명 미확인'),node('span',r.project||'프로젝트 미지정'));
-   const due=node('div','납기예정일',overdue(r)?'due over':'due'), qty=node('div','미입고 수량','qty');
+   const due=node('div',r.parts>1?'첫 납기':'납기예정일',overdue(r)?'due over':'due'), qty=quantityLabel(r);
    due.append(node('b',r.due||'미정'));
    qty.append(node('b',number.format(r.quantity)));
    line.append(due,qty);
@@ -177,8 +182,40 @@
  // Qualify a project on the matching line, then open all its suppliers.
  const compact=s=>normalize(s).replace(/[\s-]+/g,'');
  const projects=new Map();
+ let sourceRows=[];
+ const suppliersInPeriod=new Set();
+ // Keep the earliest due date and the original display order. Never merge
+ // unknown identifiers or use fuzzy search normalization as an identity.
+ function sumParts(lines,delays){
+   const result=[],totals=new Map();
+   for(const line of lines){
+     if(delays&&!overdue(line))continue;
+     const {order,vendor,purchase}=line;
+     const code=line.code?.trim()||'';
+     const key=order&&vendor&&vendor!=='거래처명 미확인'&&purchase&&code
+       ?JSON.stringify([order,vendor,purchase,code]):null;
+     const total=key&&totals.get(key);
+     if(!total){
+       const row={...line,code,parts:1,extra:[],correction:0};
+       if(key)totals.set(key,row);
+       result.push(row);
+       continue;
+     }
+     // Compensate for rounding on fractional quantities across many rows.
+     const delta=line.quantity-total.correction;
+     const sum=total.quantity+delta;
+     total.correction=(sum-total.quantity)-delta;
+     total.quantity=sum;
+     total.parts++;
+     if(!total.item)total.item=line.item;
+     if(!total.project)total.project=line.project;
+     total.extra.push(line.item,line.due);
+   }
+   return result;
+ }
  function indexProjects(){
    projects.clear();
+   rows=sumParts(sourceRows,late.getAttribute('aria-pressed')==='true');
    for(const r of rows){
      const key=r.order?'order:'+r.order:r.project?'name:'+r.project:'purchase:'+r.purchase;
      if(!projects.has(key))projects.set(key,{key,order:r.order,title:r.project,rows:[]});
@@ -188,7 +225,7 @@
      r.key=key;
      r.supplier=compact(r.vendor);
      r.projectSearch=[r.supplier,compact(r.project),compact(r.order||'')].join(' ');
-     r.search=r.projectSearch+' '+[r.purchase,r.code,r.item,r.due,String(r.quantity)].map(compact).join(' ');
+     r.search=r.projectSearch+' '+[r.purchase,r.code,r.item,r.due,number.format(r.quantity).replace(/,/g,''),...r.extra].map(compact).join(' ');
    }
  }
  function projectRef(group){
@@ -208,7 +245,7 @@
    head.append(projectRef(group));
    const delayed=hits.filter(overdue).length;
    if(delayed)head.append(node('span','지연 '+number.format(delayed)+'건','delay-badge'));
-   const vendorCount=new Set(projectLines(group,late.getAttribute('aria-pressed')==='true').map(r=>r.vendor)).size;
+   const vendorCount=new Set(group.rows.map(r=>r.vendor)).size;
    const stats=node('span','','project-summary');
    for(const [label,value] of [['미입고',number.format(hits.length)+'건'],['미입고 업체',number.format(vendorCount)+'곳'],['첫 납기',hits[0].due||'미정']]){
      const metric=node('span','',label==='미입고'?'pending-badge':'');
@@ -232,10 +269,6 @@
  }
  const suppliers=$('suppliers'), supplierList=$('supplier-list');
  let popupKey='',activeSupplier='',supplierLimit=80,itemLimit=50;
- function projectLines(group,delays){
-   const lines=group?.rows||[];
-   return delays?lines.filter(overdue):lines;
- }
  function drawItems(panel,entries){
    panel.replaceChildren(...entries.slice(0,itemLimit).map(supplierItem));
    if(entries.length>itemLimit){
@@ -252,7 +285,7 @@
  function drawSuppliers(){
    const group=projects.get(popupKey);
    const delays=late.getAttribute('aria-pressed')==='true';
-   const choices=byField(projectLines(group,delays),'vendor');
+   const choices=byField(group?.rows||[],'vendor');
    const current=vendor.value;
    const names=Array.from(choices.keys());
    // Keep supplier order stable while expanding a row.
@@ -323,13 +356,13 @@
  }
  suppliers.onclose=()=>{if(!suppliers.open)resetSuppliers()};
  $('close-suppliers').onclick=resetSuppliers;
- function results(delays){
+ function results(){
    const terms=searchWords(query.value).map(compact).filter(Boolean);
-   const lines=rows.filter(r=>(!vendor.value||vendor.value===r.vendor)&&(!delays||overdue(r)));
+   const lines=vendor.value?rows.filter(r=>vendor.value===r.vendor):rows;
    const text=terms.join('');
    // A known supplier may have nothing outstanding even when its name is
    // part of a different supplier's project title.
-   const exact=text&&!vendor.value&&(rows.some(r=>r.supplier===text)||names?.some(v=>v.key===text));
+   const exact=text&&!vendor.value&&(suppliersInPeriod.has(text)||names?.some(v=>v.key===text));
    const hits=terms.length?lines.filter(r=>exact?r.supplier===text:terms.every(t=>r.projectSearch.includes(t))):lines;
    if(hits.length){
      const groups=byField(hits,'key');
@@ -339,9 +372,9 @@
      return groups.size;
    }
    const matches=terms.length?lines.filter(r=>!exact&&terms.every(t=>r.search.includes(t))):lines;
-   const noOrders=exact?!rows.some(r=>r.supplier===text):vendor.value&&!rows.some(r=>vendor.value===r.vendor);
+   const noOrders=exact?!suppliersInPeriod.has(text):vendor.value&&!sourceRows.some(r=>vendor.value===r.vendor);
    $('count').textContent=matches.length?'미입고 '+number.format(matches.length)+'건':
-     noOrders&&!truncated?'이 기간 미입고 0건':truncated?'표시 범위에 내역 없음':rows.length?'검색 결과 없음':'미입고 내역 없음';
+     noOrders&&!truncated?'이 기간 미입고 0건':truncated?'표시 범위에 내역 없음':sourceRows.length?'검색 결과 없음':'미입고 내역 없음';
    $('ordering').textContent='납기예정일 빠른 순';
    items.replaceChildren(...matches.slice(0,limit).map(card));
    return matches.length;
@@ -349,15 +382,14 @@
  function render(reset=true){
    if(reset)limit=50;
    if(!available)return;
-   const delays=late.getAttribute('aria-pressed')==='true';
-   const total=results(delays);
+   const total=results();
    if(suppliers.open)drawSuppliers();
    $('more').hidden=total<=limit;
    $('more').textContent='더 보기 ('+limit+' / '+total+')';
  }
  function clearData(){
    resetSuppliers();projects.clear();
-   rows=[];available=false;items.replaceChildren();$('more').hidden=true;$('count').textContent='';
+   sourceRows=[];suppliersInPeriod.clear();rows=[];available=false;items.replaceChildren();$('more').hidden=true;$('count').textContent='';
  }
  function warning(text){
    $('warning').textContent=text;$('warning').hidden=!text;
@@ -377,7 +409,9 @@
      const data=await res.json();
      if(!res.ok||!Array.isArray(data.rows)){message=data.error||message;throw Error()}
      if(turn!==epoch)return;
-     rows=data.rows;today=data.today;
+     sourceRows=data.rows;today=data.today;
+     suppliersInPeriod.clear();
+     for(const r of sourceRows)suppliersInPeriod.add(compact(r.vendor));
      if(!dirty){from.value=data.from;to.value=data.to}
      if(!dirty)$('period').textContent=active?'발주일 직접 지정':defaultPeriod;
      indexProjects();
@@ -396,8 +430,13 @@
    }
  }
  query.oninput=()=>{render();suggest()};
- late.onclick=()=>{late.setAttribute('aria-pressed',String(late.getAttribute('aria-pressed')!=='true'));render()};
- $('clear').onclick=()=>{query.value='';late.setAttribute('aria-pressed','false');pickVendor('')};
+ function setLate(pressed){
+   if(late.getAttribute('aria-pressed')===String(pressed))return;
+   late.setAttribute('aria-pressed',String(pressed));
+   indexProjects();
+ }
+ late.onclick=()=>{setLate(late.getAttribute('aria-pressed')!=='true');render()};
+ $('clear').onclick=()=>{query.value='';setLate(false);pickVendor('')};
  $('more').onclick=()=>{limit+=50;render(false)};
  function reload(){
    if(busy)return;

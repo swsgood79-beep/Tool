@@ -145,8 +145,8 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		t.Fatal("revoked session read ERP")
 	}
 }
-func TestPendingBrowser258(t *testing.T) {
-	if os.Getenv("ALPHA258_BROWSER") != "1" {
+func TestPendingBrowser259(t *testing.T) {
+	if os.Getenv("ALPHA259_BROWSER") != "1" {
 		t.Skip("browser")
 	}
 	a := fixture(t)
@@ -156,7 +156,7 @@ func TestPendingBrowser258(t *testing.T) {
 	member := memberInspectorCookie(a, "quality")
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-pending-v1.4.258.cjs", srv.URL, owner.Name, owner.Value, member.Value)
+	cmd := exec.Command("node", "audit/browser-pending-v1.4.259.cjs", srv.URL, owner.Name, owner.Value, member.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
