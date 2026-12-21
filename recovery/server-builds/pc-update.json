@@ -1,8 +1,8 @@
 {
-  "version": "1.4.258",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.258.zip",
-  "sha256": "b5c5094cf3145f72812f82624ba589ffaec32f7f4b65829a04f6435de2829ea5",
-  "exe_sha256": "7f1aa73543d992333bd111d08396f31620895d65498c863db4929309718cd039",
-  "bytes": 40184381,
-  "notes": "미입고 현황 · 처음 열면 지난달 1일부터 오늘까지 발주한 내역을 조회하고 업체별 품명 옆에 품번을 표시합니다."
+  "version": "1.4.259",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.259.zip",
+  "sha256": "0aa21e115dfea0eaf751ee0aa7d1e3f834cc8aac7dec7a0b4fd5d19385b08bc3",
+  "exe_sha256": "e7060e1b7c99b8e14d5e840de1f5ef4e08e754b48a0a83d6a45b09f1b6ee976a",
+  "bytes": 40190672,
+  "notes": "미입고 현황 · 같은 수주와 업체에서 발주번호와 품번이 같은 품목은 한 줄로 묶어 미입고 수량을 합산합니다."
 }
