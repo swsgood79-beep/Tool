@@ -470,7 +470,7 @@ namespace PurchaseInventory
         }
 
         // Keep the order checkpoint, per-item debits and receipts in one atomic file.
-        internal Dictionary<string,CountRecord> Refresh(ICatalog db, Item item = null, Site site = null, decimal physical = 0)
+        internal Dictionary<string,CountRecord> Refresh(ICatalog db, Item item = null, Site site = null, decimal physical = 0, string expectedVersion = null)
         {
             if (item != null && (site == null || (scope != null && site.Code != scope) || site.Code == "" || item.Code == "" || physical < 0))
                 throw new InvalidDataException("사업장과 실사 수량을 확인하세요.");
@@ -497,6 +497,8 @@ namespace PurchaseInventory
                     if (!values.TryGetValue(key, out baseline))
                         baseline = db.Snapshots(site.Code, new[]{item.Code})[key];
                     rows.TryGetValue(key,out var prior);
+                    if(expectedVersion!=null && Warehouse.Version(prior)!=expectedVersion)
+                        throw new InvalidDataException("재고가 변경되었습니다. 새로 조회한 뒤 다시 등록하세요.");
                     rows[key] = new CountRecord(item, site, physical, baseline, baseline);
                     if(prior!=null){
                         rows[key].Quality=prior.Quality;

@@ -4,7 +4,7 @@
 
 | 프로그램 | 버전 | 소스 폴더 | 복구 대상 |
 |---|---|---|---|
-| 구매재고 | 0.34 | [purchase-inventory](purchase-inventory) | 실사, 재고, 수기 차감, 백업과 복원 |
+| 구매재고 | 0.35 | [purchase-inventory](purchase-inventory) | PC와 휴대폰 실사·수기 차감, 백업과 복원 |
 | POP 공정 도우미 | 0.13 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
 | 공정검사 성적서 | 1.8.4 | [order-inspection](order-inspection) | 성적서 작성, 편집과 인쇄 |
 | ERP 검사성적서 자동화 | 0.51 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
@@ -36,3 +36,7 @@ Go 실행기는 erp-autoinput/ERP_AutoInput.exe로 생성됩니다. 원본 Windo
 ## 복구 범위
 
 다섯 프로그램의 공개 실행 파일을 다시 빌드해 모두 같은 SHA-256을 확인했습니다. 실제 ERP 접속, 저장, 공정 등록 및 인쇄는 수행하지 않았습니다. 이 브랜치는 공개 버전의 프로그램 복구용입니다. 실재고, 수주, 사진, 설정, 계정 등 운영 자료와 비공개 서명키는 별도 관리해야 합니다. 업데이트의 진위를 검사하는 공개키는 소스에 포함됩니다. 기존 설치본이 새 업데이트를 신뢰하려면 원래 서명키가 필요합니다.
+
+## 구매재고 휴대폰 연결
+
+구매재고 0.35의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.

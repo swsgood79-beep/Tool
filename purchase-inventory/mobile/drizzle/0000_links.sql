@@ -1,0 +1,1 @@
+CREATE TABLE connections (id TEXT PRIMARY KEY, endpoint TEXT NOT NULL, proof TEXT NOT NULL, touched INTEGER NOT NULL);

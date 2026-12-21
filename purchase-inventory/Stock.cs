@@ -226,14 +226,14 @@ namespace PurchaseInventory
                 return true;
             }));
         }
-        internal Dictionary<string,CountRecord> Deduct(CountRecord selected,decimal qty,string reason,AdminPassword admin,string password){
+        internal Dictionary<string,CountRecord> Deduct(CountRecord selected,decimal qty,string reason,AdminPassword admin,string password,bool mobile=false){
             return admin.WithPassword(password,()=>Change(rows=>{
                 if(selected==null || (scope!=null && scope!=selected.Site.Code) ||
                     !rows.TryGetValue(Key(selected.Site.Code,selected.Item.Code),out var current) ||
                     current.Baseline.ReadAt!=selected.Baseline.ReadAt || current.Physical!=selected.Physical ||
                     current.Deductions.Count!=selected.Deductions.Count || current.Managed!=selected.Managed)
                     throw new InvalidDataException("재고가 변경되었습니다. 동기화 후 수량을 다시 확인하세요.");
-                current.Deductions.Add(new Deduction(DateTime.UtcNow,"관리자",
+                current.Deductions.Add(new Deduction(DateTime.UtcNow,mobile?"관리자 · 휴대폰":"관리자",
                     (reason??"").Trim(),current.Managed,qty));
                 return true;
             }));

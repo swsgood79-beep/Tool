@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.34.0.0")]
+[assembly: AssemblyVersion("0.35.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -83,9 +83,11 @@ namespace PurchaseInventory
             heading.AccessibleName = "구매팀 품목·재고 관리";
             adminButton=Btn(header,"비밀번호 설정",317,16,133,PasswordSettings);
             transferButton=Btn(header,"백업·복원",458,16,119,TransferMenu);
-            mode = Label(header, "ERP 연결 대기", 726, 15, 265, 38, 10, true, Color.FromArgb(168, 226, 222));
-            mode.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            phoneButton=Btn(header,"휴대폰 연결",585,16,120,PhoneSettings);
+            mode = Label(header, "ERP 연결 대기", 715, 15, 280, 38, 10, true, Color.FromArgb(168, 226, 222));
+            mode.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             mode.TextAlign = ContentAlignment.MiddleRight;
+            mode.AutoEllipsis = true;
 
             updateButton = Btn(header, "업데이트 확인", 1010, 16, 148, CheckForUpdate);
             updateButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -225,8 +227,10 @@ namespace PurchaseInventory
             timer = new System.Windows.Forms.Timer { Interval = 1000 };
             timer.Tick += async (sender,e) => { if(!sampleMode) await CheckMovements(); };
             timer.Start();
+            FormClosing += (sender,e) => { if(phoneWriting)e.Cancel=true; };
             FormClosed += (sender,e) =>
             {
+                StopPhone();
                 timer.Dispose();
                 CloseDrawings();
                 try { if (Directory.Exists(demoFolder)) Directory.Delete(demoFolder, true); } catch (IOException) { }
@@ -630,6 +634,9 @@ namespace PurchaseInventory
             bool counted = !busy && Selection != null && Record(Selection.Item) != null;
             history.Enabled = counted;
             adminButton.Enabled=!busy;
+            phoneButton.Enabled=!busy;
+            phoneButton.Text=phone==null?"휴대폰 연결":phone.Ready?"휴대폰 연결 중 ✓":"연결 확인";
+            if(phone!=null && (phone.Source!=shownSource || sampleMode))StopPhone();
             transferButton.Enabled=!busy && !sampleMode;
             minimumButton.Enabled=SetCount.Enabled;
             manualButton.Enabled=counted && SetCount.Enabled && Record(Selection.Item).Managed>0;
@@ -709,7 +716,7 @@ namespace PurchaseInventory
                                 if(db.SourceKey!=expectedSource)
                                     throw new InvalidDataException("조회한 ERP와 연결 대상이 다릅니다. 품목을 다시 조회하세요.");
                                 var store=Store(db.SourceKey);
-                                var records=store.Refresh(db,item,shownSite,quantity);
+                                var records=store.Refresh(db,item,shownSite,quantity,Warehouse.Version(prior));
                                 return new CatalogPage { Minimums=store.Minimums, QualityWarning=store.QualityWarning,
                                     Counts=records,Favorites=store.Favorites.Read(records),Removed=store.Removed.Read(),
                                     Waiting=store.PendingOrders() };
@@ -786,6 +793,7 @@ namespace PurchaseInventory
 
         private void ResetWatch()
         {
+            StopPhone();
             watchGeneration++;
             appliedStamp=null;
             lastSync=default(DateTime);

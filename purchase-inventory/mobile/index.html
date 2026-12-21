@@ -1,0 +1,140 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142e4d"><meta name="referrer" content="no-referrer">
+<title>창고 입력 · 구매재고</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5fa;color:#172f4c;margin:0;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;border:1px solid #c9d6e5;color:inherit;border-radius:11px;background:white;padding:11px}button{cursor:pointer;font-weight:700;min-height:44px}input,textarea{display:block;width:100%;font-size:16px;margin-top:6px}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus,textarea:focus{outline:3px solid #79baff}h1,h2,h3,p{margin:0}h1,h2{font-size:21px;letter-spacing:-.6px}
+header{background:#142e4d;color:white}header>div,main{max-width:620px;margin:auto;padding:18px 16px}.flex{display:flex;gap:10px;align-items:center;justify-content:space-between}
+header button{background:#28486a;border-color:#526984;padding:8px 13px}header small{color:#b8d3ec}small,.sub{color:#546983;font-size:13px}.card{background:white;border:1px solid #dbe4ef;border-radius:15px;padding:18px;box-shadow:0 2px 4px #21426106}
+#guide h2{margin:12px 0 8px}#guide ol{padding-left:24px;margin:20px 0 12px}li{padding:0 0 13px 4px}li::marker{color:#1663b5;font-weight:bold}.icon{width:48px;height:48px;border-radius:14px;background:#e2f2f0;display:grid;place-items:center;color:#00726b}
+#notice:not(:empty),.warn{background:#fff3d9;color:#824000;padding:11px 14px;border-radius:10px;margin-bottom:14px}#notice.ok{background:#d8f3ed;color:#006057}
+#filter{position:sticky;top:0;background:#f1f5fa;padding:5px 0 12px;z-index:1}#search{padding:13px;margin:0 0 10px}#low[aria-pressed=true]{background:#fff0f0;color:#bc2833;border-color:#e48990}#low{padding:7px 11px;min-height:38px;font-size:14px}
+.item{display:block;text-align:left;width:100%;margin-bottom:10px;padding:14px}.item b{display:block;font-size:17px;margin:4px 0 10px}.code{color:#145ca2;font-weight:700}.nums{background:#f1f6fb;padding:9px 11px;border-radius:9px;color:#496079;font-weight:500;flex-wrap:wrap}.nums strong{font-size:19px;color:#006960}.late .nums strong{color:#bd1c32}.late .nums{background:#fff1f0}.arrow{color:#6a819b;font-size:23px;line-height:20px}
+dialog{width:min(94%,445px);max-height:94dvh;border:0;color:inherit;border-radius:18px;padding:18px}dialog::backdrop{background:#102a48a8}dialog h2{margin:7px 0}label{display:block;font-weight:650;margin:15px 0}#summary{padding:9px 0;color:#05675d}#tabs{display:flex;background:#e8eff8;padding:4px;border-radius:12px;margin:10px 0}
+#tabs button{border:0;flex:1;background:transparent}#tabs button[aria-pressed=true],.main{background:#1260aa;color:white}#tabs #deduct[aria-pressed=true],.main.red{background:#ad2936}.main{width:100%;min-height:50px;font-size:17px;border:none}#qty{font-size:23px;font-weight:700}#warn{font-size:13px}#more{width:100%}#err{color:#b41627;margin:10px 0}#close{padding:7px 12px}footer{margin:18px 0 28px;color:#596f86;font-size:13px}[hidden]{display:none!important}
+</style></head><body>
+<header><div class="flex"><div><small>구매팀 · 재고 관리</small><h1>창고 입력</h1></div><button id="refresh" hidden>새로고침</button></div></header>
+<main><div role="status" id="notice"></div>
+<section class="card" id="guide"><span class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V14"/></svg></span>
+<h2>구매 PC의 전용 링크로 열어 주세요</h2><p class="sub">휴대폰에서 실사를 등록하고 수기 차감을 남길 수 있습니다.</p>
+<ol><li>구매재고 PC 프로그램에서 <b>휴대폰 연결</b>을 누르세요.</li><li>관리자 비밀번호를 입력하고 <b>켜고 링크 복사</b>를 누른 뒤 본인 휴대폰으로 링크를 보내세요.</li><li>받은 링크를 Chrome에서 열고 <b>⋮ → 홈 화면에 추가</b>를 선택하세요.</li></ol>
+<p class="sub">링크를 가진 사람은 재고를 조회할 수 있습니다. 다른 사람과 공유하지 마세요.</p></section>
+<section id="stock" hidden><p id="stamp" class="sub"></p>
+<div id="filter"><input id="search" aria-label="품번 또는 품명 검색" placeholder="품번 또는 품명 검색" type="search" autocomplete="off"><div class="flex"><strong id="total"></strong><button id="low" aria-pressed="false">최소재고 이하</button></div></div>
+<div id="items"></div><button id="more" hidden>더 보기</button></section>
+<footer id="hint" hidden>품목을 눌러 실사 등록 또는 수기 차감을 선택하세요. 저장 전에는 PC 연결이 필요합니다.</footer></main>
+<dialog id="edit"><form id="form" autocomplete="off"><div class="flex"><span class="code" id="itemCode"></span><button id="close" type="button">닫기</button></div><h2 id="name"></h2><p id="summary"></p>
+<div id="tabs"><button type="button" id="count">실사 등록</button><button type="button" id="deduct">수기 차감</button></div>
+<p id="warn" class="warn"></p>
+<label><span id="caption">실사 수량</span><input id="qty" required inputmode="decimal" placeholder="수량 입력" maxlength="19" autocomplete="off"></label>
+<label id="reasonRow">차감 사유<textarea rows="2" id="reason" maxlength="500" placeholder="예) 생산팀 불출"></textarea></label>
+<label>관리자 비밀번호<input type="password" required maxlength="128" id="password" autocomplete="off"></label>
+<p role="alert" id="err"></p><button class="main" id="save">실사 등록</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const raw=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pack=fields=>fields.map(f=>b64(enc.encode(f))).join('.');
+const unpack=line=>line.split('.').map(f=>dec.decode(bytes(f)));
+const match=/^#([a-f0-9]{64})\.([a-f0-9]{64})$/.exec(location.hash);
+async function request(fields){
+ const [,id,secret]=match,s=crypto.subtle;
+ const key=await s.importKey('raw',raw(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+ const mac=t=>s.sign('HMAC',key,enc.encode(t));
+ const valid=(tag,t)=>/^[a-f0-9]{64}$/.test(tag)&&s.verify('HMAC',key,raw(tag),enc.encode(t));
+ const aes=async name=>s.importKey('raw',await mac(name),'AES-CBC',false,['encrypt','decrypt']);
+ const opts={cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'};
+ const result=await fetch('/v1/'+id,{...opts,signal:AbortSignal.timeout(12000)});
+ if(!result.ok)throw Error();
+ const {endpoint,proof}=await result.json();
+ if(!/^https:\/\/[a-z0-9]+(-[a-z0-9]+)+\.trycloudflare\.com$/.test(endpoint)||!await valid(proof,'endpoint:'+id+':'+endpoint))throw Error();
+ const nonce=hex(crypto.getRandomValues(new Uint8Array(16))),iv=crypto.getRandomValues(new Uint8Array(16));
+ const body=b64(await s.encrypt({name:'AES-CBC',iv},await aes('input'),enc.encode(pack(fields))));
+ const message=nonce+':'+b64(iv)+':'+body;
+ const out=await fetch(endpoint+'/stock',{...opts,method:'POST',body:message+':'+hex(await mac('stock:'+endpoint+':'+message)),signal:AbortSignal.timeout(65000)});
+ if(!out.ok)throw Error();
+ const d=await out.json();
+ if(!await valid(d.proof,'payload:'+nonce+':'+d.iv+':'+d.body))throw Error();
+ const data=await s.decrypt({name:'AES-CBC',iv:raw(d.iv)},await aes('data'),bytes(d.body));
+ return dec.decode(data).split('\n').map(unpack);
+}
+let busy=false,list=[],current,mode,ticket,limit=50,lowOnly=false;
+const number=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:6});
+const low=r=>r.qty!==''&&r.min!==''&&Number(r.qty)<=Number(r.min);
+const actual=r=>r.qty===''?'미등록':number(r.qty)+' '+r.unit;
+function el(tag,t,css=''){const e=document.createElement(tag);e.textContent=t;e.className=css;return e}
+function notice(t,ok=false){$('notice').textContent=t;$('notice').className=ok?'ok':''}
+function draw(){
+ const term=$('search').value.trim().toLowerCase().split(/\s+/);
+ const found=list.filter(r=>term.every(t=>(r.code+' '+r.name).toLowerCase().includes(t))&&(!lowOnly||low(r)));
+ $('total').textContent='사용 품목 '+number(found.length)+'개';
+ $('low').textContent='최소재고 이하 '+list.filter(low).length;
+ $('low').setAttribute('aria-pressed',String(lowOnly));
+ const box=$('items');box.replaceChildren();
+ for(const r of found.slice(0,limit)){
+   const row=el('button','','card item'+(low(r)?' late':''));
+   const head=el('span','','flex');head.append(el('span',r.code,'code'),el('span','›','arrow'));
+   const nums=el('span','','flex nums'),stock=el('span','실재고 ');stock.append(el('strong',actual(r)));
+   nums.append(stock,el('span',r.min===''?'최소 미설정':'최소 '+number(r.min)));
+   row.append(head,el('b',r.name),nums);row.onclick=()=>openItem(r);box.append(row);
+ }
+ if(!found.length)box.append(el('p',list.length?'조건에 맞는 품목이 없습니다.':'PC에서 사용 품목을 추가하세요.','card'));
+ $('more').hidden=found.length<=limit;
+}
+function choose(op){
+ mode=op;const count=op==='count';
+ $('count').setAttribute('aria-pressed',String(count));$('deduct').setAttribute('aria-pressed',String(!count));
+ $('qty').value=$('reason').value=$('password').value=$('err').textContent='';
+ $('warn').textContent=count?(current.qty===''?'불합격 수량을 제외한 사용 가능 수량을 입력하세요.':'기존 실재고를 새 수량으로 바꾸고 입고·차감 계산 기준을 다시 설정합니다.'):'현재 실재고에서 입력 수량만큼 뺍니다. 사유는 차감 내역에 남습니다.';
+ $('reasonRow').hidden=count;$('reason').required=!count;$('caption').textContent=count?'실사 수량':'차감 수량';
+ $('save').classList.toggle('red',!count);$('save').textContent=count?'실사 등록':'수기 차감';
+}
+function openItem(r){
+ if(busy)return;current=r;
+ $('itemCode').textContent=r.code;$('name').textContent=r.name;$('summary').textContent='현재 실재고  '+actual(r);
+ $('deduct').disabled=r.qty===''||Number(r.qty)<=0;
+ choose('count');$('edit').showModal();
+}
+async function load(message='',ok=false){
+ if(busy)return;busy=true;$('refresh').disabled=true;notice(message||'구매 PC에 연결 중…',ok);
+ try{
+  const [head,...rows]=await request(['list']);
+  if(head[0]!=='list'){notice([message,head[1]].join(' '));$('stock').hidden=true;return}
+  ticket=head[1];list=rows.map(([code,name,unit,qty,min,ver])=>({code,name,unit,qty,min,ver}));
+  $('stamp').textContent=head[2]?'PC 동기화 '+head[2]:'구매 PC 사용 품목';
+  $('stock').hidden=$('hint').hidden=false;draw();notice(message,ok);
+ }catch{list=[];$('stock').hidden=$('hint').hidden=true;notice(message+' 구매 PC에서 프로그램과 휴대폰 연결을 켠 뒤 새로고침하세요.')}
+ finally{busy=false;$('refresh').disabled=false}
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const qty=$('qty').value.trim(),why=$('reason').value.trim(),count=mode==='count';
+ if(!/^\d{1,12}(\.\d{1,6})?$/.test(qty)||Number(qty)>999999999999||(!count&&(!why||Number(qty)<=0||Number(qty)>Number(current.qty)))){
+   $('err').textContent=count?'실사 수량을 확인하세요.':'실재고 이내의 차감 수량과 사유를 입력하세요.';return;
+ }
+ if(!confirm(current.code+' · '+current.name+'\n'+(count?'실재고를 '+number(qty)+'로 등록할까요?':number(qty)+'만큼 차감할까요?')))return;
+ const values=[mode,current.code,current.ver,qty,why,$('password').value,ticket];
+ $('password').value='';busy=true;$('err').textContent='저장 중…';
+ for(const c of $('form').elements)c.disabled=true;
+ let msg,ok=false;
+ try{
+  const [r]=await request(values);
+  ok=r[0]==='ok';
+  msg=ok?r[1]+' · '+(count?'실사 등록':'수기 차감')+' 완료 · 실재고 '+number(r[2]):r[1];
+ }catch{msg='저장 결과를 확인하지 못했습니다. 재고와 내역을 확인한 후 다시 입력하세요.'}
+ finally{values.fill('');busy=false;for(const c of $('form').elements)c.disabled=false;$('edit').close()}
+ scrollTo(0,0);await load(msg,ok);
+};
+$('edit').oncancel=e=>{if(busy)e.preventDefault()};$('edit').onclose=()=>{$('form').reset();current=null};
+$('close').onclick=()=>$('edit').close();$('count').onclick=()=>choose('count');$('deduct').onclick=()=>choose('deduct');
+$('search').oninput=()=>{limit=50;draw()};$('low').onclick=()=>{lowOnly=!lowOnly;limit=50;draw()};
+$('more').onclick=()=>{limit+=50;draw()};$('refresh').onclick=()=>load();
+if(match){$('guide').hidden=true;$('refresh').hidden=false;load()}
+addEventListener('hashchange',()=>location.reload());
+addEventListener('pagehide',()=>{$('password').value='';$('items').replaceChildren();list=[];if($('edit').open)$('edit').close()});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script></body></html>
