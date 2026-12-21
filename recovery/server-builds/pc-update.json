@@ -1,8 +1,8 @@
 {
-  "version": "1.4.260",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.260.zip",
-  "sha256": "11b7b0261ba05e38c4f5a4b44e937fd06e6b21bc336706c2a3ee0ae6780ee514",
-  "exe_sha256": "3e7eba8a8c37b591531fc8ffa60dcdfcd98e3848be166cef9abdf5c4629f0922",
-  "bytes": 40099106,
-  "notes": "대표 관리자가 검사 관리자별로 미입고 현황 조회 권한을 설정할 수 있습니다. 기존 계정은 유지하고 새 계정은 기본 해제합니다."
+  "version": "1.4.261",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.261.zip",
+  "sha256": "e8d9e0959eb9ec79535ea8a96c03552b5669dd7f619f31687ad93395428db304",
+  "exe_sha256": "1c54e45c0cdee0984aeb92688b248ce07d2613c8061a0976d06a673e236ac8af",
+  "bytes": 40101552,
+  "notes": "PC와 모바일에서 미입고 업체를 펼치면 발주번호별 첫 납기와 품명, 품번, 수량을 볼 수 있습니다. 업체별 미입고 수량 합계도 표시합니다."
 }
