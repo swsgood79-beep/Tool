@@ -1,8 +1,8 @@
 {
-  "version": "1.4.259",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.259.zip",
-  "sha256": "0aa21e115dfea0eaf751ee0aa7d1e3f834cc8aac7dec7a0b4fd5d19385b08bc3",
-  "exe_sha256": "e7060e1b7c99b8e14d5e840de1f5ef4e08e754b48a0a83d6a45b09f1b6ee976a",
-  "bytes": 40190672,
-  "notes": "미입고 현황 · 같은 수주와 업체에서 발주번호와 품번이 같은 품목은 한 줄로 묶어 미입고 수량을 합산합니다."
+  "version": "1.4.260",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.260.zip",
+  "sha256": "11b7b0261ba05e38c4f5a4b44e937fd06e6b21bc336706c2a3ee0ae6780ee514",
+  "exe_sha256": "3e7eba8a8c37b591531fc8ffa60dcdfcd98e3848be166cef9abdf5c4629f0922",
+  "bytes": 40099106,
+  "notes": "대표 관리자가 검사 관리자별로 미입고 현황 조회 권한을 설정할 수 있습니다. 기존 계정은 유지하고 새 계정은 기본 해제합니다."
 }
