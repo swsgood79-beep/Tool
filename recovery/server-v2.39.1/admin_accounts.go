@@ -16,6 +16,7 @@ import (
 type AdminAccount struct {
 	ID, Username, Name, PasswordHash string
 	Menus                            *AdminMenus `json:",omitempty"`
+	PendingOff                       bool        `json:",omitempty"` // Older inspection accounts retain access.
 	MenuRevision                     int64       `json:",omitempty"`
 	MachiningPCSecretHash            string      `json:",omitempty"`
 	Role                             string      `json:",omitempty"`
@@ -28,6 +29,7 @@ type AdminAccountView struct {
 	Menus              AdminMenus
 	MenuRevision       int64
 	Manager            bool
+	Pending            bool
 	Enabled            bool
 	Revision           int64
 	PurchaseRecipient  bool
@@ -189,6 +191,7 @@ func (a *App) editAdminAccount(r *http.Request, u *AdminAccount) error {
 		v.Name, v.Username, v.Role = name, username, role
 		if roleChanged {
 			v.Menus = nil
+			v.PendingOff = true
 			if s.PurchasingRecipient == id && role != "purchasing" {
 				s.PurchasingRecipient = ""
 			}
@@ -253,7 +256,7 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 			return err
 		}
 		return a.commitAnnouncement(func(s *State) error {
-			s.AdminAccounts = append(s.AdminAccounts, AdminAccount{ID: token(), Name: name, Username: username, Role: role, PasswordHash: string(hash), Enabled: true, Revision: 1})
+			s.AdminAccounts = append(s.AdminAccounts, AdminAccount{ID: token(), Name: name, Username: username, Role: role, PendingOff: true, PasswordHash: string(hash), Enabled: true, Revision: 1})
 			if role == "purchasing" && s.PurchasingRecipient == "" {
 				s.PurchasingRecipient = s.AdminAccounts[len(s.AdminAccounts)-1].ID
 			}
@@ -291,6 +294,9 @@ func (a *App) manageAdminAccount(r *http.Request) error {
 		return a.commitAnnouncement(func(st *State) error {
 			v := adminAccount(st, u.ID)
 			v.Menus = &menus
+			if r.FormValue("menu_pending_present") == "1" {
+				v.PendingOff = v.Role == "purchasing" || r.FormValue("menu_pending") != "1"
+			}
 			v.MenuRevision++
 			if !menus.Machining {
 				v.MachiningPCSecretHash = ""
@@ -397,7 +403,7 @@ func (a *App) accountHTTP(w http.ResponseWriter, r *http.Request, session Sessio
 	v["AccountError"], v["AccountMessage"], v["PasswordOnly"], v["AccountOwner"] = problem, message, path == "/my-password", session.AccountID == ""
 	rows := []AdminAccountView{}
 	for _, u := range a.state.AdminAccounts {
-		rows = append(rows, AdminAccountView{ID: u.ID, Username: u.Username, Name: u.Name, Role: u.Role, Enabled: u.Enabled, Revision: u.Revision, Menus: adminMenus(&a.state, Session{AccountID: u.ID}), MenuRevision: u.MenuRevision, Manager: u.Role == "" || u.Role == "admin", PurchaseRecipient: a.state.PurchasingRecipient == u.ID})
+		rows = append(rows, AdminAccountView{ID: u.ID, Username: u.Username, Name: u.Name, Role: u.Role, Enabled: u.Enabled, Revision: u.Revision, Menus: adminMenus(&a.state, Session{AccountID: u.ID}), MenuRevision: u.MenuRevision, Pending: pendingMenu(&a.state, Session{AccountID: u.ID}), Manager: u.Role == "" || u.Role == "admin", PurchaseRecipient: a.state.PurchasingRecipient == u.ID})
 	}
 	v["OwnerName"], v["OwnerOriginal"] = ownerDisplayName(&a.state), a.state.OwnerName
 	v["Accounts"] = rows

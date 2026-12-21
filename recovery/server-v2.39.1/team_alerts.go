@@ -178,6 +178,6 @@ func (a *App) teamAlertsHTTP(w http.ResponseWriter, r *http.Request, s Session) 
 			}
 		}
 	}
-	jsonReply(w, map[string]any{"notices": list, "menus": adminMenus(&a.state, s), "mobile": mobile, "native_desktop": a.teamNativeDesktop && s.AccountID == "" && localRequest(r)})
+	jsonReply(w, map[string]any{"notices": list, "menus": adminMenus(&a.state, s), "pending": pendingMenu(&a.state, s), "mobile": mobile, "native_desktop": a.teamNativeDesktop && s.AccountID == "" && localRequest(r)})
 	return true
 }

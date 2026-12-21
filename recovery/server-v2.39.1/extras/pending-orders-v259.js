@@ -90,7 +90,7 @@
      const res=await fetch('/pending-orders/vendors',{cache:'no-store',redirect:'error',signal:req.signal});
      if(req!==directoryRequest)return;
      if(res.status===403){
-       clearData();forgetDirectory();warning('조회 권한을 확인할 수 없습니다. 알파에 다시 로그인해 주세요.');return;
+       clearData();forgetDirectory();warning('로그인 상태와 미입고 현황 권한을 확인해 주세요. 권한은 대표 관리자가 설정합니다.');return;
      }
      if(!res.ok)throw Error();
      const data=await res.json();
@@ -405,7 +405,7 @@
      const params=new URLSearchParams(active);
      if(fresh)params.set('refresh','1');
      const res=await fetch('/pending-orders/data?'+params,{cache:'no-store',signal:cancel.signal,redirect:'error'});
-     if(res.status===403){forgetDirectory();message='조회 권한을 확인할 수 없습니다. 알파에서 다시 로그인해 주세요.';throw Error()}
+     if(res.status===403){forgetDirectory();message='로그인 상태와 미입고 현황 권한을 확인해 주세요. 권한은 대표 관리자가 설정합니다.';throw Error()}
      const data=await res.json();
      if(!res.ok||!Array.isArray(data.rows)){message=data.error||message;throw Error()}
      if(turn!==epoch)return;

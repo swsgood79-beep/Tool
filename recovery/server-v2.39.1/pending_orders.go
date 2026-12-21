@@ -153,7 +153,7 @@ func (a *App) pendingRead(folder string, period erpDBPreviewRange, now time.Time
 }
 func (a *App) pendingAllowed(r *http.Request) bool {
 	s, ok := a.session(r)
-	return ok && s.MachiningDeviceID == "" && managerAccount(&a.state, s) && (localRequest(r) || a.state.Integration.MobileEnabled)
+	return ok && pendingMenu(&a.state, s) && (localRequest(r) || a.state.Integration.MobileEnabled)
 }
 func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 	path := r.URL.Path
@@ -172,7 +172,7 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 		if !logged && path == "/pending-orders" {
 			http.Redirect(w, r, "/login?next=/pending-orders", 303)
 		} else {
-			http.Error(w, "검사 관리자 또는 대표 관리자 권한이 필요합니다", 403)
+			http.Error(w, "미입고 현황 조회 권한이 없습니다. 대표 관리자에게 확인해 주세요.", 403)
 		}
 		return true
 	}

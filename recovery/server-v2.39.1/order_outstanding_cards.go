@@ -146,7 +146,7 @@ func (a *App) orderOutstandingCardsHTTP(w http.ResponseWriter, r *http.Request) 
 			if detail && entry.State == "ready" {
 				view.Rows = append([]OrderOutstandingRow{}, entry.Rows...)
 				session, authenticated := a.session(r)
-				if r.URL.Query().Get("purchase") != "1" || !authenticated || !managerAccount(&a.state, session) {
+				if r.URL.Query().Get("purchase") != "1" || !authenticated || !pendingMenu(&a.state, session) {
 					for i := range view.Rows {
 						view.Rows[i].Purchase = ""
 						view.Rows[i].Sequence = 0

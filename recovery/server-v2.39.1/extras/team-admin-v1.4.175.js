@@ -22,12 +22,8 @@ const links=[
   menu.append(link);
   return [key,link];
 });
-const canSeePending=cfg.dataset.pending==='true' && (!workerPage||!!homeMenu);
-if(canSeePending){
-  const pending=menu.querySelector('a[href="/pending-orders"]')||node('a','미입고 현황');
-  pending.href='/pending-orders';
-  menu.append(pending);
-}
+const pending=menu.querySelector('a[href="/pending-orders"]')||node('a','미입고 현황');
+pending.href='/pending-orders';
 menu.append(alertButton);
 const notificationSettings=node('div');
 notificationSettings.className='team-notification-settings';
@@ -46,7 +42,7 @@ if(!workerPage||homeMenu){
   placeMenu();
   if(hasDesign||homeMenu)new MutationObserver(placeMenu).observe(document.body,{subtree:true,childList:true});
 }
-updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true',MachiningAlertsOff:cfg.dataset.machiningAlertsOff==='true'});
+updateAlertBadge({Purchasing:cfg.dataset.purchasing==='true',Production:cfg.dataset.production==='true',Machining:cfg.dataset.machining==='true',MachiningAlertsOff:cfg.dataset.machiningAlertsOff==='true'},cfg.dataset.pending==='true');
 const notified=new Set(),browserNotifications=new Map();
 const tab=String(Math.random())+Date.now(),leaseKey='alpha-team-alert-lease:'+location.host+':'+account;let leader=true;function claim(){try{const old=JSON.parse(localStorage.getItem(leaseKey)||'null');if(old&&old.id!==tab&&old.until>Date.now()&&!new URL(location.href).searchParams.has('notice')&&(document.hidden||old.visible))return false;localStorage.setItem(leaseKey,JSON.stringify({id:tab,until:Date.now()+12000,visible:!document.hidden}));return true}catch{return true}}
 function show(){
@@ -97,7 +93,10 @@ function show(){
   if(docked)dialog.show();
   else dialog.showModal();
 }
-function updateAlertBadge(menusState){
+function updateAlertBadge(menusState,pendingAllowed){
+  const canSeePending=pendingAllowed===true&&(!workerPage||!!homeMenu);
+  if(canSeePending&&pending.nextSibling!==alertButton)menu.insertBefore(pending,alertButton);
+  if(!canSeePending)pending.remove();
   const assembly=notices.some(n=>n.TestKind==='assembly');
   for(const [key,link] of links)link.hidden=!menusState[key];
   const machiningAlerts=menusState.Machining&&!menusState.MachiningAlertsOff;
@@ -118,7 +117,7 @@ async function poll(){
     leader=claim();
     const r=await fetch(alertURL(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(version!==confirmationVersion||saving)return;
-    if(!r.ok){if(r.status===401||r.status===403){notices=[];dialog.close();alertButton.hidden=true}return}
+    if(!r.ok){if(r.status===401||r.status===403){notices=[];dialog.close();alertButton.hidden=true;pending.remove()}return}
     const d=await r.json();
     if(version!==confirmationVersion||saving)return;
     nativeDesktop=!!d.native_desktop;
@@ -142,7 +141,7 @@ async function poll(){
         }catch{}
       }
     }
-    updateAlertBadge(d.menus);
+    updateAlertBadge(d.menus,d.pending);
     if(current&&!notices.some(n=>n.ID===current.ID)){dialog.close();current=null}
     show();
   }catch{}finally{loading=false;}
@@ -167,7 +166,7 @@ async function confirm(go){
     if(!r.ok)throw Error('알림 확인을 저장하지 못했습니다. 다시 눌러 주세요.');
     const data=await r.json();
     notices=data.notices||[];
-    updateAlertBadge(data.menus);
+    updateAlertBadge(data.menus,data.pending);
     dialog.close();
     current=null;
     saved=true;

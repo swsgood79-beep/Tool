@@ -119,30 +119,37 @@ func TestPendingAccounts(t *testing.T) {
 	}
 }
 func TestPendingConcurrentRevoke(t *testing.T) {
-	a := fixture(t)
-	c := adminCookie(a)
-	started, release := make(chan struct{}), make(chan struct{})
-	a.erpDBProbe = func(ctx context.Context, folder string) ERPDBReport {
-		close(started)
-		<-release
-		return pendingFixture(ctx, folder)
-	}
-	result := make(chan int, 1)
-	go func() { result <- call(a, "GET", "/pending-orders/data", nil, c).Code }()
-	select {
-	case <-started:
-	case <-time.After(3 * time.Second):
-		t.Fatal("probe not running")
-	}
-	a.mu.Lock()
-	if a.pendingRead("", pendingPeriod(time.Now()), time.Now(), true) != a.pendingOrders {
-		t.Fatal("job not shared")
-	}
-	delete(a.sessions, hashToken(c.Value))
-	a.mu.Unlock()
-	close(release)
-	if <-result != 403 {
-		t.Fatal("revoked session read ERP")
+	for _, revokeMenu := range []bool{false, true} {
+		a := fixture(t)
+		teamManager(t, a, "legacy", nil)
+		c := memberInspectorCookie(a, "legacy")
+		started, release := make(chan struct{}), make(chan struct{})
+		a.erpDBProbe = func(ctx context.Context, folder string) ERPDBReport {
+			close(started)
+			<-release
+			return pendingFixture(ctx, folder)
+		}
+		result := make(chan int, 1)
+		go func() { result <- call(a, "GET", "/pending-orders/data", nil, c).Code }()
+		select {
+		case <-started:
+		case <-time.After(3 * time.Second):
+			t.Fatal("probe not running")
+		}
+		a.mu.Lock()
+		if a.pendingRead("", pendingPeriod(time.Now()), time.Now(), true) != a.pendingOrders {
+			t.Fatal("job not shared")
+		}
+		if revokeMenu {
+			adminAccount(&a.state, "legacy").PendingOff = true
+		} else {
+			delete(a.sessions, hashToken(c.Value))
+		}
+		a.mu.Unlock()
+		close(release)
+		if <-result != 403 {
+			t.Fatal("revoked session read ERP")
+		}
 	}
 }
 func TestPendingBrowser259(t *testing.T) {
