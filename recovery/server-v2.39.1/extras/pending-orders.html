@@ -4,28 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>미입고 현황 · 알파</title>
-<link rel="stylesheet" href="/pending-orders-v262.css">
-<script defer src="/pending-orders-v262.js"></script>
+<link rel="stylesheet" href="/pending-orders-v261.css">
+<script defer src="/pending-orders-v261.js"></script>
 </head>
 <body>
-<header><div>
-<h1><strong>CODEX</strong> <span>코덱스</span> <b>미입고 현황</b></h1>
-<a href="/team-menu" aria-label="알파 팀 메뉴로 돌아가기">‹ 알파</a>
-<button id="theme" aria-label="다크 모드" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
-<button id="refresh" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M20 10A8.3 8.3 0 0 0 5 7m-1 7a8.3 8.3 0 0 0 15 3"/></svg><span>새로고침</span></button>
-</div></header>
+<header><div><a href="/team-menu" aria-label="알파 팀 메뉴로 돌아가기">‹ 알파</a><h1>미입고 현황</h1><button id="refresh">새로고침</button></div></header>
 <main>
-<div class="overview">
-<div id="metrics" hidden aria-hidden="true">
-<span class="cases"><svg viewBox="0 0 24 24"><path d="M5 18v-6a7 7 0 0 1 14 0v6z" fill="currentColor"/><path d="M3 21h18M12 1v1M2 4l2 2M22 4l-2 2M1 11h1m20 0h1"/></svg><span id="metric-label">총 미입고</span> <b id="total-lines"></b></span>
-<span class="projects">프로젝트 <b id="total-projects"></b></span>
-</div>
-<strong id="count" aria-live="polite"></strong>
-<span id="time" role="status">ERP 조회 중…</span>
-</div>
-<div class="workspace">
-<div class="results">
 <section aria-label="발주 조회">
+<div class="stamp"><span id="period">지난달 1일 ~ 오늘</span><span id="time" role="status">ERP 조회 중…</span></div>
 <form id="dates" autocomplete="off">
 <label>발주 시작일<input id="from" type="date" required min="0001-01-01" max="9999-12-31"></label>
 <label>발주 종료일<input id="to" type="date" required min="0001-01-01" max="9999-12-31"></label>
@@ -38,18 +24,17 @@
 <div class="filters"><button id="vendor" type="button" aria-haspopup="dialog" aria-controls="directory"><span id="chosen">전체 거래처</span></button><button id="late" aria-pressed="false">납기 지연</button><button id="clear">초기화</button></div>
 </section>
 <p id="warning" role="alert" hidden></p>
-<div class="count"><span id="period">지난달 1일 ~ 오늘</span><span id="ordering">납기예정일 빠른 순</span></div>
+<div class="count"><strong id="count" aria-live="polite"></strong><span id="ordering">납기예정일 빠른 순</span></div>
 <div id="items"></div>
 <button id="more" hidden>더 보기</button>
 <footer>미입고 수량 = 발주 수량 − 입고 수량<br>사업장 100 · 화면을 열어 두면 1분마다 갱신됩니다.</footer>
-</div>
+</main>
 <dialog id="suppliers" aria-labelledby="supplier-title" aria-describedby="supplier-project supplier-status">
-<div class="directory-head"><h2 id="supplier-title">미입고 업체</h2><span id="supplier-count" class="pending-badge"></span><button id="close-suppliers" aria-label="닫기" autofocus>닫기</button></div>
+<div class="directory-head"><h2 id="supplier-title">미입고 업체</h2><button id="close-suppliers" aria-label="닫기" autofocus>×</button></div>
 <div id="supplier-project"></div>
 <div id="supplier-status" role="status"></div>
 <div id="supplier-list"></div>
 </dialog>
-</div></main>
 <dialog id="directory" aria-labelledby="directory-title">
 <div class="directory-head"><h2 id="directory-title">거래처 선택</h2><button id="dismiss" aria-label="거래처 선택 닫기">닫기</button></div>
 <input id="vendor-search" type="search" aria-label="거래처명 검색" placeholder="거래처명 검색" autocomplete="off" autofocus>

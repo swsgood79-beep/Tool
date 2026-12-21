@@ -1,23 +1,6 @@
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- const theme=$('theme'), scheme=matchMedia('(prefers-color-scheme: dark)');
- const themeKey='alpha.pending.theme';
- let preference;
- try{preference=localStorage.getItem(themeKey)}catch{}
- function applyTheme(){
-   const dark=preference?preference==='dark':scheme.matches;
-   document.documentElement.dataset.theme=dark?'dark':'light';
-   theme.setAttribute('aria-pressed',String(dark));
-   theme.title=dark?'라이트 모드로 변경':'다크 모드로 변경';
- }
- theme.onclick=()=>{
-   preference=document.documentElement.dataset.theme==='dark'?'light':'dark';
-   try{localStorage.setItem(themeKey,preference)}catch{}
-   applyTheme();
- };
- scheme.addEventListener('change',applyTheme);
- applyTheme();
  const query=$('query'), vendor=$('vendor'), late=$('late'), items=$('items');
  let rows=[],today='',limit=50,available=false,busy=false,controller,epoch=0;
  const from=$('from'),to=$('to');
@@ -273,8 +256,7 @@
    b.append(head,projectTitle(group),stats);
    b.setAttribute('aria-haspopup','dialog');
    b.setAttribute('aria-controls','suppliers');
-   b.setAttribute('aria-expanded',String(popupKey===group.key));
-   b.onclick=()=>openSuppliers(group.key,b);
+   b.onclick=()=>openSuppliers(group.key);
    return b;
  }
  function byField(lines,field){
@@ -347,9 +329,9 @@
    if(!choices.has(activeSupplier))activeSupplier='';
    if(activeSupplier)supplierLimit=Math.max(supplierLimit,names.indexOf(activeSupplier)+1);
    const banner=$('supplier-project');
-   $('supplier-count').textContent='총 '+number.format(group?.rows.length||0)+'건 미입고';
-   if(group)banner.replaceChildren(projectRef(group),projectTitle(group));
+   if(group)banner.replaceChildren(projectTitle(group),projectRef(group));
    else banner.textContent='조회 기간에 해당 프로젝트가 없습니다.';
+   $('supplier-status').classList.toggle('visually-hidden',names.length===1&&!delays);
    $('supplier-status').textContent=names.length?(delays?'납기 지연 업체 ':'미입고 업체 ')+number.format(names.length)+'곳 · 업체를 누르면 품목이 펼쳐집니다':
      truncated?'표시 범위에 내역 없음':delays?'납기 지연 내역 없음':'현재 미입고 내역 없음';
    const buttons=names.slice(0,supplierLimit).map((name,index)=>{
@@ -399,53 +381,18 @@
    supplierList.replaceChildren(...buttons);
    supplierList.scrollTop=y;
  }
- const desktop=matchMedia('(min-width: 940px)');
- function showPanel(){
-   suppliers.parentElement.classList.toggle("split",desktop.matches);
-   if(desktop.matches)suppliers.show();
-   else suppliers.showModal();
- }
- desktop.addEventListener('change',()=>{
-   if(!suppliers.open)return;
-   const y=supplierList.scrollTop;
-   suppliers.close();
-   showPanel();
-   supplierList.scrollTop=y;
- });
- document.addEventListener('keydown',event=>{
-   if(event.key==='Escape'&&desktop.matches&&suppliers.open&&!directory.open&&!event.defaultPrevented){
-     event.preventDefault();
-     resetSuppliers();
-   }
- });
- function openSuppliers(key,button){
+ function openSuppliers(key){
    hideSuggestions();query.blur();
    popupKey=key;activeSupplier='';supplierLimit=80;itemLimit=50;
-   items.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
-   button.setAttribute('aria-expanded','true');
-   drawSuppliers();
-   if(!suppliers.open)showPanel();
-   supplierList.scrollTop=0;
-   if(desktop.matches)button.scrollIntoView({block:'nearest'});
-
+   drawSuppliers();suppliers.showModal();supplierList.scrollTop=0;
  }
  function resetSuppliers(){
    if(suppliers.open)suppliers.close();
-   suppliers.parentElement.classList.remove("split");
-   items.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
-   $('supplier-count').textContent='';
    popupKey='';activeSupplier='';supplierList.replaceChildren();
    $('supplier-project').textContent=$('supplier-status').textContent='';
  }
  suppliers.onclose=()=>{if(!suppliers.open)resetSuppliers()};
  $('close-suppliers').onclick=resetSuppliers;
- function showMetrics(lines,groups){
-   $('metrics').hidden=!lines;
-   $('count').classList.toggle('sr-label',!!lines);
-   $('metric-label').textContent=truncated?'조회분 미입고':'총 미입고';
-   $('total-lines').textContent=lines?number.format(lines)+'건':'';
-   $('total-projects').textContent=lines?number.format(groups)+'개':'';
- }
  function results(){
    const terms=searchWords(query.value).map(compact).filter(Boolean);
    const lines=vendor.value?rows.filter(r=>vendor.value===r.vendor):rows;
@@ -457,7 +404,6 @@
    if(hits.length){
      const groups=byField(hits,'key');
      $('count').textContent='프로젝트 '+number.format(groups.size)+'개 · 미입고 '+number.format(hits.length)+'건';
-     showMetrics(hits.length,groups.size);
      $('ordering').textContent='첫 납기 빠른 순';
      items.replaceChildren(...Array.from(groups).slice(0,limit).map(([key,entries])=>projectButton(projects.get(key),entries)));
      return groups.size;
@@ -466,13 +412,12 @@
    const noOrders=exact?!suppliersInPeriod.has(text):vendor.value&&!sourceRows.some(r=>vendor.value===r.vendor);
    $('count').textContent=matches.length?'미입고 '+number.format(matches.length)+'건':
      noOrders&&!truncated?'이 기간 미입고 0건':truncated?'표시 범위에 내역 없음':sourceRows.length?'검색 결과 없음':'미입고 내역 없음';
-   showMetrics(matches.length,new Set(matches.map(row=>row.key)).size);
    $('ordering').textContent='납기예정일 빠른 순';
    items.replaceChildren(...matches.slice(0,limit).map(card));
    return matches.length;
  }
  function render(reset=true){
-   if(reset){limit=50;if(suppliers.open&&desktop.matches)resetSuppliers()}
+   if(reset)limit=50;
    if(!available)return;
    const total=results();
    if(suppliers.open)drawSuppliers();
@@ -480,7 +425,7 @@
    $('more').textContent='더 보기 ('+limit+' / '+total+')';
  }
  function clearData(){
-   resetSuppliers();projects.clear();showMetrics(0,0);
+   resetSuppliers();projects.clear();
    sourceRows=[];suppliersInPeriod.clear();rows=[];available=false;items.replaceChildren();$('more').hidden=true;$('count').textContent='';
  }
  function warning(text){
