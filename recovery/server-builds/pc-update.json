@@ -1,8 +1,8 @@
 {
-  "version": "1.4.257",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.257.zip",
-  "sha256": "d40205f35aa3f28d01fdebf38e2e238113508d7d907bb04939a98a632ec9d757",
-  "exe_sha256": "071d1797e7521a3f978f379b485acb2613c37a02578a97b514b9a9cf8cc85a62",
-  "bytes": 40248519,
-  "notes": "관리자 첫 화면 · PC와 모바일에서 로그인한 관리자에게 허용된 메뉴만 상단 버튼으로 표시합니다."
+  "version": "1.4.258",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.258.zip",
+  "sha256": "b5c5094cf3145f72812f82624ba589ffaec32f7f4b65829a04f6435de2829ea5",
+  "exe_sha256": "7f1aa73543d992333bd111d08396f31620895d65498c863db4929309718cd039",
+  "bytes": 40184381,
+  "notes": "미입고 현황 · 처음 열면 지난달 1일부터 오늘까지 발주한 내역을 조회하고 업체별 품명 옆에 품번을 표시합니다."
 }
