@@ -1,8 +1,8 @@
 {
-  "version": "1.4.262",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.262.zip",
-  "sha256": "7cc1a36a42adc4487733f9f0a67045b56f3417a20ec8abdeacfff89855c21ba6",
-  "exe_sha256": "02b9afba6823d1015b00640aad86f24bea49aa793152b947790ed075bdb59649",
-  "bytes": 40094108,
-  "notes": "미입고 현황의 라이트·다크 모드, 상단 건수 요약, PC 프로젝트 목록과 상세 나란히 보기, 모바일 업체 상세 디자인을 적용했습니다."
+  "version": "1.4.263",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.263.zip",
+  "sha256": "e696430d9a90bd3178975a954fa766ab6ce39974f2fa8ca1a3fe33dd35eb4377",
+  "exe_sha256": "c304e41d5fb4b2b26a886b8cf432120a9867ce2bbf2f62daa180684c80e4327c",
+  "bytes": 40101449,
+  "notes": "PC와 모바일 미입고 현황을 1.4.261 디자인으로 복원했습니다. 발주번호별 묶음과 수량 합산, 계정별 권한은 유지합니다."
 }
