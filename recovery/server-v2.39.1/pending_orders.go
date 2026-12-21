@@ -57,7 +57,8 @@ func pendingDate(s string) string {
 	return d.Format(time.DateOnly)
 }
 func pendingPeriod(now time.Time) erpDBPreviewRange {
-	return erpDBPreviewRange{From: now.Format("200601") + "01", To: now.Format("20060102")}
+	start := time.Date(now.Year(), now.Month()-1, 1, 0, 0, 0, 0, now.Location())
+	return erpDBPreviewRange{From: start.Format("20060102"), To: now.Format("20060102")}
 }
 func requestedPendingPeriod(raw string, now time.Time) (erpDBPreviewRange, bool) {
 	q, err := url.ParseQuery(raw)

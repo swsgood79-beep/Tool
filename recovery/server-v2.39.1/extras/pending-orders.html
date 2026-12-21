@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>미입고 현황 · 알파</title>
-<link rel="stylesheet" href="/pending-orders-v256.css">
-<script defer src="/pending-orders-v256.js"></script>
+<link rel="stylesheet" href="/pending-orders-v258.css">
+<script defer src="/pending-orders-v258.js"></script>
 </head>
 <body>
 <header><div><a href="/team-menu" aria-label="알파 팀 메뉴로 돌아가기">‹ 알파</a><h1>미입고 현황</h1><button id="refresh">새로고침</button></div></header>
 <main>
 <section aria-label="발주 조회">
-<div class="stamp"><span id="period">이번 달 발주</span><span id="time" role="status">ERP 조회 중…</span></div>
-<form id="dates">
+<div class="stamp"><span id="period">지난달 1일 ~ 오늘</span><span id="time" role="status">ERP 조회 중…</span></div>
+<form id="dates" autocomplete="off">
 <label>발주 시작일<input id="from" type="date" required min="0001-01-01" max="9999-12-31"></label>
 <label>발주 종료일<input id="to" type="date" required min="0001-01-01" max="9999-12-31"></label>
 <button type="submit" id="apply">조회</button>

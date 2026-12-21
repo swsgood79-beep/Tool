@@ -152,7 +152,11 @@ article h2:first-child{margin-top:0}
 .supplier-item::before,.supplier-item::after{content:'';position:absolute;left:calc(-1px - var(--branch));border-left:2px solid #7194bc;pointer-events:none}
 .supplier-item::before{top:calc(-1px - var(--gap));bottom:50%;width:var(--branch);border-bottom:2px solid #7194bc;border-radius:0 0 0 7px}
 .supplier-item:not(:last-of-type)::after{top:calc(50% - 7px);bottom:-1px}
-.supplier-item h2{font-size:17px;font-weight:700}
+.item-heading{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.supplier-item h2{font-size:17px;font-weight:700;min-width:0}
+.part-number{display:inline-flex;align-items:baseline;gap:5px;padding:3px 7px;border-radius:6px;background:#edf3fb;color:#214d7d;max-width:100%;min-width:0}
+.part-number small{flex:none;font-size:12px;font-weight:550;color:#4a607b}
+.part-number b{min-width:0;overflow-wrap:anywhere;font-size:14px;letter-spacing:0;line-height:1.35;font-variant-numeric:tabular-nums}
 .supplier-item .purchase{margin-top:4px}
 .supplier-item .purchase b{font-size:15px}
 .more-items{border-color:#b9cee4;background:white}

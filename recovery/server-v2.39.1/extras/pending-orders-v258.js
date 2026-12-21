@@ -4,6 +4,7 @@
  const query=$('query'), vendor=$('vendor'), late=$('late'), items=$('items');
  let rows=[],today='',limit=50,available=false,busy=false,controller,epoch=0;
  const from=$('from'),to=$('to');
+ const defaultPeriod=$('period').textContent;
  let active='',dirty=false;
  const normalize=s=>s.normalize('NFKC').toLowerCase();
  const number=new Intl.NumberFormat('ko-KR',{maximumSignificantDigits:15});
@@ -145,7 +146,11 @@
    const info=node('div');
    const purchase=node('div','발주번호 ','purchase');
    purchase.append(node('b',r.purchase||'미확인'));
-   info.append(node('h2',r.item||'품명 미등록'),purchase);
+   const heading=node('div','','item-heading');
+   const code=node('span','','part-number');
+   code.append(node('small','품번'),node('b',r.code?.trim()||'미등록'));
+   heading.append(node('h2',r.item||'품명 미등록'),code);
+   info.append(heading,purchase);
    const qty=node('div','미입고 수량','qty');
    const amount=number.format(r.quantity);
    if(amount.length>6)qty.classList.add('long-quantity');
@@ -374,7 +379,7 @@
      if(turn!==epoch)return;
      rows=data.rows;today=data.today;
      if(!dirty){from.value=data.from;to.value=data.to}
-     if(!dirty)$('period').textContent=active?'발주일 직접 지정':'이번 달 발주';
+     if(!dirty)$('period').textContent=active?'발주일 직접 지정':defaultPeriod;
      indexProjects();
      truncated=!!data.truncated;
      available=true;
@@ -402,7 +407,7 @@
      clearData();
      limit=50;
    }
-   active=next;dirty=false;warning('');$('period').textContent=active?'발주일 직접 지정':'이번 달 발주';load(true);
+   active=next;dirty=false;warning('');$('period').textContent=active?'발주일 직접 지정':defaultPeriod;load(true);
  }
  from.oninput=to.oninput=()=>{
    dirty=true;to.setCustomValidity('');
@@ -410,8 +415,14 @@
  };
  $('dates').onsubmit=e=>{e.preventDefault();reload()};
  $('refresh').onclick=()=>{if(dirty)$('dates').requestSubmit();else load(true)};
- window.addEventListener('pagehide',()=>{epoch++;controller?.abort();busy=false;clearData();forgetDirectory();query.value=''});
- window.addEventListener('pageshow',e=>{if(e.persisted){dirty=false;load(true)}});
+ window.addEventListener('pagehide',()=>{
+   epoch++;controller?.abort();busy=false;clearData();forgetDirectory();query.value='';
+   // History restoration can fire visibilitychange before pageshow.
+   // Discard the manual range before either event starts the next request.
+   active='';dirty=false;
+   $('dates').reset();to.setCustomValidity('');$('period').textContent=defaultPeriod;
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted)load(true)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
  setInterval(()=>load(true),60000);load();
 })();

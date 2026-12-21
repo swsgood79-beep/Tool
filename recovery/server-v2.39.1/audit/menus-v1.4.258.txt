@@ -1,0 +1,7 @@
+=== RUN   TestTeamHome257
+PASS pc 8 grants, legacy, owner
+PASS phone 8 grants, legacy, owner
+PASS app 8 grants, legacy, owner
+--- PASS: TestTeamHome257 (13.59s)
+PASS
+ok  	wanryotalk-reconstructed-server	13.958s

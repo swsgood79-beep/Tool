@@ -44,13 +44,13 @@ func pendingFixture(ctx context.Context, folder string) ERPDBReport {
 }
 func TestPendingQuery(t *testing.T) {
 	p := pendingPeriod(time.Date(2026, 1, 1, 17, 30, 0, 0, time.UTC))
-	if p.From != "20260101" || p.To != "20260101" {
+	if p.From != "20251201" || p.To != "20260101" {
 		t.Fatal(p)
 	}
 	cmd := erpDBPowerShellCommand(context.WithValue(context.Background(), pendingPeriodKey{}, p), "")
 	b, _ := io.ReadAll(cmd.Stdin)
 	s := string(b)
-	if !strings.Contains(s, "$PendingPurchases=$true\n$DateFrom='20260101'\n$DateTo='20260101'") {
+	if !strings.Contains(s, "$PendingPurchases=$true\n$DateFrom='20251201'\n$DateTo='20260101'") {
 		t.Fatal("period")
 	}
 	_, q, _ := strings.Cut(s, "$pendingSql=@'")
@@ -69,10 +69,12 @@ func TestPendingQuery(t *testing.T) {
  {"item":"other","ordered":"20260101","quantity":1},
  {"item":"zero","ordered":"20260101","quantity":0},
  {"item":"bad","ordered":"20251131","quantity":1},
+ {"item":"before","ordered":"20251130","quantity":1},
+ {"item":"start","ordered":"20251201","quantity":1,"due":"20260103"},
  {"item":"old","ordered":"20251003","quantity":4},
  {"item":"future","ordered":"20260102","quantity":1}]}`))
 	data := pendingList(r, p, time.Now())
-	if len(data.Rows) != 3 || data.Rows[0].Item != "late" || data.Rows[1].Order != "DEMO-001" || data.Rows[1].Quantity != 3.25 || data.Rows[1].Due != "2026-01-02" || data.Rows[2].Due != "" {
+	if len(data.Rows) != 4 || data.Rows[0].Item != "late" || data.Rows[1].Order != "DEMO-001" || data.Rows[1].Quantity != 3.25 || data.Rows[1].Due != "2026-01-02" || data.Rows[2].Item != "start" || data.Rows[3].Due != "" {
 		t.Fatalf("%+v", data)
 	}
 }
@@ -143,8 +145,8 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		t.Fatal("revoked session read ERP")
 	}
 }
-func TestPendingBrowser256(t *testing.T) {
-	if os.Getenv("ALPHA256_BROWSER") != "1" {
+func TestPendingBrowser258(t *testing.T) {
+	if os.Getenv("ALPHA258_BROWSER") != "1" {
 		t.Skip("browser")
 	}
 	a := fixture(t)
@@ -154,7 +156,7 @@ func TestPendingBrowser256(t *testing.T) {
 	member := memberInspectorCookie(a, "quality")
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-pending-v1.4.256.cjs", srv.URL, owner.Name, owner.Value, member.Value)
+	cmd := exec.Command("node", "audit/browser-pending-v1.4.258.cjs", srv.URL, owner.Name, owner.Value, member.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
@@ -211,12 +213,25 @@ func TestPendingRefresh(t *testing.T) {
 	}
 }
 
-func TestPendingCurrentMonth(t *testing.T) {
-	for _, day := range []string{"2024-02-29", "2024-03-01", "2026-12-19", "2027-01-01"} {
-		now, _ := time.Parse(time.DateOnly, day)
-		period, ok := requestedPendingPeriod("refresh=1", now)
-		if !ok || pendingDate(period.From) != day[:8]+"01" || pendingDate(period.To) != day {
-			t.Fatal(day, period)
+func TestPendingFromPreviousMonthStart(t *testing.T) {
+	for _, tc := range []struct{ today, from string }{
+		{"2026-12-21", "2026-11-01"},
+		{"2027-01-01", "2026-12-01"},
+		{"2024-02-29", "2024-01-01"},
+		{"2024-03-31", "2024-02-01"},
+		{"2025-03-31", "2025-02-01"},
+		{"2026-05-31", "2026-04-01"},
+		{"2026-03-01", "2026-02-01"},
+	} {
+		now, err := time.ParseInLocation(time.DateOnly, tc.today, kst)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, query := range []string{"", "refresh=1"} {
+			period, ok := requestedPendingPeriod(query, now)
+			if !ok || pendingDate(period.From) != tc.from || pendingDate(period.To) != tc.today {
+				t.Errorf("today=%s query=%q got=%+v want start=%s", tc.today, query, period, tc.from)
+			}
 		}
 	}
 }
