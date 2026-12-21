@@ -1,8 +1,8 @@
 {
-  "version": "1.4.263",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.263.zip",
-  "sha256": "e696430d9a90bd3178975a954fa766ab6ce39974f2fa8ca1a3fe33dd35eb4377",
-  "exe_sha256": "c304e41d5fb4b2b26a886b8cf432120a9867ce2bbf2f62daa180684c80e4327c",
-  "bytes": 40101449,
-  "notes": "PC와 모바일 미입고 현황을 1.4.261 디자인으로 복원했습니다. 발주번호별 묶음과 수량 합산, 계정별 권한은 유지합니다."
+  "version": "1.4.264",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.264.zip",
+  "sha256": "6fe22cb599d111a7e31e51dd259191dc7eab37078766b5d7ecdddd20a0f9d611",
+  "exe_sha256": "be7282abb25dbe8c072a31747389aba213ff6dac51829569b9e8fce8e1f1cff6",
+  "bytes": 40101386,
+  "notes": "PC와 모바일 미입고 현황에서 펼친 업체의 이름부터 총 미입고 수량까지 굵은 파란 테두리로 표시합니다."
 }
