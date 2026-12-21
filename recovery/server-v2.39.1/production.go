@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const releaseVersion = "1.4.261"
+const releaseVersion = "1.4.262"
 const productionFolderName = "AlphaWorkCompleteRecovered"
 const productionListen = "127.0.0.1:18791"
 const productionMarker = ".alpha-recovered-production-v1"
