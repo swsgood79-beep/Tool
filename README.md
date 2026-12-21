@@ -4,7 +4,7 @@
 
 | 프로그램 | 버전 | 소스 폴더 | 복구 대상 |
 |---|---|---|---|
-| 구매재고 | 0.35 | [purchase-inventory](purchase-inventory) | PC와 휴대폰 실사·수기 차감, 백업과 복원 |
+| 구매재고 | 0.36 | [purchase-inventory](purchase-inventory) | PC와 휴대폰 실사·수기 차감, 백업과 복원 |
 | POP 공정 도우미 | 0.13 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
 | 공정검사 성적서 | 1.8.4 | [order-inspection](order-inspection) | 성적서 작성, 편집과 인쇄 |
 | ERP 검사성적서 자동화 | 0.51 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
@@ -39,4 +39,10 @@ Go 실행기는 erp-autoinput/ERP_AutoInput.exe로 생성됩니다. 원본 Windo
 
 ## 구매재고 휴대폰 연결
 
-구매재고 0.35의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.
+구매재고 0.36의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.
+
+## 구매재고 0.36 관리자 비밀번호 재설정
+
+구매 PC의 **비밀번호 설정 → 비밀번호 재설정**에서 경고를 읽고 **재설정 계속**을 선택한 뒤 새 비밀번호를 두 번 입력합니다. 기존 비밀번호와 별도 인증은 요구하지 않습니다. PC 프로그램을 사용할 수 있는 사람은 누구나 재설정을 할 수 있습니다. 휴대폰에는 재설정 메뉴가 없습니다.
+
+새 비밀번호를 저장해도 기존 재고와 내역, 휴대폰 전용 링크는 그대로 유지됩니다. 기존 백업 파일의 암호는 바뀌지 않습니다. 재설정 후 새 비밀번호로 새 백업을 만들어 두세요.

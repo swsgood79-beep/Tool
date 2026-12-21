@@ -74,12 +74,22 @@ namespace PurchaseInventory
             SaveCredential(current,next,changing,()=>true);
         }
         internal T InstallNew<T>(string next,Func<T> install) => SaveCredential(null,next,false,install);
-        private T SaveCredential<T>(string current,string next,bool changing,Func<T> install) {
+        // The desktop dialog calls this only after the user accepts its warning.
+        // Keep the original file in place until the replacement has been fully written.
+        internal Action<string> PrepareLocalReset() {
+            if(!Configured)throw new InvalidDataException("관리자 설정이 변경되었습니다. 다시 열어 주세요.");
+            var previous=File.ReadAllBytes(file);
+            return next=>SaveCredential(null,next,true,()=>true,previous);
+        }
+        private T SaveCredential<T>(string current,string next,bool changing,Func<T> install,byte[] resetSnapshot=null) {
             if(String.IsNullOrWhiteSpace(next) || next.Length<8 || next.Length>128)
                 throw new InvalidDataException("새 비밀번호는 8~128자로 입력하세요.");
             using(Lock()){
                 if(changing!=Configured)throw new InvalidDataException("관리자 설정이 변경되었습니다. 다시 열어 주세요.");
-                if(changing)Verify(current);
+                if(resetSnapshot!=null){
+                    if(!changing || !File.ReadAllBytes(file).SequenceEqual(resetSnapshot))
+                        throw new InvalidDataException("다른 창에서 비밀번호가 바뀌었습니다. 다시 열어 주세요.");
+                }else if(changing)Verify(current);
                 var salt=new byte[16];
                 using(var rng=RandomNumberGenerator.Create())rng.GetBytes(salt);
                 string temp=file+"."+Guid.NewGuid().ToString("N");
