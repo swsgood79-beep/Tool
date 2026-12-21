@@ -1,8 +1,8 @@
 {
-  "version": "1.4.261",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.261.zip",
-  "sha256": "e8d9e0959eb9ec79535ea8a96c03552b5669dd7f619f31687ad93395428db304",
-  "exe_sha256": "1c54e45c0cdee0984aeb92688b248ce07d2613c8061a0976d06a673e236ac8af",
-  "bytes": 40101552,
-  "notes": "PC와 모바일에서 미입고 업체를 펼치면 발주번호별 첫 납기와 품명, 품번, 수량을 볼 수 있습니다. 업체별 미입고 수량 합계도 표시합니다."
+  "version": "1.4.262",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.262.zip",
+  "sha256": "7cc1a36a42adc4487733f9f0a67045b56f3417a20ec8abdeacfff89855c21ba6",
+  "exe_sha256": "02b9afba6823d1015b00640aad86f24bea49aa793152b947790ed075bdb59649",
+  "bytes": 40094108,
+  "notes": "미입고 현황의 라이트·다크 모드, 상단 건수 요약, PC 프로젝트 목록과 상세 나란히 보기, 모바일 업체 상세 디자인을 적용했습니다."
 }
