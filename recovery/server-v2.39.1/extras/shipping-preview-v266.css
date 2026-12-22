@@ -1,0 +1,11 @@
+#shipment-photo-preview .shipment-preparing{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:150px;padding:10px;border-radius:10px;background:#eaf2fc;color:#244d81;text-align:center;font-size:14px;overflow-wrap:anywhere}
+#shipment-photo-preview [data-state=failed]{border:2px solid #d73a48;border-radius:12px;padding:6px;background:#fff5f5}
+#shipment-photo-preview [data-state=failed] .shipment-preparing{min-height:90px;color:#a71426;background:transparent;font-weight:600}
+#shipment-photo-preview [data-state=failed] .primary{color:white;background:#b82333;border:0}
+#shipment-photo-preview .shipment-preview-item button{min-height:42px;white-space:normal}
+#shipment-finish:disabled{opacity:.6;cursor:wait}
+#shipment-upload-status{overflow-wrap:anywhere}
+#shipment-photo-count{word-break:keep-all;font-size:14px;line-height:1.7}
+#shipment-photo-count span{display:block;font-weight:600;color:#08766b}
+#shipment-photo-count strong{color:#b52334;background:#ffe8eb;padding:3px 8px;border-radius:6px;margin-left:8px;white-space:nowrap}
+#shipment-photo-preview .shipment-preparing{word-break:keep-all}

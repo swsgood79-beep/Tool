@@ -1,0 +1,17 @@
+=== RUN   TestAdminShippingUpload216Browser
+PASS: an administrator added shipment photos after inspection and archived the record.
+--- PASS: TestAdminShippingUpload216Browser (2.01s)
+=== RUN   TestAdminShippingUpload217FromSplitOverviewBrowser
+PASS: mobile administrators can open and save each pending lot from the grouped shipping view.
+--- PASS: TestAdminShippingUpload217FromSplitOverviewBrowser (2.35s)
+=== RUN   TestShipment165FiftyInitialAndAppendBoundary
+--- PASS: TestShipment165FiftyInitialAndAppendBoundary (0.03s)
+=== RUN   TestShippingMobilePhotoBrowser
+Mobile photo browser checks passed 8
+--- PASS: TestShippingMobilePhotoBrowser (11.95s)
+=== RUN   TestShippingPreview266
+PASS initial, broken input, replacement, retained previews, order and retry
+PASS 50 photo boundary, sequential encoding, cancel, failed photo deletion and append
+--- PASS: TestShippingPreview266 (6.91s)
+PASS
+ok  	wanryotalk-reconstructed-server	23.606s

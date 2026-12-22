@@ -13,12 +13,14 @@ const photo=(mimeType='image/png',name='photo.png')=>({name,mimeType,buffer});
    const base=app&&addition?origin+'/shipping-archive-admin':origin+'/shipping-records/'+board;
    await p.goto(base+'/'+(addition?cfg.archived[i]:cfg.pending[i]));
    if(addition)await p.locator('#shipment-add-open').click();
-   await p.locator('#shipment-album').setInputFiles(photo('image/heic','bad.heic'));assert.equal(await p.locator('.shipment-preview-item').count(),0);assert.match(await p.locator('#shipment-photo-error').innerText(),/HEIC/);
+   await p.locator('#shipment-album').setInputFiles(photo('image/heic','bad.heic'));assert.equal(await p.locator('.shipment-preview-item').count(),1);
+   const failed=p.locator('.shipment-preview-item[data-state=failed]');
+   assert.match(await failed.innerText(),/HEIC/);await failed.locator('.quiet').click();
    // A generic MIME from a file/cloud provider remains a valid image by bytes.
    await p.locator('#shipment-album').setInputFiles([photo('application/octet-stream'),photo(),photo('image/jpeg','same.jpg')]);
    assert.equal(await p.locator('.shipment-preview-item').count(),3);
    await p.locator('.shipment-preview-item button').nth(2).click();assert.equal(await p.locator('.shipment-preview-item').count(),2);
-   await p.waitForFunction(()=>Array.from(document.querySelectorAll('.shipment-preview-item img')).every(x=>x.complete&&x.naturalWidth>0),null,{timeout:10000});
+   await p.waitForFunction(()=>document.querySelectorAll('.shipment-preview-item img').length===2&&Array.from(document.querySelectorAll('.shipment-preview-item img')).every(x=>x.complete&&x.naturalWidth>0),null,{timeout:10000});
    const action=await p.locator('#shipment-photo-form').getAttribute('action');let first=true;
    await p.route('**'+action,async route=>{
     if(!first)return route.continue();first=false;
@@ -32,5 +34,5 @@ const photo=(mimeType='image/png',name='photo.png')=>({name,mimeType,buffer});
   }
   await ctx.close();
  }
- fs.writeFileSync('audit/browser-shipping-mobile-v1.4.76.json',JSON.stringify({scope:'Go server + Chromium PC/mobile and APK user agent; DataTransfer failure simulated; actual Samsung/Photos not executed',results},null,2)+'\n');console.log('Mobile photo browser checks passed',results.length);
+ if(process.env.SHIPPING_MOBILE_LOG)fs.writeFileSync(process.env.SHIPPING_MOBILE_LOG,JSON.stringify({scope:'Go server + Chromium PC/mobile and APK user agent; DataTransfer failure simulated; actual Samsung/Photos not executed',results},null,2)+'\n');console.log('Mobile photo browser checks passed',results.length);
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
