@@ -74,9 +74,15 @@ namespace PurchaseInventory {
             grid.Columns.Add(check);
             // Use the entire checkbox cell as a hit target, as in the main inventory list.
             grid.MouseDown+=(s,e)=>{
-                if(returning||e.Button!=MouseButtons.Left)return;
+                if(e.Button!=MouseButtons.Left)return;
                 var hit=grid.HitTest(e.X,e.Y);
-                if(hit.ColumnIndex!=CheckColumn)return;
+                // Count rapid repeated presses too, but leave the resize handles alone.
+                if(hit.Type==DataGridViewHitTestType.ColumnHeader && hit.ColumnIndex>CheckColumn){
+                    var bounds=grid.GetCellDisplayRectangle(hit.ColumnIndex,-1,false);
+                    if(e.X>bounds.Left+3 && e.X<bounds.Right-4)SortFieldRows(hit.ColumnIndex);
+                    return;
+                }
+                if(returning || hit.ColumnIndex!=CheckColumn)return;
                 if(hit.Type==DataGridViewHitTestType.ColumnHeader)ToggleEligible();
                 else if(hit.RowIndex>=0)ToggleRow(grid.Rows[hit.RowIndex]);
             };
@@ -91,7 +97,7 @@ namespace PurchaseInventory {
             for(int i=0;i<headers.Length;i++){
                 var c=new DataGridViewTextBoxColumn{HeaderText=headers[i],ReadOnly=i+1!=QuantityColumn,
                     MinimumWidth=i==0?161:i==1?125:i==2||i==3?91:73,FillWeight=weights[i],
-                    AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill,SortMode=DataGridViewColumnSortMode.NotSortable};
+                    AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill,SortMode=DataGridViewColumnSortMode.Programmatic};
                 if(i>=2){
                     c.DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
                     c.HeaderCell.Style.Alignment=DataGridViewContentAlignment.MiddleCenter;
@@ -306,21 +312,34 @@ namespace PurchaseInventory {
             if(exclusions!=null && exclusions.SetEquals(names))return;
             exclusions=names;
             if(order==""){Say("제외 품명 "+names.Count+"개 적용 · 수주를 조회하세요.");return;}
-            // Preserve unsaved quantities and checks for parts that remain visible.
-            var prior=grid.Rows.Cast<DataGridViewRow>().Where(r=>!r.ReadOnly)
-                .ToDictionary(r=>((PartGroup)r.Tag).Code,r=>new{Mark=r.Cells[CheckColumn].Value,Qty=r.Cells[QuantityColumn].Value},StringComparer.OrdinalIgnoreCase);
-            Fill();
-            updating=true;
-            try{
-                foreach(DataGridViewRow row in grid.Rows){
-                    if(!row.ReadOnly && prior.TryGetValue(((PartGroup)row.Tag).Code,out var edit)){
-                        row.Cells[QuantityColumn].Value=edit.Qty;
-                        row.Cells[CheckColumn].Value=edit.Mark;
-                    }
-                }
-                UpdateChecks();
-            }finally{updating=false;}
-            Preview();
+            Fill(true);
+        }
+        int sortedColumn=-1;
+        bool reverseSort;
+        DataGridViewRow[] OrderedRows(List<DataGridViewRow> batch){
+            if(sortedColumn<1)return batch.ToArray();
+            string Cell(DataGridViewRow row)=>Convert.ToString(row.Cells[sortedColumn].Value).Trim();
+            IOrderedEnumerable<DataGridViewRow> ordered;
+            if(sortedColumn<=2){
+                ordered=batch.OrderBy(row=>Cell(row).Length==0);
+                ordered=reverseSort?ordered.ThenByDescending(Cell,TextOrder):ordered.ThenBy(Cell,TextOrder);
+            }else{
+                // Keep blank returns, unregistered balances and status messages below numeric values.
+                decimal? Quantity(DataGridViewRow row)=>decimal.TryParse(Cell(row),NumberStyles.Number,
+                    CultureInfo.InvariantCulture,out var n)?n:(decimal?)null;
+                ordered=batch.OrderBy(row=>!Quantity(row).HasValue);
+                ordered=reverseSort?ordered.ThenByDescending(Quantity):ordered.ThenBy(Quantity);
+            }
+            return ordered.ThenBy(row=>((PartGroup)row.Tag).Code,StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+        void SortFieldRows(int column){
+            if(writing || updating || !grid.EndEdit())return;
+            reverseSort=sortedColumn==column && !reverseSort;
+            sortedColumn=column;
+            for(int i=1;i<grid.ColumnCount;i++)
+                grid.Columns[i].HeaderCell.SortGlyphDirection=i!=sortedColumn?SortOrder.None:
+                    reverseSort?SortOrder.Descending:SortOrder.Ascending;
+            if(grid.RowCount>0)Fill(true);
         }
         static bool ListedPart(Claim c){
             string code=(c.Code??"").Trim();
@@ -391,7 +410,11 @@ namespace PurchaseInventory {
             else g.Lines=available.ToArray();
             return g;
         }
-        void Fill(){
+        void Fill(bool keepEdits=false){
+            // The part number, never the row index, owns the pending check and quantity.
+            var prior=keepEdits?grid.Rows.Cast<DataGridViewRow>().Where(r=>!r.ReadOnly)
+                .ToDictionary(r=>((PartGroup)r.Tag).Code,r=>new{Mark=r.Cells[CheckColumn].Value,Qty=r.Cells[QuantityColumn].Value},StringComparer.OrdinalIgnoreCase):null;
+            var current=keepEdits?(grid.CurrentRow?.Tag as PartGroup)?.Code:null;
             updating=true;
             try{
                 issue.BackColor=returning?Pale:Teal;issue.ForeColor=returning?Ink:Color.White;
@@ -414,6 +437,10 @@ namespace PurchaseInventory {
                     var gr=(DataGridViewRow)grid.RowTemplate.Clone();
                     gr.CreateCells(grid,false,parts.Key,name,Q(requested),g.Reason??(returning?"":Q(g.Maximum)),
                         r==null?"—":Q(r.InWarehouse),r==null?"—":Q(r.FieldQty),r==null?"—":Q(r.Managed));
+                    if(prior!=null && g.Reason==null && prior.TryGetValue(parts.Key,out var edit)){
+                        gr.Cells[CheckColumn].Value=edit.Mark;
+                        gr.Cells[QuantityColumn].Value=edit.Qty;
+                    }
                     batch.Add(gr);gr.Tag=g;
                     gr.Cells[3].ToolTipText=lines.Length+"개 청구행 합계 · "+lines[0].Unit;
                     gr.Cells[6].ToolTipText="전체 현장재고 중 이 수주 잔량 "+Q(g.Here);
@@ -428,7 +455,14 @@ namespace PurchaseInventory {
                         qty.ToolTipText="기존 불출·납품과 창고재고를 반영한 최대 수량 "+Q(g.Maximum);
                     }
                 }
-                if(batch.Count>0)grid.Rows.AddRange(batch.ToArray());
+                if(batch.Count>0){
+                    grid.Rows.AddRange(OrderedRows(batch));
+                    if(current!=null){
+                        var selected=batch.FirstOrDefault(r=>((PartGroup)r.Tag).Code==current);
+                        if(selected!=null)grid.CurrentCell=selected.Cells[1];
+                        grid.FirstDisplayedScrollingRowIndex=0;
+                    }
+                }
                 title.Text=grid.Rows.Count+"품목  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"품목";
                 grid.ClearSelection();UpdateChecks();
             }finally{grid.ResumeLayout();updating=false;}
