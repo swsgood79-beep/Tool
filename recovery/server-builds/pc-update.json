@@ -1,8 +1,8 @@
 {
-  "version": "1.4.266",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.266.zip",
-  "sha256": "7ed9e1bab562c4c4ca71b813605c61e87cc28233790359499bb0e7c014470892",
-  "exe_sha256": "a78bf860c7c55b6ccab4b7e7ae444b45392d4aeb1073807c7aa2cb05e83ce39f",
-  "bytes": 40108011,
-  "notes": "출하사진을 선택하면 한 장씩 자동 압축하고 미리보기를 표시합니다. 실패한 사진만 다시 선택하거나 삭제할 수 있습니다."
+  "version": "1.4.267",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.267.zip",
+  "sha256": "7ac8200ab4d5b9574116bce759a52e435d67e31ad16789e8f11b9919c2fb55e3",
+  "exe_sha256": "1e1f513ef35e3490f40d049772537423bfa0f42d733edb24abb740ca871c6aac",
+  "bytes": 40109673,
+  "notes": "미입고 현황에서 ‘납품등록된 수주 제외’를 체크하면 전체 납품 이력을 확인해 납품 수량이 남아 있는 수주를 목록에서 숨깁니다. PC와 모바일에 함께 적용됩니다."
 }
