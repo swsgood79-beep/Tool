@@ -7,7 +7,9 @@ using System.Data.SqlClient;
 namespace PurchaseInventory {
  internal sealed class ShipmentWindow {
     internal readonly DateTime From,To;
-    internal ShipmentWindow(DateTime from,DateTime to){
+    internal readonly bool Unshipped;
+    internal ShipmentWindow(DateTime from,DateTime to,bool unshipped=false){
+        Unshipped=unshipped;
         if(from.Date>to.Date)throw new InvalidDataException("시작일과 종료일을 확인하세요.");
         From=from.Date;To=to.Date;
     }
@@ -16,7 +18,21 @@ namespace PurchaseInventory {
         cmd.Parameters.Add("@fromDay",SqlDbType.VarChar,8).Value=From.ToString("yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture);
         cmd.Parameters.Add("@toDay",SqlDbType.VarChar,8).Value=To.ToString("yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture);
     }
-    internal List<Claim> Read(ICatalog db,string order=null){
+    internal List<Claim> Read(ICatalog db,string order=null,string[] tracked=null){
+        if(Unshipped){
+            // Older claims can still be in progress. The start date only constrains the shipped tab.
+            var lines=order!=null?((IClaims)db).ClaimsFor(order):
+                db is ErpDatabase erp?erp.OpenClaims(this,tracked):((SampleCatalog)db).TestClaims;
+            var result=new List<Claim>();
+            foreach(var c in lines){
+                if(c.Ordered<=0 || c.Delivered<0 || c.Delivered>=c.Ordered ||
+                   !DateTime.TryParseExact(ReceiptReport.Day(c.Date),"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,
+                      System.Globalization.DateTimeStyles.None,out var day) || day.Date>To)continue;
+                var open=c.Copy();open.Window=this;open.RangeDay=c.Date;
+                result.Add(open);
+            }
+            return result;
+        }
         if(db is ErpDatabase sql)
             return sql.ManyClaims(order==null?sql.ShippedOrders(this):new[]{order},this);
         var sample=(SampleCatalog)db;
@@ -132,10 +148,31 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
                 if(window!=null){
                     c.Window=window;c.BeforeRange=Quantity(r,13);c.InRange=Quantity(r,14);c.RangeDay=Text(r,15);
                 }
-                if(++n>50000 || !ids.Add(c.Id) || !batch.Contains(c.Order,StringComparer.OrdinalIgnoreCase) || c.Request=="" || c.Seq=="" || c.Code=="")
+                if(++n>50000 || !ids.Add(c.Id) || (batch!=null && !batch.Contains(c.Order,StringComparer.OrdinalIgnoreCase)) || c.Request=="" || c.Seq=="" || c.Code=="")
                     throw new InvalidDataException("청구 순번이 중복되거나 조회 범위를 초과했습니다. ERP 청구현황을 확인하세요.");
                 list.Add(c);
             }
+    }
+    // Limit the all-history lookup to parts counted at this site. Keep net shipment
+    // totals separated by order line and robot, including shipments after the holiday.
+    internal List<Claim> OpenClaims(ShipmentWindow window,string[] tracked){
+        var list=new List<Claim>();
+        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var codes=(tracked??new string[0]).Where(v=>!String.IsNullOrWhiteSpace(v)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        for(int offset=0;offset<codes.Length;offset+=400){
+            var batch=codes.Skip(offset).Take(400).ToArray();
+            var names=batch.Select((_,i)=>"@part"+i).ToArray();
+            var query=ClaimSql.Replace(" AND H.RCVORD_NO=@ord","")
+                .Replace("D.RCVORD_NO=@ord",@"D.RCVORD_NO<>'' AND D.TITM_CD IN ("+String.Join(",",names)+@")
+ AND REPLACE(D.DEMREQ_DATE,'-','')<=@toDay AND R.RCV_QTY>COALESCE(S.SENT,0) AND COALESCE(S.SENT,0)>=0");
+            using(var cmd=Command(query)){
+                cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+                cmd.Parameters.Add("@toDay",SqlDbType.VarChar,8).Value=window.To.ToString("yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture);
+                for(int i=0;i<batch.Length;i++)cmd.Parameters.Add(names[i],SqlDbType.VarChar,256).Value=batch[i];
+                using(var r=cmd.ExecuteReader())ReadClaims(r,null,list,seen);
+            }
+        }
+        return list;
     }
     internal string[] ShippedOrders(ShipmentWindow window){
         const string query=@"SELECT DISTINCT H.RCVORD_NO FROM dbo.PDTDEV_HIS H

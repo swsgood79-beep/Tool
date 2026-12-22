@@ -107,6 +107,13 @@ namespace PurchaseInventory {
         outstanding=c.PartsSent.Value-accounted;
         if(outstanding<0 || (outstanding>0 && here>0))return "동기화 필요";
         capacity=c.Qty-accounted-here;
+        if(c.Window!=null && c.Window.Unshipped){
+            // Never charge an already delivered part on the unshipped tab.
+            // A partial delivery with unposted usage needs reconciliation first.
+            capacity=c.Qty-c.PartsSent.Value-here;
+            if(outstanding!=0)return "납품분 우선";
+            return capacity<0?"수량 확인":null;
+        }
         if(c.Window!=null){
             var start=c.AtDelivered(c.BeforeRange);
             var end=c.AtDelivered(c.BeforeRange+c.InRange);
@@ -195,7 +202,11 @@ namespace PurchaseInventory {
                     throw new InvalidDataException("납품·청구 변동 또는 기존 불출 이력을 확인하세요.");
                 var issueRow=Entry(c,late?"사후 불출":back?"반납":opening?"기존 불출 등록":"불출",worker.Trim(),back?-e.Qty:e.Qty,
                     last?.InitialSent??(late?0:c.PartsSent.Value),last?.Used??0,now);
-                if(window!=null){
+                if(window!=null && window.Unshipped){
+                    if(e.Debit!=0 || issueRow.InitialSent+issueRow.Used!=c.PartsSent.Value)
+                        throw new InvalidDataException("납품분을 먼저 확인하세요.");
+                    issueRow.Later=last?.Later??0;
+                }else if(window!=null){
                     var reason=LateLimit(c,row,out var limit,out var due);
                     if(reason!=null)throw new InvalidDataException(reason);
                     issueRow.InitialSent=c.PartsSent.Value-due-issueRow.Used;

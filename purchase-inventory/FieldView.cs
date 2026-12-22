@@ -187,13 +187,17 @@ namespace PurchaseInventory {
         internal sealed class Candidate {
             internal string Order,Day,Project;
             internal int Parts,Review;
+            internal bool FirstShip;
         }
         internal static List<Candidate> Candidates(ICatalog db,InventoryStore store,ShipmentWindow range){
             // Both catalog and stock access are read-only until the operator opens an order.
             var rows=store.Load();
             var hidden=store.ReadFieldExclusions();
             var result=new List<Candidate>();
-            foreach(var orderGroup in range.Read(db).Where(ListedPart).GroupBy(c=>c.Order,StringComparer.OrdinalIgnoreCase)){
+            var codes=rows.Values.Where(r=>r.Site.Code==PurchaseInventory.Site.Alpha.Code &&
+                ListedPart(new Claim{Code=r.Item.Code}) && !hidden.Contains(InventoryStore.CleanPartName(r.Item.Name)))
+                .Select(r=>r.Item.Code).ToArray();
+            foreach(var orderGroup in range.Read(db,tracked:codes).Where(ListedPart).GroupBy(c=>c.Order,StringComparer.OrdinalIgnoreCase)){
                 var hit=new Candidate{Order=orderGroup.Key,Day=""};
                 foreach(var part in orderGroup.GroupBy(c=>c.ItemId,StringComparer.OrdinalIgnoreCase)){
                     var first=part.First();
@@ -203,8 +207,17 @@ namespace PurchaseInventory {
                     bool pending=false,review=false;
                     foreach(var c in part){
                         var reason=InventoryStore.LateLimit(c,row,out var capacity,out var due);
-                        if(reason=="동기화 필요" && due>=0 && due<=row.Here(c.Id))continue;
-                        if(reason==null && due==0)continue;
+                        if(range.Unshipped){
+                            if(reason==null && capacity<=0)continue;
+                            if(reason=="동기화 필요" && due>=0 && due<=row.Here(c.Id)){
+                                if(c.Qty<=c.PartsSent.Value+row.Here(c.Id)-due)continue;
+                                reason=null;
+                            }
+                            if(reason=="납품분 우선")hit.FirstShip=true;
+                        }else{
+                            if(reason=="동기화 필요" && due>=0 && due<=row.Here(c.Id))continue;
+                            if(reason==null && due==0)continue;
+                        }
                         if(reason!=null || row.InWarehouse<=0)review=true;
                         pending=true;
                         string date=ReceiptReport.Day(c.RangeDay);
@@ -223,27 +236,33 @@ namespace PurchaseInventory {
             return result.OrderByDescending(r=>r.Day).ThenBy(r=>r.Order).ToList();
         }
         ShipmentWindow selectedWindow,lastWindow;
+        bool IsOpenClaim=>selectedWindow!=null && selectedWindow.Unshipped;
         void ShowCandidates(){
             if(writing)return;
             string selected=null;
-            using(var w=new Form{Text="사후 불출 후보 조회",Font=Font,BackColor=Canvas,ClientSize=new Size(824,500),
-                MinimumSize=new Size(770,400),StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi}){
+            using(var w=new Form{Text="사후 불출 후보 조회",Font=Font,BackColor=Canvas,ClientSize=new Size(852,552),
+                MinimumSize=new Size(790,458),StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi}){
                 var top=new Panel{Dock=DockStyle.Top,Height=52,BackColor=Navy};
                 w.Controls.Add(top);
                 app.Label(top,"사후 불출 후보",16,6,220,40,14,true,Color.White);
-                app.Label(top,"ERP 납품일 기준  ·  시작일과 종료일 포함",265,6,468,40,10,false,Color.White);
+                var basis=app.Label(top,"",215,6,533,40,10,false,Color.White);
+                bool unshipped=lastWindow?.Unshipped??false;
+                var shippedTab=app.Btn(w,"납품완료",16,64,137,()=>{});
+                var openTab=app.Btn(w,"미납품",160,64,137,()=>{});
+                var description=app.Label(w,"",312,63,515,37,9,true,Navy);
+                description.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;
                 DateTimePicker date(int left,DateTime value,string label){
-                    var d=new DateTimePicker{Location=new Point(left,72),Width=143,Format=DateTimePickerFormat.Custom,
+                    var d=new DateTimePicker{Location=new Point(left,117),Width=143,Format=DateTimePickerFormat.Custom,
                         CustomFormat="yyyy-MM-dd",Value=value,AccessibleName=label};
                     w.Controls.Add(d);return d;
                 }
-                app.Label(w,"시작일",16,68,62,32,10,true,Ink);
+                app.Label(w,"시작일",16,113,62,32,10,true,Ink);
                 var from=date(80,lastWindow?.From??DateTime.Today,"시작일");
-                app.Label(w,"종료일",240,68,62,32,10,true,Ink);
+                app.Label(w,"종료일",240,113,62,32,10,true,Ink);
                 var until=date(302,lastWindow?.To??DateTime.Today,"종료일");
-                var status=app.Label(w,"휴가 기간을 선택한 뒤 조회하세요. 조회만으로 재고가 바뀌지 않습니다.",16,109,785,34,10,false,Teal);
+                var status=app.Label(w,"휴가 기간을 선택한 뒤 조회하세요. 조회만으로 재고가 바뀌지 않습니다.",16,154,816,34,10,false,Teal);
                 status.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;
-                var table=Table(16,151,792,274);table.ReadOnly=true;table.AccessibleName="사후 불출 후보";
+                var table=Table(16,195,820,282);table.ReadOnly=true;table.AccessibleName="사후 불출 후보";
                 w.Controls.Add(table);
                 foreach(var name in new[]{"최근 납품일","수주번호","고객 · 프로젝트","후보 품목","상태"}){
                     int i=table.Columns.Add(name,name);
@@ -253,42 +272,76 @@ namespace PurchaseInventory {
                 table.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;
                 table.Columns[3].DefaultCellStyle.ForeColor=Blue;
                 var bottom=AnchorStyles.Bottom|AnchorStyles.Right;
-                var closeList=app.Btn(w,"닫기",703,445,105,w.Close);
+                var closeList=app.Btn(w,"닫기",731,497,105,w.Close);
                 closeList.Anchor=bottom;w.CancelButton=closeList;
-                var open=app.Btn(w,"선택 수주 열기",536,445,159,()=>{
+                var open=app.Btn(w,"선택 수주 열기",564,497,159,()=>{
                     if(table.CurrentRow?.Tag is Candidate hit){selected=hit.Order;w.Close();}
                 },true);
                 open.Enabled=false;open.Anchor=bottom;
-                var note=app.Label(w,"실제 불출 여부는 현장 기록과 대조하세요.",16,444,445,36,9,false,Muted);
+                var note=app.Label(w,"실제 불출 여부는 현장 기록과 대조하세요.",16,496,485,36,9,false,Muted);
                 note.Anchor=AnchorStyles.Left|AnchorStyles.Bottom;
                 table.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0)open.PerformClick();};
                 Button run=null;
+                var filter=new TextBox{Location=new Point(601,117),Width=235,AccessibleName="수주번호 또는 프로젝트 검색",
+                    Anchor=AnchorStyles.Top|AnchorStyles.Right};
+                w.Controls.Add(filter);
+                var filterLabel=app.Label(w,"검색",555,113,44,32,9,true,Ink);
+                filterLabel.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+                List<Candidate> found=null;
+                void PaintTabs(){
+                    basis.Text=unshipped?"청구일 기준  ·  종료일 이전 청구 포함":"ERP 납품일 기준  ·  시작일과 종료일 포함";
+                    description.Text=unshipped?"종료일까지 청구된 수주 중 현재 납품과 불출이 남은 품목":"기간에 납품된 수주 중 아직 차감되지 않은 품목";
+                    table.Columns[0].HeaderText=unshipped?"최근 청구일":"최근 납품일";
+                    shippedTab.BackColor=unshipped?Pale:Blue;
+                    shippedTab.ForeColor=unshipped?Ink:Color.White;
+                    openTab.BackColor=unshipped?Teal:Pale;
+                    openTab.ForeColor=unshipped?Color.White:Ink;
+                    from.Enabled=!unshipped;
+                }
+                void Choose(bool mode){
+                    if(unshipped==mode || !run.Enabled)return;
+                    bool reload=found!=null;
+                    unshipped=mode;PaintTabs();Reset(null,EventArgs.Empty);
+                    if(reload)Query();
+                }
+                void Render(){
+                    if(found==null)return;
+                    var term=filter.Text.Trim();
+                    table.Rows.Clear();
+                    foreach(var hit in found.Where(h=>term=="" || h.Order.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0 ||
+                        h.Project.IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0)){
+                        string label=hit.FirstShip?"납품분 우선":hit.Review>0?"확인 필요":unshipped?"불출 확인":"수량 입력";
+                        var row=table.Rows[table.Rows.Add(hit.Day,hit.Order,hit.Project,Q(hit.Parts)+"개",label)];
+                        row.Tag=hit;
+                        if(hit.Review>0)row.Cells[4].Style.ForeColor=Color.Firebrick;
+                    }
+                    open.Enabled=table.Rows.Count>0;
+                    status.Text=(unshipped?"미납품":"납품완료")+"   "+table.Rows.Count+"개 수주  ·  "+
+                        (found.Count==0?"해당하는 후보가 없습니다.":table.Rows.Count==0?"검색어와 일치하는 수주가 없습니다.":
+                        unshipped?"실제 가져간 품목만 등록하세요. ‘납품분 우선’은 기존 납품을 먼저 확인하세요.":"불출 기록이 없거나 수량이 부족한 관리 품목입니다.");
+                }
+                filter.TextChanged+=(s,e)=>Render();
+                PaintTabs();
                 void Reset(object sender,EventArgs args){
-                    table.Rows.Clear();open.Enabled=false;
+                    found=null;table.Rows.Clear();open.Enabled=false;
                     status.Text="기간을 변경했습니다. 다시 조회하세요.";
                 }
                 from.ValueChanged+=Reset;until.ValueChanged+=Reset;
                 async void Query(){
                     if(!run.Enabled)return;
-                    run.Enabled=from.Enabled=until.Enabled=open.Enabled=false;
+                    found=null;run.Enabled=shippedTab.Enabled=openTab.Enabled=from.Enabled=until.Enabled=open.Enabled=false;
                     table.Rows.Clear();status.Text="ERP 납품과 불출 기록을 확인하고 있습니다…";
                     try{
-                        var range=new ShipmentWindow(from.Value,until.Value);
+                        var range=new ShipmentWindow(unshipped && from.Value.Date>until.Value.Date?until.Value:from.Value,until.Value,unshipped);
                         var hits=await Task.Run(()=>{using(var db=OpenChecked())return Candidates(db,app.Store(source),range);});
                         if(w.IsDisposed || !w.Visible)return;
-                        lastWindow=range;
-                        foreach(var hit in hits){
-                            var row=table.Rows[table.Rows.Add(hit.Day,hit.Order,hit.Project,Q(hit.Parts)+"개",hit.Review>0?"확인 필요":"수량 입력")];
-                            row.Tag=hit;
-                            if(hit.Review>0)row.Cells[4].Style.ForeColor=Color.Firebrick;
-                        }
-                        status.Text=hits.Count==0?"선택 기간에 사후 불출 후보가 없습니다.":hits.Count+"개 수주  ·  불출 기록이 없거나 부족한 관리 품목입니다.";
-                        open.Enabled=hits.Count>0;
+                        lastWindow=range;found=hits;Render();
                     }catch(Exception ex){if(!w.IsDisposed)status.Text=ErrorSummary(ex);}
-                    finally{if(!w.IsDisposed)run.Enabled=from.Enabled=until.Enabled=true;}
+                    finally{if(!w.IsDisposed){run.Enabled=until.Enabled=shippedTab.Enabled=openTab.Enabled=true;PaintTabs();}}
                 }
-                run=app.Btn(w,"기간 조회",462,67,113,Query,true);
+                run=app.Btn(w,"기간 조회",457,112,91,Query,true);
                 w.AcceptButton=run;
+                shippedTab.Click+=(s,e)=>Choose(false);openTab.Click+=(s,e)=>Choose(true);
                 w.ShowDialog(this);
             }
             if(selected!=null){search.Text=selected;Fetch(lastWindow);}
@@ -559,7 +612,7 @@ namespace PurchaseInventory {
             try{
                 issue.BackColor=returning||late?Pale:Teal;issue.ForeColor=returning||late?Ink:Color.White;
                 after.BackColor=late?Blue:Pale;after.ForeColor=late?Color.White:Ink;
-                hint.Text=selectedWindow!=null?"납품일 "+selectedWindow.Caption+"  ·  미차감을 확인하고 실제 누락 수량만 입력하세요.":late?"노란 칸에 누락 수량을 입력하고 Enter를 누르면 자동 선택됩니다. 실사·수기 차감분은 제외하세요.":"V1 · V2 · V3 품번만 표시  /  체크한 품목만 불출합니다.";
+                hint.Text=IsOpenClaim?"미납품  ·  "+selectedWindow.To.ToString("yyyy-MM-dd")+"까지 청구  ·  실제 가져간 수량만 입력하세요.":selectedWindow!=null?"납품일 "+selectedWindow.Caption+"  ·  미차감을 확인하고 실제 누락 수량만 입력하세요.":late?"노란 칸에 누락 수량을 입력하고 Enter를 누르면 자동 선택됩니다. 실사·수기 차감분은 제외하세요.":"V1 · V2 · V3 품번만 표시  /  체크한 품목만 불출합니다.";
                 back.BackColor=returning?Teal:Pale;back.ForeColor=returning?Color.White:Ink;
                 opening.Visible=!returning && !late;
                 commit.Text=returning?"반납 확인":late?"사후 불출 확인":opening.Checked?"기존 불출 등록":"불출 확인";
@@ -576,11 +629,13 @@ namespace PurchaseInventory {
                     grid.Columns.RemoveAt(8);
                 }
                 grid.Columns[CheckColumn].Visible=!returning;
+                if(late)grid.Columns[8].HeaderText=IsOpenClaim?"미불출":"미차감";
                 grid.SuspendLayout();
                 var batch=new List<DataGridViewRow>();
                 foreach(var parts in claims.Where(ListedPart).GroupBy(c=>c.ItemId,StringComparer.OrdinalIgnoreCase)){
                     var lines=parts.ToArray();
                     var g=GroupPart(lines);var r=g.Stock;
+                    if(IsOpenClaim && r==null)continue;
                     if(returning && g.Here==0)continue;
                     string name=lines.Select(c=>c.Name).FirstOrDefault(n=>!String.IsNullOrWhiteSpace(n))??r?.Item.Name??"";
                     // Only filter the displayed group. Keep all claims for delivery reconciliation and history.
@@ -593,12 +648,12 @@ namespace PurchaseInventory {
                         decimal missing=0;
                         foreach(var c in lines){
                             InventoryStore.LateLimit(c,r,out var cap,out var gap);
-                            missing+=Math.Max(0,gap);
+                            missing+=Math.Max(0,IsOpenClaim?cap:gap);
                         }
                         if(selectedWindow!=null && g.Reason==null && missing==0)continue;
                         if(selectedWindow!=null && g.Reason=="불출 완료")continue;
                         gr.Cells[8].Value=r==null || g.Reason!=null?"—":Q(missing);
-                        gr.Cells[8].ToolTipText="해당 청구에서 아직 차감되지 않은 납품분입니다.";
+                        gr.Cells[8].ToolTipText=IsOpenClaim?"현재 미납품 물량 중 이 청구에 불출하지 않은 수량입니다.":"해당 청구에서 아직 차감되지 않은 납품분입니다.";
                     }
                     if(prior!=null && g.Reason==null && prior.TryGetValue(parts.Key,out var edit)){
                         gr.Cells[CheckColumn].Value=edit.Mark;
@@ -665,6 +720,7 @@ namespace PurchaseInventory {
                 var edits=Plan();if(edits.Count==0){
                     var g=selected?.Tag as PartGroup;
                     Say(grid.Rows.Count==0?(returning?"이 수주에 표시할 반납 품목이 없습니다.":"이 수주에 표시할 불출 품목이 없습니다."):
+                        IsOpenClaim?(g?.Reason=="납품분 우선"?"이미 납품된 수량이 미처리 상태입니다. 납품완료 탭에서 해당 납품일을 먼저 조회하세요.":"창고에서 현장으로만 이동합니다. 납품 시 해당 수주 현장재고에서 차감됩니다."):
                         late?(g?.Reason!=null?g.Code+" · "+g.Reason:"누락된 불출분 중 ERP에서 이미 납품된 수량은 즉시 차감하고, 나머지만 현장에 추가합니다."):
                         opening.Checked?"실재고에 이미 포함된 수량만 현장으로 구분합니다. 이전 수기 차감분은 중복 등록하지 마세요.":
                         !returning?(g!=null && g.Reason!=null?g.Code+" · "+g.Reason:
@@ -706,7 +762,7 @@ namespace PurchaseInventory {
                 }).ToArray();
             bool done=false,initial=opening.Checked;
             app.StockDialog("수주별 "+label,late?476:388,w=>{
-                app.Label(w,order+"  ·  "+summary.Length+"품목"+(selectedWindow==null?"":"  ·  "+selectedWindow.Caption),20,10,466,35,10,true,Navy);
+                app.Label(w,order+"  ·  "+summary.Length+"품목"+(selectedWindow==null?"":IsOpenClaim?"  ·  미납품":"  ·  "+selectedWindow.Caption),20,10,466,35,10,true,Navy);
                 w.Controls.Add(new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Location=new Point(20,52),Size=new Size(464,late?178:116),
                     Lines=summary});
                 CheckBox confirm=null;
