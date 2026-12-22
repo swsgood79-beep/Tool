@@ -97,7 +97,10 @@ internal sealed class Warehouse:IDisposable {
     ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
     listener.Server.ExclusiveAddressUse=true;listener.Start(16);
     port=((IPEndPoint)listener.LocalEndpoint).Port;
-    Task.Run((Action)Accept); Task.Run((Action)Tunnel);
+    // The two lifetime loops block on sockets and process events. Keep
+    // the shared pool free for interactive ERP queries on small PCs.
+    Task.Factory.StartNew(Accept,CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default);
+    Task.Factory.StartNew(Tunnel,CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default);
   }
   public void Dispose(){
     stopped=true;Address=null;

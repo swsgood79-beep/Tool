@@ -29,10 +29,11 @@ namespace PurchaseInventory
 
     internal sealed class Item
     {
-        public string Code { get; set; }
-        public string Name { get; set; }
+        private string code,name,identity;
+        public string Code { get=>code; set{code=value;identity=null;} }
+        public string Name { get=>name; set{name=value;identity=null;} }
         // Only the raw code goes to ERP or to the display. All stock lookups use both fields.
-        internal string Id => Identity(Code,Name);
+        internal string Id => identity ?? (identity=Identity(Code,Name));
         internal static string Identity(string code,string name){
             string part=(code??"").Trim(), label=InventoryStore.CleanPartName(name);
             if(part.Contains("\t"))throw new InvalidDataException("품번에 탭이 포함되어 있습니다.");
@@ -55,8 +56,9 @@ namespace PurchaseInventory
 
         internal bool Matches(string term)
         {
-            return new[] { Code, Name, Spec, PartNumber }
-                .Any(value => value.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
+            const StringComparison cmp=StringComparison.OrdinalIgnoreCase;
+            return Code.IndexOf(term,cmp)>=0 || Name.IndexOf(term,cmp)>=0 ||
+                Spec.IndexOf(term,cmp)>=0 || PartNumber.IndexOf(term,cmp)>=0;
         }
     }
 

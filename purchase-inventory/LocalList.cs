@@ -369,7 +369,7 @@ namespace PurchaseInventory
             items=catalog.Where(row=>showingFavorites
                 ? !removed.ContainsKey(row.Item.Id) && favorites.ContainsKey(row.Item.Id) &&
                     (!lowOnly || IsLow(row.Item)) && appliedSearch.Matches(row.Item)
-                : !justRemoved.Contains(row.Item.Id)).ToList();
+                : appliedSearch.Matches(row.Item) && (justRemoved.Count==0 || !justRemoved.Contains(row.Item.Id))).ToList();
             if (rangeAnchor!=null && !items.Any(r=>StringComparer.OrdinalIgnoreCase.Equals(r.Item.Id,rangeAnchor)))
                 StartRange(null);
             if (marked.Count>0) marked.IntersectWith(items.Select(r=>r.Item.Id));

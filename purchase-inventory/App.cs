@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.51.0.0")]
+[assembly: AssemblyVersion("0.52.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -414,7 +414,14 @@ namespace PurchaseInventory
                 SearchActiveList();
                 return;
             }
-            LoadPage(SearchCriteria(),favoritesOnly:false);
+            // The ERP view always loads the entire catalog. Search the snapshot,
+            // and let ERP sync replace it without submitting partial edits.
+            appliedSearch=SearchCriteria();
+            justRemoved.Clear();
+            ClearSelectionMarks();
+            FilterList();
+            RenderRows();
+            Inform("ERP 전체목록 중 "+Q(items.Count)+"개 표시 · 새 품목은 ERP 동기화로 갱신하세요.");
         }
 
         private int FirstVisible { get { return Math.Max(0, Grid.FirstDisplayedScrollingRowIndex); } }
@@ -791,7 +798,7 @@ namespace PurchaseInventory
             string code = Selection?.Item.Id;
             if (fresh != null) {
                 catalog = fresh;
-                if(!showingFavorites && appliedSearch.IsEmpty)erpChoices=fresh.Select(row=>row.Item).ToList();
+                if(!showingFavorites)erpChoices=fresh.Select(row=>row.Item).ToList();
             }
             for (int i=0; i<catalog.Count; i++)
             {
@@ -910,7 +917,7 @@ namespace PurchaseInventory
             }
             bool isSample = sampleMode, savedOnly = showingFavorites;
             string erpFolder = folder;
-            var term=appliedSearch;
+
             Site site = shownSite;
             int favoritesCount=favorites.Count;
             var receiptTarget=updateReceipts;
@@ -938,8 +945,8 @@ namespace PurchaseInventory
                     // Counted favorites already have a fresh ERP snapshot in records.
                     bool countedOnly=savedOnly && saved.Count==favoritesCount &&
                         saved.Keys.All(code=>records.ContainsKey(InventoryStore.Key(site.Code,code)));
-                    var catalog = justLoaded || (detectedStamp!=null && countedOnly)
-                        ? null : savedOnly ? FavoriteRows(db,saved) : db.Find(term,site.Code);
+                    var catalog = justLoaded || countedOnly
+                        ? null : savedOnly ? FavoriteRows(db,saved) : db.Find(ItemSearch.Empty,site.Code);
                     if(receiptTarget!=null)details=db.Receipts(site.Code,detailsCode);
                     return new CatalogPage { Minimums=store.Minimums, QualityWarning=store.QualityWarning, Counts = records, Rows = catalog, Favorites = saved,
                         Removed = store.Removed.Read(), Waiting = store.PendingOrders() };

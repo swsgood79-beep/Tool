@@ -143,6 +143,16 @@ namespace PurchaseInventory {
     internal static string PhoneVersion(Item i,CountRecord row){
         return Warehouse.Version(row)+":"+Convert.ToBase64String(Encoding.UTF8.GetBytes(i.Id));
     }
+    // Use the same immutable snapshot and filename rules as the PC preview.
+    // No per-item filesystem calls or filenames in the mobile list.
+    internal static string PhoneDrawing(DrawingIndex map,string code,bool customFolder){
+        if(map==null)return "pending";
+        if(map.Missing)return customFolder?"folder":"none";
+        try{
+            if(map.Lookup(code)!=null)return "file";
+            return map.Skipped>0 || (map.FallbackMissing && customFolder)?"folder":"none";
+        }catch(InvalidDataException){return "check";}
+    }
     private string PhoneRequest(Warehouse active,string[] fields){
         if(IsDisposed||!IsHandleCreated)return Warehouse.Fail("PC 연결을 다시 확인하세요.");
         if(PhoneDesk.Supported(fields[0]))return DeskRequest(active,fields);
@@ -152,11 +162,16 @@ namespace PurchaseInventory {
             if(active!=phone||!active.Ready||active.Source!=shownSource||!connected||sampleMode)
                 return Warehouse.Fail("PC에서 ERP 동기화와 휴대폰 연결을 확인하세요.");
             if(fields[0]=="list"){
+                var snapshot=indexedFolder==DrawingLocation?indexTask:null;
+                var complete=snapshot!=null && snapshot.Status==System.Threading.Tasks.TaskStatus.RanToCompletion
+                    && System.Threading.Interlocked.Read(ref changedAt)==0;
+                var map=complete?snapshot.Result:null;
                 var result=new StringBuilder(Warehouse.Pack("list",fields[1],lastSync==default(DateTime)?"":lastSync.ToString("MM-dd HH:mm:ss"),"51"));
                 foreach(var i in favorites.Values.Where(v=>!removed.ContainsKey(v.Id)).OrderBy(v=>v.Code)){
                     var r=Record(i);var min=Minimum(i);
                     result.Append('\n').Append(Warehouse.Pack(i.Code,i.Name,i.Unit,r==null?"":Warehouse.Number(r.Managed),
-                        min.HasValue?Warehouse.Number(min.Value):"",PhoneVersion(i,r),r==null?"":Warehouse.Number(r.InWarehouse),r==null?"":Warehouse.Number(r.FieldQty),i.Id));
+                        min.HasValue?Warehouse.Number(min.Value):"",PhoneVersion(i,r),r==null?"":Warehouse.Number(r.InWarehouse),r==null?"":Warehouse.Number(r.FieldQty),i.Id,
+                        snapshot!=null&&snapshot.IsFaulted?"folder":PhoneDrawing(map,i.Code,chosenFolder!="")));
                 }
                 return result.ToString();
             }
@@ -269,7 +284,7 @@ namespace PurchaseInventory {
     }
     static string Key(string id)=>InventoryStore.Key(Site.Alpha.Code,id);
     CountRecord Row(string id)=>Rows.TryGetValue(Key(id),out var row)?row:null;
-    internal string Run(string[] a,InventoryStore store,AdminPassword admin,Func<ICatalog> open,string drawings,Func<bool> listening){
+    internal string Run(string[] a,InventoryStore store,AdminPassword admin,Func<ICatalog> open,string drawings,Func<bool> listening,string direct=null,bool customFolder=true){
         string op=a[0],id=a[1],arg=a[2],n=a[3],why=a[4],auth=a[5];
         Rows=null;Favorites=Removed=null;Changed=Added=false;Note="";
         bool read=op=="order"||op=="events"||op=="search";
@@ -294,7 +309,7 @@ namespace PurchaseInventory {
                 viewUntil=DateTime.UtcNow.AddMinutes(5);viewRevision=admin.Revision;
             }else if(viewId!=id||DateTime.UtcNow>=viewUntil||viewRevision!=admin.Revision||!WarehouseLink.Equal(viewGrant,auth))
                 return Pack("locked","도면을 다시 열어 주세요.");
-            Check();return Picture(drawings,Favorites[id],page,viewGrant);
+            Check();return Picture(drawings,Favorites[id],page,viewGrant,direct,customFolder);
         }
         if(op=="minimum" || op=="correct"){
             Require(Active(id),"목록을 새로고침하세요.");
@@ -386,9 +401,11 @@ namespace PurchaseInventory {
         }
     }
     long viewRevision;
-    internal static string Picture(string root,Item item,int page,string view){
-        var path=DrawingFiles.Find(root,item.Code);
-        Require(path!=null,"도면 없음 · 구매 PC의 도면 폴더를 확인하세요.");
+    internal static string Picture(string root,Item item,int page,string view,string direct=null,bool customFolder=true){
+        var map=DrawingIndex.Combined(root,direct,System.Threading.CancellationToken.None);
+        var state=MainForm.PhoneDrawing(map,item.Code,customFolder);
+        if(state!="file")return Pack("notice",state=="none"?"도면파일없음":state=="folder"?"PC 도면 폴더 확인 필요":"PC 도면 파일명 확인 필요",state);
+        var path=map.Lookup(item.Code);
         try{
             using(var image=DrawingFiles.Decode(path,DrawingFiles.Read(path),page))
             using(var stream=new MemoryStream()){
@@ -396,7 +413,9 @@ namespace PurchaseInventory {
                 Require(stream.Length<6000000,"도면이 너무 큽니다. PC에서 확인하세요.");
                 return Pack("picture",image.Index.ToString(),image.Total.ToString(),view,Convert.ToBase64String(stream.ToArray()));
             }
-        }catch(Notice){throw;}catch(Exception){throw new Notice("도면을 열 수 없습니다. 구매 PC의 PDF 미리 보기와 이미지 형식을 확인하세요.");}
+        }catch(FileNotFoundException){return Pack("notice","도면파일없음","none");}
+        catch(DirectoryNotFoundException){return Pack("notice","PC 도면 폴더 확인 필요","folder");}
+        catch(Notice){throw;}catch(Exception){throw new Notice("도면을 열 수 없습니다. 구매 PC의 PDF 미리 보기와 이미지 형식을 확인하세요.");}
     }
     string Events(ICatalog db,string start,string stop){
         DateTime Day(string value){
@@ -438,10 +457,11 @@ namespace PurchaseInventory {
  internal sealed partial class MainForm {
     private string DeskRequest(Warehouse active,string[] a){
         AdminPassword admin=null;string dir=null,draw=null;
+        bool reindex=false,custom=false;
         var desk=active.Desk;
         var ok=(bool)Invoke((Func<bool>)(()=>{
             if(active!=phone||!active.Ready||active.Source!=shownSource||!connected||sampleMode||busy||dialogOpen||!Enabled)return false;
-            admin=Admin;dir=folder;draw=DrawingLocation;
+            admin=Admin;dir=folder;draw=DrawingLocation;custom=chosenFolder!="";
             busy=phoneWriting=true;UpdateControls();return true;
         }));
         if(!ok)return Pack("notice","구매 PC의 작업이 끝난 뒤 다시 시도하세요.");
@@ -453,7 +473,8 @@ namespace PurchaseInventory {
                 if(db.SourceKey==active.Source)return db;
                 db.Dispose();throw new PhoneDesk.Notice("ERP 연결 대상을 확인하세요.");
             }
-            var answer=desk.Run(a,store,admin,Db,draw,()=>active.Ready);
+            var answer=desk.Run(a,store,admin,Db,draw,()=>active.Ready,DrawingFiles.UploadRoot,custom);
+            reindex=a[0]=="picture" && answer.StartsWith(Pack("notice")+".",StringComparison.Ordinal);
             if(desk.Added){
                 using(var db=Db())fresh=FavoriteRows(db,desk.Favorites);
             }
@@ -462,6 +483,7 @@ namespace PurchaseInventory {
         finally{
             Invoke((Action)(()=>{
                 try{
+                    if(reindex && active==phone && draw==DrawingLocation)RestartIndex();
                     if(desk.Changed && active==phone && active.Source==shownSource){
                         favorites=desk.Favorites;removed=desk.Removed;RecountFavorites();
                         if(fresh!=null && showingFavorites)catalog=fresh;

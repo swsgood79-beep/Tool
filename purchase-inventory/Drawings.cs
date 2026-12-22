@@ -25,6 +25,18 @@ namespace PurchaseInventory
 
     internal static class DrawingFiles
     {
+        internal const string UploadName="도면폴더";
+        internal static string UploadRoot => Path.Combine(Application.StartupPath,UploadName);
+        internal static void CarryUploads(string current,string stage)
+        {
+            if(!Directory.Exists(current))return;
+            var dest=Path.Combine(stage,UploadName);
+            foreach(var path in Directory.EnumerateFiles(current)){
+                if(!Supported(Path.GetExtension(path)) || (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)continue;
+                Directory.CreateDirectory(dest);
+                File.Copy(path,Path.Combine(dest,Path.GetFileName(path)),false);
+            }
+        }
         internal const string Pattern="*.pdf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff";
         private static readonly string[] Extensions=Pattern.Split(';').Select(p=>p.Substring(1)).ToArray();
 
@@ -100,14 +112,17 @@ namespace PurchaseInventory
             }
         }
 
-        internal static void Import(string source,string folder,string code,string confirmedTarget)
+        internal static void Import(string source,string folder,string code,string confirmedTarget,bool usePartNumber=false)
         {
-            if (!Matches(source,code)) throw new InvalidDataException("파일명이 품번과 일치해야 합니다.\n예) "+Stem(code)+".pdf");
+            if (!Supported(Path.GetExtension(source))) throw new InvalidDataException("PDF 또는 지원하는 이미지 파일을 선택하세요.");
+            var stem=Stem(code);
+            if (!usePartNumber && !Matches(source,code)) throw new InvalidDataException("파일명이 품번과 일치해야 합니다.\n예) "+Stem(code)+".pdf");
             var bytes=Read(source);
             using (Decode(source,bytes,0)) { }
             Directory.CreateDirectory(folder);
-            var existing=Find(folder,code,allowLegacy:false);
-            string target=existing??Path.Combine(folder,Stem(code)+Path.GetExtension(source));
+            var existing=usePartNumber ? DrawingIndex.Scan(folder,CancellationToken.None,true).Lookup(code,false)
+                                       : Find(folder,code,allowLegacy:false);
+            string target=existing??Path.Combine(folder,stem+Path.GetExtension(source));
             if (String.Equals(Path.GetFullPath(source),Path.GetFullPath(target),StringComparison.OrdinalIgnoreCase)) return;
             if (existing!=null && !String.Equals(existing,confirmedTarget,StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("기존 도면을 확인한 후 다시 시도하세요.");
@@ -135,6 +150,7 @@ namespace PurchaseInventory
         private int drawSerial, currentPage, pageCount;
         private string drawCode="", drawLocation="", chosenFolder="", sampleLocation="";
         private bool drawLoading;
+        private string DirectFolder => sampleMode ? null : DrawingFiles.UploadRoot;
         private string DrawingLocation => sampleMode ?
             (sampleLocation!="" ? sampleLocation : Path.Combine(demoFolder,"drawings")) :
             (chosenFolder!="" ? chosenFolder : Path.Combine(home,"stock-"+shownSource,"drawings-100"));
@@ -268,6 +284,7 @@ namespace PurchaseInventory
             drawCode=code;
             drawLocation=folder;
             drawTip.SetToolTip(drawFolder,folder);
+            drawTip.SetToolTip(drawUpload,"직접 업로드 저장 위치\n"+(DirectFolder??folder));
             drawTip.SetToolTip(drawingTitle,code);
             currentPage=Math.Max(0,page);
             ClearPreview();
@@ -352,36 +369,33 @@ namespace PurchaseInventory
         private void UploadDrawing()
         {
             if (!drawUpload.Enabled || Selection==null) return;
-            string code=Selection.Item.Code, folder=DrawingLocation;
+            string code=Selection.Item.Code, folder=DirectFolder??DrawingLocation;
             string source;
-            using(var picker=new OpenFileDialog { Title="도면 업로드  ·  "+code,Filter="PDF 또는 이미지|"+DrawingFiles.Pattern,CheckFileExists=true })
+            using(var picker=new OpenFileDialog { Title="도면 업로드  ·  "+code+" 품번으로 복사",Filter="PDF 또는 이미지|"+DrawingFiles.Pattern,CheckFileExists=true })
             {
                 if (ShowModal(picker)!=DialogResult.OK) return;
                 source=picker.FileName;
             }
-            var lookup=indexTask;
             Run("도면을 확인하는 중…",()=>{
                 try
                 {
-                    if (!DrawingFiles.Matches(source,code))
-                        throw new InvalidDataException("파일명이 품번과 다릅니다. 예) "+DrawingFiles.Stem(code)+".pdf");
-                    string existing=lookup.GetAwaiter().GetResult().Lookup(code,allowLegacy:false);
+                    string existing=DrawingIndex.Scan(folder,CancellationToken.None,true).Lookup(code,false);
                     if (existing!=null && !String.Equals(source,existing,StringComparison.OrdinalIgnoreCase))
                     {
                         if (!String.Equals(Path.GetExtension(source),Path.GetExtension(existing),StringComparison.OrdinalIgnoreCase))
                             throw new InvalidDataException("다른 형식의 도면이 있습니다. 기존 파일을 먼저 옮겨 주세요.");
                         bool replace=(bool)Invoke(new Func<bool>(()=>MessageBox.Show(this,
-                            "지정한 폴더의 기존 도면을 교체할까요?\n"+existing,"도면 교체",MessageBoxButtons.YesNo,
+                            "선택한 파일로 기존 도면을 교체할까요?\n품번  "+code+"\n선택 파일  "+Path.GetFileName(source)+"\n기존 도면  "+existing,"도면 교체",MessageBoxButtons.YesNo,
                             MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes));
                         if (!replace) return false;
                     }
-                    DrawingFiles.Import(source,folder,code,existing);
+                    DrawingFiles.Import(source,folder,code,existing,usePartNumber:true);
                     return true;
                 }
                 catch(Exception ex) { throw new InvalidDataException(DrawingError(ex)); }
             },done=>{
                 if (done) RestartIndex();
-                Inform(done ? "도면 등록 완료  ·  "+code+"  ·  "+folder : "도면 교체를 취소했습니다.");
+                Inform(done ? "도면 등록 완료  ·  "+DrawingFiles.Stem(code)+Path.GetExtension(source)+"  ·  "+folder : "도면 교체를 취소했습니다.");
             });
         }
 

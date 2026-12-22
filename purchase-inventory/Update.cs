@@ -99,6 +99,10 @@ namespace PurchaseInventory {
                 if(IsValid(target))return;
                 Directory.Move(target,Path.Combine(root,"invalid-"+Guid.NewGuid().ToString("N")));
             }
+            // Each installed version runs in its own directory. Only carry local
+            // drawings into the private staging directory of the next update.
+            if(String.Equals(root,Root,StringComparison.OrdinalIgnoreCase))
+                DrawingFiles.CarryUploads(DrawingFiles.UploadRoot,stage);
             Directory.Move(stage,target);
         }finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
     }

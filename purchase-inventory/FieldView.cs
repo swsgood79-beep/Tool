@@ -193,12 +193,12 @@ namespace PurchaseInventory {
                     Dictionary<string,CountRecord> saved=null;
                     HashSet<string> hidden=null;
                     await Task.Run(()=>{
-                        var found=lookup.Orders(term);
+                        var found=db is ErpDatabase erp ? erp.OrderAndClaims(term,out lines) : lookup.Orders(term);
                         if(closed || found.Count==0)return;
                         match=found.FirstOrDefault(x=>String.Equals(x[0],term,StringComparison.OrdinalIgnoreCase));
                         if(match==null && found.Count>1)throw new InvalidDataException("여러 수주가 검색되었습니다. 수주번호를 정확히 입력해 주세요.");
                         match=match??found[0];
-                        lines=lookup.ClaimsFor(match[0]);
+                        if(lines==null)lines=lookup.ClaimsFor(match[0]);
                         if(closed)return;
                         hidden=store.ReadFieldExclusions();
                         saved=store.Load();

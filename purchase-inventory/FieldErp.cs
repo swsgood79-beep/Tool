@@ -73,6 +73,36 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
         }
         return list;
     }
+    // One round trip for the common exact order lookup. Reuse the same
+    // claim validation as stock reconciliation and fall back for partial terms.
+    internal List<string[]> OrderAndClaims(string term,out List<Claim> lines){
+        lines=null;
+        if(term.Length==0||term.Length>120||!term.All(c=>c<128))return Orders(term);
+        var found=new List<string[]>();
+        using(var cmd=Command(ExactOrderSql+";"+ClaimSql.Replace("@ord","@term"))){
+            cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+            cmd.Parameters.Add("@term",SqlDbType.VarChar,120).Value=term;
+            using(var r=cmd.ExecuteReader()){
+                while(r.Read())found.Add(new[]{Text(r,0),Text(r,1),Text(r,2)});
+                if(found.Count==1 && String.Equals(found[0][0],term,StringComparison.OrdinalIgnoreCase)){
+                    if(!r.NextResult())throw new InvalidDataException("청구 목록을 다시 조회하세요.");
+                    lines=new List<Claim>();
+                    ReadClaims(r,new[]{found[0][0]},lines,new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                }
+            }
+        }
+        return found.Count!=0?found:FindOrders(OrderSql,term,SqlDbType.NVarChar);
+    }
+    static void ReadClaims(SqlDataReader r,string[] batch,List<Claim> list,HashSet<string> ids){
+            int n=0;
+            while(r.Read()){
+                var c=new Claim{Order=Text(r,0),Line=Text(r,1),Product=Text(r,2),Date=Text(r,3),Request=Text(r,4),Seq=Text(r,5),
+                    Code=Text(r,6),Qty=Quantity(r,7),Name=Text(r,8),Unit=Text(r,9),Ordered=Quantity(r,10),Delivered=Quantity(r,11),DeliveredOn=Text(r,12)};
+                if(++n>50000 || !ids.Add(c.Id) || !batch.Contains(c.Order,StringComparer.OrdinalIgnoreCase) || c.Request=="" || c.Seq=="" || c.Code=="")
+                    throw new InvalidDataException("청구 순번이 중복되거나 조회 범위를 초과했습니다. ERP 청구현황을 확인하세요.");
+                list.Add(c);
+            }
+    }
     public List<Claim> ClaimsFor(string order){return ManyClaims(new[]{order});}
     internal List<Claim> ManyClaims(string[] orders){
         var list=new List<Claim>();
@@ -85,14 +115,7 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
           using(var cmd=Command(sql)){
             cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
             for(int i=0;i<batch.Length;i++)cmd.Parameters.Add(names[i],SqlDbType.VarChar,256).Value=batch[i];
-            int n=0;
-            using(var r=cmd.ExecuteReader())while(r.Read()){
-                var c=new Claim{Order=Text(r,0),Line=Text(r,1),Product=Text(r,2),Date=Text(r,3),Request=Text(r,4),Seq=Text(r,5),
-                    Code=Text(r,6),Qty=Quantity(r,7),Name=Text(r,8),Unit=Text(r,9),Ordered=Quantity(r,10),Delivered=Quantity(r,11),DeliveredOn=Text(r,12)};
-                if(++n>50000 || !ids.Add(c.Id) || !batch.Contains(c.Order,StringComparer.OrdinalIgnoreCase) || c.Request=="" || c.Seq=="" || c.Code=="")
-                    throw new InvalidDataException("청구 순번이 중복되거나 조회 범위를 초과했습니다. ERP 청구현황을 확인하세요.");
-                list.Add(c);
-            }
+            using(var r=cmd.ExecuteReader())ReadClaims(r,batch,list,ids);
           }
         }
         return list;

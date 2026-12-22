@@ -13,7 +13,23 @@ namespace PurchaseInventory
         private readonly Dictionary<string,string> entries = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         internal int Files, Duplicates, Skipped;
         internal bool Missing;
-        internal static DrawingIndex Scan(string root,CancellationToken token)
+        private DrawingIndex uploads;
+        internal bool FallbackMissing;
+        internal static DrawingIndex Combined(string root,string direct,CancellationToken token)
+        {
+            var map=Scan(root,token);
+            if(String.IsNullOrEmpty(direct))return map;
+            var files=Scan(direct,token,true);
+            map.uploads=files;
+            map.FallbackMissing=map.Missing;
+            map.Missing=map.Missing && files.Missing;
+            var basePath=Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+            if(!(Path.GetFullPath(direct)+Path.DirectorySeparatorChar).StartsWith(basePath,StringComparison.OrdinalIgnoreCase)){
+                map.Files+=files.Files;map.Duplicates+=files.Duplicates;map.Skipped+=files.Skipped;
+            }
+            return map;
+        }
+        internal static DrawingIndex Scan(string root,CancellationToken token,bool topOnly=false)
         {
             var index=new DrawingIndex();
             if (!Directory.Exists(root)) { index.Missing=true; return index; }
@@ -32,7 +48,7 @@ namespace PurchaseInventory
                         if ((attrs & FileAttributes.ReparsePoint)!=0) { index.Skipped++; continue; }
                         if ((attrs & FileAttributes.Directory)!=0)
                         {
-                            folders.Push((DirectoryInfo)file);
+                            if(!topOnly)folders.Push((DirectoryInfo)file);
                             continue;
                         }
                         if (!DrawingFiles.Supported(file.Extension)) continue;
@@ -55,6 +71,9 @@ namespace PurchaseInventory
         }
         internal string Lookup(string code,bool allowLegacy=true)
         {
+            // A manual upload belongs to the selected code, ahead of automatic matches.
+            var direct=uploads?.Lookup(code,false);
+            if(direct!=null)return direct;
             // Prefer the current spelling. An ambiguous exact match must never fall back.
             if (!entries.TryGetValue(DrawingFiles.Stem(code),out var path) &&
                 (!allowLegacy || !code.Contains("/") || !entries.TryGetValue(DrawingFiles.LegacyStem(code),out path)))
@@ -68,7 +87,7 @@ namespace PurchaseInventory
     {
         private string indexedFolder;
         private CancellationTokenSource indexStop;
-        private FileSystemWatcher indexWatcher;
+        private FileSystemWatcher indexWatcher,uploadWatcher;
         private Task<DrawingIndex> indexTask;
         private readonly System.Windows.Forms.Timer indexTimer=new System.Windows.Forms.Timer{Interval=500};
         private DateTime lastScan;
@@ -99,6 +118,7 @@ namespace PurchaseInventory
             indexStop?.Cancel();
             indexStop?.Dispose();
             indexStop=null;
+            uploadWatcher?.Dispose();uploadWatcher=null;
             if (indexWatcher!=null) { indexWatcher.Dispose(); indexWatcher=null; }
         }
 
@@ -116,29 +136,23 @@ namespace PurchaseInventory
             indexStop=new CancellationTokenSource();
             var token=indexStop.Token;
             indexLabel.Text="하위 폴더 확인 중…";
-            var job=Task.Run(()=>{
+            var direct=DirectFolder;
+            FileSystemWatcher Watch(string path,bool recursive){
                 FileSystemWatcher watcher=null;
-                try
-                {
-                    if (Directory.Exists(root))
-                    {
-                        watcher=new FileSystemWatcher(root) { IncludeSubdirectories=true,
-                            NotifyFilter=NotifyFilters.FileName|NotifyFilters.DirectoryName|NotifyFilters.LastWrite };
-                        watcher.Created+=IndexChanged;
-                        watcher.Deleted+=IndexChanged;
-                        watcher.Changed+=IndexChanged;
-                        watcher.Renamed+=IndexChanged;
-                        watcher.Error+=IndexChanged;
-                        watcher.EnableRaisingEvents=true;
-                    }
-                }
-                catch(Exception) { watcher?.Dispose(); watcher=null; }
-                try
-                {
-                    var value=DrawingIndex.Scan(root,token);
-                    return Tuple.Create(value,watcher);
-                }
-                catch { watcher?.Dispose(); throw; }
+                try{
+                    if(!Directory.Exists(path))return null;
+                    watcher=new FileSystemWatcher(path){IncludeSubdirectories=recursive,
+                        NotifyFilter=NotifyFilters.FileName|NotifyFilters.DirectoryName|NotifyFilters.LastWrite};
+                    watcher.Created+=IndexChanged;watcher.Deleted+=IndexChanged;watcher.Changed+=IndexChanged;
+                    watcher.Renamed+=IndexChanged;watcher.Error+=IndexChanged;watcher.EnableRaisingEvents=true;
+                    return watcher;
+                }catch(Exception){watcher?.Dispose();return null;}
+            }
+            var job=Task.Run(()=>{
+                var watcher=Watch(root,true);
+                var local=Watch(direct,false);
+                try{return Tuple.Create(DrawingIndex.Combined(root,direct,token),watcher,local);}
+                catch{watcher?.Dispose();local?.Dispose();throw;}
             });
             indexTask=ReadIndex(job);
             try
@@ -146,10 +160,10 @@ namespace PurchaseInventory
                 var ready=await job;
                 if (token.IsCancellationRequested || IsDisposed || Disposing)
                 {
-                    ready.Item2?.Dispose();
+                    ready.Item2?.Dispose();ready.Item3?.Dispose();
                     return;
                 }
-                indexWatcher=ready.Item2;
+                indexWatcher=ready.Item2;uploadWatcher=ready.Item3;
                 lastScan=DateTime.UtcNow;
                 var map=ready.Item1;
                 indexLabel.Text=map.Missing ? (chosenFolder=="" && sampleLocation=="" ? "도면 폴더 지정" : "폴더 연결 확인") :
@@ -166,7 +180,7 @@ namespace PurchaseInventory
             }
         }
 
-        private static async Task<DrawingIndex> ReadIndex(Task<Tuple<DrawingIndex,FileSystemWatcher>> task)
+        private static async Task<DrawingIndex> ReadIndex(Task<Tuple<DrawingIndex,FileSystemWatcher,FileSystemWatcher>> task)
         {
             return (await task.ConfigureAwait(false)).Item1;
         }
