@@ -39,7 +39,7 @@ func (a *App) adminGET(w http.ResponseWriter, r *http.Request, v map[string]any)
 		a.render(w, "project-create.html", v)
 		return true
 	case "/orders/panel":
-		a.render(w, "admin-order-items", v)
+		a.render(orderPanelWriter{w, r.Header.Get("X-Alpha-Panel")}, "admin-order-items", v)
 		return true
 	case "/inspection-requests":
 		a.render(w, "inspection-queue.html", v)

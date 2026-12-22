@@ -123,7 +123,7 @@ func (w *nativeAdminPageWriter) Write(data []byte) (int, error) {
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/native-admin-app-v1.4.65.css?v=247"><link rel="stylesheet" href="/native-theme-v1.4.75.css"></head>`, 1)
 		s = strings.Replace(s, "</body>", marker+`<script defer src="/native-admin-app-v1.4.65.js?v=247"></script><script defer src="/native-view-menu-v1.4.72.js"></script><script defer src="/native-theme-v1.4.75.js"></script></body>`, 1)
 		w.Header().Del("Content-Length")
-		_, err := w.ResponseWriter.Write([]byte(s))
+		_, err := w.ResponseWriter.Write([]byte(nativeStaticVersions(s)))
 		return len(data), err
 	}
 	return w.ResponseWriter.Write(data)

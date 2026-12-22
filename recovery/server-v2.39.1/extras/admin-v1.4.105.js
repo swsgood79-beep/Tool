@@ -31,7 +31,42 @@
   prev.addEventListener('click',()=>{page=Math.max(0,page-1);container.scrollTop=0;draw()});next.addEventListener('click',()=>{page++;container.scrollTop=0;draw()});
   if(prefix==='order'){const rollover=()=>{const nextDay=koreanDate.format(new Date());if(nextDay!==day){day=nextDay;page=0;draw();const date=document.getElementById('admin-business-date');if(date)date.textContent=day}};setInterval(rollover,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()})}
   draw();
-  if(prefix==='order'){let previousHTML=initialHTML,pending=false;async function refresh(){if(pending)return;pending=true;try{if(document.hidden)return;const response=await fetch('/orders/panel',{cache:'no-store',credentials:'same-origin'});if(!response.ok)return;const doc=new DOMParser().parseFromString(await response.text(),'text/html'),fresh=doc.getElementById('order-items');if(!fresh)return;const hint=document.getElementById('admin-schedule-hint');if(hint)hint.textContent=fresh.dataset.scheduleHint||'';container.dataset.scheduleHint=fresh.dataset.scheduleHint||'';const html=fresh.innerHTML;if(html===previousHTML&&container.dataset.day===fresh.dataset.day)return;previousHTML=html;const open=new Set([...container.querySelectorAll('details[open]')].map(n=>n.dataset.project));container.replaceChildren(...[...fresh.childNodes].map(n=>document.importNode(n,true)));container.dataset.day=fresh.dataset.day;items=[...container.querySelectorAll(selector)];items.forEach(n=>{if(open.has(n.dataset.project))n.open=true});draw()}catch(_){}finally{pending=false;setTimeout(refresh,5000)}}setTimeout(refresh,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})}
+  if(prefix==='order'){
+   let previousHTML=initialHTML,pending=false,timer,panelTag='';
+   function schedule(){
+    clearTimeout(timer);
+    if(!document.hidden)timer=setTimeout(refresh,5000);
+   }
+   async function refresh(){
+    clearTimeout(timer);
+    if(pending||document.hidden)return;
+    pending=true;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+    try{
+     const headers=panelTag?{'X-Alpha-Panel':panelTag}:{};
+     const response=await fetch('/orders/panel',{cache:'no-store',credentials:'same-origin',headers,signal:controller.signal});
+     if(!response.ok||response.status===204)return;
+     const doc=new DOMParser().parseFromString(await response.text(),'text/html'),fresh=doc.getElementById('order-items');
+     if(!fresh)return;
+     const hint=document.getElementById('admin-schedule-hint');
+     if(hint)hint.textContent=fresh.dataset.scheduleHint||'';
+     container.dataset.scheduleHint=fresh.dataset.scheduleHint||'';
+     const html=fresh.innerHTML;
+     if(html!==previousHTML||container.dataset.day!==fresh.dataset.day){
+      const open=new Set([...container.querySelectorAll('details[open]')].map(n=>n.dataset.project));
+      container.replaceChildren(...[...fresh.childNodes].map(n=>document.importNode(n,true)));
+      container.dataset.day=fresh.dataset.day;
+      items=[...container.querySelectorAll(selector)];
+      items.forEach(n=>{if(open.has(n.dataset.project))n.open=true});
+      draw();
+      previousHTML=html;
+     }
+     panelTag=response.headers.get('X-Alpha-Panel')||'';
+    }catch(_){}finally{clearTimeout(timeout);pending=false;schedule()}
+   }
+   schedule();
+   document.addEventListener('visibilitychange',refresh);
+  }
  }
  paginate({prefix:'order',selector:'.project-row',filterAttribute:'data-order-filter',typeAttribute:'data-status',size:8});
  paginate({prefix:'event',selector:'.event-row',filterAttribute:'data-event-filter',typeAttribute:'data-type',size:10});

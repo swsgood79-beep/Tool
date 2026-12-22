@@ -1,0 +1,14 @@
+=== RUN   TestAdminResponseBrowser265
+/mobile-admin HTML bytes 330289 static files, network requests, bytes, orders [ 54, 54, 408095, 200 ]
+/projects/1/inspection HTML bytes 6924 static files, network requests, bytes, orders [ 39, 3, 4120, 0 ]
+/mobile-admin HTML bytes 330289 static files, network requests, bytes, orders [ 54, 1, 934, 200 ]
+order poll responses [ 200, 204, 204, 204 ] JS errors []
+    admin_response_test.go:41: asset requests 58 orders checks 4
+--- PASS: TestAdminResponseBrowser265 (11.13s)
+=== RUN   TestAdminResponseValidation265
+--- PASS: TestAdminResponseValidation265 (0.02s)
+=== RUN   TestNativeAdminAppCurrentBrowser
+Native admin app shell checks passed 28
+--- PASS: TestNativeAdminAppCurrentBrowser (14.46s)
+PASS
+ok  	wanryotalk-reconstructed-server	26.314s

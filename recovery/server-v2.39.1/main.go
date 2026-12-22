@@ -670,6 +670,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		asset := strings.TrimPrefix(r.URL.Path, "/")
 		if !strings.HasSuffix(asset, ".html") && asset != "" {
 			if data, e := extras.ReadFile("extras/" + asset); e == nil {
+				allowNativeStatic(w, r, asset)
 				if isWorkerRecoveryAsset(r.URL.Path) {
 					w.Header().Set("Service-Worker-Allowed", "/")
 					policy := workerServiceWorkerCSP()
@@ -683,6 +684,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			if data, e := web.ReadFile("web/" + asset); e == nil {
 				w.Header().Set("Cache-Control", "public, max-age=3600")
+				allowNativeStatic(w, r, asset)
 				http.ServeContent(w, r, asset, time.Time{}, bytes.NewReader(data))
 				return
 			}
