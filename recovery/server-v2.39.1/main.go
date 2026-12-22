@@ -699,6 +699,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.pendingHTTP(w, r) {
 		return
 	}
+	if r.URL.Path == "/worker-jackpot" {
+		a.jackpotHTTP(w, r)
+		return
+	}
 	if a.speechAudioHTTP(w, r) {
 		return
 	}

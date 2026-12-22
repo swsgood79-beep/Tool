@@ -36,6 +36,22 @@
   const logout=document.querySelector('form[action="/mobile-admin/logout"],main>form[action="/logout"]');if(logout){const copy=logout.cloneNode(true);copy.className='design-logout';menu.append(copy)}
  }else{
   menuGroup('작업 메뉴',[{text:'작업 수주 목록',href:route('work'),icon:'orders'},{text:'출고 일정',href:route('calendar'),icon:'calendar'},{text:'출하 기록',href:'/shipping-records/'+encodeURIComponent(board),icon:'orders'},...(board?[{text:'토크',href:'/community/'+encodeURIComponent(board),icon:'notes'},{text:'공지사항',href:'/notices/'+encodeURIComponent(board),icon:'notes'},{text:'업체 특이사항 전체 보기',href:'/client-directory/'+encodeURIComponent(board),icon:'notes'}]:[])]);
+  icons.arcade='M7 6h10c3 0 4 3 5 11 0 2-2 3-3.5 1.5L16 16H8l-2.5 2.5C4 20 2 19 2 17 3 9 4 6 7 6ZM6 11h4m-2-2v4m7-2h.1m2.4-1.5h.1';
+  async function playJackpot(event){
+   const button=event.currentTarget;
+   if(button.getAttribute('aria-busy')==='true')return;
+   button.setAttribute('aria-busy','true');
+   try{
+    const game=await import('/worker-jackpot-v1.4.268.js');
+    if(button.isConnected&&button.getClientRects().length)game.openGame();
+   }catch(_){alert('게임을 열 수 없습니다. 연결을 확인하고 화면을 새로고침하세요.')}
+   finally{button.removeAttribute('aria-busy')}
+  }
+  menuGroup('휴식 시간',[{text:'알파 잭팟',fn:playJackpot,icon:'arcade'}]);
+  if(isWork){
+   classicBar.style.flexWrap='wrap';
+   classicBar.append(action('알파 잭팟',playJackpot));
+  }
   const admin=document.querySelector('header .mobile-admin-link');if(admin)menuGroup('화면 전환',[{text:admin.matches('.worker-login-button')?admin.textContent.trim():'관리자 모드',href:admin.getAttribute('href'),icon:'person'}]);
  }
   const themeKey='alpha-color-theme-v1';let theme='system';try{theme=localStorage.getItem(themeKey)||'system'}catch(_){}if(parent!==window&&['system','light','dark'].includes(html.dataset.alphaTheme))theme=html.dataset.alphaTheme;

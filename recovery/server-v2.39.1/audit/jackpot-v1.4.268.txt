@@ -1,0 +1,13 @@
+=== RUN   TestMobileDesignPreviewPagesAndFragments
+--- PASS: TestMobileDesignPreviewPagesAndFragments (0.01s)
+=== RUN   TestJackpotBrowser
+PASS worker 390
+PASS worker 320
+PASS worker 1080
+--- PASS: TestJackpotBrowser (15.08s)
+=== RUN   TestJackpot
+--- PASS: TestJackpot (0.02s)
+=== RUN   TestWorkerMachiningShortcut199
+--- PASS: TestWorkerMachiningShortcut199 (0.01s)
+PASS
+ok  	wanryotalk-reconstructed-server	15.426s

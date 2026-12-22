@@ -145,6 +145,7 @@ type Ticket struct {
 	Next                       string
 }
 type App struct {
+	jackpot               jackpotStore
 	pendingOrders         *pendingLoad
 	pendingVendors        *pendingDirectory
 	deviceChallenges      map[string]deviceChallenge
