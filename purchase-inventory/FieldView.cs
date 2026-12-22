@@ -23,7 +23,7 @@ namespace PurchaseInventory {
         readonly MainForm app;
         readonly string source,folder;
         readonly bool sample;
-        readonly TextBox search,worker;
+        readonly TextBox search;
         readonly ComboBox orders;
         readonly Label message,title;
         readonly Button issue,back,commit,history,find,close;
@@ -42,11 +42,11 @@ namespace PurchaseInventory {
             app.Label(top,"수주별 불출·반납",16,6,275,43,15,true,Color.White);
             app.Label(top,sample?"예시 모드  ·  ERP 연결 안 함":"설계관리  ›  청구현황    ·    사업장 100    ·    ERP 읽기 전용",288,10,485,34,10,false,Color.FromArgb(185,233,232));
             close=app.Btn(top,"닫기",910,10,94,Close);close.Anchor=AnchorStyles.Top|AnchorStyles.Right;CancelButton=close;
-            app.Label(this,"수주번호 · 프로젝트명 · 청구번호",16,61,312,26,9,true,Ink);
+            app.Label(this,"수주번호 · 프로젝트명 · 청구번호",16,61,260,26,9,true,Ink);
             search=new TextBox{Location=new Point(16,90),Width=260,MaxLength=120,AccessibleName="수주 검색"};
             Controls.Add(search);find=app.Btn(this,"조회",283,85,68,()=>Fetch(true),true);
             search.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Fetch(true);}};
-            app.Label(this,"수주 선택    ·    최근 청구순 최대 100건",367,61,505,26,9,true,Ink);
+            app.Label(this,"수주번호 · 프로젝트명",367,61,505,26,9,true,Ink);
             orders=new ComboBox{Location=new Point(367,89),Width=637,DropDownStyle=ComboBoxStyle.DropDownList,
                 AccessibleName="수주 선택",Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Right};
             Controls.Add(orders);orders.SelectionChangeCommitted+=(s,e)=>Fetch(false);
@@ -108,9 +108,7 @@ namespace PurchaseInventory {
                 cell.Value=returning && !String.IsNullOrWhiteSpace(Convert.ToString(cell.Value))?"":Q(((PartGroup)gr.Tag).Maximum);
             };
             var bottom=AnchorStyles.Bottom|AnchorStyles.Left;
-            var workerLabel=app.Label(this,"작업자",16,489,63,32,10,true,Ink);workerLabel.Anchor=bottom;
-            worker=new TextBox{Location=new Point(83,493),Width=165,MaxLength=64,Anchor=bottom,AccessibleName="수령 또는 반납 작업자"};Controls.Add(worker);
-            var hint=app.Label(this,"V1 · V2 · V3 품번만 표시  /  체크한 품목만 불출합니다.",262,486,545,41,9,false,Muted);
+            var hint=app.Label(this,"V1 · V2 · V3 품번만 표시  /  체크한 품목만 불출합니다.",16,486,785,41,9,false,Muted);
             hint.Anchor=bottom|AnchorStyles.Right;
             commit=app.Btn(this,"불출 확인",823,488,181,Confirm,true);commit.Anchor=AnchorStyles.Right|AnchorStyles.Bottom;
             message=app.Label(this,"",16,529,988,68,10,true,Teal);message.Anchor=bottom|AnchorStyles.Right;
@@ -127,7 +125,7 @@ namespace PurchaseInventory {
             return t;
         }
         void Say(string s,bool bad=false){message.ForeColor=bad?Color.Firebrick:Teal;message.Text=s;}
-        void Lock(bool v){writing=v;grid.Enabled=search.Enabled=find.Enabled=close.Enabled=worker.Enabled=opening.Enabled=issue.Enabled=back.Enabled=!v;
+        void Lock(bool v){writing=v;grid.Enabled=search.Enabled=find.Enabled=close.Enabled=opening.Enabled=issue.Enabled=back.Enabled=!v;
             orders.Enabled=!v&&orders.Items.Count>0;history.Enabled=!v&&order!="";commit.Enabled=false;}
         ICatalog OpenChecked(){
             var db=app.Open(sample,folder);
@@ -144,7 +142,7 @@ namespace PurchaseInventory {
             try{
                 if(searchOrders){
                     choices=await Task.Run(()=>{using(var db=OpenChecked())return ((IClaims)db).Orders(term).Take(100).ToArray();});
-                    foreach(var c in choices)orders.Items.Add(c[0]+"    ·    "+c[1]+"    ·    "+c[2]);
+                    foreach(var c in choices)orders.Items.Add(String.IsNullOrWhiteSpace(c[1])?c[0]:c[0]+"    ·    "+c[1]);
                     index=Math.Max(0,Array.FindIndex(choices,c=>c[0]==prior));
                     if(choices.Length==0){Say("검색한 청구현황이 없습니다. 수주번호나 프로젝트명을 확인하세요.");return;}
                     orders.SelectedIndex=index;
@@ -326,8 +324,6 @@ namespace PurchaseInventory {
             List<FieldEdit> edits;
             try{edits=Plan();}catch(Exception e){Say(ErrorSummary(e),true);return;}
             if(edits.Count==0)return;
-            string person=worker.Text.Trim();
-            if(person==""){Say("수령 또는 반납 작업자를 입력하세요.",true);worker.Focus();return;}
             var admin=app.Admin;
             if(!admin.Configured){Say("먼저 메인 ‘비밀번호 설정’에서 관리자 비밀번호를 설정하세요.",true);return;}
             string label=returning?"반납":opening.Checked?"기존 불출 등록":"불출";
@@ -335,7 +331,7 @@ namespace PurchaseInventory {
                 .Select(g=>g.Key+"   "+g.First().Claim.Name+"   "+Q(g.Sum(x=>x.Qty))+" "+g.First().Claim.Unit).ToArray();
             bool done=false,initial=opening.Checked;
             app.StockDialog("수주별 "+label,388,w=>{
-                app.Label(w,order+"  ·  "+person+"  ·  "+summary.Length+"품목",20,10,466,35,11,true,Navy);
+                app.Label(w,order+"  ·  "+summary.Length+"품목",20,10,466,35,11,true,Navy);
                 w.Controls.Add(new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Location=new Point(20,52),Size=new Size(464,116),
                     Lines=summary});
                 app.Label(w,returning?"현장 → 창고  ·  실재고 유지":"창고 → 현장  ·  실재고 유지",20,172,462,34,10,true,Teal);
@@ -344,7 +340,7 @@ namespace PurchaseInventory {
                     var secret=pw.Text;
                     return ()=>{
                         using(var db=OpenChecked()){
-                            var fresh=app.Store(source).MoveField(db,order,edits,returning,person,admin,secret,initial);
+                            var fresh=app.Store(source).MoveField(db,order,edits,returning,"관리자",admin,secret,initial);
                             return ()=>{done=true;rows=fresh;app.counts=fresh;};
                         }
                     };
@@ -359,7 +355,7 @@ namespace PurchaseInventory {
         void ShowLog(){
             using(var w=new Form{Text="수주별 이동 내역 · "+order,Font=Font,ClientSize=new Size(905,420),StartPosition=FormStartPosition.CenterParent}){
                 var t=Table(10,10,885,349);w.Controls.Add(t);t.ReadOnly=true;
-                foreach(var name in new[]{"처리 일시","구분","작업자","청구번호","품번","수량","현장 증감","프로젝트"})t.Columns.Add(name,name);
+                foreach(var name in new[]{"처리 일시","구분","처리자","청구번호","품번","수량","현장 증감","프로젝트"})t.Columns.Add(name,name);
                 t.Columns[0].Width=148;t.Columns[4].Width=153;
                 foreach(var pair in rows.Values.SelectMany(r=>r.FieldLog.Where(f=>f.Order==order).Select(f=>new{r,f})).OrderByDescending(p=>p.f.At)){
                     var f=pair.f;t.Rows.Add(f.At.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),f.Kind,f.Worker,f.Request,pair.r.Item.Code,Q(Math.Abs(f.Change)),Q(f.Change),f.Project);

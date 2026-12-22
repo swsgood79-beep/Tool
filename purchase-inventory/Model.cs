@@ -103,6 +103,8 @@ namespace PurchaseInventory
         internal readonly Item Item;
         internal readonly Site Site;
         internal readonly decimal Physical;
+        // Keep explicit working-list exclusions across a bulk zero count.
+        internal long ListStamp;
         internal readonly Totals Baseline;
         internal Totals Last { get; private set; }
 
@@ -111,6 +113,7 @@ namespace PurchaseInventory
             Item = item;
             Site = site;
             Physical = physical;
+            ListStamp=baseline.ReadAt.ToUniversalTime().Ticks;
             Baseline = baseline;
             Last = last;
         }
@@ -243,6 +246,7 @@ namespace PurchaseInventory
                 var site = new Site(Attr(row, "site"), Attr(row, "siteName"));
                 var record = new CountRecord(item, site, Number(row, "physical"),
                     ParseSnapshot(row["baseline"]), ParseSnapshot(row["last"]));
+                if(row.HasAttribute("listStamp"))record.ListStamp=XmlConvert.ToInt64(row.GetAttribute("listStamp"));
                 ReadDeductions(row,record); ReadField(row,record);
                 record.Quality.Read(row["quality"],item.Code);
                 record.Carried = legacy ? record.Last.Issued - record.Baseline.Issued : Number(row, "carried");
@@ -291,6 +295,8 @@ namespace PurchaseInventory
                         {
                             writer.WriteStartElement("item");
                             if (!states.ContainsKey(row.Site.Code)) writer.WriteAttributeString("untracked", "true");
+                            if(row.ListStamp!=row.Baseline.ReadAt.ToUniversalTime().Ticks)
+                                writer.WriteAttributeString("listStamp",XmlConvert.ToString(row.ListStamp));
                             writer.WriteAttributeString("code", row.Item.Code);
                             writer.WriteAttributeString("name", row.Item.Name);
                             writer.WriteAttributeString("spec", row.Item.Spec);
@@ -481,6 +487,43 @@ namespace PurchaseInventory
                 return changed;
             });
             return changed;
+        }
+
+        // The calling transfer holds all three file locks through backup and atomic replacement.
+        internal void ZeroUnderLock(ICatalog db, Dictionary<string,CountRecord> rows, Dictionary<string,Item> targets){
+            var site=Site.Alpha;
+            if(scope!=site.Code || targets.Count==0)throw new InvalidDataException("초기화할 재고가 없습니다.");
+            var active=new HashSet<string>(db.Deliveries(site.Code).Keys,StringComparer.OrdinalIgnoreCase);
+            var fresh=new List<CountRecord>();
+            var codes=targets.Keys.ToArray();
+            for(int offset=0;offset<codes.Length;offset+=ErpDatabase.BatchSize){
+                var batch=codes.Skip(offset).Take(ErpDatabase.BatchSize).ToArray();
+                var values=db.Snapshots(site.Code,batch);
+                foreach(var code in batch){
+                    string key=Key(site.Code,code);
+                    rows.TryGetValue(key,out var old);
+                    if(!values.TryGetValue(key,out var total)||old!=null && total.ReadAt<old.Last.ReadAt)
+                        throw new InvalidDataException("ERP 재고와 PC 시간을 확인하세요. 초기화하지 않았습니다.");
+                    var next=new CountRecord(targets[code],site,0,total,total);
+                    if(old!=null){
+                        next.ListStamp=old.ListStamp;
+                        next.Quality=old.Quality;
+                        next.Deductions.AddRange(old.Deductions);
+                        next.CountedThrough=old.Deductions.Count;
+                    }
+                    rows[key]=next;
+                    fresh.Add(next);
+                }
+            }
+            var checks=db.Inspections(fresh.ToArray()).ToLookup(x=>x.Code,StringComparer.OrdinalIgnoreCase);
+            var now=DateTime.UtcNow;
+            foreach(var row in fresh){
+                int warnings=row.Quality.Apply(checks[row.Item.Code],now,row.Baseline.ReadAt,true);
+                if(warnings>0 && row.Quality.Held>0)
+                    throw new InvalidDataException("수입검사 판정과 불량수량을 확인하세요. 초기화하지 않았습니다.");
+            }
+            states[site.Code]=new DeliveryState{Active=active};
+            Save(rows);
         }
 
         // Keep the order checkpoint, per-item debits and receipts in one atomic file.

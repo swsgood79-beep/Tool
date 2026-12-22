@@ -151,29 +151,73 @@ namespace PurchaseInventory
             if(File.Exists(path))throw new InvalidDataException("기존 백업을 보존합니다. 다른 파일 이름을 선택하세요.");
             NoLink(live);
             return admin.WithPassword(password,()=>{
-                string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
-                try{
-                    string summary;
-                    using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)){
-                        var salt=new byte[16];
-                        var iv=new byte[16];
-                        using(var rng=RandomNumberGenerator.Create()){rng.GetBytes(salt);rng.GetBytes(iv);}
-                        var key=PasswordKey.Derive(password,salt);
-                        Put(f,Magic);Put(f,new byte[32]);Put(f,salt);Put(f,iv);
-                        using(var aes=Cipher(key,iv))
-                        using(var enc=new CryptoStream(f,aes.CreateEncryptor(),CryptoStreamMode.Write)){
-                            using(var a=Gate(0))using(var b=Gate(1))using(var c=Gate(2))
-                                summary=Pack(enc);
-                            enc.FlushFinalBlock();
-                            byte[] tag=Tag(f,key);
-                            f.Position=Magic.Length;
-                            Put(f,tag);
-                            f.Flush(true);
-                        }
+                using(var a=Gate(0))using(var b=Gate(1))using(var c=Gate(2))
+                    return SaveLocked(path,password);
+            });
+        }
+        string SaveLocked(string path,string password){
+            string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try{
+                string summary;
+                using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)){
+                    var salt=new byte[16];
+                    var iv=new byte[16];
+                    using(var rng=RandomNumberGenerator.Create()){rng.GetBytes(salt);rng.GetBytes(iv);}
+                    var key=PasswordKey.Derive(password,salt);
+                    Put(f,Magic);Put(f,new byte[32]);Put(f,salt);Put(f,iv);
+                    using(var aes=Cipher(key,iv))
+                    using(var enc=new CryptoStream(f,aes.CreateEncryptor(),CryptoStreamMode.Write)){
+                        summary=Pack(enc);
+                        enc.FlushFinalBlock();
+                        byte[] tag=Tag(f,key);
+                        f.Position=Magic.Length;
+                        Put(f,tag);
+                        f.Flush(true);
                     }
-                    File.Move(temp,path);
-                    return summary;
-                }finally{if(File.Exists(temp))File.Delete(temp);}
+                }
+                File.Move(temp,path);
+                return summary;
+            }finally{if(File.Exists(temp))File.Delete(temp);}
+        }
+
+        internal static Dictionary<string,Item> ResetTargets(Dictionary<string,CountRecord> rows,
+            Dictionary<string,Item> favorites,Dictionary<string,Item> removed){
+            var result=ItemListFile.Empty();
+            foreach(var entry in favorites)
+                if(!removed.ContainsKey(entry.Key))result[entry.Key]=entry.Value;
+            foreach(var r in rows.Values)
+                if(r.Site.Code==Site.Alpha.Code)result[r.Item.Code]=r.Item;
+            return result;
+        }
+        internal sealed class ResetResult {
+            internal string Path;
+            internal InventoryStore Store;
+            internal Dictionary<string,CountRecord> Rows;
+        }
+        internal ResetResult ResetAll(string password,Func<ICatalog> open,Dictionary<string,Item> expected,
+            Dictionary<string,CountRecord> displayed){
+            return admin.WithPassword(password,()=>{
+                NoLink(live);
+                using(var a=Gate(0))using(var b=Gate(1))using(var c=Gate(2))
+                using(var db=open()){
+                    if(db.SourceKey!=source)throw new InvalidDataException("연결된 ERP가 다릅니다. 다시 조회하세요.");
+                    var store=new InventoryStore(live,Site.Alpha.Code);
+                    var rows=store.Load();
+                    var targets=ResetTargets(rows,store.Favorites.Read(rows),store.Removed.Read());
+                    if(targets.Count==0 || targets.Count!=expected.Count || targets.Keys.Any(code=>{
+                        var key=InventoryStore.Key(Site.Alpha.Code,code);
+                        rows.TryGetValue(key,out var current);
+                        displayed.TryGetValue(key,out var prior);
+                        return !expected.ContainsKey(code)||Warehouse.Version(current)!=Warehouse.Version(prior);
+                    }))throw new InvalidDataException("품목이나 수량이 바뀌었습니다. 다시 조회하세요.");
+                    var dir=Path.Combine(root,"reset-backups");
+                    Directory.CreateDirectory(dir);
+                    NoLink(dir);
+                    var path=Path.Combine(dir,"구매재고_초기화전_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")+".pstock");
+                    SaveLocked(path,password);
+                    store.ZeroUnderLock(db,rows,targets);
+                    return new ResetResult{Path=path,Store=store,Rows=rows};
+                }
             });
         }
         FileStream Gate(int i)=>File.Open(Path.Combine(live,Locks[i]),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);

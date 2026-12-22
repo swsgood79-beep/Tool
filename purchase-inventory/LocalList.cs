@@ -38,7 +38,7 @@ namespace PurchaseInventory
                     string code=row.Item.Code;
                     if (row.Site.Code!="100" || saved.ContainsKey(code)) continue;
                     if (excluded.TryGetValue(code,out long stamp) &&
-                        stamp==row.Baseline.ReadAt.ToUniversalTime().Ticks) continue;
+                        stamp==row.ListStamp) continue;
                     saved.Add(code,row.Item);
                 }
             return saved;
@@ -92,7 +92,7 @@ namespace PurchaseInventory
                     {
                         result.Remove(item.Code);
                         if (counts!=null && counts.TryGetValue(InventoryStore.Key("100",item.Code),out var row))
-                            excluded[item.Code]=row.Baseline.ReadAt.ToUniversalTime().Ticks;
+                            excluded[item.Code]=row.ListStamp;
                     }
                     else result[item.Code] = item;
                 }
