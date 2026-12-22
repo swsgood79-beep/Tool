@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.46.0.0")]
+[assembly: AssemblyVersion("0.47.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -844,6 +844,8 @@ namespace PurchaseInventory
         // file write, or full catalog request on an idle one-second tick.
         internal async Task CheckMovements()
         {
+            // Let the main window take input before resuming any overdue automatic checks.
+            if(fieldReturn.IsRunning && fieldReturn.ElapsedMilliseconds<5000)return;
             if(IsDisposed || watching || !CanSync || shownSource=="" ||
                 shownSource!=(sampleMode?SampleCatalog.DemoSource:lastSource))return;
             if(retryClock.IsRunning && retryClock.ElapsedMilliseconds<5000)return;

@@ -10,6 +10,7 @@ using System.Globalization;
 namespace PurchaseInventory {
  internal sealed partial class MainForm {
     readonly Button fieldButton;
+    readonly System.Diagnostics.Stopwatch fieldReturn=new System.Diagnostics.Stopwatch();
     void ShowField(){
         if(busy||dialogOpen)return;
         if(shownSource=="" || sampleMode!=(shownSource==SampleCatalog.DemoSource)){
@@ -18,7 +19,7 @@ namespace PurchaseInventory {
         dialogOpen=true;
         try{using(var w=new FieldWindow(this))w.ShowDialog(this);}
         // The normal movement timer resumes when the dialog closes.
-        finally{dialogOpen=false;UpdateControls();}
+        finally{fieldReturn.Restart();dialogOpen=false;UpdateControls();}
     }
     internal sealed class FieldWindow:Form {
         readonly MainForm app;
@@ -121,7 +122,7 @@ namespace PurchaseInventory {
             hint.Anchor=bottom|AnchorStyles.Right;
             commit=app.Btn(this,"불출 확인",823,488,181,Confirm,true);commit.Anchor=AnchorStyles.Right|AnchorStyles.Bottom;
             message=app.Label(this,"",16,529,988,68,10,true,Teal);message.Anchor=bottom|AnchorStyles.Right;
-            FormClosing+=(s,e)=>{if(writing)e.Cancel=true;};
+            FormClosed+=(s,e)=>closed=true;
             search.TextChanged+=(s,e)=>{if(!writing)ClearResult();};
             ClearResult();
             Shown+=(s,e)=>search.Focus();
@@ -138,7 +139,7 @@ namespace PurchaseInventory {
         void Say(string s,bool bad=false){message.ForeColor=bad?Color.Firebrick:Teal;message.Text=s;}
         void Lock(bool v){
             writing=v;
-            search.Enabled=find.Enabled=close.Enabled=manage.Enabled=!v;
+            search.Enabled=find.Enabled=manage.Enabled=!v;
             grid.Enabled=opening.Enabled=issue.Enabled=back.Enabled=history.Enabled=!v && order!="";
             commit.Enabled=false;
         }
@@ -166,39 +167,77 @@ namespace PurchaseInventory {
             if(client=="" || name.StartsWith(client,StringComparison.OrdinalIgnoreCase))return name;
             return name==""?client:client+" "+name;
         }
+        volatile bool closed;
+        string checkedStamp;
+        readonly System.Diagnostics.Stopwatch checkedStock=new System.Diagnostics.Stopwatch();
         async void Fetch(){
-            if(writing)return;
+            if(writing||closed)return;
             string term=search.Text.Trim();
             ClearResult();
             if(term==""){search.Focus();return;}
             Lock(true);Say("ERP 청구현황 조회 중…");
             try{
-                var matches=await Task.Run(()=>{using(var db=OpenChecked())return ((IClaims)db).Orders(term);});
-                if(matches.Count==0){Say("일치하는 수주가 없습니다. 검색어를 확인하세요.");return;}
-                var match=matches.FirstOrDefault(x=>String.Equals(x[0],term,StringComparison.OrdinalIgnoreCase));
-                if(match==null && matches.Count>1){
-                    Say("여러 수주가 검색되었습니다. 수주번호를 정확히 입력해 주세요.",true);
-                    return;
-                }
-                match=match??matches[0];
-                string target=match[0],projectText=match[1],caption=ProjectCaption(match[2],match[1]);
                 var store=app.Store(source);
-                exclusions=store.ReadFieldExclusions();
-                var lines=await Task.Run(()=>{
-                    using(var db=OpenChecked()){
-                        rows=store.Refresh(db);
-                        var list=((IClaims)db).ClaimsFor(target);
-                        return list;
+                using(var db=await Task.Run(()=>OpenChecked())){
+                    if(closed)return;
+                    var lookup=(IClaims)db;
+                    string[] match=null;
+                    List<Claim> lines=null;
+                    Dictionary<string,CountRecord> saved=null;
+                    HashSet<string> hidden=null;
+                    await Task.Run(()=>{
+                        var found=lookup.Orders(term);
+                        if(closed || found.Count==0)return;
+                        match=found.FirstOrDefault(x=>String.Equals(x[0],term,StringComparison.OrdinalIgnoreCase));
+                        if(match==null && found.Count>1)throw new InvalidDataException("여러 수주가 검색되었습니다. 수주번호를 정확히 입력해 주세요.");
+                        match=match??found[0];
+                        lines=lookup.ClaimsFor(match[0]);
+                        if(closed)return;
+                        hidden=store.ReadFieldExclusions();
+                        saved=store.Load();
+                    });
+                    if(closed)return;
+                    if(match==null){Say("일치하는 수주가 없습니다. 검색어를 확인하세요.");return;}
+                    orderNumber.Text=order=match[0];project=match[1];
+                    projectName.Text=ProjectCaption(match[2],project);
+                    claims=lines;foreach(var c in claims)c.Project=project;
+                    exclusions=hidden;rows=saved;
+                    // Show the order immediately. The provisional quantities cannot be submitted.
+                    Fill();
+                    Say("청구 목록 조회 완료 · 저장된 수량을 ERP와 확인 중입니다.");
+                    string previous=checkedStamp??app.appliedStamp,stamp=null,warning=app.qualityWarning;
+                    var clock=checkedStamp==null?app.fullClock:checkedStock;
+                    bool full=app.watchDelayed || previous==null || !clock.IsRunning || clock.ElapsedMilliseconds>=60000;
+                    bool quality=saved.Count>0 && (!app.qualityClock.IsRunning || app.qualityClock.ElapsedMilliseconds>=5000);
+                    var fresh=await Task.Run(()=>{
+                        try{stamp=db.MovementStamp();}
+                        catch(System.Data.SqlClient.SqlException){full=true;}
+                        catch(InvalidDataException){full=true;}
+                        if(closed)return null;
+                        if(!full && stamp==previous && (!quality || (!store.PollQuality(db) && store.QualityWarning==warning)))return null;
+                        if(closed)return null;
+                        return store.Refresh(db);
+                    });
+                    if(closed)return;
+                    if(fresh!=null){
+                        checkedStamp=stamp;checkedStock.Restart();
+                        rows=fresh;
+                        app.counts=rows;app.waiting=store.PendingOrders();app.minimums=store.Minimums;
+                        app.qualityWarning=store.QualityWarning;
+                        app.RefreshView(null);
+                        // Only a fully counted favorites screen is covered by this stock refresh.
+                        if(app.showingFavorites && app.favorites.Keys.All(code=>rows.ContainsKey(InventoryStore.Key(shownSite.Code,code))) && stamp!=null){
+                            app.appliedStamp=stamp;app.fullClock.Restart();
+                            app.watchDelayed=false;app.retryClock.Reset();
+                        }
                     }
-                });
-                orderNumber.Text=order=target;
-                projectName.Text=caption;project=projectText;
-                claims=lines;foreach(var c in claims)c.Project=project;
-                app.counts=rows;app.waiting=store.PendingOrders();app.minimums=store.Minimums;app.RecountFavorites();app.RefreshView(null);
-                Lock(false);Fill();
-                if(app.waiting.Any(v=>v.StartsWith(order+" · "))) Say("납품 확인 필요 · 메인에서 ‘납품 확인 필요’를 눌러 세부 내역을 확인하세요.",true);
-            }catch(Exception e){ClearResult();Say("조회 실패 · "+ErrorSummary(e),true);}
-            finally{if(writing)Lock(false);}
+                    if(quality || fresh!=null)app.qualityClock.Restart();
+                    Lock(false);
+                    if(fresh!=null)Fill();else Preview();
+                    if(app.waiting.Any(v=>v.StartsWith(order+" · ")))Say("납품 확인 필요 · 메인에서 ‘납품 확인 필요’를 눌러 세부 내역을 확인하세요.",true);
+                }
+            }catch(Exception e){if(!closed){ClearResult();Say("조회 실패 · "+ErrorSummary(e),true);}}
+            finally{if(!closed && writing)Lock(false);}
         }
         CountRecord Row(Claim c)=>rows.TryGetValue(InventoryStore.Key(shownSite.Code,c.Code),out var row)?row:null;
         void Switch(bool backMode){
@@ -363,6 +402,7 @@ namespace PurchaseInventory {
                 grid.Rows.Clear();
                 grid.Columns[CheckColumn].Visible=!returning;
                 grid.SuspendLayout();
+                var batch=new List<DataGridViewRow>();
                 foreach(var parts in claims.Where(ListedPart).GroupBy(c=>c.Code,StringComparer.OrdinalIgnoreCase)){
                     var lines=parts.ToArray();
                     var g=GroupPart(lines);var r=g.Stock;
@@ -371,9 +411,10 @@ namespace PurchaseInventory {
                     // Only filter the displayed group. Keep all claims for delivery reconciliation and history.
                     if(exclusions.Contains(InventoryStore.CleanPartName(name)))continue;
                     decimal requested=lines.Sum(c=>c.Qty);
-                    int i=grid.Rows.Add(false,parts.Key,name,Q(requested),g.Reason??(returning?"":Q(g.Maximum)),
+                    var gr=(DataGridViewRow)grid.RowTemplate.Clone();
+                    gr.CreateCells(grid,false,parts.Key,name,Q(requested),g.Reason??(returning?"":Q(g.Maximum)),
                         r==null?"—":Q(r.InWarehouse),r==null?"—":Q(r.FieldQty),r==null?"—":Q(r.Managed));
-                    var gr=grid.Rows[i];gr.Tag=g;
+                    batch.Add(gr);gr.Tag=g;
                     gr.Cells[3].ToolTipText=lines.Length+"개 청구행 합계 · "+lines[0].Unit;
                     gr.Cells[6].ToolTipText="전체 현장재고 중 이 수주 잔량 "+Q(g.Here);
                     var qty=gr.Cells[QuantityColumn];
@@ -387,6 +428,7 @@ namespace PurchaseInventory {
                         qty.ToolTipText="기존 불출·납품과 창고재고를 반영한 최대 수량 "+Q(g.Maximum);
                     }
                 }
+                if(batch.Count>0)grid.Rows.AddRange(batch.ToArray());
                 title.Text=grid.Rows.Count+"품목  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"품목";
                 grid.ClearSelection();UpdateChecks();
             }finally{grid.ResumeLayout();updating=false;}

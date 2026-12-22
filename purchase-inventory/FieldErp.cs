@@ -28,6 +28,12 @@ namespace PurchaseInventory {
  }
  internal sealed partial class ErpDatabase : IClaims {
     // ERP design / claim status. Search the headers first so a result never truncates a parts list.
+    internal const string ExactOrderSql=@"SELECT M.RCVORD_NO,MAX(R.PROJECT),
+ CASE WHEN MIN(NULLIF(LTRIM(RTRIM(R.CLIENT)),''))=MAX(NULLIF(LTRIM(RTRIM(R.CLIENT)),'')) THEN MAX(NULLIF(LTRIM(RTRIM(R.CLIENT)),'')) END
+FROM dbo.DEMREQ_MST M
+LEFT JOIN dbo.RCVORD_MST R ON R.UNT_CD=M.UNT_CD AND R.RCVORD_NO=M.RCVORD_NO
+WHERE M.UNT_CD=@site AND M.RCVORD_NO<>'' AND M.RCVORD_NO=@term
+GROUP BY M.RCVORD_NO";
     internal const string OrderSql=@"SELECT TOP (2) M.RCVORD_NO,MAX(R.PROJECT),
  CASE WHEN MIN(NULLIF(LTRIM(RTRIM(R.CLIENT)),''))=MAX(NULLIF(LTRIM(RTRIM(R.CLIENT)),'')) THEN MAX(NULLIF(LTRIM(RTRIM(R.CLIENT)),'')) END
 FROM dbo.DEMREQ_MST M
@@ -49,10 +55,19 @@ LEFT JOIN (SELECT H.RCVORD_NO,H.RCVORD_SEQ,H.ITM_CD,SUM(H.DEV_QTY) AS SENT,MAX(H
 WHERE D.UNT_CD=@site AND D.RCVORD_NO=@ord AND D.TITM_CD<>''
 ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
     public List<string[]> Orders(string text){
+        string term=text.Trim();
+        if(term.Length==0)return new List<string[]>();
+        if(term.Length<=120 && term.All(c=>c<128)){
+            var exact=FindOrders(ExactOrderSql,term,SqlDbType.VarChar);
+            if(exact.Count>0)return exact;
+        }
+        return FindOrders(OrderSql,term,SqlDbType.NVarChar);
+    }
+    List<string[]> FindOrders(string sql,string term,SqlDbType type){
         var list=new List<string[]>();
-        using(var cmd=Command(OrderSql)){
+        using(var cmd=Command(sql)){
             cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
-            cmd.Parameters.Add("@term",SqlDbType.NVarChar,120).Value=text.Trim();
+            cmd.Parameters.Add("@term",type,120).Value=term;
             using(var r=cmd.ExecuteReader())while(r.Read())list.Add(new[]{Text(r,0),Text(r,1),Text(r,2)});
         }
         return list;
