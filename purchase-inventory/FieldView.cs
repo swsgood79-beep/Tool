@@ -24,7 +24,7 @@ namespace PurchaseInventory {
         readonly string source,folder;
         readonly bool sample;
         readonly TextBox search;
-        readonly ComboBox orders;
+        readonly Label orderNumber,projectName;
         readonly Label message,title;
         readonly Button issue,back,commit,history,find,close;
         readonly DataGridView grid;
@@ -46,10 +46,16 @@ namespace PurchaseInventory {
             search=new TextBox{Location=new Point(16,90),Width=260,MaxLength=120,AccessibleName="수주 검색"};
             Controls.Add(search);find=app.Btn(this,"조회",283,85,68,()=>Fetch(true),true);
             search.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Fetch(true);}};
-            app.Label(this,"수주번호 · 프로젝트명",367,61,505,26,9,true,Ink);
-            orders=new ComboBox{Location=new Point(367,89),Width=637,DropDownStyle=ComboBoxStyle.DropDownList,
-                AccessibleName="수주 선택",Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Right};
-            Controls.Add(orders);orders.SelectionChangeCommitted+=(s,e)=>Fetch(false);
+            app.Label(this,"수주번호",367,61,172,25,9,true,Ink);
+            app.Label(this,"프로젝트명",549,61,250,25,9,true,Ink);
+            orderNumber=app.Label(this,"",367,87,172,32,11,true,Blue);
+            projectName=app.Label(this,"",549,87,455,32,11,true,Navy);
+            orderNumber.AccessibleName="조회한 수주번호";
+            projectName.AccessibleName="조회한 프로젝트명";
+            orderNumber.BackColor=Pale;projectName.BackColor=Color.White;
+            orderNumber.Padding=projectName.Padding=new Padding(8,0,6,0);
+            orderNumber.UseMnemonic=projectName.UseMnemonic=false;
+            projectName.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Right;
             issue=app.Btn(this,"현장 불출",16,131,125,()=>Switch(false));
             back=app.Btn(this,"창고 반납",146,131,125,()=>Switch(true));
             opening=new CheckBox{Text="이미 불출한 수량 등록",Location=new Point(285,132),Size=new Size(195,33),ForeColor=Ink};
@@ -113,7 +119,9 @@ namespace PurchaseInventory {
             commit=app.Btn(this,"불출 확인",823,488,181,Confirm,true);commit.Anchor=AnchorStyles.Right|AnchorStyles.Bottom;
             message=app.Label(this,"",16,529,988,68,10,true,Teal);message.Anchor=bottom|AnchorStyles.Right;
             FormClosing+=(s,e)=>{if(writing)e.Cancel=true;};
-            Shown+=(s,e)=>Fetch(true);
+            search.TextChanged+=(s,e)=>{if(!writing)ClearResult();};
+            ClearResult();
+            Shown+=(s,e)=>search.Focus();
         }
         DataGridView Table(int x,int y,int width,int height){
             var t=new DataGridView{Location=new Point(x,y),Size=new Size(width,height),BackgroundColor=Color.White,RowHeadersVisible=false,
@@ -125,30 +133,48 @@ namespace PurchaseInventory {
             return t;
         }
         void Say(string s,bool bad=false){message.ForeColor=bad?Color.Firebrick:Teal;message.Text=s;}
-        void Lock(bool v){writing=v;grid.Enabled=search.Enabled=find.Enabled=close.Enabled=opening.Enabled=issue.Enabled=back.Enabled=!v;
-            orders.Enabled=!v&&orders.Items.Count>0;history.Enabled=!v&&order!="";commit.Enabled=false;}
+        void Lock(bool v){
+            writing=v;
+            search.Enabled=find.Enabled=close.Enabled=!v;
+            grid.Enabled=opening.Enabled=issue.Enabled=back.Enabled=history.Enabled=!v && order!="";
+            commit.Enabled=false;
+        }
+        void ClearResult(){
+            order=project=orderNumber.Text=projectName.Text=title.Text="";
+            claims.Clear();
+            updating=true;
+            try{
+                grid.Rows.Clear();
+                opening.Checked=false;
+                commit.Text=returning?"반납 확인":"불출 확인";
+                issueHeader.UpdateState(false,0,0);
+            }finally{updating=false;}
+            Lock(false);
+            Say("수주번호, 프로젝트명 또는 청구번호를 입력하고 조회하세요.");
+        }
         ICatalog OpenChecked(){
             var db=app.Open(sample,folder);
             if(db.SourceKey!=source){db.Dispose();throw new InvalidDataException("연결 ERP가 변경됐습니다. 메인에서 다시 조회하세요.");}
             return db;
         }
-        string[][] choices=new string[0][];
         async void Fetch(bool searchOrders,string notice=""){
             if(writing)return;
-            Lock(true);Say("ERP 청구현황 조회 중…");title.Text="";
-            int index=orders.SelectedIndex;string term=search.Text.Trim(),prior=order;
-            order="";claims.Clear();updating=true;grid.Rows.Clear();updating=false;
-            if(searchOrders){choices=new string[0][];orders.Items.Clear();}
+            string term=search.Text.Trim(),target=order,projectText=project;
+            ClearResult();
+            if(searchOrders && term==""){search.Focus();return;}
+            Lock(true);Say("ERP 청구현황 조회 중…");
             try{
                 if(searchOrders){
-                    choices=await Task.Run(()=>{using(var db=OpenChecked())return ((IClaims)db).Orders(term).Take(100).ToArray();});
-                    foreach(var c in choices)orders.Items.Add(String.IsNullOrWhiteSpace(c[1])?c[0]:c[0]+"    ·    "+c[1]);
-                    index=Math.Max(0,Array.FindIndex(choices,c=>c[0]==prior));
-                    if(choices.Length==0){Say("검색한 청구현황이 없습니다. 수주번호나 프로젝트명을 확인하세요.");return;}
-                    orders.SelectedIndex=index;
+                    var matches=await Task.Run(()=>{using(var db=OpenChecked())return ((IClaims)db).Orders(term);});
+                    if(matches.Count==0){Say("일치하는 수주가 없습니다. 검색어를 확인하세요.");return;}
+                    var match=matches.FirstOrDefault(x=>String.Equals(x[0],term,StringComparison.OrdinalIgnoreCase));
+                    if(match==null && matches.Count>1){
+                        Say("여러 수주가 검색되었습니다. 수주번호를 정확히 입력해 주세요.",true);
+                        return;
+                    }
+                    match=match??matches[0];
+                    target=match[0];projectText=match[1];
                 }
-                if(index<0 || index>=choices.Length)return;
-                string target=choices[index][0];project=choices[index][1];
                 var store=app.Store(source);
                 var lines=await Task.Run(()=>{
                     using(var db=OpenChecked()){
@@ -157,12 +183,14 @@ namespace PurchaseInventory {
                         return list;
                     }
                 });
-                order=target;claims=lines;foreach(var c in claims)c.Project=project;
+                orderNumber.Text=order=target;
+                projectName.Text=project=projectText;
+                claims=lines;foreach(var c in claims)c.Project=project;
                 app.counts=rows;app.waiting=store.PendingOrders();app.minimums=store.Minimums;app.RecountFavorites();app.RefreshView(null);
                 Lock(false);Fill();
                 if(notice!="")Say(notice);
                 else if(app.waiting.Any(v=>v.StartsWith(order+" · "))) Say("납품 확인 필요 · 메인에서 ‘납품 확인 필요’를 눌러 세부 내역을 확인하세요.",true);
-            }catch(Exception e){Say((notice!=""?notice+" · ":"")+"조회 실패 · "+ErrorSummary(e),true);}
+            }catch(Exception e){ClearResult();Say((notice!=""?notice+" · ":"")+"조회 실패 · "+ErrorSummary(e),true);}
             finally{if(writing)Lock(false);}
         }
         CountRecord Row(Claim c)=>rows.TryGetValue(InventoryStore.Key(shownSite.Code,c.Code),out var row)?row:null;
@@ -272,7 +300,7 @@ namespace PurchaseInventory {
                         qty.ToolTipText="기존 불출·납품과 창고재고를 반영한 최대 수량 "+Q(g.Maximum);
                     }
                 }
-                title.Text=order+" · "+grid.Rows.Count+"품목  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"품목";
+                title.Text=grid.Rows.Count+"품목  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"품목";
                 grid.ClearSelection();UpdateChecks();
             }finally{grid.ResumeLayout();updating=false;}
             Preview();

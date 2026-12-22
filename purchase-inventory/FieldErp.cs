@@ -28,12 +28,12 @@ namespace PurchaseInventory {
  }
  internal sealed partial class ErpDatabase : IClaims {
     // ERP design / claim status. Search the headers first so a result never truncates a parts list.
-    internal const string OrderSql=@"SELECT TOP (101) M.RCVORD_NO,MAX(R.PROJECT),MAX(M.DEMREQ_DATE)
+    internal const string OrderSql=@"SELECT TOP (2) M.RCVORD_NO,MAX(R.PROJECT)
 FROM dbo.DEMREQ_MST M
 LEFT JOIN dbo.RCVORD_MST R ON R.UNT_CD=M.UNT_CD AND R.RCVORD_NO=M.RCVORD_NO
-WHERE M.UNT_CD=@site AND M.RCVORD_NO<>'' AND (@term=N'' OR CHARINDEX(@term,M.RCVORD_NO)>0
+WHERE M.UNT_CD=@site AND M.RCVORD_NO<>'' AND @term<>N'' AND (CHARINDEX(@term,M.RCVORD_NO)>0
  OR CHARINDEX(@term,R.PROJECT)>0 OR CHARINDEX(@term,M.DEMREQ_NO)>0)
-GROUP BY M.RCVORD_NO ORDER BY MAX(M.DEMREQ_DATE) DESC,M.RCVORD_NO DESC";
+GROUP BY M.RCVORD_NO ORDER BY CASE WHEN M.RCVORD_NO=@term THEN 0 ELSE 1 END,M.RCVORD_NO";
     internal const string ClaimSql=@"SELECT TOP (50001) D.RCVORD_NO,D.RCVORD_SEQ,D.MITM_CD,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ,
  D.TITM_CD,D.REQ_QTY,I.ITM_NM,I.STD_UNIT1,R.RCV_QTY,S.SENT,S.LASTDAY
 FROM dbo.DEMREQ_HIS D
@@ -52,7 +52,7 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
         using(var cmd=Command(OrderSql)){
             cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
             cmd.Parameters.Add("@term",SqlDbType.NVarChar,120).Value=text.Trim();
-            using(var r=cmd.ExecuteReader())while(r.Read())list.Add(new[]{Text(r,0),Text(r,1),Text(r,2)});
+            using(var r=cmd.ExecuteReader())while(r.Read())list.Add(new[]{Text(r,0),Text(r,1)});
         }
         return list;
     }
