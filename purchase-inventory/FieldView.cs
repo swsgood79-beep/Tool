@@ -157,9 +157,15 @@ namespace PurchaseInventory {
             if(db.SourceKey!=source){db.Dispose();throw new InvalidDataException("연결 ERP가 변경됐습니다. 메인에서 다시 조회하세요.");}
             return db;
         }
+        internal static string ProjectCaption(string client,string name){
+            client=(client??"").Trim();
+            name=(name??"").Trim();
+            if(client=="" || name.StartsWith(client,StringComparison.OrdinalIgnoreCase))return name;
+            return name==""?client:client+" "+name;
+        }
         async void Fetch(bool searchOrders,string notice=""){
             if(writing)return;
-            string term=search.Text.Trim(),target=order,projectText=project;
+            string term=search.Text.Trim(),target=order,projectText=project,caption=projectName.Text;
             ClearResult();
             if(searchOrders && term==""){search.Focus();return;}
             Lock(true);Say("ERP 청구현황 조회 중…");
@@ -174,6 +180,7 @@ namespace PurchaseInventory {
                     }
                     match=match??matches[0];
                     target=match[0];projectText=match[1];
+                    caption=ProjectCaption(match[2],projectText);
                 }
                 var store=app.Store(source);
                 var lines=await Task.Run(()=>{
@@ -184,7 +191,7 @@ namespace PurchaseInventory {
                     }
                 });
                 orderNumber.Text=order=target;
-                projectName.Text=project=projectText;
+                projectName.Text=caption;project=projectText;
                 claims=lines;foreach(var c in claims)c.Project=project;
                 app.counts=rows;app.waiting=store.PendingOrders();app.minimums=store.Minimums;app.RecountFavorites();app.RefreshView(null);
                 Lock(false);Fill();

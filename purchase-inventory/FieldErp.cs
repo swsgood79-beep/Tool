@@ -28,7 +28,8 @@ namespace PurchaseInventory {
  }
  internal sealed partial class ErpDatabase : IClaims {
     // ERP design / claim status. Search the headers first so a result never truncates a parts list.
-    internal const string OrderSql=@"SELECT TOP (2) M.RCVORD_NO,MAX(R.PROJECT)
+    internal const string OrderSql=@"SELECT TOP (2) M.RCVORD_NO,MAX(R.PROJECT),
+ CASE WHEN MIN(NULLIF(LTRIM(RTRIM(R.CLIENT)),''))=MAX(NULLIF(LTRIM(RTRIM(R.CLIENT)),'')) THEN MAX(NULLIF(LTRIM(RTRIM(R.CLIENT)),'')) END
 FROM dbo.DEMREQ_MST M
 LEFT JOIN dbo.RCVORD_MST R ON R.UNT_CD=M.UNT_CD AND R.RCVORD_NO=M.RCVORD_NO
 WHERE M.UNT_CD=@site AND M.RCVORD_NO<>'' AND @term<>N'' AND (CHARINDEX(@term,M.RCVORD_NO)>0
@@ -52,7 +53,7 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
         using(var cmd=Command(OrderSql)){
             cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
             cmd.Parameters.Add("@term",SqlDbType.NVarChar,120).Value=text.Trim();
-            using(var r=cmd.ExecuteReader())while(r.Read())list.Add(new[]{Text(r,0),Text(r,1)});
+            using(var r=cmd.ExecuteReader())while(r.Read())list.Add(new[]{Text(r,0),Text(r,1),Text(r,2)});
         }
         return list;
     }
@@ -89,7 +90,7 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
             TestClaims.Add(new Claim{Order="TEST-00"+j,Line="1",Product="ROBOT-"+j,Project=j==1?"조립라인 1호기":"이송장치 2호기",Date="20261201",Request="RQ-00"+j,Seq=(i+1).ToString(),Code=a.Code,Name=a.Name,Unit=a.Unit,Qty=j==1?10:5,Ordered=j==1?10:5,DeliveredOn="20261222"});
         }
         return TestClaims.Where(c=>c.Caption.IndexOf(text,StringComparison.OrdinalIgnoreCase)>=0 || c.Request.IndexOf(text,StringComparison.OrdinalIgnoreCase)>=0)
-            .GroupBy(c=>c.Order).Select(g=>new[]{g.Key,g.First().Project,g.First().Date}).ToList();
+            .GroupBy(c=>c.Order).Select(g=>new[]{g.Key,g.First().Project,g.Key=="TEST-001"?"예시모션":""}).ToList();
     }
     public List<Claim> ClaimsFor(string order){return TestClaims.Where(c=>c.Order==order).Select(c=>c.Copy()).ToList();}
  }
