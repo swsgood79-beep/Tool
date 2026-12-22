@@ -435,4 +435,58 @@ GROUP BY RCVORD_NO";
 
         public void Dispose() { connection.Dispose(); }
     }
+    internal sealed partial class ErpDatabase
+    {
+        // Query the master directly. The inventory view intentionally selects a single row per code.
+        internal const string DuplicateSql=@"SELECT ITM_CD,ITM_NM,PARTS_TYPE,USE_TYPE,ITM_SIZE,STD_UNIT1
+FROM (
+    SELECT ITM_CD,ITM_NM,PARTS_TYPE,USE_TYPE,ITM_SIZE,STD_UNIT1,
+        COUNT(*) OVER (PARTITION BY UPPER(LTRIM(RTRIM(ITM_CD)))) AS Registrations
+    FROM dbo.ITMMST_INFO
+    WHERE LTRIM(RTRIM(ITM_CD))<>''
+) AS Items
+WHERE Registrations>1
+ORDER BY ITM_CD,PARTS_TYPE";
+        internal List<string[]> DuplicateItems(){
+            var rows=new List<string[]>();
+            using(var cmd=Command(DuplicateSql)){
+                cmd.CommandTimeout=60;
+                using(var reader=cmd.ExecuteReader())
+                    while(reader.Read())rows.Add(Enumerable.Range(0,6).Select(i=>Text(reader,i)).ToArray());
+            }
+            return rows;
+        }
+    }
+    internal sealed class DuplicateGroup
+    {
+        internal readonly string Code,Status;
+        internal readonly string[][] Rows;
+        internal DuplicateGroup(IGrouping<string,string[]> group){
+            Code=group.Key;Rows=group.ToArray();
+            var names=Rows.Select(row=>InventoryStore.CleanPartName(row[1])).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            Status=names.Count(n=>n!="")>1?"품명 다름":names.Contains("")?"품명 누락":"품명 같음";
+        }
+        internal static List<DuplicateGroup> Collect(IEnumerable<string[]> rows){
+            return rows.Where(r=>!String.IsNullOrWhiteSpace(r[0])).GroupBy(r=>r[0].Trim(),StringComparer.OrdinalIgnoreCase)
+                .Where(g=>g.Count()>1).Select(g=>new DuplicateGroup(g))
+                .OrderBy(g=>g.Status=="품명 다름"?0:g.Status=="품명 누락"?1:2)
+                .ThenBy(g=>g.Code,StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        internal static readonly string[] Headers={"구분","품번","품명","부품구분","사용코드","규격","단위"};
+        internal IEnumerable<string[]> Values(){
+            foreach(var row in Rows)yield return new[]{Status}.Concat(row).ToArray();
+        }
+        internal static void WriteReport(Stream output,IEnumerable<DuplicateGroup> groups){
+            using(var text=new StreamWriter(output,new UTF8Encoding(true),8192,true)){
+                string Cell(string value){
+                    var s=value.Replace('\r',' ').Replace('\n',' ').Replace('\t',' ').Trim();
+                    if(s.Length>0 && "=+-@".Contains(s[0]))s="'"+s;
+                    return "\""+s.Replace("\"","\"\"")+"\"";
+                }
+                text.WriteLine(String.Join(",",Headers.Select(Cell)));
+                foreach(var group in groups)
+                    foreach(var row in group.Values())text.WriteLine(String.Join(",",row.Select(Cell)));
+            }
+        }
+    }
 }

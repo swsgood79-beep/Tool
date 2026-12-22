@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.48.0.0")]
+[assembly: AssemblyVersion("0.49.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -141,8 +141,10 @@ namespace PurchaseInventory
             }
             LayoutSearchFields();
             search.LocationChanged+=(s,e)=>LayoutSearchFields();
-            Label(toolbar, "실재고 = 창고재고 + 현장재고", 12, 66, 228, 24, 9, false, Muted);
-            Label(toolbar, "범위 선택   첫 행 클릭 → Shift + 끝 행 클릭", 245, 66, 263, 24, 9, true, Teal);
+            Label(toolbar, "실재고 = 창고재고 + 현장재고", 12, 66, 184, 24, 9, false, Muted);
+            Label(toolbar, "범위 선택 · 첫 행 → Shift + 끝 행", 200, 66, 204, 24, 9, true, Teal);
+            duplicateButton=Btn(toolbar,"중복 품번 조회",408,64,114,CheckDuplicates);
+            duplicateButton.Height=28;duplicateButton.ForeColor=Teal;
             pending = Btn(toolbar, "", 528, 64, 225, PendingOrders);
             pending.Height = 28;
             // On narrow windows use the free end of the search toolbar for ERP status.
@@ -647,7 +649,7 @@ namespace PurchaseInventory
         {
             mode.Text = sampleMode ? "예시 모드 · ERP 연결 안 함" : connected ? (watchDelayed ? "ERP 변동 확인 지연 · 재시도 중" : "ERP 입고·납품 변동 확인 중") : shownSource!="" ? "ERP 미연결 · 저장된 재고" : "ERP 연결 대기";
             sample.Text = sampleMode ? "예시 닫기" : "예시 보기";
-            qualityButton.Enabled=!busy;
+            duplicateButton.Enabled=qualityButton.Enabled=!busy;
             qualityButton.Text=qualityWarning==""?"전체 불량 이력":"전체 불량 이력 (!)";
             if(qualityWarning!="")mode.Text="수입검사 확인 필요";
             updateButton.Enabled = !busy;
@@ -1002,5 +1004,100 @@ namespace PurchaseInventory
         }
 
         private void Inform(string text) { status.Text = qualityWarning=="" ? text : qualityWarning+"  ·  "+text; }
+    }
+    internal sealed partial class MainForm
+    {
+        readonly Button duplicateButton;
+        void CheckDuplicates(){
+            if(busy || dialogOpen)return;
+            bool demoMode=sampleMode;
+            var path=folder;var expected=shownSource;
+            using(var w=new Form{Text="중복 품번 조회"+(demoMode?" · 예시 모드":""),Font=Font,BackColor=Canvas,
+                ClientSize=new Size(980,565),MinimumSize=new Size(910,490),StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi}){
+                var top=new Panel{Dock=DockStyle.Top,Height=60,BackColor=Navy};w.Controls.Add(top);
+                Label(top,"중복 품번 조회",16,8,178,44,15,true,Color.White);
+                Label(top,demoMode?"예시 자료  ·  ERP 연결 안 함":"기초코드관리  ›  품목정보    ·    전체 사용구분    ·    읽기 전용",200,10,542,40,10,false,Color.FromArgb(185,233,232));
+                var close=Btn(top,"닫기",870,12,94,w.Close);close.Anchor=AnchorStyles.Top|AnchorStyles.Right;w.CancelButton=close;
+                var status=Label(w,"",16,68,948,32,11,true,Ink);
+                status.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Right;
+                Label(w,"품번 · 품명",16,106,92,35,10,true,Ink);
+                var searchBox=new TextBox{AccessibleName="중복 품번 검색",Location=new Point(108,111),Width=256,MaxLength=120};
+                var different=new CheckBox{Text="품명 다른 것만",Location=new Point(378,106),Size=new Size(152,35),ForeColor=Ink};
+                w.Controls.Add(searchBox);w.Controls.Add(different);
+                var table=new DataGridView{Location=new Point(16,152),Size=new Size(948,355),ReadOnly=true,VirtualMode=true,RowHeadersVisible=false,
+                    Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top|AnchorStyles.Bottom,BackgroundColor=Color.White,
+                    AllowUserToAddRows=false,AllowUserToDeleteRows=false,AllowUserToResizeRows=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,
+                    ColumnHeadersHeight=36,EnableHeadersVisualStyles=false,GridColor=Color.FromArgb(216,229,241)};
+                table.RowTemplate.Height=32;table.ColumnHeadersDefaultCellStyle.BackColor=Pale;table.ColumnHeadersDefaultCellStyle.ForeColor=Ink;
+                int[] weights={96,224,210,90,85,178,58};
+                for(int j=0;j<weights.Length;j++)
+                    table.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=DuplicateGroup.Headers[j],AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill,
+                        FillWeight=weights[j],SortMode=DataGridViewColumnSortMode.NotSortable});
+                w.Controls.Add(table);
+                var help=Label(w,"",16,514,948,40,9,false,Muted);
+                help.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+                var groups=new List<DuplicateGroup>();
+                string[][] visible=new string[0][];
+                table.CellValueNeeded+=(s,e)=>{
+                    if(e.RowIndex>=0 && e.RowIndex<visible.Length)e.Value=visible[e.RowIndex][e.ColumnIndex];
+                };
+                table.CellFormatting+=(s,e)=>{
+                    if(e.ColumnIndex==0 && e.RowIndex>=0 && e.RowIndex<visible.Length){
+                        bool risk=visible[e.RowIndex][0]!="품명 같음";
+                        e.CellStyle.ForeColor=risk?Color.Firebrick:Ink;
+                        e.CellStyle.BackColor=risk?Color.MistyRose:Pale;
+                    }
+                };
+                var export=Btn(w,"전체 CSV 저장",818,106,146,()=>{
+                    using(var dlg=new SaveFileDialog{Title="중복 품번 전체 저장",Filter="CSV 파일 (*.csv)|*.csv",FileName=(demoMode?"예시-":"")+"중복품번-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".csv"}){
+                        if(dlg.ShowDialog(w)!=DialogResult.OK)return;
+                        try{
+                            using(var file=new FileStream(dlg.FileName,FileMode.CreateNew,FileAccess.Write,FileShare.None))DuplicateGroup.WriteReport(file,groups);
+                            help.Text="전체 "+Q(groups.Count)+"개 중복 품번의 등록 내역을 저장했습니다.";
+                        }catch(Exception){help.Text="저장하지 못했습니다. 다른 파일 이름이나 저장 폴더를 선택하세요.";}
+                    }
+                },true);
+                export.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+                void Filter(){
+                    var term=searchBox.Text.Trim();
+                    var shown=groups.Where(g=>(!different.Checked || g.Status=="품명 다름") &&
+                        (term=="" || g.Rows.Any(r=>r[0].IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0 || r[1].IndexOf(term,StringComparison.OrdinalIgnoreCase)>=0))).ToList();
+                    visible=shown.SelectMany(g=>g.Values()).ToArray();
+                    table.RowCount=visible.Length;table.ClearSelection();table.Invalidate();
+                    help.Text="표시 "+Q(shown.Count)+"품번 · "+Q(visible.Length)+"행    /    같은 품번의 등록 내용을 함께 표시합니다. 저장은 검색 조건과 관계없이 전체입니다.";
+                }
+                searchBox.TextChanged+=(s,e)=>Filter();different.CheckedChanged+=(s,e)=>Filter();
+                bool closed=false;
+                w.FormClosed+=(s,e)=>closed=true;
+                Button refreshReport=null;
+                async void Reload(){
+                    export.Enabled=refreshReport.Enabled=searchBox.Enabled=different.Enabled=false;
+                    visible=new string[0][];table.RowCount=0;groups.Clear();help.Text="";
+                    status.Text="ERP 품목정보에서 전체 중복 품번을 확인하고 있습니다…";status.ForeColor=Ink;
+                    try{
+                        var found=await Task.Run(()=>{
+                            if(demoMode)return DuplicateGroup.Collect(new[]{
+                                new[]{"TEST-001","예시 브래킷","A","1","100","EA"},new[]{"TEST-001","예시 커버","B","1","120","EA"},
+                                new[]{"TEST-002","예시 홀더","A","1","","EA"},new[]{"TEST-002","예시 홀더","C","0","","EA"}});
+                            using(var db=new ErpDatabase(path)){
+                                if(expected!="" && db.SourceKey!=expected)throw new InvalidDataException("ERP 연결이 변경되었습니다. 메인에서 동기화 후 다시 조회하세요.");
+                                return DuplicateGroup.Collect(db.DuplicateItems());
+                            }
+                        });
+                        if(closed)return;
+                        groups=found;
+                        status.Text="전체 중복 "+Q(groups.Count)+"품번   ·   품명 다름 "+Q(groups.Count(g=>g.Status=="품명 다름"))+
+                            "개   ·   품명 같음 "+Q(groups.Count(g=>g.Status=="품명 같음"))+"개   ·   품명 누락 "+Q(groups.Count(g=>g.Status=="품명 누락"))+"개";
+                        searchBox.Enabled=different.Enabled=true;export.Enabled=groups.Count>0;
+                        Filter();searchBox.Focus();
+                    }catch(Exception ex){if(!closed){status.ForeColor=Color.Firebrick;status.Text="조회 실패 · "+ErrorSummary(ex);}}
+                    finally{if(!closed)refreshReport.Enabled=true;}
+                }
+                refreshReport=Btn(w,"다시 조회",701,106,110,Reload);refreshReport.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+                w.Shown+=(s,e)=>Reload();
+                dialogOpen=true;
+                try{w.ShowDialog(this);}finally{dialogOpen=false;UpdateControls();}
+            }
+        }
     }
 }
