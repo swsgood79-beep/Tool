@@ -422,52 +422,38 @@ namespace PurchaseInventory
                 states.Add(site, new DeliveryState { Active = active });
                 return;
             }
-            var removed = new HashSet<string>(state.Active, StringComparer.OrdinalIgnoreCase);
-            removed.ExceptWith(active);
-            foreach (var order in removed) state.Pending.Remove(order);
-            if (removed.Count != 0)
-            {
-                foreach (var row in rows.Values.Where(r => String.Equals(r.Site.Code, site, StringComparison.OrdinalIgnoreCase)))
-                {
-                    var groups = row.History.Where(m => removed.Contains(m.Order) && !row.FieldLog.Any(f=>f.Order==m.Order))
-                        .GroupBy(m => m.Order, StringComparer.OrdinalIgnoreCase).ToList();
-                    foreach (var g in groups)
-                    {
-                        decimal applied = g.Sum(m => m.Qty);
-                        if (applied > 0)
-                            row.History.Add(new Movement(g.Key, g.Last().DeliveryDate, -applied, now));
-                    }
-                }
-            }
+            // Delivery registrations and reversals must leave the warehouse unchanged.
+            // Never replay old order-wide debits or credit them to the warehouse on cancellation.
+            var tracked = rows.Values.Where(r => r.Site.Code == site).ToArray();
+            var before = tracked.Select(r => r.InWarehouse).ToArray();
+            foreach (var order in state.Active.Where(o => !active.Contains(o)))
+                state.Pending.Remove(order);
 
             foreach (string order in active)
                 if (!state.Active.Contains(order)) state.Pending.Add(order, now);
 
-            if(db is IClaims claims && site==Site.Alpha.Code)SyncField(claims,site,rows,now,active,state);
+            // Only the matched requisition ledger can post a delivery (or its reversal).
+            if (db is IClaims claims && site == Site.Alpha.Code)
+                SyncField(claims, site, rows, now, active, state);
+
+            // Unissued orders are informational only. Do not use the ERP requisition
+            // quantity as an issue, even if this item has never had a field movement.
             if (state.Pending.Count != 0)
             {
                 var uses = db.Parts(site, state.Pending.Keys.ToArray());
                 foreach (var group in uses.Where(u => u.Code != "" && u.Qty > 0).GroupBy(u => u.Order, StringComparer.OrdinalIgnoreCase))
                 {
                     DateTime firstSeen = state.Pending[group.Key];
-                    // Do not debit a different order's stock when this part is already field-managed.
-                    // Keep such an order pending until its issue is identified or it is cancelled.
-                    if(group.Any(u=>Item.Label(u.Code)=="" && rows.Values.Any(row=>row.Site.Code==site && String.Equals(row.Item.Code,u.Code,StringComparison.OrdinalIgnoreCase)))){
-                        review.Add(group.Key+" · 청구 품명 확인 필요 (자동 차감 보류)");continue;
-                    }
-                    if(group.Any(u=>rows.TryGetValue(Key(site,u.Code),out var managed) && managed.FieldLog.Count>0 && managed.Baseline.ReadAt<firstSeen)){
-                        review.Add(group.Key+" · 해당 수주 불출 기록 확인 필요 (자동 차감 보류)");
-                        continue;
-                    }
-                    foreach (var use in group)
-                    {
-                        CountRecord row;
-                        if (rows.TryGetValue(Key(site, use.Code), out row) && row.Baseline.ReadAt < firstSeen)
-                            row.History.Add(new Movement(group.Key, deliveries[group.Key], use.Qty, now));
-                    }
+                    if (group.Any(u => rows.TryGetValue(Key(site,u.Code),out var row) && row.Baseline.ReadAt < firstSeen))
+                        review.Add(group.Key + " · 불출 기록 없음 · 재고 차감 제외");
+                    else if (group.Any(u => Item.Label(u.Code)=="" && tracked.Any(r => String.Equals(r.Item.Code,u.Code,StringComparison.OrdinalIgnoreCase))))
+                        review.Add(group.Key + " · 청구 품명 미확인 · 재고 차감 제외");
                     state.Pending.Remove(group.Key);
                 }
             }
+            for (int i = 0; i < tracked.Length; i++)
+                if (tracked[i].InWarehouse != before[i])
+                    throw new InvalidDataException("납품 처리 중 창고재고 변동이 감지되어 저장하지 않았습니다.");
             state.Active = active;
         }
 

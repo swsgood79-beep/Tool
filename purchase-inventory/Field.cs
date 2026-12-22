@@ -161,7 +161,7 @@ namespace PurchaseInventory {
                 }
             }
             foreach(var c in current.Values.Where(c=>c.Delivered>0 && !matched.Contains(c.Id) && rows.ContainsKey(Key(site,c.ItemId))))
-                review.Add(order+" · "+c.Code+" · 해당 청구의 불출 여부 확인");
+                review.Add(order+" · "+c.Code+" · 해당 청구 불출 기록 없음 · 차감 제외");
             state.Pending.Remove(order);
         }
         foreach(var id in state.Pending.Keys.ToArray()){

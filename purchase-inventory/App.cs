@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.53.0.0")]
+[assembly: AssemblyVersion("0.54.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -243,7 +243,7 @@ namespace PurchaseInventory
             manualButton.BackColor=Teal;
             manualButton.ForeColor=Color.White;
             exampleReceipt = Btn(toolbar, "예시 입고 +5", 528, 64, 108, AddDemoReceipt);
-            exampleDelivery = Btn(toolbar, "예시 납품 −3", 642, 64, 108, AddDemoDelivery);
+            exampleDelivery = Btn(toolbar, "예시 납품 3개", 642, 64, 108, AddDemoDelivery);
             exampleDelivery.Height=exampleReceipt.Height=28;
             movementText.Width = itemTitle.Width = 545;
             movementText.Anchor = itemTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -653,7 +653,7 @@ namespace PurchaseInventory
                     Label(box, "수주별 납품 · 청구 확인 필요", 18, 10, 520, 32, 11, true, Ink);
                     box.Controls.Add(new TextBox { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical,
                         Location = new Point(18, 48), Size = new Size(524, 264), Lines = waiting });
-                    Label(box, "표시된 건은 자동 차감을 보류했습니다. 청구와 현장 잔량을 확인하세요.",
+                    Label(box, "납품은 해당 청구의 현장 잔량까지만 차감합니다. 불출 기록이 없으면 차감하지 않습니다.",
                         18, 318, 524, 54, 9, false, Muted);
                     box.ShowDialog(this);
                 }
