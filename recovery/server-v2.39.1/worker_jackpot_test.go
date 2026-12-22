@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestJackpotBrowser(t *testing.T) {
@@ -17,9 +18,10 @@ func TestJackpotBrowser(t *testing.T) {
 		t.Skip("browser")
 	}
 	a := fixture(t)
+	a.state.Announcements = []Announcement{{ID: token(), Title: "작업장 안내", Text: "작업 전 안전 장비를 확인해 주세요.", Published: true, Pinned: true, CreatedAt: time.Now(), UpdatedAt: time.Now()}}
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-worker-jackpot-268.cjs", srv.URL, "/work/"+a.state.Board)
+	cmd := exec.Command("node", "audit/browser-worker-jackpot-269.cjs", srv.URL, "/work/"+a.state.Board)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
@@ -92,5 +94,19 @@ func TestJackpot(t *testing.T) {
 		if !strings.Contains(y, "테스트") || strings.Contains(y, id) || strings.Contains(y, `"me":true`) {
 			t.Fatal(y)
 		}
+	}
+}
+
+func TestJackpotOdds269(t *testing.T) {
+	var cnt [11]int
+	for a := 0; a < 6; a++ {
+		for b := 0; b < 6; b++ {
+			for c := 0; c < 6; c++ {
+				cnt[jackpotPoints([3]int{a, b, c})]++
+			}
+		}
+	}
+	if cnt[0] != 120 || cnt[1] != 90 || cnt[4] != 5 || cnt[10] != 1 {
+		t.Fatal(cnt)
 	}
 }

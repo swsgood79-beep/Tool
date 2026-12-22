@@ -120,9 +120,19 @@ func (a *App) jackpotHTTP(w http.ResponseWriter, r *http.Request) {
 					http.Error(w, "내일 코인 30개가 지급됩니다.", 409)
 					return
 				}
-				var raw [3]byte
-				rand.Read(raw[:])
-				g.spin([3]int{int(raw[0] & 3), int(raw[1] & 3), int(raw[2] & 3)}, today)
+				// Reject the four extra byte values so all six symbols are equally likely.
+				var icons [3]int
+				for j := range icons {
+					var raw [1]byte
+					for {
+						rand.Read(raw[:])
+						if raw[0] < 252 {
+							icons[j] = int(raw[0] % 6)
+							break
+						}
+					}
+				}
+				g.spin(icons, today)
 				write = true
 			}
 		case "save":

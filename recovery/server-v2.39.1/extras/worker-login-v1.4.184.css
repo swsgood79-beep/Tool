@@ -33,3 +33,59 @@ header a.worker-machining-admin-button,
     font-size: 13px;
   }
 }
+
+/* Worker home only. The game module is fetched on activation. */
+.worker-page main > button.jackpot-banner {
+  display:flex; align-items:center; justify-content:center; gap:clamp(14px,4vw,44px);
+  position:relative; isolation:isolate; overflow:hidden; width:100%; box-sizing:border-box;
+  margin:0 0 20px; min-height:112px; padding:20px 5%;
+  border:1px solid #6553c2; border-radius:18px; cursor:pointer;
+  background:radial-gradient(ellipse at 23% 110%,#ad398d,transparent 45%),
+    radial-gradient(ellipse at 92% -25%,#6043d9,transparent 65%),linear-gradient(115deg,#191844,#38217b 45%,#131a49);
+  color:#fff; box-shadow:inset 0 1px #ffffff30,0 4px 10px #24225424;
+  font-family:inherit; line-height:1.25; white-space:nowrap; touch-action:manipulation;
+}
+.jackpot-banner::before {
+  content:""; position:absolute; inset:0; z-index:-1; opacity:.6;
+  background:radial-gradient(circle at 8% 26%,#fff9af 1px,transparent 3px),
+    radial-gradient(circle at 34% 78%,#ffcf6c 1px,transparent 3px),
+    radial-gradient(circle at 62% 17%,#fff9ca 1px,transparent 3px),
+    radial-gradient(circle at 94% 68%,#bca3ff 1px,transparent 3px),
+    repeating-conic-gradient(from 18deg at 22% 65%,transparent 0 12deg,#f5cfff0e 13deg 22deg);
+}
+.jackpot-banner:focus-visible {outline:3px solid #2681ef;outline-offset:3px}
+.jackpot-banner strong {font-size:clamp(25px,3.6vw,38px);font-weight:950;letter-spacing:-.055em;text-shadow:0 3px 0 #160c43}
+.jackpot-banner strong span {color:#ffdf6c}
+.jackpot-reels {
+  display:flex;gap:3px;background:#701f3b;padding:5px;border:4px solid #ffd564;
+  border-radius:14px;transform:rotate(-6deg);box-shadow:0 4px #b14c2c,0 6px #491839,0 0 20px #ffb33966;
+}
+.jackpot-reels i {
+  display:grid;place-items:center; width:.84em;height:1.14em;border-radius:4px;
+  background:linear-gradient(#d59e89,#fff 32%,#fff5d2 73%,#c88770);
+  color:#ed1241;text-shadow:0 2px #940828;font:italic 1000 clamp(28px,4vw,40px)/1 Arial,sans-serif;
+}
+.jackpot-reels::before,.jackpot-reels::after {content:"✦";position:absolute;color:#fff497;font-size:24px;text-shadow:0 0 8px #ff8a19;top:-15px;left:-18px}
+.jackpot-reels::after {inset:auto -16px -14px auto;font-size:20px}
+.jackpot-play {
+  display:flex;align-items:center;gap:.65em;padding:.65em 1.15em;border-radius:40px;
+  font-size:clamp(16px,2vw,20px);font-weight:850;color:#522301;
+  background:linear-gradient(#fff29a,#ffbe32);box-shadow:inset 0 1px #fffbcc,0 3px #be5d15;
+}
+.jackpot-play::after {content:"";width:.42em;height:.42em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.jackpot-banner:hover .jackpot-play {filter:brightness(1.07)}
+.jackpot-banner:active .jackpot-play {transform:translateY(2px)}
+@media(max-width:600px){
+  .worker-page main > button.jackpot-banner {min-height:86px;padding:12px 4%;gap:10px;justify-content:space-evenly;margin-bottom:16px}
+  .jackpot-reels {gap:2px;padding:3px;border-width:2px;border-radius:8px}
+  .jackpot-reels i {font-size:clamp(18px,6vw,28px)}
+  .jackpot-reels::before,.jackpot-reels::after {font-size:14px}
+  .jackpot-reels::before {left:-10px;top:-11px}
+  .jackpot-reels::after {right:-9px;bottom:-10px}
+  .jackpot-banner strong {font-size:clamp(16px,4.8vw,24px)}
+  .jackpot-play {font-size:clamp(12px,3.5vw,16px);padding:.7em .8em;gap:.4em}
+}
+@media(max-width:370px){
+  .jackpot-banner strong span {display:block}
+  .jackpot-banner strong {font-size:19px}
+}

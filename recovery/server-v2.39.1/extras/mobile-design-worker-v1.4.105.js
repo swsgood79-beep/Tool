@@ -42,13 +42,23 @@
    if(button.getAttribute('aria-busy')==='true')return;
    button.setAttribute('aria-busy','true');
    try{
-    const game=await import('/worker-jackpot-v1.4.268.js');
+    const game=await import('/worker-jackpot-v1.4.269.js');
     if(button.isConnected&&button.getClientRects().length)game.openGame();
    }catch(_){alert('게임을 열 수 없습니다. 연결을 확인하고 화면을 새로고침하세요.')}
    finally{button.removeAttribute('aria-busy')}
   }
   menuGroup('휴식 시간',[{text:'알파 잭팟',fn:playJackpot,icon:'arcade'}]);
   if(isWork){
+   const banner=action('',playJackpot,'jackpot-banner');
+   banner.setAttribute('aria-label','빠칭코 잭팟머신 하러가기');
+   banner.setAttribute('aria-haspopup','dialog');
+   const reels=node('span','jackpot-reels');
+   reels.setAttribute('aria-hidden','true');
+   for(let i=0;i<3;i++)reels.append(node('i','','7'));
+   const title=node('strong','','빠칭코 ');
+   title.append(node('span','','잭팟머신'));
+   banner.append(reels,title,node('span','jackpot-play','하러가기'));
+   main.querySelector('.worker-top')?.after(banner);
    classicBar.style.flexWrap='wrap';
    classicBar.append(action('알파 잭팟',playJackpot));
   }
