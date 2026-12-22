@@ -24,6 +24,21 @@ nav>div{display:flex;padding:6px 5px;gap:2px}nav button{flex:1;padding:4px 0;bac
 dialog{margin:auto;width:min(94%,480px);border:none;padding:19px;max-height:91dvh;color:inherit}dialog::backdrop{background:#0d203a85}dialog label{display:block;font-size:.9rem;font-weight:650;margin-top:12px}dialog input,textarea{margin:5px 0}dialog .step{width:100%}dialog .step input{font-size:1.18rem}.bottom{margin-top:14px}.full{width:100%}.flat{border:none;background:transparent;padding:6px;color:#235594}.sheet{max-height:26vh;overflow:auto;font-size:.92rem;margin-bottom:7px}.sheet p{margin-bottom:6px}#error:not(:empty){padding:10px 0;color:#be1831}#viewer{width:min(97%,900px);padding:11px}#paper{overflow:auto;max-height:58dvh;background:#f0f4f8;margin:10px 0}#paper img{display:block;width:100%}.zoom button{padding:7px 12px}
 @media(max-width:365px){main{padding-left:9px;padding-right:9px}.line{padding:12px 9px}.step{width:131px}.step button{width:37px}.chips button{font-size:.83rem;padding:5px}.card{padding:12px}.flex{gap:6px}.row{gap:6px}button{padding:8px}.tools button{font-size:.93rem}header small{font-size:.76rem}}
 .drawing-state{background:#f1f4f8;border:1px solid #dbe3ec;border-radius:9px;color:#536479;display:flex;align-items:center;justify-content:center;font-weight:600;min-height:44px;text-align:center}
+.event{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,max-content);cursor:pointer}
+.positive{color:#114fa2}.event .amount{max-width:37vw}.event .summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.event .open-event{display:flex;align-items:center;gap:2px;background:none;border:0;color:var(--blue);padding:0;margin-left:auto;font-weight:600}
+.open-event svg{height:16px;width:16px}.open-event:after{content:"";position:absolute;inset:0}
+.event:focus-within,.event:active{background:#edf5ff}.event [data-op=correct]{position:relative;z-index:1}
+#detail{padding:0;max-height:88vh;max-height:88dvh;overscroll-behavior:contain}
+#detail::backdrop{background:#10264092}#detail .top{padding:8px 14px 8px 18px;color:white;background:var(--navy);position:sticky;top:0}
+#detail .top h2{color:inherit;margin:0;font-size:1.12rem}#detail .top button{color:white;background:#ffffff12;border-color:#ffffff55;font-size:.92rem}
+#detailBody{padding:16px 18px}#detailBody h3{font-size:1.23rem;margin:6px 0 2px}
+#detailBody .total{font-size:1.45rem;text-align:right;font-weight:800}.total small{margin-left:5px}
+#detailBody dl{border-block:1px solid var(--line);margin:16px 0}
+#detailBody dl>div{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:8px;padding:11px 0}
+#detailBody dl>div+div{border-top:1px solid #e9eff5}
+#detailBody dt{color:var(--muted);font-size:.92rem}#detailBody dd{margin:0;font-weight:600;white-space:pre-wrap}
+#detailBody .stats{margin-bottom:0}#detailBody .stats b{font-size:1.1rem}#detailBody .hint{margin-top:10px}
 </style></head>
 <body>
 <header><div class="flex"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 21V8l10-5 10 5v13H2Zm4 0V11h12v10M6 15h12M6 18h12"/></svg><h1 id="title">구매재고</h1></div><div class="row"><small id="stamp"></small><button id="update" hidden aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg></button></div></div></header>
@@ -33,6 +48,7 @@ dialog{margin:auto;width:min(94%,480px);border:none;padding:19px;max-height:91dv
 </main>
 <div class="commit" hidden id="bar"><div><button class="primary" id="commit"></button></div></div>
 <nav hidden id="nav" aria-label="하단 메뉴"><div id="tabs"></div></nav>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="flex top"><h2 id="detailTitle">이력 상세</h2><button id="closeDetail" type="button" autofocus>닫기</button></div><div id="detailBody"></div></dialog>
 <dialog id="modal"><form id="entry" autocomplete="off"><div id="formBody"></div><label>관리자 비밀번호<input type="password" maxlength="128" id="password" required autocomplete="off"></label><p id="error" role="alert"></p><div class="tools bottom"><button type="button" id="cancel">취소</button><button id="save" class="primary">저장</button></div></form></dialog>
 <dialog id="viewer"><div class="flex"><h3 id="drawingName"></h3><button id="closePicture">닫기</button></div><div class="minor">품번 기준 도면입니다. 품명과 실제 부품이 맞는지 확인하세요.</div><div id="paper"></div><div class="flex zoom"><button id="prev">이전</button><button id="smaller" aria-label="축소">−</button><span id="counter"></span><button id="larger" aria-label="확대">＋</button><button id="next">다음</button></div><div id="viewError" role="alert"></div></dialog>
 <script>
@@ -189,8 +205,11 @@ function draw(){
  el.innerHTML=(tab===3&&erp?'<p class="minor">검색 결과 '+num(found.total)+'개</p>':'')+(tab===3&&erp?rows:rows.slice(0,limits[tab])).map(r=>tab===0?stockCard(r):manageCard(r)).join('')+(!rows.length?empty('표시할 품목이 없습니다.'):'')+(more?button('more','더 보기','full'):'')
 }
 const heading=r=>'<div class="code">'+h(r.code)+'</div><h2>'+h(r.name)+'</h2>';
+function stockStats(r){
+ return (modern?[['창고',r.wh],['현장',r.field],['실재고',r.real]]:[['실재고',r.real]]).map(([k,v])=>'<div>'+k+'<b class="'+(k==='실재고'&&low(r)?'red':'')+'">'+qty(v)+'</b></div>').join('');
+}
 function stockCard(r){
- const stats=(modern?[['창고',r.wh],['현장',r.field],['실재고',r.real]]:[['실재고',r.real]]).map(([k,v])=>'<div>'+k+'<b class="'+(k==='실재고'&&low(r)?'red':'')+'">'+qty(v)+'</b></div>').join('');
+ const stats=stockStats(r);
  return '<article class="card">'+heading(r)+'<div class="stats num" '+(modern?'':'style="display:block"')+'>'+stats+'</div><div class="flex"><span class="'+(low(r)?'badge red':'sub')+'">최소재고 '+(r.min===''?'미설정':num(r.min))+'</span><small>'+h(r.unit)+'</small></div><div class="tools">'+button('count','실사 등록','primary',r.index)+button('deduct','수기 차감','blue',r.index,Number(modern?r.wh:r.real)<=0)+'</div></article>'
 }
 function drawingControl(r){
@@ -299,6 +318,58 @@ async function getEvents(){
  const [, ...rows]=await rpc('events',start,stop,'','',grant);
  events=rows.map(([date,id,code,name,unit,type,amount,info,pos,hash],i)=>({date,id,code,name,unit,type,amount,info,pos,hash,i}))
 }
+function eventLabels(r){
+ const manual=r.type==='수기 차감',move=r.type==='현장 불출'||r.type==='창고 반납';
+ const color=move?'teal':Number(r.amount)<0?'red':'positive';
+ const badge='<span class="badge '+(move?'':color==='red'?'red':'sky')+'">'+h(r.type)+'</span>';
+ const amount='<span class="'+color+' num">'+(!move&&Number(r.amount)>0?'+':'')+num(r.amount)+'</span> <small>'+h(r.unit)+'</small>';
+ return {manual,move,badge,amount}
+}
+function closeDetail(){
+ if($('detail').open)$('detail').close();
+ $('detailBody').replaceChildren()
+}
+$('closeDetail').onclick=closeDetail;
+$('detail').onclose=()=>{if(!$('detail').open)$('detailBody').replaceChildren()};
+$('detail').onclick=e=>{
+ if(e.target!==$('detail'))return;
+ const box=$('detail').getBoundingClientRect();
+ if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeDetail()
+};
+function historyEvent(i){
+ if(tab!==2||!events||!events[i])return;
+ if(grant&&Date.now()<expires)return events[i];
+ closeDetail();events=null;draw();notice('조회 시간이 지났습니다. 다시 조회하세요.','bad')
+}
+function correctEvent(i){
+ const ev=historyEvent(i);if(!ev||ev.type!=='수기 차감')return;
+ const target=list.find(r=>r.id===ev.id);
+ closeDetail();
+ if(target)return editItem('correct',target,ev);
+ notice('사용 품목을 새로고침하세요.','bad')
+}
+function showDetail(i){
+ const r=historyEvent(i);if(!r)return;
+ const {manual,move,badge,amount}=eventLabels(r);
+ const row=(title,value)=>'<div><dt>'+title+'</dt><dd>'+h(value||'미등록')+'</dd></div>';
+ let info=row(r.date.length>10?'처리 일시':'처리일',r.date);
+ if(move){
+  const [order,...parts]=r.info.split(' · ');
+  info+=row('수주번호',order)+row('프로젝트',parts.join(' · '))+row('이동 방향',r.type==='현장 불출'?'창고 → 현장':'현장 → 창고');
+ }else if(manual)info+=row('차감 사유',r.info)+row('실사 기준',r.hash.endsWith('*')?'이전 실사에 포함':'현재 실사 이후 차감');
+ else if(r.type==='입고')info+=row('발주번호',r.info.replace(/^발주\s+/,''));
+ else if(r.type==='납품'||r.type==='납품 취소')info+=row('수주번호',r.info);
+ else info+=row('상세 내용',r.info);
+ const item=list.find(x=>x.id===r.id);
+ const stock=item?'<div class="flex"><b>최근 조회 재고</b><small>'+h(item.unit)+'</small></div><div class="stats num">'+stockStats(item)+'</div>':'';
+ const tip=move?'창고와 현장 사이의 이동으로 실재고 합계는 그대로입니다.':manual&&r.hash.endsWith('*')?'이전 실사에 포함된 건은 수정해도 현재 재고에 반영되지 않습니다.':'';
+ $('detailBody').innerHTML='<div class="flex">'+badge+'<div class="total">'+amount+'</div></div><h3>'+h(r.name)+'</h3><div class="code">'+h(r.code)+'</div><dl>'+info+'</dl>'+(tip?'<p class="hint">'+tip+'</p>':'')+stock+(manual&&item?button('edit-detail','수기 차감 수정','full bottom primary',r.i):'');
+ $('detail').showModal();$('detail').scrollTop=0
+}
+$('detailBody').onclick=e=>{
+ const b=e.target.closest('[data-op="edit-detail"]');
+ if(!busy&&b)correctEvent(Number(b.dataset.i))
+};
 function drawHistory(el){
  $('chips').innerHTML=kinds.map((s,i)=>button('kind',s,s===kind?'on':'',i)).join('');
  if(!events){el.innerHTML=empty('사용 품목의 입고·납품·수기 차감·이동 이력을 조회하세요.');return}
@@ -306,9 +377,10 @@ function drawHistory(el){
  const filtered=events.filter(r=>matches(r,terms[2])&&(kind==='전체'||(kind==='이동'?['현장 불출','창고 반납'].includes(r.type):r.type.startsWith(kind))));
  el.innerHTML=filtered.slice(0,limits[2]).map(r=>{
   const key=r.date.slice(0,10),date=prior===key?'':'<p class="day">'+h(key)+'</p>';prior=key;
-  const manual=r.type==='수기 차감',move=r.type==='현장 불출'||r.type==='창고 반납';
-  const color=move?'teal':Number(r.amount)<0?'red':'code';
-  return date+'<article class="line event"><div><span class="badge '+(move?'':color==='red'?'red':'sky')+'">'+h(r.type)+'</span> <small>'+h(r.date.slice(11))+'</small><h3>'+h(r.name)+'</h3><div class="code">'+h(r.code)+'</div><small>'+h(r.info)+(manual&&r.hash.endsWith('*')?' · 이전 실사':'')+'</small></div><div class="amount '+color+'">'+(!move&&Number(r.amount)>0?'+':'')+num(r.amount)+' '+h(r.unit)+(manual?'<br>'+button('correct','수정','bottom',r.i):'')+'</div></article>'
+  const {manual,badge,amount}=eventLabels(r);
+  const edit=manual?button('correct','수정','',r.i):'';
+  const open='<button type="button" class="open-event" data-op="detail" data-i="'+r.i+'" aria-haspopup="dialog" aria-label="'+h(r.name+' '+r.code+' '+r.type+' '+r.date+' 상세 보기')+'">상세'+icon('m9 6 6 6-6 6')+'</button>';
+  return date+'<article class="line event"><div>'+badge+' <small>'+h(r.date.slice(11))+'</small><h3>'+h(r.name)+'</h3><div class="code">'+h(r.code)+'</div><small class="summary">'+h(r.info)+(manual&&r.hash.endsWith('*')?' · 이전 실사':'')+'</small></div><div class="amount num">'+amount+open+edit+'</div></article>'
  }).join('')+(!filtered.length?empty('해당 기간에 일치하는 이력이 없습니다.'):'')+(filtered.length>limits[2]?button('more','더 보기','full'):'')
 }
 async function searchERP(append=false){
@@ -356,7 +428,8 @@ $('viewer').onclose=()=>{view=null;$('paper').replaceChildren();$('drawingName')
 $('viewer').oncancel=e=>{if(busy)e.preventDefault()};
 $('closePicture').onclick=()=>{if(!busy)$('viewer').close()};
 $('page').onclick=e=>{
- const b=e.target.closest('button[data-op]');if(!b||busy||b.disabled)return;
+ const b=e.target.closest('button[data-op]')||e.target.closest('.event')?.querySelector('.open-event');
+ if(!b||busy||b.disabled)return;
  const op=b.dataset.op,i=Number(b.dataset.i),r=list[i];notice();
  switch(op){
   case 'more':if(tab===3&&erp)return run(true);limits[tab]+=60;return draw();
@@ -366,7 +439,8 @@ $('page').onclick=e=>{
   case 'plus':case 'minus':return step(b);
   case 'kind':kind=kinds[i];return draw();
   case 'used':case 'erp':erp=op==='erp';found=null;return render();
-  case 'correct':{const ev=events[i],target=list.find(x=>x.id===ev.id);if(target)return editItem(op,target,ev);return notice('사용 품목을 새로고침하세요.','bad')}
+  case 'detail':return showDetail(i);
+  case 'correct':return correctEvent(i);
   case 'add':return editItem(op,found.rows[i]);
   case 'recheck':return refresh();
   case 'picture':return picture(r);
@@ -395,15 +469,18 @@ $('update').onclick=refresh;
 if(match){$('guide').hidden=true;$('update').hidden=false;refresh()}
 addEventListener('hashchange',()=>location.reload());
 function clearPrivate(){
+ closeDetail();
  epoch++;grant='';expires=0;view=found=order=events=null;list=[];terms.fill('');
  $('password').value='';$('modal').close();$('viewer').close();$('paper').replaceChildren();$('formBody').replaceChildren();$('page').replaceChildren();$('nav').hidden=$('bar').hidden=true;notice()
 }
 addEventListener('pagehide',clearPrivate);
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-setInterval(()=>{
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireAccess()});
+function expireAccess(){
  if(grant&&Date.now()>=expires){
-  grant='';expires=0;
+  grant='';expires=0;closeDetail();
   if(!busy&&!$('modal').open&&(tab===1||tab===2||tab===3&&erp)){order=events=found=null;render();notice('조회 시간이 지났습니다. 다시 조회하세요.')}
  }
-},10000);
+}
+setInterval(expireAccess,10000);
 </script></body></html>
