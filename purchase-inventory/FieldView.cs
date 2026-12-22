@@ -205,6 +205,12 @@ namespace PurchaseInventory {
             if(writing)return;
             returning=backMode;updating=true;opening.Checked=false;updating=false;Fill();
         }
+        static readonly HashSet<string> ExcludedNames=new HashSet<string>(StringComparer.OrdinalIgnoreCase){
+            "BASE","MAIN COVER","SENSOR DOG","FRONT COVER","REAR COVER"
+        };
+        static bool ExcludedName(string name){
+            return ExcludedNames.Contains(String.Join(" ",name.Split((char[])null,StringSplitOptions.RemoveEmptyEntries)));
+        }
         static bool ListedPart(Claim c){
             string code=(c.Code??"").Trim();
             return code.EndsWith("V1",StringComparison.OrdinalIgnoreCase) ||
@@ -290,6 +296,8 @@ namespace PurchaseInventory {
                     var g=GroupPart(lines);var r=g.Stock;
                     if(returning && g.Here==0)continue;
                     string name=lines.Select(c=>c.Name).FirstOrDefault(n=>!String.IsNullOrWhiteSpace(n))??r?.Item.Name??"";
+                    // Only filter the displayed group. Keep all claims for delivery reconciliation and history.
+                    if(ExcludedName(name))continue;
                     decimal requested=lines.Sum(c=>c.Qty);
                     int i=grid.Rows.Add(false,parts.Key,name,Q(requested),g.Reason??(returning?"":Q(g.Maximum)),
                         r==null?"—":Q(r.InWarehouse),r==null?"—":Q(r.FieldQty),r==null?"—":Q(r.Managed));
@@ -341,7 +349,7 @@ namespace PurchaseInventory {
             try{
                 var edits=Plan();if(edits.Count==0){
                     var g=selected?.Tag as PartGroup;
-                    Say(grid.Rows.Count==0?(returning?"이 수주에 반납할 V1·V2·V3 현장재고가 없습니다.":"품번이 V1, V2, V3로 끝나는 청구 부품이 없습니다."):
+                    Say(grid.Rows.Count==0?(returning?"이 수주에 표시할 반납 품목이 없습니다.":"이 수주에 표시할 불출 품목이 없습니다."):
                         opening.Checked?"실재고에 이미 포함된 수량만 현장으로 구분합니다. 이전 수기 차감분은 중복 등록하지 마세요.":
                         !returning?(g!=null && g.Reason!=null?g.Code+" · "+g.Reason:
                         "불출할 품목만 체크하세요. 노란 칸의 수량을 수정할 수 있습니다. 빨간 숫자는 청구수량보다 적은 불출 가능 수량입니다."):
