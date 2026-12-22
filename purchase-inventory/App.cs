@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.54.0.0")]
+[assembly: AssemblyVersion("0.55.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory

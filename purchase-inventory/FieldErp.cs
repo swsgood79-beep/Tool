@@ -5,7 +5,38 @@ using System.IO;
 using System.Data;
 using System.Data.SqlClient;
 namespace PurchaseInventory {
+ internal sealed class ShipmentWindow {
+    internal readonly DateTime From,To;
+    internal ShipmentWindow(DateTime from,DateTime to){
+        if(from.Date>to.Date)throw new InvalidDataException("시작일과 종료일을 확인하세요.");
+        From=from.Date;To=to.Date;
+    }
+    internal string Caption=>From.ToString("yyyy-MM-dd")+" ~ "+To.ToString("yyyy-MM-dd");
+    internal void Bind(SqlCommand cmd){
+        cmd.Parameters.Add("@fromDay",SqlDbType.VarChar,8).Value=From.ToString("yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture);
+        cmd.Parameters.Add("@toDay",SqlDbType.VarChar,8).Value=To.ToString("yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture);
+    }
+    internal List<Claim> Read(ICatalog db,string order=null){
+        if(db is ErpDatabase sql)
+            return sql.ManyClaims(order==null?sql.ShippedOrders(this):new[]{order},this);
+        var sample=(SampleCatalog)db;
+        var list=new List<Claim>();
+        foreach(var c in sample.TestClaims.Where(x=>order==null||x.Order==order)){
+            if(c.Delivered<=0 || !DateTime.TryParse(ReceiptReport.Day(c.DeliveredOn),out var day) ||
+                day.Date<From || day.Date>To)continue;
+            var copy=c.Copy();copy.Window=this;copy.InRange=c.Delivered;copy.RangeDay=c.DeliveredOn;
+            list.Add(copy);
+        }
+        return list;
+    }
+ }
  internal sealed class Claim {
+    internal ShipmentWindow Window;
+    internal decimal BeforeRange,InRange;
+    internal string RangeDay;
+    internal decimal? AtDelivered(decimal units){
+        var copy=Copy();copy.Delivered=units;return copy.PartsSent;
+    }
     internal string Order, Line, Product, Project, Request, Date, Seq, Code, Name, Unit, DeliveredOn;
     internal decimal Qty, Ordered, Delivered;
     internal Claim Copy() => (Claim)MemberwiseClone();
@@ -93,18 +124,32 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
         }
         return found.Count!=0?found:FindOrders(OrderSql,term,SqlDbType.NVarChar);
     }
-    static void ReadClaims(SqlDataReader r,string[] batch,List<Claim> list,HashSet<string> ids){
+    static void ReadClaims(SqlDataReader r,string[] batch,List<Claim> list,HashSet<string> ids,ShipmentWindow window=null){
             int n=0;
             while(r.Read()){
                 var c=new Claim{Order=Text(r,0),Line=Text(r,1),Product=Text(r,2),Date=Text(r,3),Request=Text(r,4),Seq=Text(r,5),
                     Code=Text(r,6),Qty=Quantity(r,7),Name=Text(r,8),Unit=Text(r,9),Ordered=Quantity(r,10),Delivered=Quantity(r,11),DeliveredOn=Text(r,12)};
+                if(window!=null){
+                    c.Window=window;c.BeforeRange=Quantity(r,13);c.InRange=Quantity(r,14);c.RangeDay=Text(r,15);
+                }
                 if(++n>50000 || !ids.Add(c.Id) || !batch.Contains(c.Order,StringComparer.OrdinalIgnoreCase) || c.Request=="" || c.Seq=="" || c.Code=="")
                     throw new InvalidDataException("청구 순번이 중복되거나 조회 범위를 초과했습니다. ERP 청구현황을 확인하세요.");
                 list.Add(c);
             }
     }
+    internal string[] ShippedOrders(ShipmentWindow window){
+        const string query=@"SELECT DISTINCT H.RCVORD_NO FROM dbo.PDTDEV_HIS H
+WHERE H.UNT_CD=@site AND H.RCVORD_NO<>'' AND H.DEV_QTY>0
+ AND REPLACE(H.PDTDEV_DATE,'-','') BETWEEN @fromDay AND @toDay";
+        var orders=new List<string>();
+        using(var cmd=Command(query)){
+            window.Bind(cmd);cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+            using(var reader=cmd.ExecuteReader())while(reader.Read())orders.Add(Text(reader,0));
+        }
+        return orders.ToArray();
+    }
     public List<Claim> ClaimsFor(string order){return ManyClaims(new[]{order});}
-    internal List<Claim> ManyClaims(string[] orders){
+    internal List<Claim> ManyClaims(string[] orders,ShipmentWindow window=null){
         var list=new List<Claim>();
         var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         // Each set is parameterized; keep the delivery aggregate isolated by order and robot.
@@ -112,10 +157,19 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
           var batch=orders.Skip(offset).Take(40).ToArray();
           var names=batch.Select((_,i)=>"@ord"+i).ToArray();
           var sql=ClaimSql.Replace("=@ord"," IN ("+String.Join(",",names)+")");
+          if(window!=null){
+              sql=sql.Replace("S.SENT,S.LASTDAY","S.SENT,S.LASTDAY,S.BEFOREQ,S.WINDOWQ,S.WINDOWDAY")
+                  .Replace("AS LASTDAY", @"AS LASTDAY,
+ SUM(CASE WHEN REPLACE(H.PDTDEV_DATE,'-','') < @fromDay THEN H.DEV_QTY ELSE 0 END) AS BEFOREQ,
+ SUM(CASE WHEN REPLACE(H.PDTDEV_DATE,'-','') BETWEEN @fromDay AND @toDay THEN H.DEV_QTY ELSE 0 END) AS WINDOWQ,
+ MAX(CASE WHEN REPLACE(H.PDTDEV_DATE,'-','') BETWEEN @fromDay AND @toDay THEN H.PDTDEV_DATE END) AS WINDOWDAY")
+                  .Replace("AND D.TITM_CD<>''","AND D.TITM_CD<>'' AND S.WINDOWQ>0 AND S.SENT>0");
+          }
           using(var cmd=Command(sql)){
+            if(window!=null)window.Bind(cmd);
             cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
             for(int i=0;i<batch.Length;i++)cmd.Parameters.Add(names[i],SqlDbType.VarChar,256).Value=batch[i];
-            using(var r=cmd.ExecuteReader())ReadClaims(r,batch,list,ids);
+            using(var r=cmd.ExecuteReader())ReadClaims(r,batch,list,ids,window);
           }
         }
         return list;
