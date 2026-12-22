@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.40.0.0")]
+[assembly: AssemblyVersion("0.41.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -85,8 +85,11 @@ namespace PurchaseInventory
             adminButton=Btn(header,"비밀번호 설정",317,16,133,PasswordSettings);
             transferButton=Btn(header,"백업·복원",458,16,119,TransferMenu);
             phoneButton=Btn(header,"휴대폰 연결",585,16,120,PhoneSettings);
-            mode = Label(header, "ERP 연결 대기", 715, 15, 280, 38, 10, true, Color.FromArgb(168, 226, 222));
-            mode.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            fieldButton=Btn(header,"수주별 불출·반납",713,16,148,ShowField);
+            fieldButton.BackColor=Teal;
+            fieldButton.ForeColor=Color.White;
+            mode = Label(header, "ERP 연결 대기", 869, 15, 133, 38, 10, true, Color.FromArgb(168, 226, 222));
+            mode.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             mode.TextAlign = ContentAlignment.MiddleRight;
             mode.AutoEllipsis = true;
 
@@ -142,9 +145,22 @@ namespace PurchaseInventory
             Label(toolbar, "범위 선택   첫 행 클릭 → Shift + 끝 행 클릭", 245, 66, 263, 24, 9, true, Teal);
             pending = Btn(toolbar, "", 528, 64, 225, PendingOrders);
             pending.Height = 28;
-            fieldButton=Btn(toolbar,"수주별 불출·반납",955,63,173,ShowField);
-            fieldButton.Anchor=AnchorStyles.Right|AnchorStyles.Top;
-            fieldButton.Height=30;fieldButton.BackColor=Teal;fieldButton.ForeColor=Color.White;
+            // On narrow windows use the free end of the search toolbar for ERP status.
+            var compactMode=Label(toolbar,"",765,65,363,26,9,true,Teal);
+            compactMode.TextAlign=ContentAlignment.MiddleRight;
+            void FitStatus(){
+                int gap=Math.Max(4,fieldButton.Left-phoneButton.Right);
+                mode.Width=Math.Max(0,updateButton.Left-gap-mode.Left);
+                compactMode.Width=Math.Max(0,toolbar.ClientSize.Width-CodeBox.Left-compactMode.Left);
+                bool compact=mode.Width<TextRenderer.MeasureText(mode.Text,mode.Font).Width;
+                compactMode.Text=mode.Text;
+                compactMode.Visible=compact;
+                mode.Visible=!compact;
+            }
+            mode.TextChanged+=(s,e)=>FitStatus();
+            updateButton.LocationChanged+=(s,e)=>FitStatus();
+            toolbar.SizeChanged+=(s,e)=>FitStatus();
+            FitStatus();
             pending.ForeColor = Color.Firebrick;
 
             caption = Label(layout, "품목 목록", 0, 104, 219, 30, 10, true, Ink);

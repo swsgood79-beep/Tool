@@ -4,7 +4,7 @@
 
 | 프로그램 | 버전 | 소스 폴더 | 복구 대상 |
 |---|---|---|---|
-| 구매재고 | 0.40 | [purchase-inventory](purchase-inventory) | 수주별 불출·반납, 실사·수기 차감, 백업과 복원 |
+| 구매재고 | 0.41 | [purchase-inventory](purchase-inventory) | 수주별 불출·반납, 실사·수기 차감, 백업과 복원 |
 | POP 공정 도우미 | 0.13 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
 | 공정검사 성적서 | 1.8.4 | [order-inspection](order-inspection) | 성적서 작성, 편집과 인쇄 |
 | ERP 검사성적서 자동화 | 0.51 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
@@ -39,7 +39,7 @@ Go 실행기는 erp-autoinput/ERP_AutoInput.exe로 생성됩니다. 원본 Windo
 
 ## 구매재고 휴대폰 연결
 
-구매재고 0.40의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.
+구매재고 0.41의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.
 
 ## 구매재고 0.36 관리자 비밀번호 재설정
 
@@ -66,3 +66,7 @@ Go 실행기는 erp-autoinput/ERP_AutoInput.exe로 생성됩니다. 원본 Windo
 ## 구매재고 0.40 현장 불출
 
 청구수량을 미리 채우고 이미 처리한 수량 및 창고재고를 반영해 불출 가능한 범위로 제한합니다. 처음에는 모두 선택 해제 상태입니다. 체크한 품목만 불출하며, 수량을 수정해도 선택 여부는 바뀌지 않습니다. 머리글 체크박스로 처리 가능한 품목을 모두 선택하거나 해제합니다. 반납은 기존처럼 수량을 직접 입력합니다.
+
+## 구매재고 0.41 수주별 불출·반납 버튼
+
+상단의 ‘휴대폰 연결’ 오른쪽에 ‘수주별 불출·반납’ 버튼이 있습니다. 창이 좁아 ERP 상태 문구가 상단에 들어가지 않으면 검색창 아래에 표시합니다.
