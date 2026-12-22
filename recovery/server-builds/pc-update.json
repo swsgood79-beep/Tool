@@ -1,8 +1,8 @@
 {
-  "version": "1.4.267",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.267.zip",
-  "sha256": "7ac8200ab4d5b9574116bce759a52e435d67e31ad16789e8f11b9919c2fb55e3",
-  "exe_sha256": "1e1f513ef35e3490f40d049772537423bfa0f42d733edb24abb740ca871c6aac",
-  "bytes": 40109673,
-  "notes": "미입고 현황에서 ‘납품등록된 수주 제외’를 체크하면 전체 납품 이력을 확인해 납품 수량이 남아 있는 수주를 목록에서 숨깁니다. PC와 모바일에 함께 적용됩니다."
+  "version": "1.4.268",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.268.zip",
+  "sha256": "eaae691f5e096c7910f7584964f2271fe3d0e97eef4d71e83b85c1f17a5e62ff",
+  "exe_sha256": "a2b85e3a7df52d55f4d35ef790f9ad1d6ba5f68d3e22587f16b543cedce175b8",
+  "bytes": 40126414,
+  "notes": "작업자 전체 메뉴에 알파 잭팟을 추가했습니다. 무료 코인 30개, 효과음, 이름 등록과 최고 보유 코인 랭킹을 지원합니다."
 }
