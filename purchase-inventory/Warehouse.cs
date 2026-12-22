@@ -105,7 +105,7 @@ internal sealed class Warehouse:IDisposable {
   }
   internal static string Version(CountRecord r){
     if(r==null)return "new";
-    var value=String.Join("|",r.Baseline.ReadAt.Ticks.ToString(),Number(r.Physical),Number(r.Managed),r.Deductions.Count.ToString(),r.History.Count.ToString(),Number(r.ManualAfter),Number(r.ReceivedAfter),Number(r.IssuedAfter));
+    var value=String.Join("|",r.Baseline.ReadAt.Ticks.ToString(),Number(r.Physical),Number(r.Managed),r.Deductions.Count.ToString(),r.History.Count.ToString(),Number(r.ManualAfter),Number(r.ReceivedAfter),Number(r.IssuedAfter),r.FieldLog.Count.ToString(),Number(r.FieldQty));
     using(var hash=SHA256.Create())return WarehouseLink.Hex(hash.ComputeHash(Encoding.UTF8.GetBytes(value)));
   }
   internal static string Number(decimal n)=>n.ToString("0.############################",CultureInfo.InvariantCulture);

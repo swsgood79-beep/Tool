@@ -204,18 +204,18 @@ namespace PurchaseInventory
                     preview.Text="실재고  "+Q(selected.Managed)+" "+item.Unit;
                     try{
                         decimal amount=ParseAmount(qty.Text);
-                        if(amount>0 && amount<=selected.Managed)
+                        if(amount>0 && amount<=selected.InWarehouse)
                             preview.Text+="   →   차감 후  "+Q(selected.Managed-amount)+" "+item.Unit;
                     }catch(InvalidDataException){}
                 }
                 qty.TextChanged+=(s,e)=>ShowBalance();
                 ShowBalance();
-                Label(w,"이 PC의 실재고에 반영하고 차감 내역을 남깁니다. ERP 재고는 유지됩니다.",20,275,464,42,9,false,Muted);
+                Label(w,"창고재고 "+Q(selected.InWarehouse)+" "+item.Unit+" 이내에서 차감합니다. 현장재고는 유지됩니다.",20,275,464,42,9,false,Muted);
                 Submit(w,"차감 확정",()=>{
                     string p=password.Text,why=reason.Text.Trim();
                     decimal amount=ParseAmount(qty.Text);
                     if(p.Length==0)throw new InvalidDataException("관리자 비밀번호를 입력하세요.");
-                    if(amount<=0 || amount>selected.Managed)throw new InvalidDataException("차감 수량은 0보다 크고 현재 실재고 이하여야 합니다.");
+                    if(amount<=0 || amount>selected.InWarehouse)throw new InvalidDataException("차감 수량은 0보다 크고 현재 창고재고 이하여야 합니다.");
                     if(why=="")throw new InvalidDataException("차감 사유를 입력하세요.");
                     return ()=>{
                         var rows=store.Deduct(selected,amount,why,admin,p);

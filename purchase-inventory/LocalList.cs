@@ -132,7 +132,7 @@ namespace PurchaseInventory
 
     internal sealed partial class MainForm
     {
-        private const int MarkColumn = 0, ActualColumn = 3, MinimumColumn = 4, ErpColumn = 5;
+        private const int MarkColumn = 0, WarehouseColumn = 3, FieldColumn = 4, ActualColumn = 5, MinimumColumn = 6;
         private List<ItemResult> catalog = new List<ItemResult>();
         private Dictionary<string,Item> removed = ItemListFile.Empty();
         private readonly HashSet<string> marked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -380,10 +380,10 @@ namespace PurchaseInventory
         {
             if (sortBy<0) return;
             IOrderedEnumerable<ItemResult> ordered;
-            if (sortBy==ActualColumn || sortBy==ErpColumn || sortBy==MinimumColumn)
+            if (sortBy==ActualColumn || sortBy==WarehouseColumn || sortBy==FieldColumn || sortBy==MinimumColumn)
             {
                 Func<ItemResult,decimal?> qty = r => sortBy==ActualColumn ? Record(r.Item)?.Managed : sortBy==MinimumColumn ? Minimum(r.Item) :
-                    (r.Erp!=null && r.Erp.HasRecords ? r.Erp.OnHand : (decimal?)null);
+                    sortBy==FieldColumn ? Record(r.Item)?.FieldQty : Record(r.Item)?.InWarehouse;
                 // Nulls always come last. A zero is an actual balance.
                 ordered = items.OrderBy(r=>!qty(r).HasValue);
                 ordered = descending ? ordered.ThenByDescending(qty) : ordered.ThenBy(qty);

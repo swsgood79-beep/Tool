@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace PurchaseInventory
 {
-    internal sealed class SampleCatalog : ICatalog
+    internal sealed partial class SampleCatalog : ICatalog
     {
         internal const string DemoSource = "SAMPLE";
 

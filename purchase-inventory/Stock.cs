@@ -228,8 +228,8 @@ namespace PurchaseInventory
                 var revised=new Deduction(old.At,old.Actor,(reason??"").Trim(),old.Before,qty);
                 if(old.Qty==qty && old.Reason==revised.Reason)throw new InvalidDataException("수량 또는 사유를 변경하세요.");
                 decimal before=current.Managed;
-                if(position>=current.CountedThrough && qty>old.Qty && qty-old.Qty>before)
-                    throw new InvalidDataException("추가 차감할 수량이 현재 실재고를 초과합니다.");
+                if(position>=current.CountedThrough && qty>old.Qty && qty-old.Qty>current.InWarehouse)
+                    throw new InvalidDataException("추가 차감할 수량이 현재 창고재고를 초과합니다.");
                 revised.Edits.AddRange(old.Edits);
                 current.Deductions[position]=revised;
                 revised.Edits.Add(new DeductionEdit(DateTime.UtcNow,"관리자",old.Reason,old.Qty,before,current.Managed));
@@ -243,6 +243,7 @@ namespace PurchaseInventory
                     current.Baseline.ReadAt!=selected.Baseline.ReadAt || current.Physical!=selected.Physical ||
                     current.Deductions.Count!=selected.Deductions.Count || current.Managed!=selected.Managed)
                     throw new InvalidDataException("재고가 변경되었습니다. 동기화 후 수량을 다시 확인하세요.");
+                if(qty>current.InWarehouse)throw new InvalidDataException("수기 차감은 창고재고 범위에서만 가능합니다.");
                 current.Deductions.Add(new Deduction(DateTime.UtcNow,mobile?"관리자 · 휴대폰":"관리자",
                     (reason??"").Trim(),current.Managed,qty));
                 return true;

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.37.0.0")]
+[assembly: AssemblyVersion("0.38.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -138,10 +138,13 @@ namespace PurchaseInventory
             }
             LayoutSearchFields();
             search.LocationChanged+=(s,e)=>LayoutSearchFields();
-            Label(toolbar, "실재고 = 실사 + 입고 − 납품 차감 − 수기 차감 ± 불량 변동", 12, 66, 466, 24, 9, false, Muted);
-            Label(toolbar, "범위 선택   첫 행 클릭 → Shift + 끝 행 클릭", 480, 66, 263, 24, 9, true, Teal);
-            pending = Btn(toolbar, "", 745, 64, 225, PendingOrders);
+            Label(toolbar, "실재고 = 창고재고 + 현장재고", 12, 66, 228, 24, 9, false, Muted);
+            Label(toolbar, "범위 선택   첫 행 클릭 → Shift + 끝 행 클릭", 245, 66, 263, 24, 9, true, Teal);
+            pending = Btn(toolbar, "", 528, 64, 225, PendingOrders);
             pending.Height = 28;
+            fieldButton=Btn(toolbar,"수주별 불출·반납",955,63,173,ShowField);
+            fieldButton.Anchor=AnchorStyles.Right|AnchorStyles.Top;
+            fieldButton.Height=30;fieldButton.BackColor=Teal;fieldButton.ForeColor=Color.White;
             pending.ForeColor = Color.Firebrick;
 
             caption = Label(layout, "품목 목록", 0, 104, 219, 30, 10, true, Ink);
@@ -171,11 +174,14 @@ namespace PurchaseInventory
             Grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(247, 250, 253);
             Grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             SetupList();
-            AddColumn("품번", 34, 157);
-            AddColumn("품명", 23, 110);
-            AddColumn("실재고", 14, 78, true);
-            AddColumn("최소재고", 14, 82, true);
-            AddColumn("ERP 재고", 15, 85, true);
+            AddColumn("품번", 30, 120);
+            AddColumn("품명", 20, 85);
+            AddColumn("창고재고",13,76,true);
+            AddColumn("현장재고",13,76,true);
+            AddColumn("실재고",12,70,true);
+            AddColumn("최소재고",12,76,true);
+            Grid.Columns[FieldColumn].DefaultCellStyle.ForeColor=Teal;
+            Grid.Columns[FieldColumn].DefaultCellStyle.BackColor=Color.FromArgb(222,246,240);
             Grid.Columns[1].DefaultCellStyle.ForeColor = Blue;
             Grid.CellValueNeeded += ProvideCell;
             Grid.CellFormatting += FormatManaged;
@@ -215,8 +221,8 @@ namespace PurchaseInventory
             manualButton=Btn(detail,"수기 차감",1028,28,98,EditDeduction);
             manualButton.BackColor=Teal;
             manualButton.ForeColor=Color.White;
-            exampleReceipt = Btn(toolbar, "예시 입고 +5", 751, 64, 108, AddDemoReceipt);
-            exampleDelivery = Btn(toolbar, "예시 납품 −3", 865, 64, 108, AddDemoDelivery);
+            exampleReceipt = Btn(toolbar, "예시 입고 +5", 528, 64, 108, AddDemoReceipt);
+            exampleDelivery = Btn(toolbar, "예시 납품 −3", 642, 64, 108, AddDemoDelivery);
             exampleDelivery.Height=exampleReceipt.Height=28;
             movementText.Width = itemTitle.Width = 545;
             movementText.Anchor = itemTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -499,7 +505,9 @@ namespace PurchaseInventory
                 case MarkColumn: e.Value = marked.Contains(item.Code); break;
                 case 1: e.Value = showingFavorites ? item.Code : (removed.ContainsKey(item.Code) ? "[제외] " : favorites.ContainsKey(item.Code) ? "[사용 중] " : "")+item.Code; break;
                 case 2: e.Value = item.Name; break;
-                case ErpColumn: e.Value = Qty(result.Erp); break;
+                case FieldColumn: case WarehouseColumn:
+                    var r=Record(item);
+                    e.Value=r==null?"미등록":Q(e.ColumnIndex==FieldColumn?r.FieldQty:r.InWarehouse); break;
                 case MinimumColumn:
                     var limit=Minimum(item);
                     e.Value=limit.HasValue?Q(limit.Value):"미설정";
@@ -600,13 +608,13 @@ namespace PurchaseInventory
             dialogOpen = true;
             try
             {
-                using (var box = new Form { Text = "청구 부품 미확인 수주", ClientSize = new Size(560, 380),
+                using (var box = new Form { Text = "납품 · 청구 확인 필요", ClientSize = new Size(560, 380),
                     Font = Font, StartPosition = FormStartPosition.CenterParent, BackColor = Canvas })
                 {
-                    Label(box, "사업장  ·  수주번호  ·  첫 확인 시각", 18, 10, 520, 32, 11, true, Ink);
+                    Label(box, "수주별 납품 · 청구 확인 필요", 18, 10, 520, 32, 11, true, Ink);
                     box.Controls.Add(new TextBox { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical,
                         Location = new Point(18, 48), Size = new Size(524, 264), Lines = waiting });
-                    Label(box, "청구 부품이 없어 차감하지 않았습니다. 다음 동기화 때 다시 조회합니다.",
+                    Label(box, "표시된 건은 자동 차감을 보류했습니다. 청구와 현장 잔량을 확인하세요.",
                         18, 318, 524, 54, 9, false, Muted);
                     box.ShowDialog(this);
                 }
@@ -631,9 +639,10 @@ namespace PurchaseInventory
             SetCount.Enabled = !busy && Selection != null && shownSite.Code != "" &&
                 (sampleMode ? shownSource == SampleCatalog.DemoSource : shownSource != "");
             SetCount.Text = Selection != null && Records(Selection.Item).Length > 0 ? "다시 실사 등록" : "실사 수량 등록";
-            pending.Visible = waiting.Length > 0;
+            fieldButton.Enabled=!busy;
+            pending.Visible = waiting.Length > 0 && !sampleMode;
             pending.Enabled = !busy;
-            pending.Text = "청구 부품 미확인 " + waiting.Length + "건 보기";
+            pending.Text = "납품 확인 필요 " + waiting.Length + "건 보기";
             receipts.Enabled = !busy && Selection != null && shownSource != "" && sampleMode == (shownSource == SampleCatalog.DemoSource);
             // A modal history window temporarily disables its owner during a sync.
             // Use selection state directly instead of reading another button's effective Enabled.
@@ -701,7 +710,7 @@ namespace PurchaseInventory
             StockDialog(prior==null?"실사 수량 등록":"다시 실사 등록",370,w=>{
                 Label(w,item.Code+"  ·  "+item.Name,20,12,464,33,11,true,Ink);
                 Label(w,prior==null?"불합격 수량을 제외한 사용 가능 수량을 입력하세요.":
-                    "기존 실재고  "+Q(prior.Managed)+" "+item.Unit+"   ·   다시 실사하면 납품 차감 내역이 초기화됩니다.",
+                    "창고 + 현장 합계를 입력하세요. 현장 "+Q(prior.FieldQty)+" "+item.Unit+" 유지 · 납품 차감 기준 초기화.",
                     20,49,464,46,10,false,prior==null?Muted:Color.Firebrick);
                 Label(w,"실사 수량 ("+item.Unit+")",20,103,130,30,10,true,Ink);
                 var qty=new NumericUpDown{AccessibleName="실사 수량",Location=new Point(153,105),
@@ -737,7 +746,7 @@ namespace PurchaseInventory
                             favorites=result.Favorites;
                             RecountFavorites();
                             RefreshView(null);
-                            Inform(item.Code+" · 실사 "+Q(quantity)+" 등록 · 이후 입고와 첫 납품등록을 반영합니다.");
+                            Inform(item.Code+" · 실사 "+Q(quantity)+" 등록 · 이후 입고와 납품등록을 반영합니다.");
                         };
                     };
                 });

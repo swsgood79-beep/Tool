@@ -118,6 +118,10 @@ namespace PurchaseInventory
         internal decimal ReceivedAfter { get { return Last.Received - Baseline.Received; } }
         internal readonly List<Movement> History = new List<Movement>();
         internal decimal Carried;
+        internal readonly List<FieldEvent> FieldLog=new List<FieldEvent>();
+        internal decimal FieldQty => FieldLog.Sum(f=>f.Change);
+        internal decimal Here(string id) => FieldLog.Where(f=>f.Id==id).Sum(f=>f.Change);
+        internal decimal InWarehouse => Managed-FieldQty;
         internal decimal IssuedAfter { get { return History.Sum(move => move.Qty); } }
         internal QualityLedger Quality=new QualityLedger();
         internal readonly List<Deduction> Deductions=new List<Deduction>();
@@ -137,14 +141,14 @@ namespace PurchaseInventory
     internal sealed partial class InventoryStore
     {
         private readonly Dictionary<string,DeliveryState> states = new Dictionary<string,DeliveryState>(StringComparer.OrdinalIgnoreCase);
-        private bool legacy, upgrade, stockFormat, revisionFormat;
+        private bool legacy, upgrade, stockFormat, revisionFormat, fieldFormat;
         internal string QualityWarning="";
         internal int Missing { get { return states.Values.Sum(v => v.Pending.Count); } }
         internal string[] PendingOrders()
         {
-            return states.Where(p=>scope==null || p.Key==scope).SelectMany(p => p.Value.Pending.Select(o =>
+            return review.Concat(states.Where(p=>scope==null || p.Key==scope).SelectMany(p => p.Value.Pending.Select(o =>
                 p.Key + "    " + o.Key + "    " + o.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")))
-                .OrderBy(v => v).ToArray();
+                .OrderBy(v => v)).Distinct().ToArray();
         }
         private readonly string folder;
         internal ItemListFile Removed => new ItemListFile(folder);
@@ -199,9 +203,9 @@ namespace PurchaseInventory
 
         internal Dictionary<string, CountRecord> Load()
         {
-            states.Clear();
+            states.Clear(); review.Clear();
             Minimums.Clear();
-            revisionFormat = stockFormat = upgrade = legacy = false;
+            fieldFormat = revisionFormat = stockFormat = upgrade = legacy = false;
             var rows = new Dictionary<string, CountRecord>(StringComparer.OrdinalIgnoreCase);
             if (!File.Exists(file))
                 return rows;
@@ -210,9 +214,10 @@ namespace PurchaseInventory
             using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
                 document.Load(reader);
             XmlElement root = document.DocumentElement;
-            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5"))
+            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5" && root.GetAttribute("version") != "6"))
                 throw new InvalidDataException("재고 저장 파일의 형식을 확인하세요.");
-            revisionFormat=root.GetAttribute("version")=="5";
+            fieldFormat=root.GetAttribute("version")=="6";
+            revisionFormat=root.GetAttribute("version")=="5" || fieldFormat;
             stockFormat=revisionFormat || root.GetAttribute("version")=="4";
             ReadMinimums(root);
             upgrade=root.GetAttribute("version")=="2" ||
@@ -238,7 +243,7 @@ namespace PurchaseInventory
                 var site = new Site(Attr(row, "site"), Attr(row, "siteName"));
                 var record = new CountRecord(item, site, Number(row, "physical"),
                     ParseSnapshot(row["baseline"]), ParseSnapshot(row["last"]));
-                ReadDeductions(row,record);
+                ReadDeductions(row,record); ReadField(row,record);
                 record.Quality.Read(row["quality"],item.Code);
                 record.Carried = legacy ? record.Last.Issued - record.Baseline.Issued : Number(row, "carried");
                 foreach (XmlElement entry in row.SelectNodes("movement"))
@@ -253,6 +258,7 @@ namespace PurchaseInventory
 
         private void Save(Dictionary<string, CountRecord> rows)
         {
+            bool firstField=!fieldFormat && rows.Values.Any(r=>r.FieldLog.Count>0);
             bool firstEdit=!revisionFormat && rows.Values.Any(r=>r.Deductions.Any(d=>d.Edits.Count>0));
             bool stockUpgrade=!stockFormat && (Minimums.Count>0 || rows.Values.Any(r=>r.Deductions.Count>0));
             string temp = Path.Combine(folder, "inventory-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -263,7 +269,7 @@ namespace PurchaseInventory
                     using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Indent = true }))
                     {
                         writer.WriteStartElement("purchaseInventory");
-                        writer.WriteAttributeString("version", revisionFormat || firstEdit ? "5" : stockFormat || stockUpgrade ? "4" : "3");
+                        writer.WriteAttributeString("version", fieldFormat || firstField ? "6" : revisionFormat || firstEdit ? "5" : stockFormat || stockUpgrade ? "4" : "3");
                         writer.WriteAttributeString("qualityVersion","2");
                         WriteMinimums(writer);
                         foreach (var pair in states)
@@ -308,6 +314,7 @@ namespace PurchaseInventory
                                 if(move.Hidden)writer.WriteAttributeString("hidden","true");
                                 writer.WriteEndElement();
                             }
+                            foreach(var f in row.FieldLog)f.Write(writer);
                             row.Quality.Write(writer);
                             WriteSnapshot(writer, "baseline", row.Baseline);
                             WriteSnapshot(writer, "last", row.Last);
@@ -318,7 +325,7 @@ namespace PurchaseInventory
                     stream.Flush(true);
                 }
                 if (File.Exists(file))
-                    File.Replace(temp, file, (legacy || upgrade || stockUpgrade || firstEdit) ? Path.Combine(folder, (firstEdit?"inventory-pre-0.33-":legacy?"inventory-0.1-":upgrade?"inventory-pre-quality-":"inventory-pre-0.28-") + Guid.NewGuid().ToString("N") + ".bak") : null);
+                    File.Replace(temp, file, (legacy || upgrade || stockUpgrade || firstEdit || firstField) ? Path.Combine(folder, (firstField?"inventory-pre-0.38-":firstEdit?"inventory-pre-0.33-":legacy?"inventory-0.1-":upgrade?"inventory-pre-quality-":"inventory-pre-0.28-") + Guid.NewGuid().ToString("N") + ".bak") : null);
                 else
                     File.Move(temp, file);
             }
@@ -395,7 +402,7 @@ namespace PurchaseInventory
             {
                 foreach (var row in rows.Values.Where(r => String.Equals(r.Site.Code, site, StringComparison.OrdinalIgnoreCase)))
                 {
-                    var groups = row.History.Where(m => removed.Contains(m.Order))
+                    var groups = row.History.Where(m => removed.Contains(m.Order) && !row.FieldLog.Any(f=>f.Order==m.Order))
                         .GroupBy(m => m.Order, StringComparer.OrdinalIgnoreCase).ToList();
                     foreach (var g in groups)
                     {
@@ -409,12 +416,19 @@ namespace PurchaseInventory
             foreach (string order in active)
                 if (!state.Active.Contains(order)) state.Pending.Add(order, now);
 
+            if(db is IClaims claims && site==Site.Alpha.Code)SyncField(claims,site,rows,now,active,state);
             if (state.Pending.Count != 0)
             {
                 var uses = db.Parts(site, state.Pending.Keys.ToArray());
                 foreach (var group in uses.Where(u => u.Code != "" && u.Qty > 0).GroupBy(u => u.Order, StringComparer.OrdinalIgnoreCase))
                 {
                     DateTime firstSeen = state.Pending[group.Key];
+                    // Do not debit a different order's stock when this part is already field-managed.
+                    // Keep such an order pending until its issue is identified or it is cancelled.
+                    if(group.Any(u=>rows.TryGetValue(Key(site,u.Code),out var managed) && managed.FieldLog.Count>0 && managed.Baseline.ReadAt<firstSeen)){
+                        review.Add(group.Key+" · 해당 수주 불출 기록 확인 필요 (자동 차감 보류)");
+                        continue;
+                    }
                     foreach (var use in group)
                     {
                         CountRecord row;
@@ -501,6 +515,8 @@ namespace PurchaseInventory
                         throw new InvalidDataException("재고가 변경되었습니다. 새로 조회한 뒤 다시 등록하세요.");
                     rows[key] = new CountRecord(item, site, physical, baseline, baseline);
                     if(prior!=null){
+                        if(physical<prior.FieldQty)throw new InvalidDataException("실사 수량이 현장재고보다 작습니다. 불출·반납 내역을 확인하세요.");
+                        rows[key].FieldLog.AddRange(prior.FieldLog);
                         rows[key].Quality=prior.Quality;
                         rows[key].Deductions.AddRange(prior.Deductions);
                         rows[key].CountedThrough=prior.Deductions.Count;

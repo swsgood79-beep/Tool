@@ -1,0 +1,130 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Xml;
+using System.IO;
+
+namespace PurchaseInventory {
+ internal sealed class FieldEvent {
+    internal string Id, Order, Request, Kind, Worker, Project;
+    internal decimal Change, Requirement, Ordered, InitialSent, Used;
+    internal DateTime At;
+    internal void Write(XmlWriter w){
+        w.WriteStartElement("field");
+        w.WriteAttributeString("key",Id);w.WriteAttributeString("order",Order);w.WriteAttributeString("request",Request);
+        w.WriteAttributeString("kind",Kind);w.WriteAttributeString("worker",Worker);w.WriteAttributeString("project",Project);
+        w.WriteAttributeString("at",XmlConvert.ToString(At.Ticks));
+        w.WriteAttributeString("delta",XmlConvert.ToString(Change));w.WriteAttributeString("required",XmlConvert.ToString(Requirement));
+        w.WriteAttributeString("ordered",XmlConvert.ToString(Ordered));w.WriteAttributeString("start",XmlConvert.ToString(InitialSent));
+        w.WriteAttributeString("used",XmlConvert.ToString(Used));w.WriteEndElement();
+    }
+ }
+ internal sealed class FieldEdit {
+    internal Claim Claim;
+    internal decimal Qty;
+    internal string Version;
+ }
+ internal sealed partial class InventoryStore {
+    readonly List<string> review=new List<string>();
+    static void ReadField(XmlElement row,CountRecord record){
+        foreach(XmlElement e in row.SelectNodes("field")){
+            var f=new FieldEvent{Id=Attr(e,"key"),Order=Attr(e,"order"),Request=Attr(e,"request"),Kind=Attr(e,"kind"),
+             Worker=Attr(e,"worker"),Project=Attr(e,"project"),At=new DateTime(XmlConvert.ToInt64(Attr(e,"at")),DateTimeKind.Utc),
+             Change=Number(e,"delta"),Requirement=Number(e,"required"),Ordered=Number(e,"ordered"),InitialSent=Number(e,"start"),Used=Number(e,"used")};
+            if(f.Id=="" || f.Change==0 || f.Order=="" || f.Requirement<=0 || f.Used<0 || f.InitialSent<0 ||
+               !f.Id.StartsWith(f.Order+"\t",StringComparison.Ordinal) || !f.Id.EndsWith("\t"+record.Item.Code,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("현장 이동 내역을 확인하세요.");
+            record.FieldLog.Add(f);
+        }
+        if(record.FieldLog.GroupBy(f=>f.Id).Any(g=>g.Sum(f=>f.Change)<0))throw new InvalidDataException("수주별 현장 잔량을 확인하세요.");
+    }
+    static FieldEvent Entry(Claim c,string kind,string worker,decimal change,decimal initial,decimal used,DateTime now){
+        return new FieldEvent{Order=c.Order,Id=c.Id,Request=c.Request,Project=c.Project??"",Change=change,Kind=kind,
+            Worker=worker,At=now,Requirement=c.Qty,Ordered=c.Ordered,InitialSent=initial,Used=used};
+    }
+    internal static decimal Room(Claim c,CountRecord row,bool back){
+        if(row==null)return 0;
+        decimal here=row.Here(c.Id);
+        if(back)return here;
+        if(!c.PartsSent.HasValue || c.Unit=="" || !String.Equals(c.Unit,row.Item.Unit,StringComparison.OrdinalIgnoreCase))return 0;
+        return Math.Max(0,Math.Min(row.InWarehouse,c.Qty-c.PartsSent.Value-here));
+    }
+    internal Dictionary<string,CountRecord> MoveField(ICatalog db,string order,List<FieldEdit> edits,bool back,string worker,AdminPassword admin,string password,bool opening=false){
+        if(edits.Count==0 || (scope!=null && scope!=Site.Alpha.Code) || (back && opening) || String.IsNullOrWhiteSpace(worker) || worker.Length>64)
+            throw new InvalidDataException("선택 품목과 작업자를 확인하세요.");
+        return admin.WithPassword(password,()=>Change(rows=>{
+            var latest=((IClaims)db).ClaimsFor(order).ToDictionary(c=>c.Id);
+            var seen=new HashSet<string>();
+            var snapshot=db.Snapshots(edits.Select(e=>e.Claim.Code).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(code=>rows.TryGetValue(Key(Site.Alpha.Code,code),out var r)?r:null).Where(r=>r!=null));
+            var now=DateTime.UtcNow;
+            var add=new List<Tuple<CountRecord,FieldEvent>>();
+            foreach(var e in edits){
+                var c=e.Claim;
+                string key=Key(Site.Alpha.Code,c.Code);
+                if(!seen.Add(c.Id)||order!=c.Order||!latest.TryGetValue(c.Id,out var check)||!c.Same(check)
+                    ||!rows.TryGetValue(key,out var row)||Warehouse.Version(row)!=e.Version||!snapshot.TryGetValue(key,out var value)
+                    ||value.Received!=row.Last.Received)
+                    throw new InvalidDataException("청구 또는 재고가 변경됐습니다. 다시 조회하세요.");
+                if(e.Qty<=0 || Decimal.Round(e.Qty,6)!=e.Qty || e.Qty>Room(c,row,back) ||
+                    (c.Unit.Equals("EA",StringComparison.OrdinalIgnoreCase) && e.Qty!=Math.Truncate(e.Qty)))
+                    throw new InvalidDataException(c.Code+" · 수량 또는 단위를 확인하세요.");
+                var last=row.FieldLog.LastOrDefault(f=>f.Id==c.Id);
+                if(last==null && row.History.Any(h=>h.Order==order) && row.History.Where(h=>h.Order==order).Sum(h=>h.Qty)>0)
+                    throw new InvalidDataException("이미 기존 납품 차감이 적용된 수주입니다. 중복 처리를 보류합니다.");
+                if(!c.PartsSent.HasValue || (last!=null && (last.Ordered!=c.Ordered||last.Requirement!=c.Qty||
+                    last.InitialSent+last.Used!=c.PartsSent.Value || opening)))
+                    throw new InvalidDataException("납품·청구 변동 또는 기존 불출 이력을 확인하세요.");
+                add.Add(Tuple.Create(row,Entry(c,back?"반납":opening?"기존 불출 등록":"불출",worker.Trim(),back?-e.Qty:e.Qty,
+                    last?.InitialSent??c.PartsSent.Value,last?.Used??0,now)));
+            }
+            foreach(var g in add.GroupBy(a=>a.Item1)){
+                if(!back && g.Sum(x=>x.Item2.Change)>g.Key.InWarehouse)throw new InvalidDataException(g.Key.Item.Code+" · 합산 수량이 창고재고를 초과합니다.");
+                g.Key.FieldLog.AddRange(g.Select(x=>x.Item2));
+            }
+            return true;
+        }));
+    }
+    // Only a movement on this exact requisition line can supply its delivery.
+    // Re-read cumulative quantities. Retrying a poll cannot post the same quantity twice.
+    private void SyncField(IClaims source,string site,Dictionary<string,CountRecord> rows,DateTime now,HashSet<string> active,DeliveryState state){
+        var tracked=rows.Values.Where(r=>r.Site.Code==site).ToArray();
+        var known=tracked.SelectMany(r=>r.FieldLog.Select(f=>f.Order)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var batches=(source is ErpDatabase sql?sql.ManyClaims(known):known.SelectMany(source.ClaimsFor)).ToLookup(c=>c.Order,StringComparer.OrdinalIgnoreCase);
+        foreach(var order in known){
+            var current=batches[order].ToDictionary(c=>c.Id);
+            var matched=new HashSet<string>();
+            foreach(var r in tracked){
+                foreach(var g in r.FieldLog.Where(f=>f.Order==order).GroupBy(f=>f.Id).ToArray()){
+                    var last=g.Last();
+                    matched.Add(g.Key);
+                    if(!current.TryGetValue(g.Key,out var c)||last.Requirement!=c.Qty||last.Ordered!=c.Ordered||
+                       !c.PartsSent.HasValue || c.PartsSent.Value<last.InitialSent || (c.Delivered>0 && String.IsNullOrEmpty(c.DeliveredOn))){
+                        review.Add(order+" · "+r.Item.Code+" · 청구 변경 또는 납품 소요량 확인");continue;
+                    }
+                    decimal expected=c.PartsSent.Value-last.InitialSent;
+                    decimal difference=expected-last.Used;
+                    if(difference==0)continue;
+                    if(difference>g.Sum(f=>f.Change)){
+                        review.Add(order+" · "+r.Item.Code+" · 현장 잔량 부족, 초과분 확인");
+                        difference=g.Sum(f=>f.Change);
+                        if(difference==0)continue;
+                        expected=last.Used+difference;
+                    }
+                    c.Project=last.Project;
+                    r.FieldLog.Add(Entry(c,difference>0?"납품":"납품 취소","ERP", -difference,last.InitialSent,expected,now));
+                    string date=c.DeliveredOn;
+                    if(String.IsNullOrEmpty(date))date=now.ToLocalTime().ToString("yyyyMMdd");
+                    r.History.Add(new Movement(order,date,difference,now));
+                }
+            }
+            foreach(var c in current.Values.Where(c=>c.Delivered>0 && !matched.Contains(c.Id) && rows.ContainsKey(Key(site,c.Code))))
+                review.Add(order+" · "+c.Code+" · 해당 청구의 불출 여부 확인");
+            state.Pending.Remove(order);
+        }
+        foreach(var id in state.Pending.Keys.ToArray()){
+            if(!active.Contains(id))state.Pending.Remove(id);
+        }
+    }
+ }
+}

@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Data;
+using System.Data.SqlClient;
+namespace PurchaseInventory {
+ internal sealed class Claim {
+    internal string Order, Line, Product, Project, Request, Date, Seq, Code, Name, Unit, DeliveredOn;
+    internal decimal Qty, Ordered, Delivered;
+    internal Claim Copy() => (Claim)MemberwiseClone();
+    internal string Id => String.Join("\t",Order,Line,Product,Date,Request,Seq,Code);
+    internal string Caption => Order+" · "+Project;
+    internal bool Same(Claim b) => b!=null && b.Id==Id && b.Qty==Qty && b.Ordered==Ordered && b.Delivered==Delivered && b.Unit==Unit;
+    internal decimal? PartsSent {
+        get {
+            if(Ordered<=0 || Delivered<0 || Delivered>Ordered || Qty<=0)return null;
+            if(Delivered==0)return 0;
+            if(Delivered==Ordered)return Qty;
+            if(Qty%Ordered!=0 || Delivered!=Decimal.Truncate(Delivered))return null;
+            return Qty/Ordered*Delivered;
+        }
+    }
+ }
+ internal interface IClaims {
+    List<string[]> Orders(string text);
+    List<Claim> ClaimsFor(string order);
+ }
+ internal sealed partial class ErpDatabase : IClaims {
+    // ERP design / claim status. Search the headers first so a result never truncates a parts list.
+    internal const string OrderSql=@"SELECT TOP (101) M.RCVORD_NO,MAX(R.PROJECT),MAX(M.DEMREQ_DATE)
+FROM dbo.DEMREQ_MST M
+LEFT JOIN dbo.RCVORD_MST R ON R.UNT_CD=M.UNT_CD AND R.RCVORD_NO=M.RCVORD_NO
+WHERE M.UNT_CD=@site AND M.RCVORD_NO<>'' AND (@term=N'' OR CHARINDEX(@term,M.RCVORD_NO)>0
+ OR CHARINDEX(@term,R.PROJECT)>0 OR CHARINDEX(@term,M.DEMREQ_NO)>0)
+GROUP BY M.RCVORD_NO ORDER BY MAX(M.DEMREQ_DATE) DESC,M.RCVORD_NO DESC";
+    internal const string ClaimSql=@"SELECT TOP (50001) D.RCVORD_NO,D.RCVORD_SEQ,D.MITM_CD,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ,
+ D.TITM_CD,D.REQ_QTY,I.ITM_NM,I.STD_UNIT1,R.RCV_QTY,S.SENT,S.LASTDAY
+FROM dbo.DEMREQ_HIS D
+INNER JOIN dbo.DEMREQ_MST M ON M.UNT_CD=D.UNT_CD AND M.DEMREQ_DATE=D.DEMREQ_DATE
+ AND M.DEMREQ_NO=D.DEMREQ_NO AND M.RCVORD_NO=D.RCVORD_NO
+LEFT JOIN dbo.ITMMST_INFO I ON I.ITM_CD=D.TITM_CD AND I.PARTS_TYPE=D.PARTS_TYPE
+LEFT JOIN dbo.RCVORD_HIS R ON R.UNT_CD=D.UNT_CD AND R.RCVORD_NO=D.RCVORD_NO
+ AND R.RCVORD_SEQ=D.RCVORD_SEQ AND R.ITM_CD=D.MITM_CD
+LEFT JOIN (SELECT H.RCVORD_NO,H.RCVORD_SEQ,H.ITM_CD,SUM(H.DEV_QTY) AS SENT,MAX(H.PDTDEV_DATE) AS LASTDAY
+ FROM dbo.PDTDEV_HIS H WHERE H.UNT_CD=@site AND H.RCVORD_NO=@ord
+ GROUP BY H.RCVORD_NO,H.RCVORD_SEQ,H.ITM_CD) S ON S.RCVORD_NO=D.RCVORD_NO AND S.RCVORD_SEQ=D.RCVORD_SEQ AND S.ITM_CD=D.MITM_CD
+WHERE D.UNT_CD=@site AND D.RCVORD_NO=@ord AND D.TITM_CD<>''
+ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
+    public List<string[]> Orders(string text){
+        var list=new List<string[]>();
+        using(var cmd=Command(OrderSql)){
+            cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+            cmd.Parameters.Add("@term",SqlDbType.NVarChar,120).Value=text.Trim();
+            using(var r=cmd.ExecuteReader())while(r.Read())list.Add(new[]{Text(r,0),Text(r,1),Text(r,2)});
+        }
+        return list;
+    }
+    public List<Claim> ClaimsFor(string order){return ManyClaims(new[]{order});}
+    internal List<Claim> ManyClaims(string[] orders){
+        var list=new List<Claim>();
+        var ids=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Each set is parameterized; keep the delivery aggregate isolated by order and robot.
+        for(int offset=0;offset<orders.Length;offset+=40){
+          var batch=orders.Skip(offset).Take(40).ToArray();
+          var names=batch.Select((_,i)=>"@ord"+i).ToArray();
+          var sql=ClaimSql.Replace("=@ord"," IN ("+String.Join(",",names)+")");
+          using(var cmd=Command(sql)){
+            cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+            for(int i=0;i<batch.Length;i++)cmd.Parameters.Add(names[i],SqlDbType.VarChar,256).Value=batch[i];
+            int n=0;
+            using(var r=cmd.ExecuteReader())while(r.Read()){
+                var c=new Claim{Order=Text(r,0),Line=Text(r,1),Product=Text(r,2),Date=Text(r,3),Request=Text(r,4),Seq=Text(r,5),
+                    Code=Text(r,6),Qty=Quantity(r,7),Name=Text(r,8),Unit=Text(r,9),Ordered=Quantity(r,10),Delivered=Quantity(r,11),DeliveredOn=Text(r,12)};
+                if(++n>50000 || !ids.Add(c.Id) || !batch.Contains(c.Order,StringComparer.OrdinalIgnoreCase) || c.Request=="" || c.Seq=="" || c.Code=="")
+                    throw new InvalidDataException("청구 순번이 중복되거나 조회 범위를 초과했습니다. ERP 청구현황을 확인하세요.");
+                list.Add(c);
+            }
+          }
+        }
+        return list;
+    }
+ }
+ internal sealed partial class SampleCatalog : IClaims {
+    internal readonly List<Claim> TestClaims=new List<Claim>();
+    public List<string[]> Orders(string text){
+        if(TestClaims.Count==0)for(int j=1;j<=2;j++)for(int i=0;i<3;i++){
+            var a=items[i];
+            TestClaims.Add(new Claim{Order="TEST-00"+j,Line="1",Product="ROBOT-"+j,Project=j==1?"조립라인 1호기":"이송장치 2호기",Date="20261201",Request="RQ-00"+j,Seq=(i+1).ToString(),Code=a.Code,Name=a.Name,Unit=a.Unit,Qty=j==1?10:5,Ordered=j==1?10:5,DeliveredOn="20261222"});
+        }
+        return TestClaims.Where(c=>c.Caption.IndexOf(text,StringComparison.OrdinalIgnoreCase)>=0 || c.Request.IndexOf(text,StringComparison.OrdinalIgnoreCase)>=0)
+            .GroupBy(c=>c.Order).Select(g=>new[]{g.Key,g.First().Project,g.First().Date}).ToList();
+    }
+    public List<Claim> ClaimsFor(string order){return TestClaims.Where(c=>c.Order==order).Select(c=>c.Copy()).ToList();}
+ }
+}
