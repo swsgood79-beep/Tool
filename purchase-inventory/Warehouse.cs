@@ -84,6 +84,7 @@ internal sealed class Warehouse:IDisposable {
   readonly object sync=new object();
   readonly Action<string> net;
   readonly Func<Warehouse,string[],string> handler;
+  internal readonly PhoneDesk Desk=new PhoneDesk();
   readonly Dictionary<string,DateTime> seen=new Dictionary<string,DateTime>();
   readonly Queue<DateTime> errors=new Queue<DateTime>();
   volatile bool stopped;
@@ -181,18 +182,18 @@ internal sealed class Warehouse:IDisposable {
     foreach(var expired in seen.Where(kv=>kv.Value<=now).Select(kv=>kv.Key).ToArray())seen.Remove(expired);
     while(errors.Count>0 && errors.Peek()<now.AddMinutes(-2))errors.Dequeue();
     string answer;
-    if(fields.Length==1&&fields[0]=="list"){
+    if(fields.Length==1&&(fields[0]=="list" || fields[0]=="ticket")){
       if(seen.Count>=100)seen.Remove(seen.OrderBy(kv=>kv.Value).First().Key);
       var key=new byte[24];using(var rng=RandomNumberGenerator.Create())rng.GetBytes(key);
       var ticket=WarehouseLink.Hex(key);
-      answer=handler(this,new[]{"list",ticket});
+      answer=fields[0]=="ticket"?Pack("ticket",ticket):handler(this,new[]{"list",ticket});
       seen[ticket]=now.AddMinutes(10);
-    }else if(fields.Length==7 && (fields[0]=="count" || fields[0]=="deduct")){
+    }else if(fields.Length==7 && (fields[0]=="count" || fields[0]=="deduct" || PhoneDesk.Supported(fields[0]))){
       if(!seen.Remove(fields[6]))answer=Fail("이미 처리했거나 입력 시간이 지났습니다. 재고를 다시 확인하세요.");
       else if(errors.Count>=5)answer=Fail("입력 오류가 반복되었습니다. 2분 후에 다시 시도하세요.");
       else{
         answer=handler(this,fields);
-        if(answer.StartsWith(Pack("error")+"."))errors.Enqueue(now);
+        if(answer.StartsWith(Pack("error")+".") || answer.StartsWith(Pack("denied")+"."))errors.Enqueue(now);
       }
     }else return null;
     return Ready && address==Address ? Access.Wrap(Encoding.UTF8.GetBytes(answer),parts[0]):null;
@@ -208,7 +209,7 @@ internal sealed class Warehouse:IDisposable {
     }
   }
   internal void Reply(Stream stream){
-    var bytes=new byte[24576];
+    var bytes=new byte[110592];
     int n=0,end=-1;
     while(n<12288){
       int k=stream.Read(bytes,n,bytes.Length-n);if(k==0)return;n+=k;
@@ -221,7 +222,7 @@ internal sealed class Warehouse:IDisposable {
     byte[] data=null;
     if(lines[0]=="POST /stock HTTP/1.1" && Header("Origin")==WarehouseLink.Site &&
        Header("Transfer-Encoding")==null && (Header("Content-Type")??"").Split(';')[0]=="text/plain" &&
-       int.TryParse(Header("Content-Length"),out int length) && length>0 && length<=12000){
+       int.TryParse(Header("Content-Length"),out int length) && length>0 && length<=96000){
       int at=end+4;
       while(n<at+length){int k=stream.Read(bytes,n,at+length-n);if(k<=0)return;n+=k;}
       if(n==at+length)data=ProcessMessage(Encoding.ASCII.GetString(bytes,at,length));

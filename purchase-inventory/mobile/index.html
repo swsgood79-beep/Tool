@@ -1,36 +1,39 @@
-<!doctype html><html lang="ko"><head>
+<!doctype html>
+<html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142e4d"><meta name="referrer" content="no-referrer">
-<title>창고 입력 · 구매재고</title>
+<meta name="theme-color" content="#132e4f"><meta name="referrer" content="no-referrer">
+<title>구매재고 · 창고 입력</title>
 <style>
-*{box-sizing:border-box}body{background:#f1f5fa;color:#172f4c;margin:0;font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-button,input,textarea{font:inherit;border:1px solid #c9d6e5;color:inherit;border-radius:11px;background:white;padding:11px}button{cursor:pointer;font-weight:700;min-height:44px}input,textarea{display:block;width:100%;font-size:16px;margin-top:6px}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus,textarea:focus{outline:3px solid #79baff}h1,h2,h3,p{margin:0}h1,h2{font-size:21px;letter-spacing:-.6px}
-header{background:#142e4d;color:white}header>div,main{max-width:620px;margin:auto;padding:18px 16px}.flex{display:flex;gap:10px;align-items:center;justify-content:space-between}
-header button{background:#28486a;border-color:#526984;padding:8px 13px}header small{color:#b8d3ec}small,.sub{color:#546983;font-size:13px}.card{background:white;border:1px solid #dbe4ef;border-radius:15px;padding:18px;box-shadow:0 2px 4px #21426106}
-#guide h2{margin:12px 0 8px}#guide ol{padding-left:24px;margin:20px 0 12px}li{padding:0 0 13px 4px}li::marker{color:#1663b5;font-weight:bold}.icon{width:48px;height:48px;border-radius:14px;background:#e2f2f0;display:grid;place-items:center;color:#00726b}
-#notice:not(:empty),.warn{background:#fff3d9;color:#824000;padding:11px 14px;border-radius:10px;margin-bottom:14px}#notice.ok{background:#d8f3ed;color:#006057}
-#filter{position:sticky;top:0;background:#f1f5fa;padding:5px 0 12px;z-index:1}#search{padding:13px;margin:0 0 10px}#low[aria-pressed=true]{background:#fff0f0;color:#bc2833;border-color:#e48990}#low{padding:7px 11px;min-height:38px;font-size:14px}
-.item{display:block;text-align:left;width:100%;margin-bottom:10px;padding:14px}.item b{display:block;font-size:17px;margin:4px 0 10px}.code{color:#145ca2;font-weight:700}.nums{background:#f1f6fb;padding:9px 11px;border-radius:9px;color:#496079;font-weight:500;flex-wrap:wrap}.nums strong{font-size:19px;color:#006960}.late .nums strong{color:#bd1c32}.late .nums{background:#fff1f0}.arrow{color:#6a819b;font-size:23px;line-height:20px}
-dialog{width:min(94%,445px);max-height:94dvh;border:0;color:inherit;border-radius:18px;padding:18px}dialog::backdrop{background:#102a48a8}dialog h2{margin:7px 0}label{display:block;font-weight:650;margin:15px 0}#summary{padding:9px 0;color:#05675d}#tabs{display:flex;background:#e8eff8;padding:4px;border-radius:12px;margin:10px 0}
-#tabs button{border:0;flex:1;background:transparent}#tabs button[aria-pressed=true],.main{background:#1260aa;color:white}#tabs #deduct[aria-pressed=true],.main.red{background:#ad2936}.main{width:100%;min-height:50px;font-size:17px;border:none}#qty{font-size:23px;font-weight:700}#warn{font-size:13px}#more{width:100%}#err{color:#b41627;margin:10px 0}#close{padding:7px 12px}footer{margin:18px 0 28px;color:#596f86;font-size:13px}[hidden]{display:none!important}
-</style></head><body>
-<header><div class="flex"><div><small>구매팀 · 재고 관리</small><h1>창고 입력</h1></div><button id="refresh" hidden>새로고침</button></div></header>
-<main><div role="status" id="notice"></div>
-<section class="card" id="guide"><span class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V14"/></svg></span>
-<h2>구매 PC의 전용 링크로 열어 주세요</h2><p class="sub">휴대폰에서 실사를 등록하고 수기 차감을 남길 수 있습니다.</p>
-<ol><li>구매재고 PC 프로그램에서 <b>휴대폰 연결</b>을 누르세요.</li><li>관리자 비밀번호를 입력하고 <b>켜고 링크 복사</b>를 누른 뒤 본인 휴대폰으로 링크를 보내세요.</li><li>받은 링크를 Chrome에서 열고 <b>⋮ → 홈 화면에 추가</b>를 선택하세요.</li></ol>
-<p class="sub">링크를 가진 사람은 재고를 조회할 수 있습니다. 다른 사람과 공유하지 마세요.</p></section>
-<section id="stock" hidden><p id="stamp" class="sub"></p>
-<div id="filter"><input id="search" aria-label="품번 또는 품명 검색" placeholder="품번 또는 품명 검색" type="search" autocomplete="off"><div class="flex"><strong id="total"></strong><button id="low" aria-pressed="false">최소재고 이하</button></div></div>
-<div id="items"></div><button id="more" hidden>더 보기</button></section>
-<footer id="hint" hidden>품목을 눌러 실사 등록 또는 수기 차감을 선택하세요. 저장 전에는 PC 연결이 필요합니다.</footer></main>
-<dialog id="edit"><form id="form" autocomplete="off"><div class="flex"><span class="code" id="itemCode"></span><button id="close" type="button">닫기</button></div><h2 id="name"></h2><p id="summary"></p>
-<div id="tabs"><button type="button" id="count">실사 등록</button><button type="button" id="deduct">수기 차감</button></div>
-<p id="warn" class="warn"></p>
-<label><span id="caption">실사 수량</span><input id="qty" required inputmode="decimal" placeholder="수량 입력" maxlength="19" autocomplete="off"></label>
-<label id="reasonRow">차감 사유<textarea rows="2" id="reason" maxlength="500" placeholder="예) 생산팀 불출"></textarea></label>
-<label>관리자 비밀번호<input type="password" required maxlength="128" id="password" autocomplete="off"></label>
-<p role="alert" id="err"></p><button class="main" id="save">실사 등록</button></form></dialog>
+*{box-sizing:border-box}body{--navy:#142e4c;--teal:#00766e;--blue:#135eca;--line:#d6e0ed;--muted:#536985;--bottom:calc(72px + env(safe-area-inset-bottom));margin:0;background:#f3f6fa;color:#142a46;font:1rem/1.45 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+[hidden]{display:none!important}button,input,textarea{appearance:none;background:white;font:inherit;border:1px solid #c4d2e0;border-radius:9px;padding:9px 12px;color:inherit;min-width:0;min-height:44px}input,textarea{width:100%;display:block;font-size:1rem}input[type=checkbox]{appearance:auto;accent-color:var(--teal);width:22px;height:22px;min-height:0;flex-shrink:0;margin:0}input[type=date]{padding:7px 4px;text-align:center;flex:1;font-size:.875rem}button{font-weight:700;cursor:pointer;touch-action:manipulation}button:disabled,.off{opacity:.54;cursor:default}button:active{filter:brightness(.92)}button:focus-visible,input:focus,textarea:focus{outline:3px solid #7bbaff;outline-offset:1px}button.blue,button.primary,button.danger{color:white;border:0;background:var(--blue)}button.primary{background:var(--teal)}button.danger{background:#be1b33}
+header{position:sticky;top:0;z-index:3;color:white;background:var(--navy);padding-top:env(safe-area-inset-top)}
+header>div,main,nav>div,.commit>div{max-width:620px;margin:auto}header>div{padding:6px 12px 6px 17px}.flex,.row,.tools,.switch{display:flex;gap:9px;align-items:center}.flex{justify-content:space-between}.tools>*{flex:1}.row>input,.row>.grow,.step>input{flex:1}.row>button{flex-shrink:0}h1,h2,h3,p,ol{margin:0}h1{font-size:1.24rem}h2{font-size:1.18rem;line-height:1.35;margin:2px 0 8px;color:#101f35}h3{font-size:1.02rem}svg{width:23px;height:23px;vertical-align:middle;flex-shrink:0}header button{background:none;border:none;padding:8px 12px}header small{color:#cedeef;font-size:.78rem}main{padding:14px 13px calc(var(--bottom) + 30px)}
+small,.sub,.code,.minor{font-size:.875rem;color:var(--muted)}.code{color:#114fa2;font-weight:700;overflow-wrap:anywhere;word-break:break-all}.minor{padding:8px 0}.num{font-variant-numeric:tabular-nums}
+.card,dialog{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #12385e09;padding:14px;margin:11px 0}.card h2{font-size:1.24rem}.card .tools{margin-top:10px}
+#guide{padding:21px}ol{padding-left:21px;margin:14px 0}li{margin-bottom:8px}
+#notice:not(:empty),.hint,.project{display:block;background:#e4efff;border-radius:9px;padding:10px 12px;color:#174a85;margin:0 0 11px;font-weight:600;font-size:.93rem}.project{margin-top:12px;font-size:1rem}.hint{background:#f2f6fb;color:#324d69;font-weight:500}#notice.bad,.badge.red,.warn{color:#b81f31;background:#ffe9e9}.warn{padding:8px;border-radius:8px;font-size:.91rem}#notice.ok{background:#d7f5ed;color:#006357}
+#notice{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:2}
+nav,.commit{position:fixed;left:0;bottom:0;right:0;background:#fff;z-index:4;box-shadow:0 -3px 13px #1737520e;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav>div{display:flex;padding:6px 5px;gap:2px}nav button{flex:1;padding:4px 0;background:none;border:0;font-size:.87rem;height:59px;color:#52667d;white-space:nowrap}nav svg{display:block;margin:0 auto 3px}nav button[aria-current=page]{background:#e0f5f0;color:#00665c}
+.search{position:relative;flex:1;min-width:0}.search svg{position:absolute;left:12px;top:12px;width:19px;height:19px;color:#59718d}.search input{padding-left:39px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:0;background:white;border:1px solid #bdccdc;border-radius:10px;overflow:hidden;margin-bottom:12px}.switch button{border:none;border-radius:0}.switch .on,.chips .on{background:var(--teal);color:white}.switch.tabs button{border-bottom:3px solid transparent}.switch.tabs .on{color:var(--blue);border-color:var(--blue);background:white}
+.stats{margin:10px 0;display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:9px;background:#f2f6fa;padding:8px 0}.stats div{text-align:center;font-size:.86rem;color:#39526b}.stats div+div{border-left:1px solid #d6dfe9}.stats b{display:block;font-size:1.35rem;color:#15283d}.stats div:last-child b,.teal{color:var(--teal)}.red,.stats .red b,.stats div:last-child b.red{color:#c71b33}.badge{font-size:.86rem;border-radius:7px;display:inline-block;padding:4px 8px;color:#00685f;background:#d8f6eb;font-weight:700}.sky{background:#deedff;color:#1759ab}.gray{background:#eef2f7;color:#425771}
+.line{background:white;padding:14px 12px;border-bottom:1px solid var(--line)}.line:first-child{border-radius:12px 12px 0 0}.line:last-child{border-radius:0 0 12px 12px}.line h3{line-height:1.28;margin-bottom:3px}.line .code{font-weight:500}.line label,.check{display:flex;align-items:center;gap:10px}.check{font-weight:700;margin:13px 2px}.line .meta{margin-top:9px}.step{display:flex;align-items:center;min-width:0;width:148px;max-width:100%;gap:0}.step button,.step input{padding:5px;height:44px;border-radius:0}.step input{text-align:center;min-width:48px;padding:3px;font-weight:700}.step button{width:42px;font-size:1.22rem;border-right:0;border-radius:8px 0 0 8px;background:#edf4fa;color:#154779}.step button:last-child{border:1px solid #c4d2e0;border-left:0;border-radius:0 8px 8px 0}
+.commit{bottom:var(--bottom);padding:9px 13px;z-index:3}.commit button{width:100%;min-height:49px;font-size:1.02rem}.orders{padding-bottom:72px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.chips button{flex:auto;padding:6px 7px;font-size:.89rem}.day{font-size:.92rem;font-weight:700;background:#e1eaf4;padding:7px 12px}.event{display:grid;grid-template-columns:1fr auto;gap:7px}.event .amount{font-size:1.09rem;text-align:right;align-self:center;font-weight:800}.event .badge{margin-bottom:6px}.event button{font-size:.875rem;padding:4px 12px}
+dialog{margin:auto;width:min(94%,480px);border:none;padding:19px;max-height:91dvh;color:inherit}dialog::backdrop{background:#0d203a85}dialog label{display:block;font-size:.9rem;font-weight:650;margin-top:12px}dialog input,textarea{margin:5px 0}dialog .step{width:100%}dialog .step input{font-size:1.18rem}.bottom{margin-top:14px}.full{width:100%}.flat{border:none;background:transparent;padding:6px;color:#235594}.sheet{max-height:26vh;overflow:auto;font-size:.92rem;margin-bottom:7px}.sheet p{margin-bottom:6px}#error:not(:empty){padding:10px 0;color:#be1831}#viewer{width:min(97%,900px);padding:11px}#paper{overflow:auto;max-height:58dvh;background:#f0f4f8;margin:10px 0}#paper img{display:block;width:100%}.zoom button{padding:7px 12px}
+@media(max-width:365px){main{padding-left:9px;padding-right:9px}.line{padding:12px 9px}.step{width:131px}.step button{width:37px}.chips button{font-size:.83rem;padding:5px}.card{padding:12px}.flex{gap:6px}.row{gap:6px}button{padding:8px}.tools button{font-size:.93rem}header small{font-size:.76rem}}
+</style></head>
+<body>
+<header><div class="flex"><div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 21V8l10-5 10 5v13H2Zm4 0V11h12v10M6 15h12M6 18h12"/></svg><h1 id="title">구매재고</h1></div><div class="row"><small id="stamp"></small><button id="update" hidden aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg></button></div></div></header>
+<main><div id="notice" role="status"></div>
+<section id="guide" class="card"><h2>구매 PC의 전용 링크로 열어 주세요</h2><p>창고 입력과 수주별 불출·반납은 구매 PC에 연결해야 사용할 수 있습니다.</p><ol><li>구매재고 PC에서 <b>휴대폰 연결</b>을 누르세요.</li><li>관리자 비밀번호를 입력하고 <b>켜고 링크 복사</b>를 선택하세요.</li><li>본인 휴대폰으로 전용 링크를 보내고 Chrome에서 연 뒤 <b>홈 화면에 추가</b>를 누르세요.</li></ol><p class="sub">이미 저장한 전용 링크는 그대로 사용하세요. 링크를 가진 사람은 재고를 볼 수 있으니 공유하지 마세요.</p></section>
+<div id="page"></div>
+</main>
+<div class="commit" hidden id="bar"><div><button class="primary" id="commit"></button></div></div>
+<nav hidden id="nav" aria-label="하단 메뉴"><div id="tabs"></div></nav>
+<dialog id="modal"><form id="entry" autocomplete="off"><div id="formBody"></div><label>관리자 비밀번호<input type="password" maxlength="128" id="password" required autocomplete="off"></label><p id="error" role="alert"></p><div class="tools bottom"><button type="button" id="cancel">취소</button><button id="save" class="primary">저장</button></div></form></dialog>
+<dialog id="viewer"><div class="flex"><h3 id="drawingName"></h3><button id="closePicture">닫기</button></div><div class="minor">품번 기준 도면입니다. 품명과 실제 부품이 맞는지 확인하세요.</div><div id="paper"></div><div class="flex zoom"><button id="prev">이전</button><button id="smaller" aria-label="축소">−</button><span id="counter"></span><button id="larger" aria-label="확대">＋</button><button id="next">다음</button></div><div id="viewError" role="alert"></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),enc=new TextEncoder(),dec=new TextDecoder();
@@ -62,79 +65,326 @@ async function request(fields){
  const data=await s.decrypt({name:'AES-CBC',iv:raw(d.iv)},await aes('data'),bytes(d.body));
  return dec.decode(data).split('\n').map(unpack);
 }
-let busy=false,list=[],current,mode,ticket,limit=50,lowOnly=false;
-const number=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:6});
-const low=r=>r.qty!==''&&r.min!==''&&Number(r.qty)<=Number(r.min);
-const actual=r=>r.qty===''?'미등록':number(r.qty)+' '+r.unit;
-function el(tag,t,css=''){const e=document.createElement(tag);e.textContent=t;e.className=css;return e}
-function notice(t,ok=false){$('notice').textContent=t;$('notice').className=ok?'ok':''}
-function draw(){
- const term=$('search').value.trim().toLowerCase().split(/\s+/);
- const found=list.filter(r=>term.every(t=>(r.code+' '+r.name).toLowerCase().includes(t))&&(!lowOnly||low(r)));
- $('total').textContent='사용 품목 '+number(found.length)+'개';
- $('low').textContent='최소재고 이하 '+list.filter(low).length;
- $('low').setAttribute('aria-pressed',String(lowOnly));
- const box=$('items');box.replaceChildren();
- for(const r of found.slice(0,limit)){
-   const row=el('button','','card item'+(low(r)?' late':''));
-   const head=el('span','','flex');head.append(el('span',r.code,'code'),el('span','›','arrow'));
-   const nums=el('span','','flex nums'),stock=el('span','실재고 ');stock.append(el('strong',actual(r)));
-   nums.append(stock,el('span',r.min===''?'최소 미설정':'최소 '+number(r.min)));
-   row.append(head,el('b',r.name),nums);row.onclick=()=>openItem(r);box.append(row);
+const num=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:6}),qty=v=>v===''?'미등록':num(v);
+const h=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const tabs=['재고관리','불출·반납','이력조회','품목관리'],titles=['재고관리','수주별 불출·반납','이력조회','품목관리'];
+const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+const icons=['M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5V14','M3 7h17l-4-4M21 17H4l4 4','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2','M8 5H4v17h16V5h-4M8 3h8v4H8zM8 12h8M8 16h8'];
+const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const now=new Date(),terms=['','','',''],limits=[40,80,60,40];
+let tab=0,modern=false,list=[],busy=false,grant='',expires=0,lowOnly=false,back=false,order=null,events=null,kind='전체',erp=false,found=null,start=day(new Date(now.getFullYear(),now.getMonth(),1)),stop=day(now),action,validate,view,zoom=1,noticeTimer;
+const low=r=>r.real!==''&&r.min!==''&&Number(r.real)<=Number(r.min);
+function notice(msg='',cls=''){
+ clearTimeout(noticeTimer);$('notice').textContent=msg;$('notice').className=cls;
+ if(cls==='ok')noticeTimer=setTimeout(()=>notice(),4000)
+}
+const err=message=>Object.assign(new Error(message),{known:true});
+const explain=e=>e.known?e.message:'구매 PC와 연결하지 못했습니다. 저장 중이었다면 내역을 먼저 확인하세요.';
+async function task(job){
+ if(busy)return;busy=true;
+ const gen=epoch;
+ for(const id of ['page','nav','bar','update'])$(id).inert=true;
+ notice('구매 PC 확인 중…');
+ try{const msg=await job();if(gen===epoch)notice(msg||'',msg?'ok':'')}
+ catch(e){
+  if(gen!==epoch)return;
+  const t=explain(e);
+  if($('modal').open){$('error').textContent=t;notice()}
+  else if($('viewer').open){$('viewError').textContent=t;notice()}
+  else notice(t,'bad')
+ }finally{busy=false;for(const id of ['page','nav','bar','update'])$(id).inert=false}
+}
+let epoch=0;
+async function call(fields){
+ const gen=epoch,res=await request(fields);
+ if(gen!==epoch)throw err('페이지를 다시 열어 주세요.');
+ const [op,msg]=res[0];
+ if(['notice','locked','error','denied'].includes(op)){
+  if(op==='locked'){grant='';expires=0}
+  throw err(msg||'구매 PC를 확인하세요.')
  }
- if(!found.length)box.append(el('p',list.length?'조건에 맞는 품목이 없습니다.':'PC에서 사용 품목을 추가하세요.','card'));
- $('more').hidden=found.length<=limit;
+ return res
 }
-function choose(op){
- mode=op;const count=op==='count';
- $('count').setAttribute('aria-pressed',String(count));$('deduct').setAttribute('aria-pressed',String(!count));
- $('qty').value=$('reason').value=$('password').value=$('err').textContent='';
- $('warn').textContent=count?(current.qty===''?'불합격 수량을 제외한 사용 가능 수량을 입력하세요.':'기존 실재고를 새 수량으로 바꾸고 입고·차감 계산 기준을 다시 설정합니다.'):'현재 실재고에서 입력 수량만큼 뺍니다. 사유는 차감 내역에 남습니다.';
- $('reasonRow').hidden=count;$('reason').required=!count;$('caption').textContent=count?'실사 수량':'차감 수량';
- $('save').classList.toggle('red',!count);$('save').textContent=count?'실사 등록':'수기 차감';
+async function rpc(op,a='',b='',c='',d='',pw=''){
+ const [[,ticket]]=await call(['ticket']);
+ return call([op,a,b,c,d,pw,ticket])
 }
-function openItem(r){
- if(busy)return;current=r;
- $('itemCode').textContent=r.code;$('name').textContent=r.name;$('summary').textContent='현재 실재고  '+actual(r);
- $('deduct').disabled=r.qty===''||Number(r.qty)<=0;
- choose('count');$('edit').showModal();
+async function load(){
+ const [head,...rows]=await call(['list']);if(head[0]!=='list')throw Error();
+ modern=head[3]==='51';if(!modern)tab=0;
+ list=rows.map(([code,name,unit,real,min,ver,wh='',field='',id=''],index)=>({code,name,unit,real,min,ver,wh,field,id,index}));
+ $('stamp').textContent=head[2]?head[2].slice(-8)+' 갱신':'';
+ $('nav').hidden=!modern;$('guide').hidden=true;
 }
-async function load(message='',ok=false){
- if(busy)return;busy=true;$('refresh').disabled=true;notice(message||'구매 PC에 연결 중…',ok);
- try{
-  const [head,...rows]=await request(['list']);
-  if(head[0]!=='list'){notice([message,head[1]].join(' '));$('stock').hidden=true;return}
-  ticket=head[1];list=rows.map(([code,name,unit,qty,min,ver])=>({code,name,unit,qty,min,ver}));
-  $('stamp').textContent=head[2]?'PC 동기화 '+head[2]:'구매 PC 사용 품목';
-  $('stock').hidden=$('hint').hidden=false;draw();notice(message,ok);
- }catch{list=[];$('stock').hidden=$('hint').hidden=true;notice(message+' 구매 PC에서 프로그램과 휴대폰 연결을 켠 뒤 새로고침하세요.')}
- finally{busy=false;$('refresh').disabled=false}
+function ask(title,body,label,job,check=()=>true,danger=false){
+ if($('modal').open)return;
+ $('formBody').innerHTML='<h2>'+h(title)+'</h2>'+body;
+ $('password').value='';$('error').textContent='';$('save').textContent=label;
+ $('save').className=danger?'danger':'primary';action=job;validate=check;
+ $('modal').showModal();($('amount')||$('password')).focus()
 }
-$('form').onsubmit=async e=>{
+$('modal').onclose=()=>{$('password').value='';$('formBody').replaceChildren();action=null;validate=null};
+$('modal').oncancel=e=>{if(busy)e.preventDefault()};
+$('cancel').onclick=()=>{if(!busy)$('modal').close()};
+$('entry').onsubmit=async e=>{
  e.preventDefault();if(busy)return;
- const qty=$('qty').value.trim(),why=$('reason').value.trim(),count=mode==='count';
- if(!/^\d{1,12}(\.\d{1,6})?$/.test(qty)||Number(qty)>999999999999||(!count&&(!why||Number(qty)<=0||Number(qty)>Number(current.qty)))){
-   $('err').textContent=count?'실사 수량을 확인하세요.':'실재고 이내의 차감 수량과 사유를 입력하세요.';return;
- }
- if(!confirm(current.code+' · '+current.name+'\n'+(count?'실재고를 '+number(qty)+'로 등록할까요?':number(qty)+'만큼 차감할까요?')))return;
- const values=[mode,current.code,current.ver,qty,why,$('password').value,ticket];
- $('password').value='';busy=true;$('err').textContent='저장 중…';
- for(const c of $('form').elements)c.disabled=true;
- let msg,ok=false;
- try{
-  const [r]=await request(values);
-  ok=r[0]==='ok';
-  msg=ok?r[1]+' · '+(count?'실사 등록':'수기 차감')+' 완료 · 실재고 '+number(r[2]):r[1];
- }catch{msg='저장 결과를 확인하지 못했습니다. 재고와 내역을 확인한 후 다시 입력하세요.'}
- finally{values.fill('');busy=false;for(const c of $('form').elements)c.disabled=false;$('edit').close()}
- scrollTo(0,0);await load(msg,ok);
+ let input;
+ try{input=validate()}catch(error){$('error').textContent=explain(error);return}
+ const pw=$('password').value;$('password').value='';$('error').textContent='확인 중…';
+ const fn=action;
+ $('entry').inert=true;
+ try{await task(async()=>fn(pw,input))}finally{$('entry').inert=false}
 };
-$('edit').oncancel=e=>{if(busy)e.preventDefault()};$('edit').onclose=()=>{$('form').reset();current=null};
-$('close').onclick=()=>$('edit').close();$('count').onclick=()=>choose('count');$('deduct').onclick=()=>choose('deduct');
-$('search').oninput=()=>{limit=50;draw()};$('low').onclick=()=>{lowOnly=!lowOnly;limit=50;draw()};
-$('more').onclick=()=>{limit+=50;draw()};$('refresh').onclick=()=>load();
-if(match){$('guide').hidden=true;$('refresh').hidden=false;load()}
+function protectedRead(job){
+ if(grant&&expires>Date.now())return task(job);
+ ask('관리자 확인','<p class="hint">수주·이력·ERP 조회 권한이 10분간 유지됩니다. 재고를 변경할 때는 다시 확인합니다.</p>','확인',async pw=>{
+  const [[,token]]=await rpc('unlock','','','','',pw);grant=token;expires=Date.now()+590000;
+  $('modal').close();return job()
+ })
+}
+function search(placeholder,submit=false){
+ return '<div class="row"><div class="search">'+icon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')+'<input type="search" autocomplete="off" maxlength="120" id="query" aria-label="'+placeholder+'" placeholder="'+placeholder+'" value="'+h(terms[tab])+'"></div>'+(submit?button('run',tab===1?'조회':'검색','blue'):'')+'</div>'
+}
+const button=(op,label,cls='',index='',disable=false)=>'<button type="button" class="'+cls+'" data-op="'+op+'" data-i="'+index+'"'+(disable?' disabled':'')+'>'+label+'</button>';
+const matches=(r,q)=>q.trim().toLowerCase().split(/\s+/).every(w=>(r.code+' '+r.name).toLowerCase().includes(w));
+function render(){
+ $('title').textContent=titles[tab];
+ $('tabs').innerHTML=tabs.map((s,i)=>'<button data-tab="'+i+'"'+(tab===i?' aria-current="page"':'')+'>'+icon(icons[i])+s+'</button>').join('');
+ $('bar').hidden=true;
+ let top='';
+ if(tab===0)top=(modern?'':'<p class="hint">구매 PC를 0.51 이상으로 업데이트하면 네 메뉴를 모두 쓸 수 있습니다.</p>')+search('품번 또는 품명 검색')+'<div class="tools bottom" id="filter"></div>';
+ if(tab===1)top='<div class="switch">'+button('issue','현장 불출',back?'':'on')+button('return','창고 반납',back?'on':'')+'</div>'+search('수주번호 · 프로젝트명 · 청구번호',true);
+ if(tab===2)top=search('품번 또는 품명 검색')+'<div class="row bottom"><input type="date" id="start" aria-label="시작일" value="'+start+'">~<input type="date" id="stop" aria-label="종료일" value="'+stop+'">'+button('run','조회','blue')+'</div><div class="chips" id="chips"></div>';
+ if(tab===3)top='<div class="switch tabs">'+button('used','사용 품목',erp?'':'on')+button('erp','ERP 전체목록',erp?'on':'')+'</div>'+search('품번 또는 품명 검색',erp);
+ $('page').innerHTML=top+'<div id="results"></div>';
+ $('query').oninput=e=>{
+  terms[tab]=e.target.value;
+  if(tab===1)order=null;if(tab===3&&erp)found=null;
+  draw()
+ };
+ $('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('query').blur();run()}};
+ if(tab===2)for(const id of ['start','stop'])$(id).onchange=()=>{start=$('start').value;stop=$('stop').value;events=null;draw()};
+ draw()
+}
+const empty=s=>'<p class="card sub">'+s+'</p>';
+function draw(){
+ const el=$('results'),term=terms[tab];
+ if(tab===1){drawOrder(el);return}
+ if(tab===2){drawHistory(el);return}
+ if(tab===0)$('filter').innerHTML=button('all','사용 품목 '+list.length,lowOnly?'':'primary')+button('low','최소재고 이하 <b class="'+(lowOnly?'':'red')+'">'+list.filter(low).length+'</b>',lowOnly?'primary':'');
+ let rows=list.filter(r=>matches(r,term)&&(tab!==0||!lowOnly||low(r)));
+ if(tab===3&&erp){
+  if(!found){el.innerHTML=empty('검색어를 입력하거나 검색을 누르면 ERP 품목을 조회합니다.');return}
+  rows=found.rows.map(r=>list.find(i=>i.id===r.id)||r)
+ }
+ const more=tab===3&&erp?rows.length<found.total:rows.length>limits[tab];
+ el.innerHTML=(tab===3&&erp?'<p class="minor">검색 결과 '+num(found.total)+'개</p>':'')+(tab===3&&erp?rows:rows.slice(0,limits[tab])).map(r=>tab===0?stockCard(r):manageCard(r)).join('')+(!rows.length?empty('표시할 품목이 없습니다.'):'')+(more?button('more','더 보기','full'):'')
+}
+const heading=r=>'<div class="code">'+h(r.code)+'</div><h2>'+h(r.name)+'</h2>';
+function stockCard(r){
+ const stats=(modern?[['창고',r.wh],['현장',r.field],['실재고',r.real]]:[['실재고',r.real]]).map(([k,v])=>'<div>'+k+'<b class="'+(k==='실재고'&&low(r)?'red':'')+'">'+qty(v)+'</b></div>').join('');
+ return '<article class="card">'+heading(r)+'<div class="stats num" '+(modern?'':'style="display:block"')+'>'+stats+'</div><div class="flex"><span class="'+(low(r)?'badge red':'sub')+'">최소재고 '+(r.min===''?'미설정':num(r.min))+'</span><small>'+h(r.unit)+'</small></div><div class="tools">'+button('count','실사 등록','primary',r.index)+button('deduct','수기 차감','blue',r.index,Number(modern?r.wh:r.real)<=0)+'</div></article>'
+}
+function manageCard(r){
+ const used=r.index!==undefined;
+ return '<article class="card"><div class="flex"><h2>'+h(r.name)+'</h2>'+(used?'<span class="badge" style="flex-shrink:0">사용 중</span>':'')+'</div><p class="code">'+h(r.code)+'</p>'+(used?'<div class="flex bottom"><b>최소재고 '+(r.min===''?'미설정':num(r.min))+'</b>'+button('minimum','설정','primary',r.index)+'</div>'+button('picture','도면 보기','full bottom',r.index):button('add','＋ 사용 품목 추가','full bottom blue',r.ix))+'</article>'
+}
+const stepper=(value,i='',max='')=>'<div class="step">'+button('minus','−','',i)+'<input aria-label="수량" type="text" inputmode="decimal" maxlength="19" autocomplete="off" value="'+h(value)+'" data-max="'+h(max)+'" '+(i===''?'id="amount"':'id="q'+i+'" data-qty="'+i+'"')+'>'+button('plus','＋','',i)+'</div>';
+function parseQty(s,zero=false){
+ if(!/^\d{1,12}(\.\d{1,6})?$/.test(s)||(!zero&&Number(s)<=0))throw err(zero?'0 이상의 수량을 입력하세요.':'0보다 큰 수량을 입력하세요.');
+ return s
+}
+function step(b){
+ const input=b.parentNode.querySelector('input'),cap=input.dataset.max;
+ let v=Math.max(0,(Number(input.value)||0)+(b.dataset.op==='plus'?1:-1));
+ if(cap!=='')v=Math.min(Number(cap),v);
+ input.value=String(Number(v.toFixed(6)));input.dispatchEvent(new Event('input',{bubbles:true}))
+}
+$('entry').onclick=e=>{const b=e.target.closest('button[data-op]');if(b)step(b)};
+async function written(msg,refresh=null){
+ $('modal').close();notice(msg,'ok');order=null;events=null;
+ try{await load();if(refresh)await refresh();render();return msg}
+ catch{render();return msg+' · 새로고침해 결과를 확인하세요.'}
+}
+function editItem(op,r,event){
+ const count=op==='count',min=op==='minimum',cor=op==='correct',add=op==='add';
+ const title=({count:'실사 등록',deduct:'수기 차감',minimum:'최소재고 설정',correct:'수기 차감 수정',add:'사용 품목 추가'})[op];
+ let body=heading(r);
+ if(!add){
+  const hint=count?(modern?'창고와 현장 수량의 합계를 입력하세요. 기존 현장 '+(r.field===''?'0':qty(r.field))+'개는 유지됩니다.':'창고와 현장을 합한 전체 실재고를 입력하세요.'):min?'값을 비우면 최소재고 설정이 해제됩니다.':cor?(event.hash.endsWith('*')?'이전 실사 기록입니다. 이력만 수정합니다.':'차감량 차이만큼 실재고에 반영합니다.'):(modern?'창고재고 '+qty(r.wh)+'개 안에서만 차감할 수 있습니다.':'현재 실재고 '+qty(r.real));
+  body+='<div class="hint">'+hint+'</div><b>'+(count?'실사 수량':min?'최소재고':'차감 수량')+'</b>'+stepper(min?r.min:cor?String(-Number(event.amount)):'');
+  if(!min&&!count)body+='<label>차감 사유<textarea id="reason" required rows="2" maxlength="500">'+h(cor?event.info:'')+'</textarea></label>'
+ }
+ ask(title,body,add?'추가':'저장',async(pw,{q,why})=>{
+  if(count||op==='deduct'){
+   const [[,ticket]]=modern?await call(['ticket']):await call(['list']);
+   const [[,code,v]]=await call([op,r.code,r.ver,q,why,pw,ticket]);
+   return written(code+' · 실재고 '+num(v)+' '+r.unit)
+  }
+  const [[,msg]]=await rpc(op,r.id,cor?event.pos:min?r.min:'',q,cor?event.hash+'\n'+why:'',pw);
+  return written(msg,cor?getEvents:null)
+ },()=>{
+  const q=add?'':$('amount').value.trim(),why=$('reason')?.value.trim()||'';
+  if(!add&&!(min&&q===''))parseQty(q,min||count);
+  if(count&&modern&&Number(q)<Number(r.field))throw err('현장재고보다 적게 입력할 수 없습니다.');
+  if(op==='deduct'&&Number(q)>Number(modern?r.wh:r.real))throw err('차감 가능한 수량을 초과했습니다.');
+  if((cor||op==='deduct')&&!why)throw err('차감 사유를 입력하세요.');
+  return {q,why}
+ },op==='deduct')
+}
+async function getOrder(term=terms[1].trim()){
+ const [head,...rows]=await rpc('order',term,back?'return':'issue','','',grant);
+ order={no:head[1],project:head[2],stamp:head[3],lines:rows.map(([code,name,unit,req,max,wh,here,real,reason],i)=>({code,name,unit,req,max,wh,here,real,reason,i,q:max,marked:false}))};
+}
+function drawOrder(el){
+ $('bar').hidden=true;
+ if(!order){el.innerHTML=empty('수주를 조회하고 처리할 품목을 선택하세요. PC의 V1·V2·V3 및 제외 품명 설정을 적용합니다.');return}
+ const rows=order.lines;
+ el.innerHTML='<div class="project"><div class="code">'+h(order.no)+'</div>'+h(order.project)+'</div>'+(rows.length?'<div class="flex"><label class="check"><input type="checkbox" id="selectAll">전체 선택</label><b class="teal" id="selected"></b></div><div class="orders">'+rows.slice(0,limits[1]).map(r=>{
+  const lock=Number(r.max)<=0;
+  return '<article class="line"><label><input type="checkbox" data-check="'+r.i+'" '+(r.marked?'checked ':'')+(lock?'disabled':'')+'><div><h3>'+h(r.name)+'</h3><div class="code">'+h(r.code)+'</div></div></label><div class="flex meta"><small>청구 '+qty(r.req)+' · 창고 '+(r.wh===''?'—':qty(r.wh))+'<br>수주 현장 '+qty(r.here)+' · '+h(r.unit)+'</small>'+(lock?'<span class="badge gray">'+h(r.reason||'처리 불가')+'</span>':stepper(r.q,r.i,r.max))+'</div></article>'
+ }).join('')+(rows.length>limits[1]?button('more','더 보기','full'):'')+'</div>':empty(back?'반납할 현장재고가 없습니다.':'해당 수주에 표시할 청구 품목이 없습니다.'));
+ if(!rows.length)return;
+ if(rows.length>limits[1])$('selectAll').parentNode.append(' ('+rows.filter(r=>Number(r.max)>0).length+'품목)');
+ $('selectAll').onchange=e=>{rows.forEach(r=>r.marked=e.target.checked&&Number(r.max)>0);draw()};
+ $('bar').hidden=false;summary()
+}
+const validLine=r=>/^\d{1,12}(\.\d{1,6})?$/.test(r.q)&&Number(r.q)>0&&Number(r.q)<=Number(r.max)&&(r.unit.toUpperCase()!=='EA'||Number.isInteger(Number(r.q)));
+function summary(){
+ const selected=order.lines.filter(r=>r.marked),bad=selected.some(r=>!validLine(r)),all=order.lines.filter(r=>Number(r.max)>0).length;
+ $('selectAll').checked=all>0&&selected.length===all;$('selectAll').indeterminate=selected.length>0&&selected.length!==all;
+ $('selected').textContent=selected.length+'품목 선택';
+ const unit=new Set(selected.map(r=>r.unit)).size===1?selected[0].unit:'';
+ const sum=unit?' · '+num(selected.reduce((s,r)=>s+Number(r.q),0))+(unit.toUpperCase()==='EA'?'개':' '+unit):'';
+ $('commit').textContent=bad?'선택한 수량을 확인하세요':selected.length+'품목'+sum+' '+(back?'반납':'불출')+' 확인';
+ $('commit').disabled=bad||!selected.length
+}
+$('page').oninput=e=>{
+ const v=e.target;
+ if(tab!==1||!order)return;
+ if(v.dataset.qty!==undefined){const r=order.lines[v.dataset.qty];r.q=v.value.trim();v.style.color=validLine(r)?'':'#bd172c';v.setCustomValidity(validLine(r)?'':'최대 '+qty(r.max)+'까지 입력하세요.');summary()}
+ if(v.dataset.check!==undefined){order.lines[v.dataset.check].marked=v.checked;summary()}
+};
+$('commit').onclick=()=>{
+ const picks=order.lines.filter(r=>r.marked);if(busy||!picks.length||!picks.every(validLine))return;
+ const label=back?'창고 반납':'현장 불출',selected=picks.map(r=>r.i+':'+r.q).join(',');
+ if(selected.length>45000)return notice('선택 품목 수를 줄여 주세요.','bad');
+ ask(label+' · '+picks.length+'품목','<p class="hint">'+h(order.no)+' · '+h(order.project)+'</p><div class="sheet">'+picks.map(r=>'<p><b>'+h(r.name)+' · '+num(r.q)+' '+h(r.unit)+'</b><br><small>'+h(r.code)+'</small></p>').join('')+'</div><small>창고와 현장 사이의 이동으로 실재고 합계는 그대로입니다.</small>',back?'반납':'불출',async pw=>{
+  const no=order.no;
+  const [[,msg]]=await rpc('move',no,back?'return':'issue',order.stamp,selected,pw);
+  return written(msg,()=>getOrder(no))
+ })
+};
+const kinds=['전체','입고','납품','수기 차감','이동'];
+async function getEvents(){
+ if(!start||!stop||start>stop||new Date(stop)-new Date(start)>92*86400000)throw err('시작일부터 최대 93일까지 조회할 수 있습니다.');
+ const [, ...rows]=await rpc('events',start,stop,'','',grant);
+ events=rows.map(([date,id,code,name,unit,type,amount,info,pos,hash],i)=>({date,id,code,name,unit,type,amount,info,pos,hash,i}))
+}
+function drawHistory(el){
+ $('chips').innerHTML=kinds.map((s,i)=>button('kind',s,s===kind?'on':'',i)).join('');
+ if(!events){el.innerHTML=empty('사용 품목의 입고·납품·수기 차감·이동 이력을 조회하세요.');return}
+ let prior='';
+ const filtered=events.filter(r=>matches(r,terms[2])&&(kind==='전체'||(kind==='이동'?['현장 불출','창고 반납'].includes(r.type):r.type.startsWith(kind))));
+ el.innerHTML=filtered.slice(0,limits[2]).map(r=>{
+  const key=r.date.slice(0,10),date=prior===key?'':'<p class="day">'+h(key)+'</p>';prior=key;
+  const manual=r.type==='수기 차감',move=r.type==='현장 불출'||r.type==='창고 반납';
+  const color=move?'teal':Number(r.amount)<0?'red':'code';
+  return date+'<article class="line event"><div><span class="badge '+(move?'':color==='red'?'red':'sky')+'">'+h(r.type)+'</span> <small>'+h(r.date.slice(11))+'</small><h3>'+h(r.name)+'</h3><div class="code">'+h(r.code)+'</div><small>'+h(r.info)+(manual&&r.hash.endsWith('*')?' · 이전 실사':'')+'</small></div><div class="amount '+color+'">'+(!move&&Number(r.amount)>0?'+':'')+num(r.amount)+' '+h(r.unit)+(manual?'<br>'+button('correct','수정','bottom',r.i):'')+'</div></article>'
+ }).join('')+(!filtered.length?empty('해당 기간에 일치하는 이력이 없습니다.'):'')+(filtered.length>limits[2]?button('more','더 보기','full'):'')
+}
+async function searchERP(append=false){
+ const prior=append&&found?found.rows:[];
+ const [[,total],...rows]=await rpc('search',terms[3].trim(),String(prior.length),'','',grant);
+ found={total:Number(total),rows:prior.concat(rows.map(([code,name,unit,id],i)=>({code,name,unit,id,ix:i+prior.length})))}
+}
+function run(more=false){
+ if(busy)return;
+ if(tab===1&&order&&order.lines.some(r=>r.marked)&&!confirm('선택한 품목과 입력 수량을 지우고 다시 조회할까요?'))return;
+ if(tab===1&&!terms[1].trim())return notice('수주번호 또는 프로젝트명을 입력하세요.','bad');
+ if(tab===1||tab===2||(tab===3&&erp))return protectedRead(async()=>{
+  if(tab===1)await getOrder();
+  else if(tab===2)await getEvents();
+  else await searchERP(more);
+  draw()
+ });
+ draw()
+}
+function showPic(r,head){
+ const [,page,total,token,data]=head;
+ view={r,page:Number(page),total:Number(total),token};zoom=1;
+ $('drawingName').textContent=r.name+' · '+r.code;
+ $('viewError').textContent='';$('counter').textContent=(view.page+1)+' / '+total;
+ $('prev').disabled=view.page===0;$('next').disabled=view.page+1>=view.total;
+ const img=document.createElement('img');img.alt=r.name+' 도면';img.src='data:image/jpeg;base64,'+data;
+ $('paper').replaceChildren(img);$('paper').scrollTop=$('paper').scrollLeft=0;
+ if(!$('viewer').open)$('viewer').showModal()
+}
+function picture(r){
+ ask('도면 보기',heading(r)+'<p class="hint">구매 PC의 도면 폴더에서 품번으로 찾습니다. 같은 품번을 쓰는 다른 품목의 도면일 수 있으니 품명과 형상을 확인하세요.</p>','열기',async pw=>{
+  const [head]=await rpc('picture',r.id,'0','','',pw);
+  $('modal').close();showPic(r,head)
+ })
+}
+function pageBy(delta){task(async()=>{
+ const {r,page,token}=view;
+ const [head]=await rpc('picture',r.id,String(page+delta),'page','',token);
+ showPic(r,head)
+})}
+$('next').onclick=()=>pageBy(1);$('prev').onclick=()=>pageBy(-1);
+function magnify(add){zoom=Math.min(6,Math.max(1,zoom+add));$('paper').firstChild.style.width=zoom*100+'%'}
+$('larger').onclick=()=>magnify(.5);$('smaller').onclick=()=>magnify(-.5);
+$('viewer').onclose=()=>{view=null;$('paper').replaceChildren();$('drawingName').textContent=''};
+$('viewer').oncancel=e=>{if(busy)e.preventDefault()};
+$('closePicture').onclick=()=>{if(!busy)$('viewer').close()};
+$('page').onclick=e=>{
+ const b=e.target.closest('button[data-op]');if(!b||busy||b.disabled)return;
+ const op=b.dataset.op,i=Number(b.dataset.i),r=list[i];notice();
+ switch(op){
+  case 'more':if(tab===3&&erp)return run(true);limits[tab]+=60;return draw();
+  case 'run':return run();
+  case 'low':case 'all':lowOnly=op==='low';return draw();
+  case 'issue':case 'return':back=op==='return';order=null;render();if(terms[1].trim())run();return;
+  case 'plus':case 'minus':return step(b);
+  case 'kind':kind=kinds[i];return draw();
+  case 'used':case 'erp':erp=op==='erp';found=null;return render();
+  case 'correct':{const ev=events[i],target=list.find(x=>x.id===ev.id);if(target)return editItem(op,target,ev);return notice('사용 품목을 새로고침하세요.','bad')}
+  case 'add':return editItem(op,found.rows[i]);
+  case 'picture':return picture(r);
+  case 'count':case 'deduct':case 'minimum':return editItem(op,r)
+ }
+};
+$('tabs').onclick=e=>{
+ const b=e.target.closest('button[data-tab]');if(!b||busy)return;
+ tab=Number(b.dataset.tab);order=null;events=null;found=null;notice();scrollTo(0,0);render();
+ if(tab===2)run()
+};
+function refresh(){
+ task(async()=>{
+  order=null;events=null;found=null;
+  try{await load()}catch(e){$('page').replaceChildren();$('nav').hidden=$('bar').hidden=true;list=[];throw e}
+  render();
+  if(grant&&expires>Date.now()){
+   if(tab===1&&terms[1].trim())await getOrder();
+   if(tab===2)await getEvents();
+   if(tab===3&&erp)await searchERP();
+   draw()
+  }
+ })
+}
+$('update').onclick=refresh;
+if(match){$('guide').hidden=true;$('update').hidden=false;refresh()}
 addEventListener('hashchange',()=>location.reload());
-addEventListener('pagehide',()=>{$('password').value='';$('items').replaceChildren();list=[];if($('edit').open)$('edit').close()});
+function clearPrivate(){
+ epoch++;grant='';expires=0;view=found=order=events=null;list=[];terms.fill('');
+ $('password').value='';$('modal').close();$('viewer').close();$('paper').replaceChildren();$('formBody').replaceChildren();$('page').replaceChildren();$('nav').hidden=$('bar').hidden=true;notice()
+}
+addEventListener('pagehide',clearPrivate);
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+setInterval(()=>{
+ if(grant&&Date.now()>=expires){
+  grant='';expires=0;
+  if(!busy&&!$('modal').open&&(tab===1||tab===2||tab===3&&erp)){order=events=found=null;render();notice('조회 시간이 지났습니다. 다시 조회하세요.')}
+ }
+},10000);
 </script></body></html>

@@ -133,6 +133,20 @@ FROM dbo.INVENT_WRK WHERE UNT_CD=@site AND ITM_CD=@code GROUP BY TRD_DATE";
             return report;
         }
 
+        internal const string PhoneReceiptSql=@"SELECT H.PDTWHS_DATE,H.ITM_CD,I.ITM_NM,H.WHS_QTY,H.PURORD_NO
+FROM dbo.PDTWHS_HIS H INNER JOIN dbo.ITMMST_INFO I ON I.ITM_CD=H.ITM_CD AND I.PARTS_TYPE=H.PARTS_TYPE
+WHERE H.UNT_CD=@site AND REPLACE(H.PDTWHS_DATE,'-','') BETWEEN @start AND @stop
+AND EXISTS(SELECT 1 FROM dbo.PDTWHS_MST M WHERE M.UNT_CD=H.UNT_CD AND M.PDTWHS_DATE=H.PDTWHS_DATE AND M.PDTWHS_NO=H.PDTWHS_NO)
+ORDER BY H.PDTWHS_DATE DESC,H.PDTWHS_NO DESC,H.PDTWHS_SEQ";
+        internal IEnumerable<string[]> PhoneReceipts(string start,string stop){
+            using(var cmd=Command(PhoneReceiptSql)){
+                cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=Site.Alpha.Code;
+                cmd.Parameters.Add("@start",SqlDbType.VarChar,8).Value=start.Replace("-","");
+                cmd.Parameters.Add("@stop",SqlDbType.VarChar,8).Value=stop.Replace("-","");
+                using(var reader=cmd.ExecuteReader())
+                    while(reader.Read())yield return new[]{ReceiptReport.Day(reader[0]),Item.Identity(Text(reader,1),Text(reader,2)),Warehouse.Number(Quantity(reader,3)),Text(reader,4)};
+            }
+        }
         // Detect committed changes by part and order. The watch query is only a wake-up
         // signal. Never post its totals directly or count a shipment more than once.
         internal const string MovementSql = @"SELECT ITM_CD,SUM(COALESCE(WHO_QTY,0)),SUM(COALESCE(DEV_QTY,0))

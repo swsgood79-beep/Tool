@@ -2,7 +2,7 @@ const page=HTML_PAGE
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')
 const digest=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))
 function send(body,status=200,type='text/plain'){
- return new Response(body,{status,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self' https://*.trycloudflare.com; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'"}})
+ return new Response(body,{status,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self' https://*.trycloudflare.com; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'"}})
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname

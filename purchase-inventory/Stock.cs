@@ -41,6 +41,7 @@ namespace PurchaseInventory
             file=Path.Combine(folder,"deduction-admin.v1");
         }
         internal bool Configured => File.Exists(file);
+        internal long Revision => Configured ? File.GetLastWriteTimeUtc(file).Ticks : 0;
         internal static string SetupError(Exception error) {
             if(error is InvalidDataException)return error.Message;
             var e=error.GetBaseException();

@@ -342,7 +342,7 @@ namespace PurchaseInventory {
                     reverseSort?SortOrder.Descending:SortOrder.Ascending;
             if(grid.RowCount>0)Fill(true);
         }
-        static bool ListedPart(Claim c){
+        internal static bool ListedPart(Claim c){
             string code=(c.Code??"").Trim();
             return code.EndsWith("V1",StringComparison.OrdinalIgnoreCase) ||
                    code.EndsWith("V2",StringComparison.OrdinalIgnoreCase) ||
@@ -375,7 +375,7 @@ namespace PurchaseInventory {
             }finally{updating=false;}
             UpdateChecks();Preview();
         }
-        sealed class PartGroup {
+        internal sealed class PartGroup {
             internal Claim[] Lines;
             internal CountRecord Stock;
             internal decimal Maximum,Here;
@@ -385,9 +385,10 @@ namespace PurchaseInventory {
         }
         // One display row per part in this order. Keep the original ERP order of
         // the claims so that the ledger still records each request independently.
-        PartGroup GroupPart(Claim[] lines){
+        PartGroup GroupPart(Claim[] lines)=>BuildGroup(lines,Row(lines[0]),returning,opening.Checked);
+        internal static PartGroup BuildGroup(Claim[] lines,CountRecord r,bool returning,bool initial){
             var first=lines[0];
-            var r=Row(first);
+            var order=first.Order;
             var g=new PartGroup{Stock=r,Lines=lines,Here=lines.Sum(c=>r?.Here(c.Id)??0)};
             if(String.IsNullOrWhiteSpace(first.Name) || r?.Last.Basis=="missing"){g.Reason="품명 확인";return g;}
             if(r==null){g.Reason="실사 미등록";return g;}
@@ -402,7 +403,7 @@ namespace PurchaseInventory {
                 string reason=prior==null && r.History.Where(h=>h.Order==order).Sum(h=>h.Qty)>0?"기존 납품 차감":
                     !c.PartsSent.HasValue?"소요량 확인":
                     prior!=null&&(prior.Requirement!=c.Qty||prior.Ordered!=c.Ordered||prior.InitialSent+prior.Used!=c.PartsSent.Value)?"납품 확인":
-                    opening.Checked&&prior!=null?"이미 등록":null;
+                    initial&&prior!=null?"이미 등록":null;
                 if(reason!=null){blocked=blocked??reason;continue;}
                 var room=InventoryStore.Room(c,r,returning);
                 if(room<=0)continue;
