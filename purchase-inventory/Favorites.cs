@@ -59,13 +59,13 @@ namespace PurchaseInventory
         private static List<ItemResult> FavoriteRows(ICatalog db,Dictionary<string,Item> saved)
         {
             var rows=new List<ItemResult>(saved.Count);
-            var list=saved.Values.OrderBy(item=>item.Code,StringComparer.OrdinalIgnoreCase).ToArray();
+            var list=saved.Values.OrderBy(item=>item.Id,StringComparer.OrdinalIgnoreCase).ToArray();
             for(int start=0;start<list.Length;start+=ErpDatabase.BatchSize)
             {
                 var batch=new ArraySegment<Item>(list,start,Math.Min(ErpDatabase.BatchSize,list.Length-start));
-                var totals=db.Snapshots(shownSite.Code,batch.Select(item=>item.Code).ToArray());
+                var totals=db.Snapshots(shownSite.Code,batch.Select(item=>item.Id).ToArray());
                 foreach(var item in batch)
-                    rows.Add(new ItemResult(item,totals[InventoryStore.Key(shownSite.Code,item.Code)]));
+                    rows.Add(new ItemResult(item,totals[InventoryStore.Key(shownSite.Code,item.Id)]));
             }
             return rows;
         }
@@ -77,10 +77,10 @@ namespace PurchaseInventory
             var store=Store(shownSource);
             var local=store.Favorites;
             bool remove=showingFavorites;
-            var batch=items.Where(row=>marked.Contains(row.Item.Code)).Select(row=>row.Item).ToList();
+            var batch=items.Where(row=>marked.Contains(row.Item.Id)).Select(row=>row.Item).ToList();
             if (batch.Count==0) return;
             int index=SelectedIndex, first=FirstVisible;
-            int added=batch.Count(item=>!favorites.ContainsKey(item.Code) || removed.ContainsKey(item.Code));
+            int added=batch.Count(item=>!favorites.ContainsKey(item.Id) || removed.ContainsKey(item.Id));
             if (!remove)
             {
                 string source=shownSource, erpFolder=folder;
@@ -88,7 +88,7 @@ namespace PurchaseInventory
                 Run("선택한 품번을 사용 품목으로 옮기는 중…",()=>{
                     var records=store.Load();
                     var planned=local.Read(records);
-                    foreach (var item in batch) planned[item.Code]=item;
+                    foreach (var item in batch) planned[item.Id]=item;
                     using (var db=Open(isSample,erpFolder))
                     {
                         if (db.SourceKey!=source)
@@ -96,7 +96,7 @@ namespace PurchaseInventory
                         var page=new CatalogPage { Minimums=store.Minimums, Source=source, FavoritesOnly=true, Counts=records,
                             Removed=store.Removed.Read(), Waiting=store.PendingOrders(), Rows=FavoriteRows(db,planned) };
                         page.Favorites=local.Change(batch,false,records);
-                        if(batch.Any(i=>page.Removed.ContainsKey(i.Code)))
+                        if(batch.Any(i=>page.Removed.ContainsKey(i.Id)))
                             page.Removed=store.Removed.Change(batch,true);
                         return page;
                     }
@@ -113,7 +113,7 @@ namespace PurchaseInventory
                 favorites=saved;
                 RecountFavorites();
                 ClearSelectionMarks();
-                catalog.RemoveAll(row=>!saved.ContainsKey(row.Item.Code));
+                catalog.RemoveAll(row=>!saved.ContainsKey(row.Item.Id));
                 if (favoriteCount==0) { appliedSearch=ItemSearch.Empty; ClearSearch(); }
                 FilterList();
                 RenderRows(index,first);

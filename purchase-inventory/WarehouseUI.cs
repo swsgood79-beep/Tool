@@ -140,6 +140,9 @@ namespace PurchaseInventory {
             });
         });
     }
+    internal static string PhoneVersion(Item i,CountRecord row){
+        return Warehouse.Version(row)+":"+Convert.ToBase64String(Encoding.UTF8.GetBytes(i.Id));
+    }
     private string PhoneRequest(Warehouse active,string[] fields){
         if(IsDisposed||!IsHandleCreated)return Warehouse.Fail("PC 연결을 다시 확인하세요.");
         Item item=null;CountRecord prior=null; AdminPassword admin=null;
@@ -149,17 +152,18 @@ namespace PurchaseInventory {
                 return Warehouse.Fail("PC에서 ERP 동기화와 휴대폰 연결을 확인하세요.");
             if(fields[0]=="list"){
                 var result=new StringBuilder(Warehouse.Pack("list",fields[1],lastSync==default(DateTime)?"":lastSync.ToString("MM-dd HH:mm:ss")));
-                foreach(var i in favorites.Values.Where(v=>!removed.ContainsKey(v.Code)).OrderBy(v=>v.Code)){
+                foreach(var i in favorites.Values.Where(v=>!removed.ContainsKey(v.Id)).OrderBy(v=>v.Code)){
                     var r=Record(i);var min=Minimum(i);
                     result.Append('\n').Append(Warehouse.Pack(i.Code,i.Name,i.Unit,r==null?"":Warehouse.Number(r.Managed),
-                        min.HasValue?Warehouse.Number(min.Value):"",Warehouse.Version(r)));
+                        min.HasValue?Warehouse.Number(min.Value):"",PhoneVersion(i,r)));
                 }
                 return result.ToString();
             }
             if(busy||dialogOpen||!Enabled)return Warehouse.Fail("PC 작업 중입니다. 잠시 후 다시 조회하세요.");
-            if(!favorites.TryGetValue(fields[1],out item)||removed.ContainsKey(fields[1]))return Warehouse.Fail("사용 품목을 다시 조회하세요.");
+            item=favorites.Values.FirstOrDefault(i=>i.Code==fields[1] && !removed.ContainsKey(i.Id) && PhoneVersion(i,Record(i))==fields[2]);
+            if(item==null)return Warehouse.Fail("품목 또는 재고가 변경되었습니다. 다시 조회하세요.");
             prior=Record(item);
-            if(Warehouse.Version(prior)!=fields[2])return Warehouse.Fail("재고가 변경되었습니다. 다시 조회한 뒤 수량을 확인하세요.");
+            fields[2]=Warehouse.Version(prior);
             admin=Admin;dir=folder;sample=sampleMode;
             busy=phoneWriting=true;UpdateControls();Inform("휴대폰에서 재고 저장 중…");
             return null;
@@ -185,8 +189,8 @@ namespace PurchaseInventory {
                     return Warehouse.Fail("실재고 이내의 차감 수량과 사유를 입력하세요.");
                 rows=store.Deduct(prior,amount,fields[4],admin,password,true);
             }else return Warehouse.Fail("입력 종류를 확인하세요.");
-            var after=rows[InventoryStore.Key(shownSite.Code,item.Code)].Managed;
-            note="휴대폰 · "+item.Code+(fields[0]=="count"?" 실사 ":" 수기 차감 ")+Q(amount)+" 저장 · 실재고 "+Q(after);
+            var after=rows[InventoryStore.Key(shownSite.Code,item.Id)].Managed;
+            note="휴대폰 · "+item.Code+" "+item.Name+(fields[0]=="count"?" 실사 ":" 수기 차감 ")+Q(amount)+" 저장 · 실재고 "+Q(after);
             return Warehouse.Pack("ok",item.Code,Warehouse.Number(after));
         }catch(InvalidDataException ex){
             if(ex.Message.Contains("비밀번호"))return Warehouse.Fail("관리자 비밀번호를 확인하세요.");

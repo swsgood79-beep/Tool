@@ -24,6 +24,7 @@ namespace PurchaseInventory
 
     internal sealed class ReceiptReport
     {
+        internal bool ByName;
         internal readonly List<ReceiptLine> Lines=new List<ReceiptLine>();
         private readonly Dictionary<string,decimal> stock=new Dictionary<string,decimal>();
         private decimal issued;
@@ -114,6 +115,7 @@ namespace PurchaseInventory
                 allDates=showAllDates;
                 if(report==null)return;
                 balance.Text=saved==null ? "실사 미등록  ·  입고전표만 조회됩니다. 실재고는 실사 등록 후부터 계산합니다." :
+                    report.ByName ? "품번·품명이 일치하는 입고전표만 표시합니다. ERP 품번 합계는 표시하지 않습니다." :
                     !report.StockFor(null).HasValue ? "ERP 재고 기록이 없어 누계 대조가 불가능합니다." :
                     "입고 누계     ERP "+Q(report.Total)+"    /    프로그램 "+Q(saved.Last.Received)+"     ·     "+
                     (report.Total==saved.Last.Received ? "누계 일치" :

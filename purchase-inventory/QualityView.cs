@@ -40,16 +40,18 @@ namespace PurchaseInventory
                 title.Text=item==null?"수입검사 변경 이력    ·    전체 실사 등록 품번":item.Code+"   "+item.Name+
                     (current==null?"    ·    실사 미등록":"     |     불량 "+Q(current.Quality.Held)+"     실재고 "+Q(current.Managed));
                 var events=counts.Values.Where(x=>x.Site.Code==shownSite.Code && (item==null || x==current))
-                    .SelectMany(x=>x.Quality.Events.AsEnumerable().Reverse()).OrderByDescending(x=>x.Seen);
+                    .SelectMany(x=>x.Quality.Events.AsEnumerable().Reverse().Select(ev=>new {ev, x.Item.Name})).OrderByDescending(x=>x.ev.Seen);
                 int selected=0;
                 list.SuspendLayout();
                 try{
                     list.Rows.Clear();
-                    foreach(var ev in events){
+                    foreach(var entry in events){
+                        var ev=entry.ev;
                         var r=ev.Row;
                         int index=list.Rows.Add(ev.Seen.ToLocalTime().ToString("yy-MM-dd HH:mm:ss"),r.Code,
                             r.Number+" / "+r.Seq,r.Supplier,r.Decision,ev.Label,Q(r.Bad),(ev.Delta>0?"+":"")+Q(ev.Delta),Q(ev.Held));
                         var line=list.Rows[index];
+                        line.Cells[1].ToolTipText=r.Code+" · "+entry.Name;
                         line.Tag=ev;
                         line.Cells[7].Style.ForeColor=ev.Delta<0?Color.Firebrick:Teal;
                         if(previous!=null && previous.Seen==ev.Seen && previous.Row.Key==r.Key && previous.Row.Code==r.Code)selected=index;

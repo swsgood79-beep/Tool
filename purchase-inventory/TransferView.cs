@@ -82,17 +82,17 @@ namespace PurchaseInventory
                 ShowSavedList();
             }
         }
-        void ResetQuantities(string id,AdminPassword admin){
+        void ResetQuantities(string id,AdminPassword admin,bool split=false){
             if(busy||dialogOpen||sampleMode||!connected||id==""||id!=shownSource||id!=lastSource)return;
             var targets=Transfer.ResetTargets(counts,favorites,removed);
             if(targets.Count==0){Inform("초기화할 사용 품목이나 실사 등록 품목이 없습니다.");return;}
             var displayed=counts;
             string erpFolder=folder,backupPath=null;
             var transfer=new Transfer(home,id,admin);
-            StockDialog("전체 수량 초기화",400,w=>{
+            StockDialog(split?"품번·품명별 관리 시작  ·  전체 수량 초기화":"전체 수량 초기화",400,w=>{
                 Label(w,"사업장 100 · 전체 "+Q(targets.Count)+"품목을 0으로 등록합니다",20,10,466,39,12,true,Color.Firebrick);
                 Label(w,"검색·체크와 관계없이 사용 품목과 기존 실사 품목이 모두 대상입니다.\n목록에서 뺀 실사 품목도 창고·현장·실재고가 모두 0이 됩니다.",20,53,465,60,9,true,Ink);
-                Label(w,"사용 품목, 최소재고, 도면과 ERP 원본은 유지됩니다.\n이전 납품·현장 이동 내역은 자동 백업에 보관합니다.\n초기화 이후 발생하는 ERP 변동은 다시 반영됩니다.",20,118,465,83,9,false,Ink);
+                Label(w,split?"같은 품번도 품명이 다르면 별도로 관리합니다.\n이전 수량과 이력을 백업하고 새로 실사할 수 있습니다.\n사용 품목, 최소재고, 도면과 ERP 원본은 유지됩니다.":"사용 품목, 최소재고, 도면과 ERP 원본은 유지됩니다.\n이전 납품·현장 이동 내역은 자동 백업에 보관합니다.\n초기화 이후 발생하는 ERP 변동은 다시 반영됩니다.",20,118,465,83,9,false,Ink);
                 Label(w,"백업 당시 비밀번호가 있어야 백업을 복원할 수 있습니다.",20,208,466,32,9,false,Muted);
                 var pw=Field(w,"관리자 비밀번호",251,true);
                 Submit(w,"전체 0으로 등록",()=>{

@@ -165,11 +165,18 @@ namespace PurchaseInventory
     internal sealed partial class InventoryStore
     {
         internal readonly Dictionary<string,decimal> Minimums=new Dictionary<string,decimal>(StringComparer.OrdinalIgnoreCase);
-        private void ReadMinimums(XmlElement root) {
+        private void ReadMinimums(XmlElement root,Dictionary<string,CountRecord> rows) {
             foreach(XmlElement entry in root.SelectNodes("minimum")){
                 decimal qty=Number(entry,"qty");
                 if(qty<0)throw new InvalidDataException("최소재고 설정을 확인하세요.");
-                Minimums.Add(Key(Attr(entry,"site"),Attr(entry,"code")),qty);
+                var site=Attr(entry,"site");var code=Attr(entry,"code");
+                string label=entry.GetAttribute("name");
+                if(!entry.HasAttribute("name")){
+                    var known=rows.Values.FirstOrDefault(x=>x.Site.Code==site && String.Equals(x.Item.Code,code,StringComparison.OrdinalIgnoreCase))?.Item;
+                    if(known==null && site=="100")known=Favorites.Read().Values.FirstOrDefault(x=>String.Equals(x.Code,code,StringComparison.OrdinalIgnoreCase));
+                    label=known?.Name??"";
+                }
+                Minimums.Add(Key(site,Item.Identity(code,label)),qty);
             }
         }
         private void WriteMinimums(XmlWriter writer){
@@ -178,6 +185,7 @@ namespace PurchaseInventory
                 writer.WriteStartElement("minimum");
                 writer.WriteAttributeString("site",parts[0]);
                 writer.WriteAttributeString("code",parts[1]);
+                if(parts.Length>2)writer.WriteAttributeString("name",parts[2]);
                 writer.WriteAttributeString("qty",XmlConvert.ToString(entry.Value));
                 writer.WriteEndElement();
             }
@@ -208,7 +216,7 @@ namespace PurchaseInventory
                 qty<0 || qty>999999999999M || (qty.HasValue && decimal.Round(qty.Value,6)!=qty.Value))
                 throw new InvalidDataException("최소재고는 0 이상, 소수점 6자리까지 입력하세요.");
             return Change(rows=>{
-                string key=Key(site.Code,item.Code);
+                string key=Key(site.Code,item.Id);
                 if(qty.HasValue)Minimums[key]=qty.Value;
                 else Minimums.Remove(key);
                 return true;
@@ -218,7 +226,7 @@ namespace PurchaseInventory
             AdminPassword admin,string password){
             return admin.WithPassword(password,()=>Change(rows=>{
                 if(selected==null || (scope!=null && scope!=selected.Site.Code) ||
-                    !rows.TryGetValue(Key(selected.Site.Code,selected.Item.Code),out var current) ||
+                    !rows.TryGetValue(Key(selected.Site.Code,selected.Item.Id),out var current) ||
                     current.Baseline.ReadAt!=selected.Baseline.ReadAt || current.Physical!=selected.Physical ||
                     current.Managed!=selected.Managed || current.CountedThrough!=selected.CountedThrough ||
                     current.Deductions.Count!=selected.Deductions.Count || position<0 || position>=current.Deductions.Count ||
@@ -239,7 +247,7 @@ namespace PurchaseInventory
         internal Dictionary<string,CountRecord> Deduct(CountRecord selected,decimal qty,string reason,AdminPassword admin,string password,bool mobile=false){
             return admin.WithPassword(password,()=>Change(rows=>{
                 if(selected==null || (scope!=null && scope!=selected.Site.Code) ||
-                    !rows.TryGetValue(Key(selected.Site.Code,selected.Item.Code),out var current) ||
+                    !rows.TryGetValue(Key(selected.Site.Code,selected.Item.Id),out var current) ||
                     current.Baseline.ReadAt!=selected.Baseline.ReadAt || current.Physical!=selected.Physical ||
                     current.Deductions.Count!=selected.Deductions.Count || current.Managed!=selected.Managed)
                     throw new InvalidDataException("재고가 변경되었습니다. 동기화 후 수량을 다시 확인하세요.");

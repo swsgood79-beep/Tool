@@ -63,7 +63,7 @@ namespace PurchaseInventory
              OR (@exact=1 AND UPPER(LTRIM(RTRIM(I.ITM_NM)))=UPPER(@itemName)))";
         internal const string SummarySql = @"WITH Ranked AS (
     SELECT I.ITM_CD,I.ITM_NM,I.ITM_SIZE,I.PART_NO,I.STD_UNIT1,
-        ROW_NUMBER() OVER(PARTITION BY I.ITM_CD
+        ROW_NUMBER() OVER(PARTITION BY I.ITM_CD,UPPER(LTRIM(RTRIM(I.ITM_NM)))
             ORDER BY I.PARTS_TYPE,I.ITM_NM,I.ITM_SIZE,I.PART_NO,I.STD_UNIT1) AS row_no
     FROM dbo.ITMMST_INFO I
     WHERE I.ITM_CD <> '' AND " + ItemFilter + @"
@@ -75,8 +75,10 @@ namespace PurchaseInventory
 )
 SELECT R.ITM_CD,R.ITM_NM,R.ITM_SIZE,R.PART_NO,R.STD_UNIT1,I.Received,I.Issued
 FROM Ranked R LEFT JOIN Inventory I ON I.ITM_CD=R.ITM_CD
+    AND NOT EXISTS(SELECT 1 FROM dbo.ITMMST_INFO X WHERE X.ITM_CD=R.ITM_CD
+                   AND COALESCE(UPPER(LTRIM(RTRIM(X.ITM_NM))),'')<>COALESCE(UPPER(LTRIM(RTRIM(R.ITM_NM))),''))
 WHERE R.row_no=1
-ORDER BY R.ITM_CD";
+ORDER BY R.ITM_CD,R.ITM_NM";
         internal const string SitesSql = @"SELECT DISTINCT UNT_CD,UNT_NM FROM dbo.UNTMST_INFO
 WHERE UNT_CD = '100' ORDER BY UNT_CD,UNT_NM";
         internal const string SnapshotSql = @"SELECT ITM_CD,SUM(COALESCE(WHO_QTY,0)),SUM(COALESCE(DEV_QTY,0))
@@ -97,8 +99,9 @@ SELECT H.PDTWHS_DATE,H.WHS_QTY,
     (SELECT CASE WHEN MIN(P.PROJECT)=MAX(P.PROJECT) THEN MIN(P.PROJECT) END
      FROM dbo.PURORD_MST P WHERE P.UNT_CD=H.UNT_CD AND P.CST_CD=M.CST_CD
         AND P.PURORD_DATE=H.PURORD_DATE AND P.PURORD_NO=H.PURORD_NO
-        AND H.PURORD_NO<>'' AND M.CST_CD<>'') AS ProjectName,H.PURORD_NO
+        AND H.PURORD_NO<>'' AND M.CST_CD<>'') AS ProjectName,H.PURORD_NO,I.ITM_NM
 FROM dbo.PDTWHS_HIS H
+LEFT JOIN dbo.ITMMST_INFO I ON I.ITM_CD=H.ITM_CD AND I.PARTS_TYPE=H.PARTS_TYPE
 JOIN Headers M ON M.UNT_CD=H.UNT_CD AND M.PDTWHS_DATE=H.PDTWHS_DATE AND M.PDTWHS_NO=H.PDTWHS_NO
 WHERE H.UNT_CD=@site AND H.ITM_CD=@code
 ORDER BY H.PDTWHS_DATE DESC,H.PDTWHS_NO DESC,H.PDTWHS_SEQ";
@@ -107,20 +110,24 @@ FROM dbo.INVENT_WRK WHERE UNT_CD=@site AND ITM_CD=@code GROUP BY TRD_DATE";
 
         public ReceiptReport Receipts(string site,string code)
         {
-            if (site!=Site.Alpha.Code || String.IsNullOrWhiteSpace(code) || code.Length>256)
+            if (site!=Site.Alpha.Code || String.IsNullOrWhiteSpace(code) || Item.Number(code).Length>256)
                 throw new InvalidDataException("입고 내역의 사업장과 품번을 확인하세요.");
             var report=new ReceiptReport();
+            var number=Item.Number(code);
+            var basis=Snapshots(site,new[]{code})[InventoryStore.Key(site,code)].Basis;
+            report.ByName=basis!="";
             using (var cmd=Command(ReceiptSql+";"+ReceiptStockSql))
             {
                 cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=site;
-                cmd.Parameters.Add("@code",SqlDbType.VarChar,256).Value=code;
+                cmd.Parameters.Add("@code",SqlDbType.VarChar,256).Value=number;
                 using (var reader=cmd.ExecuteReader())
                 {
                     while (reader.Read())
-                        report.Lines.Add(new ReceiptLine(ReceiptReport.Day(reader.GetValue(0)),Quantity(reader,1),
+                        if(String.Equals(Item.Identity(number,Text(reader,5)),code,StringComparison.OrdinalIgnoreCase))
+                            report.Lines.Add(new ReceiptLine(ReceiptReport.Day(reader.GetValue(0)),Quantity(reader,1),
                             Text(reader,2),Text(reader,3),Text(reader,4)));
                     if (!reader.NextResult()) throw new InvalidDataException("ERP 재고 입고 집계를 읽지 못했습니다.");
-                    while (reader.Read()) report.AddStock(ReceiptReport.Day(reader.GetValue(0)),Quantity(reader,1),Quantity(reader,2));
+                    if(!report.ByName)while (reader.Read()) report.AddStock(ReceiptReport.Day(reader.GetValue(0)),Quantity(reader,1),Quantity(reader,2));
                 }
             }
             return report;
@@ -175,10 +182,11 @@ FROM dbo.PDTDEV_HIS H
 WHERE H.UNT_CD=@site AND H.RCVORD_NO <> ''
 GROUP BY H.RCVORD_NO
 HAVING SUM(CAST(H.DEV_QTY AS bigint)) > 0";
-        internal const string PartsSql = @"SELECT D.RCVORD_NO,D.TITM_CD,SUM(CAST(D.REQ_QTY AS bigint))
+        internal const string PartsSql = @"SELECT D.RCVORD_NO,D.TITM_CD,SUM(CAST(D.REQ_QTY AS bigint)),I.ITM_NM
 FROM dbo.DEMREQ_HIS D
+LEFT JOIN dbo.ITMMST_INFO I ON I.ITM_CD=D.TITM_CD AND I.PARTS_TYPE=D.PARTS_TYPE
 WHERE D.UNT_CD=@site AND D.RCVORD_NO IN ({0}) AND D.TITM_CD <> ''
-GROUP BY D.RCVORD_NO,D.TITM_CD
+GROUP BY D.RCVORD_NO,D.TITM_CD,I.ITM_NM
 HAVING SUM(CAST(D.REQ_QTY AS bigint)) > 0";
 
         public Dictionary<string,string> Deliveries(string site)
@@ -240,7 +248,7 @@ GROUP BY RCVORD_NO";
                         cmd.Parameters.Add(names[i], SqlDbType.VarChar, 256).Value = batch[i];
                     using (var reader = cmd.ExecuteReader())
                         while (reader.Read())
-                            parts.Add(new PartUse(Text(reader, 0), Text(reader, 1), Quantity(reader, 2)));
+                            parts.Add(new PartUse(Text(reader, 0), Item.Identity(Text(reader, 1),Text(reader,3)), Quantity(reader, 2)));
                 }
             }
             return parts;
@@ -387,7 +395,7 @@ GROUP BY RCVORD_NO";
                     }
                 }
             }
-            return rows;
+            return rows.GroupBy(x=>x.Item.Id,StringComparer.OrdinalIgnoreCase).Select(g=>g.First()).ToList();
         }
 
         public Dictionary<string, Totals> Snapshots(IEnumerable<CountRecord> records)
@@ -395,7 +403,7 @@ GROUP BY RCVORD_NO";
             var values = new Dictionary<string, Totals>(StringComparer.OrdinalIgnoreCase);
             foreach (var group in records.GroupBy(row => row.Site.Code))
             {
-                var codes = group.Select(row => row.Item.Code).ToArray();
+                var codes = group.Select(row => row.Item.Id).ToArray();
                 for (int offset = 0; offset < codes.Length; offset += BatchSize)
                 {
                     foreach (var pair in Snapshots(group.Key, codes.Skip(offset).Take(BatchSize).ToArray()))
@@ -414,24 +422,59 @@ GROUP BY RCVORD_NO";
                 return result;
             if (site == "" || codes.Length > BatchSize)
                 throw new InvalidDataException("동기화할 사업장과 품번을 확인하세요.");
-            var names = codes.Select((_, index) => "@item" + index).ToArray();
-            using (var command = Command(String.Format(SnapshotSql, String.Join(",", names))))
-            {
-                command.Parameters.Add("@site", SqlDbType.VarChar, 32).Value = site;
-                for (int i = 0; i < names.Length; i++)
-                    command.Parameters.Add(names[i], SqlDbType.VarChar, 256).Value = codes[i];
-                using (var reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        string key = InventoryStore.Key(site, Text(reader, 0));
-                        if (result.ContainsKey(key))
-                            result[key] = new Totals(Quantity(reader, 1), Quantity(reader, 2), at);
+            var numbers=codes.Select(Item.Number).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var names=numbers.Select((_,i)=>"@item"+i).ToArray();
+            var master=new Dictionary<string,HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            var stock=new Dictionary<string,Totals>(StringComparer.OrdinalIgnoreCase);
+            using(var cmd=Command(String.Format(SnapshotSql+";"+MasterSql,String.Join(",",names)))){
+                BindNumbers(cmd,site,numbers);
+                using(var rd=cmd.ExecuteReader()){
+                    while(rd.Read())stock[Text(rd,0)]=new Totals(Quantity(rd,1),Quantity(rd,2),at);
+                    if(!rd.NextResult())throw new InvalidDataException("ERP 품목정보 확인 실패");
+                    while(rd.Read()){
+                        string part=Text(rd,0);
+                        if(!master.TryGetValue(part,out var labels))master[part]=labels=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        labels.Add(Item.Identity(part,Text(rd,1)));
+                    }
+                }
+            }
+            var split=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(string id in codes){
+                var part=Item.Number(id);var key=InventoryStore.Key(site,id);
+                if(!master.TryGetValue(part,out var labels) || !labels.Contains(id) || Item.Label(id)==""){
+                    result[key]=new Totals(0,0,at,false,"missing");
+                }else if(labels.Count>1){
+                    split.Add(part);
+                    result[key]=new Totals(0,0,at,false,"named");
+                }else if(stock.TryGetValue(part,out var total))result[key]=total;
+            }
+            if(split.Count!=0){
+                var parts=split.ToArray();
+                using(var cmd=Command(String.Format(NamedReceiptSql,String.Join(",",names.Take(parts.Length))))){
+                    BindNumbers(cmd,site,parts);
+                    using(var rd=cmd.ExecuteReader()){
+                        while(rd.Read()){
+                            var key=InventoryStore.Key(site,Item.Identity(Text(rd,0),Text(rd,1)));
+                            if(result.TryGetValue(key,out var value) && value.Basis=="named")
+                                result[key]=new Totals(value.Received+Quantity(rd,2),0,at,true,"named");
+                        }
                     }
                 }
             }
             return result;
         }
+        static void BindNumbers(SqlCommand cmd,string site,string[] codes){
+            cmd.Parameters.Add("@site",SqlDbType.VarChar,32).Value=site;
+            for(int i=0;i<codes.Length;i++)cmd.Parameters.Add("@item"+i,SqlDbType.VarChar,256).Value=codes[i];
+        }
+        internal const string MasterSql = @"SELECT ITM_CD,ITM_NM FROM dbo.ITMMST_INFO WHERE ITM_CD IN ({0})";
+        // INVENT_WRK has no part type. Only a receipt with the exact master key can
+        // change named stock. Never fan a code-wide total out to multiple items.
+        internal const string NamedReceiptSql = @"SELECT H.ITM_CD,I.ITM_NM,SUM(COALESCE(H.WHS_QTY,0))
+FROM dbo.PDTWHS_HIS H JOIN dbo.ITMMST_INFO I ON I.ITM_CD=H.ITM_CD AND I.PARTS_TYPE=H.PARTS_TYPE
+WHERE H.UNT_CD=@site AND H.ITM_CD IN ({0})
+ AND EXISTS(SELECT 1 FROM dbo.PDTWHS_MST M WHERE M.UNT_CD=H.UNT_CD AND M.PDTWHS_DATE=H.PDTWHS_DATE AND M.PDTWHS_NO=H.PDTWHS_NO)
+GROUP BY H.ITM_CD,I.ITM_NM";
 
         public void Dispose() { connection.Dispose(); }
     }

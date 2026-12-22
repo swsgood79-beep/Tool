@@ -187,7 +187,7 @@ namespace PurchaseInventory
             foreach(var entry in favorites)
                 if(!removed.ContainsKey(entry.Key))result[entry.Key]=entry.Value;
             foreach(var r in rows.Values)
-                if(r.Site.Code==Site.Alpha.Code)result[r.Item.Code]=r.Item;
+                if(r.Site.Code==Site.Alpha.Code)result[r.Item.Id]=r.Item;
             return result;
         }
         internal sealed class ResetResult {

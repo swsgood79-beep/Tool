@@ -9,9 +9,10 @@ namespace PurchaseInventory {
     internal string Order, Line, Product, Project, Request, Date, Seq, Code, Name, Unit, DeliveredOn;
     internal decimal Qty, Ordered, Delivered;
     internal Claim Copy() => (Claim)MemberwiseClone();
+    internal string ItemId => Item.Identity(Code,Name);
     internal string Id => String.Join("\t",Order,Line,Product,Date,Request,Seq,Code);
     internal string Caption => Order+" · "+Project;
-    internal bool Same(Claim b) => b!=null && b.Id==Id && b.Qty==Qty && b.Ordered==Ordered && b.Delivered==Delivered && b.Unit==Unit;
+    internal bool Same(Claim b) => b!=null && b.Id==Id && String.Equals(b.ItemId,ItemId,StringComparison.OrdinalIgnoreCase) && b.Qty==Qty && b.Ordered==Ordered && b.Delivered==Delivered && b.Unit==Unit;
     internal decimal? PartsSent {
         get {
             if(Ordered<=0 || Delivered<0 || Delivered>Ordered || Qty<=0)return null;

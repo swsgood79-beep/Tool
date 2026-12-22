@@ -106,7 +106,7 @@ namespace PurchaseInventory
             var other=code ? new ItemSearch(SearchBox.Text,"",NameBox.Text,false,ExactName.Checked)
                            : new ItemSearch(SearchBox.Text,CodeBox.Text,"",FamilyOnly.Checked,false);
             var source=showingFavorites
-                ? favorites.Values.Where(i=>!removed.ContainsKey(i.Code))
+                ? favorites.Values.Where(i=>!removed.ContainsKey(i.Id))
                 : erpChoices??Enumerable.Empty<Item>();
             var text=(code?CodeBox:NameBox).Text.Trim();
             var names=source.Where(other.Matches)

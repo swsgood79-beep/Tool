@@ -15,7 +15,7 @@ namespace PurchaseInventory
         private bool lowOnly;
         private int lowCount;
         private Dictionary<string,decimal> minimums=new Dictionary<string,decimal>(StringComparer.OrdinalIgnoreCase);
-        private decimal? Minimum(Item item) => minimums.TryGetValue(InventoryStore.Key(shownSite.Code,item.Code),out var n)?n:(decimal?)null;
+        private decimal? Minimum(Item item) => minimums.TryGetValue(InventoryStore.Key(shownSite.Code,item.Id),out var n)?n:(decimal?)null;
         private bool IsLow(Item item) => Record(item)?.Managed<=Minimum(item);
         private AdminPassword Admin => new AdminPassword(sampleMode ? demoFolder : adminFolder);
 

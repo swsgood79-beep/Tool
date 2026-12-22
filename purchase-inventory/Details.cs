@@ -84,7 +84,7 @@ namespace PurchaseInventory
                         openHistoryStatus=page.Status;
                         updateHistory=page.Render;
                         updateReceipts=page.Receive;
-                        receiptCode=page.Receive==null?null:item.Code;
+                        receiptCode=page.Receive==null?null:item.Id;
                         for(int n=0;n<buttons.Length;n++){
                             if(buttons[n]==null)continue;
                             buttons[n].BackColor=n==i?Blue:Pale;

@@ -35,9 +35,9 @@ namespace PurchaseInventory
             if (counts!=null)
                 foreach (var row in counts.Values)
                 {
-                    string code=row.Item.Code;
+                    string code=row.Item.Id;
                     if (row.Site.Code!="100" || saved.ContainsKey(code)) continue;
-                    if (excluded.TryGetValue(code,out long stamp) &&
+                    if ((excluded.TryGetValue(code,out long stamp) || excluded.TryGetValue(row.Item.Code,out stamp)) &&
                         stamp==row.ListStamp) continue;
                     saved.Add(code,row.Item);
                 }
@@ -66,12 +66,12 @@ namespace PurchaseInventory
                         string code = reader["code"];
                         if (root=="favorites" && reader.Name=="excluded" && !String.IsNullOrWhiteSpace(code))
                         {
-                            excluded[code]=XmlConvert.ToInt64(reader["baseline"]);
+                            excluded[Item.Identity(code,reader["name"])]=XmlConvert.ToInt64(reader["baseline"]);
                             continue;
                         }
                         if (reader.Name!="item" || String.IsNullOrWhiteSpace(code))
                             throw new InvalidDataException(title+"에 품번이 누락됐습니다.");
-                        result[code] = new Item(code,reader["name"]??"",reader["spec"]??"",reader["part"]??"",reader["unit"]??"");
+                        result[Item.Identity(code,reader["name"])] = new Item(code,reader["name"]??"",reader["spec"]??"",reader["part"]??"",reader["unit"]??"");
                     }
                 }
             }
@@ -87,14 +87,14 @@ namespace PurchaseInventory
                 var result = ReadFile(excluded);
                 foreach (var item in selected)
                 {
-                    excluded.Remove(item.Code);
+                    excluded.Remove(item.Id);
                     if (remove)
                     {
-                        result.Remove(item.Code);
-                        if (counts!=null && counts.TryGetValue(InventoryStore.Key("100",item.Code),out var row))
-                            excluded[item.Code]=row.ListStamp;
+                        result.Remove(item.Id);
+                        if (counts!=null && counts.TryGetValue(InventoryStore.Key("100",item.Id),out var row))
+                            excluded[item.Id]=row.ListStamp;
                     }
-                    else result[item.Code] = item;
+                    else result[item.Id] = item;
                 }
                 string temp = file+"."+Guid.NewGuid().ToString("N")+".tmp";
                 try
@@ -105,7 +105,8 @@ namespace PurchaseInventory
                         foreach (var entry in excluded)
                         {
                             writer.WriteStartElement("excluded");
-                            writer.WriteAttributeString("code",entry.Key);
+                            writer.WriteAttributeString("code",Item.Number(entry.Key));
+                            writer.WriteAttributeString("name",Item.Label(entry.Key));
                             writer.WriteAttributeString("baseline",XmlConvert.ToString(entry.Value));
                             writer.WriteEndElement();
                         }
@@ -199,7 +200,7 @@ namespace PurchaseInventory
             if(busy || drawing || items.Count==0)return;
             bool select=marked.Count!=items.Count;
             ClearSelectionMarks();
-            if(select)marked.UnionWith(items.Select(r=>r.Item.Code));
+            if(select)marked.UnionWith(items.Select(r=>r.Item.Id));
             RefreshMarks();
         }
 
@@ -270,12 +271,12 @@ namespace PurchaseInventory
             if (busy || drawing || row<0 || row>=Grid.RowCount) return;
             var entry = At(row);
             if (entry==null) return;
-            string code = entry.Item.Code;
+            string code = entry.Item.Id;
             if (shift)
             {
                 // Anchor by part code so sorting or refreshing cannot silently change the starting item.
                 int start = rangeAnchor==null ? -1 :
-                    items.FindIndex(r=>StringComparer.OrdinalIgnoreCase.Equals(r.Item.Code,rangeAnchor));
+                    items.FindIndex(r=>StringComparer.OrdinalIgnoreCase.Equals(r.Item.Id,rangeAnchor));
                 int end = row;
                 if (start<0)
                 {
@@ -286,7 +287,7 @@ namespace PurchaseInventory
                 rangeAdded.Clear();
                 for (int i=Math.Min(start,end); i<=Math.Max(start,end); ++i)
                 {
-                    string part = items[i].Item.Code;
+                    string part = items[i].Item.Id;
                     if (marked.Add(part)) rangeAdded.Add(part);
                 }
                 RefreshMarks();
@@ -337,7 +338,7 @@ namespace PurchaseInventory
         {
             if (busy || showingFavorites || marked.Count==0 || shownSource=="" || sampleMode!=(shownSource==SampleCatalog.DemoSource)) return;
             bool restore=RestoreMarked;
-            var batch = items.Where(r=>marked.Contains(r.Item.Code) && removed.ContainsKey(r.Item.Code)==restore).Select(r=>r.Item).ToList();
+            var batch = items.Where(r=>marked.Contains(r.Item.Id) && removed.ContainsKey(r.Item.Id)==restore).Select(r=>r.Item).ToList();
             if (batch.Count==0) return;
             string count = Q(batch.Count);
             string message = "선택한 품번 "+count+"개를 이 PC의 목록"+(restore ? "에 복원할까요?" : "에서 삭제할까요?")
@@ -354,7 +355,7 @@ namespace PurchaseInventory
                 removed = saved;
                 RecountFavorites();
                 ClearSelectionMarks();
-                if(!restore)justRemoved.UnionWith(batch.Select(i=>i.Code));
+                if(!restore)justRemoved.UnionWith(batch.Select(i=>i.Id));
                 FilterList();
                 RenderRows(index,first);
                 Inform("품번 "+count+"개를 이 PC의 목록"+(restore ? "에 복원했습니다." : "에서 삭제했습니다. ‘ERP 전체목록’에서 다시 추가할 수 있습니다."));
@@ -363,15 +364,15 @@ namespace PurchaseInventory
 
         private void FilterList()
         {
-            lowCount=showingFavorites ? catalog.Count(row=>!removed.ContainsKey(row.Item.Code) &&
-                favorites.ContainsKey(row.Item.Code) && IsLow(row.Item)) : 0;
+            lowCount=showingFavorites ? catalog.Count(row=>!removed.ContainsKey(row.Item.Id) &&
+                favorites.ContainsKey(row.Item.Id) && IsLow(row.Item)) : 0;
             items=catalog.Where(row=>showingFavorites
-                ? !removed.ContainsKey(row.Item.Code) && favorites.ContainsKey(row.Item.Code) &&
+                ? !removed.ContainsKey(row.Item.Id) && favorites.ContainsKey(row.Item.Id) &&
                     (!lowOnly || IsLow(row.Item)) && appliedSearch.Matches(row.Item)
-                : !justRemoved.Contains(row.Item.Code)).ToList();
-            if (rangeAnchor!=null && !items.Any(r=>StringComparer.OrdinalIgnoreCase.Equals(r.Item.Code,rangeAnchor)))
+                : !justRemoved.Contains(row.Item.Id)).ToList();
+            if (rangeAnchor!=null && !items.Any(r=>StringComparer.OrdinalIgnoreCase.Equals(r.Item.Id,rangeAnchor)))
                 StartRange(null);
-            if (marked.Count>0) marked.IntersectWith(items.Select(r=>r.Item.Code));
+            if (marked.Count>0) marked.IntersectWith(items.Select(r=>r.Item.Id));
             SortItems();
         }
 
@@ -394,7 +395,7 @@ namespace PurchaseInventory
                 ordered = items.OrderBy(r=>String.IsNullOrWhiteSpace(key(r)));
                 ordered = descending ? ordered.ThenByDescending(key,TextOrder) : ordered.ThenBy(key,TextOrder);
             }
-            items = ordered.ThenBy(r=>r.Item.Code,StringComparer.OrdinalIgnoreCase).ToList();
+            items = ordered.ThenBy(r=>r.Item.Id,StringComparer.OrdinalIgnoreCase).ToList();
         }
     }
 }

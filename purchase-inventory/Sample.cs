@@ -53,7 +53,8 @@ namespace PurchaseInventory
 
         public List<PartUse> Parts(string site, string[] orders)
         {
-            return Claims.Where(p => site == "100" && orders.Contains(p.Order)).ToList();
+            return Claims.Where(p => site == "100" && orders.Contains(p.Order))
+                .Select(p=>new PartUse(p.Order,items.FirstOrDefault(i=>i.Code==p.Code)?.Id??p.Code,p.Qty)).ToList();
         }
 
         internal void AddDelivery(string code)
@@ -71,6 +72,7 @@ namespace PurchaseInventory
         private readonly Dictionary<string,List<ReceiptLine>> receipts=new Dictionary<string,List<ReceiptLine>>(StringComparer.OrdinalIgnoreCase);
         public ReceiptReport Receipts(string site,string code)
         {
+            code=Item.Number(code);
             var report=new ReceiptReport();
             if (receipts.TryGetValue(InventoryStore.Key(site,code),out var lines))
                 foreach (var line in lines) { report.Lines.Add(line); report.AddStock(line.Date,line.Quantity); }
@@ -95,6 +97,7 @@ namespace PurchaseInventory
 
         private Totals Read(string site, string code)
         {
+            if(!stock.ContainsKey(InventoryStore.Key(site,code)))code=Item.Number(code);
             var values = site == ""
                 ? Sites().Select(x => InventoryStore.Key(x.Code, code)).Where(stock.ContainsKey).Select(key => stock[key]).ToArray()
                 : stock.ContainsKey(InventoryStore.Key(site, code)) ? new[] { stock[InventoryStore.Key(site, code)] } : new Totals[0];
@@ -116,8 +119,8 @@ namespace PurchaseInventory
         public Dictionary<string, Totals> Snapshots(IEnumerable<CountRecord> records)
         {
             if (FailReads) throw new System.IO.IOException();
-            return records.ToDictionary(row => InventoryStore.Key(row.Site.Code, row.Item.Code),
-                row => Read(row.Site.Code, row.Item.Code), StringComparer.OrdinalIgnoreCase);
+            return records.ToDictionary(row => InventoryStore.Key(row.Site.Code, row.Item.Id),
+                row => Read(row.Site.Code, row.Item.Id), StringComparer.OrdinalIgnoreCase);
         }
 
         public Dictionary<string, Totals> Snapshots(string site, string[] codes)
@@ -131,7 +134,11 @@ namespace PurchaseInventory
         internal bool FailChecks=false;
         public List<Inspection> Inspections(CountRecord[] tracked){
             if(FailChecks)throw new System.IO.IOException();
-            return Checks;
+            return Checks.Select(x=>{
+                var copy=x.Copy();
+                if(copy.Name=="")copy.Name=items.FirstOrDefault(i=>i.Code==x.Code)?.Name??"";
+                return copy;
+            }).ToList();
         }
         public string MovementStamp()
         {

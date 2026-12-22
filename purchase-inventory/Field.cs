@@ -96,16 +96,17 @@ namespace PurchaseInventory {
         return admin.WithPassword(password,()=>Change(rows=>{
             var latest=((IClaims)db).ClaimsFor(order).ToDictionary(c=>c.Id);
             var seen=new HashSet<string>();
-            var snapshot=db.Snapshots(edits.Select(e=>e.Claim.Code).Distinct(StringComparer.OrdinalIgnoreCase)
+            var snapshot=db.Snapshots(edits.Select(e=>e.Claim.ItemId).Distinct(StringComparer.OrdinalIgnoreCase)
                 .Select(code=>rows.TryGetValue(Key(Site.Alpha.Code,code),out var r)?r:null).Where(r=>r!=null));
             var now=DateTime.UtcNow;
             var add=new List<Tuple<CountRecord,FieldEvent>>();
             foreach(var e in edits){
                 var c=e.Claim;
-                string key=Key(Site.Alpha.Code,c.Code);
+                string key=Key(Site.Alpha.Code,c.ItemId);
                 if(!seen.Add(c.Id)||order!=c.Order||!latest.TryGetValue(c.Id,out var check)||!c.Same(check)
                     ||!rows.TryGetValue(key,out var row)||Warehouse.Version(row)!=e.Version||!snapshot.TryGetValue(key,out var value)
-                    ||value.Received!=row.Last.Received)
+                    ||value.Basis=="missing"||value.Basis!=row.Last.Basis||value.Received!=row.Last.Received
+                    ||rows.Values.Any(other=>other!=row && other.FieldLog.Any(f=>f.Id==c.Id)))
                     throw new InvalidDataException("청구 또는 재고가 변경됐습니다. 다시 조회하세요.");
                 if(e.Qty<=0 || Decimal.Round(e.Qty,6)!=e.Qty || e.Qty>Room(c,row,back) ||
                     (c.Unit.Equals("EA",StringComparison.OrdinalIgnoreCase) && e.Qty!=Math.Truncate(e.Qty)))
@@ -139,7 +140,7 @@ namespace PurchaseInventory {
                 foreach(var g in r.FieldLog.Where(f=>f.Order==order).GroupBy(f=>f.Id).ToArray()){
                     var last=g.Last();
                     matched.Add(g.Key);
-                    if(!current.TryGetValue(g.Key,out var c)||last.Requirement!=c.Qty||last.Ordered!=c.Ordered||
+                    if(!current.TryGetValue(g.Key,out var c)||!String.Equals(c.ItemId,r.Item.Id,StringComparison.OrdinalIgnoreCase)||last.Requirement!=c.Qty||last.Ordered!=c.Ordered||
                        !c.PartsSent.HasValue || c.PartsSent.Value<last.InitialSent || (c.Delivered>0 && String.IsNullOrEmpty(c.DeliveredOn))){
                         review.Add(order+" · "+r.Item.Code+" · 청구 변경 또는 납품 소요량 확인");continue;
                     }
@@ -159,7 +160,7 @@ namespace PurchaseInventory {
                     r.History.Add(new Movement(order,date,difference,now));
                 }
             }
-            foreach(var c in current.Values.Where(c=>c.Delivered>0 && !matched.Contains(c.Id) && rows.ContainsKey(Key(site,c.Code))))
+            foreach(var c in current.Values.Where(c=>c.Delivered>0 && !matched.Contains(c.Id) && rows.ContainsKey(Key(site,c.ItemId))))
                 review.Add(order+" · "+c.Code+" · 해당 청구의 불출 여부 확인");
             state.Pending.Remove(order);
         }

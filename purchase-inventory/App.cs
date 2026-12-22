@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.49.0.0")]
+[assembly: AssemblyVersion("0.50.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -451,11 +451,20 @@ namespace PurchaseInventory
                 Apply(result, term);
                 if (showingFavorites) Inform(FavoritesHint());
                 else Inform(items.Count == 0 ? "검색 결과가 없습니다." : "쓸 품번을 체크하고 ‘사용 품목에 추가’를 누르세요. [제외] 품번도 다시 추가할 수 있습니다.");
-                if (connected && lastSync == default(DateTime))
+                if(connected && counts.Values.Any(x=>x.BeforeSplit && x.Site.Code==shownSite.Code) && resetOffered.Add(shownSource)){
+                    BeginInvoke((Action)(()=>{
+                        if(IsDisposed || busy || !connected || shownSource!=result.Source)return;
+                        if(Admin.Configured)ResetQuantities(shownSource,Admin,true);
+                        else Inform("비밀번호 설정 후 백업·복원에서 전체 수량을 초기화하세요.");
+                        if(!IsDisposed && !busy)Synchronize(true,true);
+                    }));
+                }
+                else if (connected && lastSync == default(DateTime))
                     BeginInvoke((Action)(() => Synchronize(true, true)));
             });
         }
 
+        readonly HashSet<string> resetOffered=new HashSet<string>();
         private void ShowSavedList()
         {
             string source=lastSource;
@@ -465,7 +474,7 @@ namespace PurchaseInventory
                 var records=store.Load();
                 var saved=store.Favorites.Read(records);
                 var rows=saved.Values.OrderBy(i=>i.Code,StringComparer.OrdinalIgnoreCase)
-                    .Select(i=>new ItemResult(i,records.TryGetValue(InventoryStore.Key(shownSite.Code,i.Code),out var row)
+                    .Select(i=>new ItemResult(i,records.TryGetValue(InventoryStore.Key(shownSite.Code,i.Id),out var row)
                         ? row.Last : new Totals(0,0,DateTime.MinValue,false))).ToList();
                 return new CatalogPage { Minimums=store.Minimums, Source=source, Counts=records, Favorites=saved, FavoritesOnly=true,
                     Removed=store.Removed.Read(), Waiting=store.PendingOrders(), Rows=rows };
@@ -500,7 +509,7 @@ namespace PurchaseInventory
         private CountRecord Record(Item item)
         {
             CountRecord row;
-            counts.TryGetValue(InventoryStore.Key(shownSite.Code, item.Code), out row);
+            counts.TryGetValue(InventoryStore.Key(shownSite.Code, item.Id), out row);
             return row;
         }
 
@@ -511,7 +520,7 @@ namespace PurchaseInventory
         }
 
         private static string Q(decimal amount) { return amount.ToString("#,0.######", CultureInfo.InvariantCulture); }
-        private static string Qty(Totals reading) { return reading == null || !reading.HasRecords ? "—" : Q(reading.OnHand); }
+        private static string Qty(Totals reading) { return reading == null || reading.Basis!="" || !reading.HasRecords ? "—" : Q(reading.OnHand); }
 
         private ItemResult At(int row)
         {
@@ -525,8 +534,8 @@ namespace PurchaseInventory
             var item = result.Item;
             switch(e.ColumnIndex)
             {
-                case MarkColumn: e.Value = marked.Contains(item.Code); break;
-                case 1: e.Value = showingFavorites ? item.Code : (removed.ContainsKey(item.Code) ? "[제외] " : favorites.ContainsKey(item.Code) ? "[사용 중] " : "")+item.Code; break;
+                case MarkColumn: e.Value = marked.Contains(item.Id); break;
+                case 1: e.Value = showingFavorites ? item.Code : (removed.ContainsKey(item.Id) ? "[제외] " : favorites.ContainsKey(item.Id) ? "[사용 중] " : "")+item.Code; break;
                 case 2: e.Value = item.Name; break;
                 case FieldColumn: case WarehouseColumn:
                     var r=Record(item);
@@ -615,9 +624,9 @@ namespace PurchaseInventory
                 minimumText.ForeColor=IsLow(item)?Color.Firebrick:Muted;
                 countText.ForeColor=IsLow(item)?Color.Firebrick:Teal;
                 itemTitle.Text = item.Code + "   ·   " + item.Name;
-                erpText.Text = "ERP 재고  " + Qty(selected.Erp) + " " + item.Unit;
+                erpText.Text = selected.Erp.Basis=="named"?"품명별 입고 반영":selected.Erp.Basis=="missing"?"품명 확인 필요":"ERP 재고  " + Qty(selected.Erp) + " " + item.Unit;
                 countText.Text = "실재고  " + (rows.Length == 0 ? "미등록" : Q(rows.Sum(row => row.Managed)) + " " + item.Unit);
-                movementText.Text = rows.Length == 0 ? "이 품번의 실사 수량을 등록하세요."
+                movementText.Text = rows.Length == 0 ? "이 품번과 품명의 실사 수량을 등록하세요."
                     : String.Format("실사 {0}    입고 {1}    납품 차감 {2}{4}    수기 차감 {3}    불량 증감 {5}",
                         Q(rows.Sum(row => row.Physical)), Q(rows.Sum(row => row.ReceivedAfter)), Q(rows.Sum(row => row.IssuedAfter)),
                         Q(rows[0].ManualAfter),
@@ -779,7 +788,7 @@ namespace PurchaseInventory
         private void RefreshView(List<ItemResult> fresh)
         {
             int first = FirstVisible;
-            string code = Selection?.Item.Code;
+            string code = Selection?.Item.Id;
             if (fresh != null) {
                 catalog = fresh;
                 if(!showingFavorites && appliedSearch.IsEmpty)erpChoices=fresh.Select(row=>row.Item).ToList();
@@ -791,7 +800,7 @@ namespace PurchaseInventory
                     catalog[i] = new ItemResult(catalog[i].Item, row.Last);
             }
             FilterList();
-            int index = code == null ? 0 : items.FindIndex(r => r.Item.Code == code);
+            int index = code == null ? 0 : items.FindIndex(r => r.Item.Id == code);
             RenderRows(index, index < 0 ? 0 : first);
         }
 

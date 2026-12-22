@@ -31,6 +31,15 @@ namespace PurchaseInventory
     {
         public string Code { get; set; }
         public string Name { get; set; }
+        // Only the raw code goes to ERP or to the display. All stock lookups use both fields.
+        internal string Id => Identity(Code,Name);
+        internal static string Identity(string code,string name){
+            string part=(code??"").Trim(), label=InventoryStore.CleanPartName(name);
+            if(part.Contains("\t"))throw new InvalidDataException("품번에 탭이 포함되어 있습니다.");
+            return label.Length==0?part:part+"\t"+label;
+        }
+        internal static string Number(string id)=>id.Split('\t')[0];
+        internal static string Label(string id)=>id.Contains("\t")?id.Substring(id.IndexOf('\t')+1):"";
         public string Spec { get; set; }
         public string PartNumber { get; set; }
         public string Unit { get; set; }
@@ -57,13 +66,14 @@ namespace PurchaseInventory
         internal readonly decimal Issued;
         internal readonly DateTime ReadAt;
         internal readonly bool HasRecords;
+        internal readonly string Basis;
 
-        internal Totals(decimal received, decimal issued, DateTime readAt, bool hasRecords = true)
+        internal Totals(decimal received, decimal issued, DateTime readAt, bool hasRecords = true,string basis="")
         {
             Received = received;
             Issued = issued;
             ReadAt = readAt;
-            HasRecords = hasRecords;
+            HasRecords = hasRecords; Basis=basis;
         }
 
         internal decimal OnHand { get { return Received - Issued; } }
@@ -105,7 +115,8 @@ namespace PurchaseInventory
         internal readonly decimal Physical;
         // Keep explicit working-list exclusions across a bulk zero count.
         internal long ListStamp;
-        internal readonly Totals Baseline;
+        internal Totals Baseline {get;private set;}
+        internal bool BeforeSplit;
         internal Totals Last { get; private set; }
 
         internal CountRecord(Item item, Site site, decimal physical, Totals baseline, Totals last)
@@ -136,6 +147,9 @@ namespace PurchaseInventory
         {
             if (snapshot.ReadAt < Last.ReadAt)
                 return false;
+            // A master change must not post all historical receipts as a new movement.
+            if(Last.Basis!=snapshot.Basis)
+                Baseline=new Totals(snapshot.Received-ReceivedAfter,Baseline.Issued,Baseline.ReadAt,Baseline.HasRecords,snapshot.Basis);
             Last = snapshot;
             return true;
         }
@@ -191,6 +205,7 @@ namespace PurchaseInventory
             writer.WriteAttributeString("in", XmlConvert.ToString(totals.Received));
             writer.WriteAttributeString("out", XmlConvert.ToString(totals.Issued));
             writer.WriteAttributeString("read", XmlConvert.ToString(totals.ReadAt.ToUniversalTime().Ticks));
+            if(totals.Basis!="")writer.WriteAttributeString("basis",totals.Basis);
             writer.WriteAttributeString("active", XmlConvert.ToString(totals.HasRecords));
             writer.WriteEndElement();
         }
@@ -201,7 +216,7 @@ namespace PurchaseInventory
                 throw new InvalidDataException("ERP 입출고 기준 정보가 없습니다.");
             return new Totals(Number(element, "in"), Number(element, "out"),
                 new DateTime(Int64.Parse(Attr(element, "read"), Format), DateTimeKind.Utc),
-                XmlConvert.ToBoolean(Attr(element, "active")));
+                XmlConvert.ToBoolean(Attr(element, "active")),element.GetAttribute("basis"));
         }
 
         internal Dictionary<string, CountRecord> Load()
@@ -217,12 +232,13 @@ namespace PurchaseInventory
             using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
                 document.Load(reader);
             XmlElement root = document.DocumentElement;
-            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5" && root.GetAttribute("version") != "6"))
+            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5" && root.GetAttribute("version") != "6" && root.GetAttribute("version") != "7"))
                 throw new InvalidDataException("재고 저장 파일의 형식을 확인하세요.");
-            fieldFormat=root.GetAttribute("version")=="6";
+            bool paired=root.GetAttribute("version")=="7";
+            fieldFormat=root.GetAttribute("version")=="6" || paired;
             revisionFormat=root.GetAttribute("version")=="5" || fieldFormat;
             stockFormat=revisionFormat || root.GetAttribute("version")=="4";
-            ReadMinimums(root);
+
             upgrade=root.GetAttribute("version")=="2" ||
                 (root.GetAttribute("version")=="3" && root.GetAttribute("qualityVersion")!="2");
             legacy = root.GetAttribute("version") == "1";
@@ -255,14 +271,17 @@ namespace PurchaseInventory
                         new DateTime(XmlConvert.ToInt64(Attr(entry,"time")), DateTimeKind.Utc)) { Hidden=entry.GetAttribute("hidden")=="true" });
                 if (!legacy && !states.ContainsKey(site.Code) && row.GetAttribute("untracked") != "true")
                     throw new InvalidDataException("사업장별 납품등록 기준을 확인하세요.");
-                rows.Add(Key(site.Code, item.Code), record);
+                record.BeforeSplit=!paired;
+                rows.Add(Key(site.Code, item.Id), record);
             }
+            ReadMinimums(root,rows);
             return rows;
         }
 
         private void Save(Dictionary<string, CountRecord> rows)
         {
             bool firstField=!fieldFormat && rows.Values.Any(r=>r.FieldLog.Count>0);
+            bool splitting=rows.Values.Any(r=>r.BeforeSplit);
             bool firstEdit=!revisionFormat && rows.Values.Any(r=>r.Deductions.Any(d=>d.Edits.Count>0));
             bool stockUpgrade=!stockFormat && (Minimums.Count>0 || rows.Values.Any(r=>r.Deductions.Count>0));
             string temp = Path.Combine(folder, "inventory-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -273,7 +292,7 @@ namespace PurchaseInventory
                     using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Indent = true }))
                     {
                         writer.WriteStartElement("purchaseInventory");
-                        writer.WriteAttributeString("version", fieldFormat || firstField ? "6" : revisionFormat || firstEdit ? "5" : stockFormat || stockUpgrade ? "4" : "3");
+                        writer.WriteAttributeString("version","7");
                         writer.WriteAttributeString("qualityVersion","2");
                         WriteMinimums(writer);
                         foreach (var pair in states)
@@ -331,7 +350,7 @@ namespace PurchaseInventory
                     stream.Flush(true);
                 }
                 if (File.Exists(file))
-                    File.Replace(temp, file, (legacy || upgrade || stockUpgrade || firstEdit || firstField) ? Path.Combine(folder, (firstField?"inventory-pre-0.38-":firstEdit?"inventory-pre-0.33-":legacy?"inventory-0.1-":upgrade?"inventory-pre-quality-":"inventory-pre-0.28-") + Guid.NewGuid().ToString("N") + ".bak") : null);
+                    File.Replace(temp, file, (splitting || legacy || upgrade || stockUpgrade || firstEdit || firstField) ? Path.Combine(folder, (splitting?"inventory-pre-0.50-":firstField?"inventory-pre-0.38-":firstEdit?"inventory-pre-0.33-":legacy?"inventory-0.1-":upgrade?"inventory-pre-quality-":"inventory-pre-0.28-") + Guid.NewGuid().ToString("N") + ".bak") : null);
                 else
                     File.Move(temp, file);
             }
@@ -372,7 +391,7 @@ namespace PurchaseInventory
         // positions, not the display positions or order numbers (which may repeat).
         internal Dictionary<string,CountRecord> SetDeliveryHidden(CountRecord snapshot, int[] positions, bool hidden)
         {
-            var key=Key(snapshot.Site.Code,snapshot.Item.Code);
+            var key=Key(snapshot.Site.Code,snapshot.Item.Id);
             const string stale="납품 내역이 변경되었습니다. 동기화 후 다시 선택하세요.";
             return Change(rows=>{
                 if((scope!=null && scope!=snapshot.Site.Code) || !rows.TryGetValue(key,out var current) ||
@@ -431,6 +450,9 @@ namespace PurchaseInventory
                     DateTime firstSeen = state.Pending[group.Key];
                     // Do not debit a different order's stock when this part is already field-managed.
                     // Keep such an order pending until its issue is identified or it is cancelled.
+                    if(group.Any(u=>Item.Label(u.Code)=="" && rows.Values.Any(row=>row.Site.Code==site && String.Equals(row.Item.Code,u.Code,StringComparison.OrdinalIgnoreCase)))){
+                        review.Add(group.Key+" · 청구 품명 확인 필요 (자동 차감 보류)");continue;
+                    }
                     if(group.Any(u=>rows.TryGetValue(Key(site,u.Code),out var managed) && managed.FieldLog.Count>0 && managed.Baseline.ReadAt<firstSeen)){
                         review.Add(group.Key+" · 해당 수주 불출 기록 확인 필요 (자동 차감 보류)");
                         continue;
@@ -455,18 +477,18 @@ namespace PurchaseInventory
                 List<Inspection> inspections=null;
                 try { inspections=db.Inspections(tracked); }
                 catch(Exception ex) when(ex is System.Data.SqlClient.SqlException || ex is InvalidDataException || ex is IOException || ex is InvalidCastException || ex is OverflowException || ex is FormatException){
-                    if(item!=null && tracked.Any(r=>r.Item.Code==item.Code && r.Quality.Held>0))throw new InvalidDataException("수입검사를 확인할 수 없어 재실사를 보류합니다. 기존 수량은 유지됩니다.",ex);
+                    if(item!=null && tracked.Any(r=>r.Item.Id==item.Id && r.Quality.Held>0))throw new InvalidDataException("수입검사를 확인할 수 없어 재실사를 보류합니다. 기존 수량은 유지됩니다.",ex);
                     var sql=ex as System.Data.SqlClient.SqlException;
                     QualityWarning="수입검사 조회 실패"+(sql==null?"":" ("+sql.Number+")")+" · 이전 불량수량 유지";
                 }
                 if(inspections!=null){
-                    var byCode=inspections.ToLookup(r=>r.Code,StringComparer.OrdinalIgnoreCase);
+                    var byCode=inspections.ToLookup(r=>r.ItemId,StringComparer.OrdinalIgnoreCase);
                     int warnings=0;
                     foreach(var rec in tracked){
-                        bool counting=item!=null && rec.Site.Code==site.Code && String.Equals(item.Code,rec.Item.Code,StringComparison.OrdinalIgnoreCase);
+                        bool counting=item!=null && rec.Site.Code==site.Code && String.Equals(item.Id,rec.Item.Id,StringComparison.OrdinalIgnoreCase);
                         int before=rec.Quality.Events.Count;
                         bool ready=rec.Quality.Ready;
-                        int problems=rec.Quality.Apply(byCode[rec.Item.Code],now,rec.Baseline.ReadAt,counting);
+                        int problems=rec.Quality.Apply(byCode[rec.Item.Id],now,rec.Baseline.ReadAt,counting);
                         if(counting && problems>0 && rec.Quality.Held>0)throw new InvalidDataException("수입검사 판정과 불량수량을 확인한 뒤 실사를 등록하세요.");
                         changed |= !ready || before!=rec.Quality.Events.Count;
                         warnings+=problems;
@@ -504,10 +526,11 @@ namespace PurchaseInventory
                     rows.TryGetValue(key,out var old);
                     if(!values.TryGetValue(key,out var total)||old!=null && total.ReadAt<old.Last.ReadAt)
                         throw new InvalidDataException("ERP 재고와 PC 시간을 확인하세요. 초기화하지 않았습니다.");
+                    // Unmatched saved items can also be zeroed. Their ERP movements remain on hold.
                     var next=new CountRecord(targets[code],site,0,total,total);
                     if(old!=null){
                         next.ListStamp=old.ListStamp;
-                        next.Quality=old.Quality;
+                        if(!old.BeforeSplit)next.Quality=old.Quality;
                         next.Deductions.AddRange(old.Deductions);
                         next.CountedThrough=old.Deductions.Count;
                     }
@@ -515,10 +538,10 @@ namespace PurchaseInventory
                     fresh.Add(next);
                 }
             }
-            var checks=db.Inspections(fresh.ToArray()).ToLookup(x=>x.Code,StringComparer.OrdinalIgnoreCase);
+            var checks=db.Inspections(fresh.ToArray()).ToLookup(x=>x.ItemId,StringComparer.OrdinalIgnoreCase);
             var now=DateTime.UtcNow;
             foreach(var row in fresh){
-                int warnings=row.Quality.Apply(checks[row.Item.Code],now,row.Baseline.ReadAt,true);
+                int warnings=row.Quality.Apply(checks[row.Item.Id],now,row.Baseline.ReadAt,true);
                 if(warnings>0 && row.Quality.Held>0)
                     throw new InvalidDataException("수입검사 판정과 불량수량을 확인하세요. 초기화하지 않았습니다.");
             }
@@ -549,10 +572,11 @@ namespace PurchaseInventory
                 }
                 if (item != null)
                 {
-                    string key = Key(site.Code, item.Code);
+                    string key = Key(site.Code, item.Id);
                     Totals baseline;
                     if (!values.TryGetValue(key, out baseline))
-                        baseline = db.Snapshots(site.Code, new[]{item.Code})[key];
+                        baseline = db.Snapshots(site.Code, new[]{item.Id})[key];
+                    if(baseline.Basis=="missing" || item.Name.Trim()=="")throw new InvalidDataException("ERP 품번과 품명을 확인한 뒤 실사를 등록하세요.");
                     rows.TryGetValue(key,out var prior);
                     if(expectedVersion!=null && Warehouse.Version(prior)!=expectedVersion)
                         throw new InvalidDataException("재고가 변경되었습니다. 새로 조회한 뒤 다시 등록하세요.");

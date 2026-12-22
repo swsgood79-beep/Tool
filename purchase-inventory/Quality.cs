@@ -9,6 +9,8 @@ namespace PurchaseInventory
 {
     internal sealed class Inspection
     {
+        internal string Name="";
+        internal string ItemId=>Item.Identity(Code,Name);
         internal string Code="", Day="", Number="", Seq="", Date="", Supplier="", Decision="", Type="", Reason="", Action="", Inspector="";
         internal decimal Received, Bad;
         internal string Key => Day+"\t"+Number+"\t"+Seq;
