@@ -316,7 +316,7 @@ const kinds=['전체','입고','납품','수기 차감','이동'];
 async function getEvents(){
  if(!start||!stop||start>stop||new Date(stop)-new Date(start)>92*86400000)throw err('시작일부터 최대 93일까지 조회할 수 있습니다.');
  const [, ...rows]=await rpc('events',start,stop,'','',grant);
- events=rows.map(([date,id,code,name,unit,type,amount,info,pos,hash],i)=>({date,id,code,name,unit,type,amount,info,pos,hash,i}))
+ events=rows.map(([date,id,code,name,unit,type,amount,info,pos,hash,supplier,project],i)=>({date,id,code,name,unit,type,amount,info,pos,hash,supplier,project,i}))
 }
 function eventLabels(r){
  const manual=r.type==='수기 차감',move=r.type==='현장 불출'||r.type==='창고 반납';
@@ -357,7 +357,15 @@ function showDetail(i){
   const [order,...parts]=r.info.split(' · ');
   info+=row('수주번호',order)+row('프로젝트',parts.join(' · '))+row('이동 방향',r.type==='현장 불출'?'창고 → 현장':'현장 → 창고');
  }else if(manual)info+=row('차감 사유',r.info)+row('실사 기준',r.hash.endsWith('*')?'이전 실사에 포함':'현재 실사 이후 차감');
- else if(r.type==='입고')info+=row('발주번호',r.info.replace(/^발주\s+/,''));
+ else if(r.type==='입고'){
+  info+=row('발주번호',r.info.replace(/^발주\s+/,''));
+  if(r.supplier===undefined||r.project===undefined){
+   info+=row('추가 정보','거래처명과 프로젝트명은 구매 PC를 0.53 이상으로 업데이트한 뒤 조회하세요.');
+  }else{
+   const label=value=>value&&value.trim()&&value!=='—'?value:'확인 필요';
+   info+=row('거래처명',label(r.supplier))+row('프로젝트명',label(r.project));
+  }
+ }
  else if(r.type==='납품'||r.type==='납품 취소')info+=row('수주번호',r.info);
  else info+=row('상세 내용',r.info);
  const item=list.find(x=>x.id===r.id);

@@ -426,18 +426,20 @@ namespace PurchaseInventory {
         var period=(Day(stop)-Day(start)).TotalDays;
         Require(period>=0 && period<93,"시작일부터 최대 93일까지 조회할 수 있습니다.");
         var events=new List<Tuple<string,string>>();
-        void Add(string date,string id,string kind,string qty,string desc,string pos="",string hash=""){
+        void Add(string date,string id,string kind,string qty,string desc,string pos="",string hash="",string supplier="",string project=""){
             if(date.Length<10||String.CompareOrdinal(date.Substring(0,10),start)<0||String.CompareOrdinal(date.Substring(0,10),stop)>0)return;
             if(!Favorites.TryGetValue(id,out var i)||Removed.ContainsKey(id))return;
             Require(events.Count<20000,"조회 기간을 줄여 주세요.");
-            events.Add(Tuple.Create(date,Pack(date,i.Id,i.Code,i.Name,i.Unit,kind,qty,desc,pos,hash)));
+            var line=Pack(date,i.Id,i.Code,i.Name,i.Unit,kind,qty,desc,pos,hash);
+            if(kind=="입고")line+="."+Pack(supplier,project);
+            events.Add(Tuple.Create(date,line));
         }
         if(db is ErpDatabase erp){
-            foreach(var entry in erp.PhoneReceipts(start,stop))Add(entry[0],entry[1],"입고",entry[2],entry[3]==""?"":"발주 "+entry[3]);
+            foreach(var entry in erp.PhoneReceipts(start,stop))Add(entry[0],entry[1],"입고",entry[2],entry[3]==""?"":"발주 "+entry[3],supplier:entry[4],project:entry[5]);
         }else{
             foreach(var item in Favorites.Values)
                 foreach(var line in db.Receipts(Site.Alpha.Code,item.Code).Lines)
-                    Add(line.Date,item.Id,"입고",Number(line.Quantity),line.Purchase);
+                    Add(line.Date,item.Id,"입고",Number(line.Quantity),line.Purchase,supplier:line.Supplier,project:line.Project);
         }
         foreach(var row in Rows.Values.Where(x=>x.Site.Code==Site.Alpha.Code)){
             string key=row.Item.Id;

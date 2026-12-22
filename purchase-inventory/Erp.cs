@@ -136,10 +136,31 @@ FROM dbo.INVENT_WRK WHERE UNT_CD=@site AND ITM_CD=@code GROUP BY TRD_DATE";
             return report;
         }
 
-        internal const string PhoneReceiptSql=@"SELECT H.PDTWHS_DATE,H.ITM_CD,I.ITM_NM,H.WHS_QTY,H.PURORD_NO
-FROM dbo.PDTWHS_HIS H INNER JOIN dbo.ITMMST_INFO I ON I.ITM_CD=H.ITM_CD AND I.PARTS_TYPE=H.PARTS_TYPE
+        // Keep one row per receipt even with ambiguous customer and order data.
+        // The project key includes site, supplier and original purchase date.
+        internal const string PhoneReceiptSql=@"WITH Headers AS (
+    SELECT UNT_CD,PDTWHS_DATE,PDTWHS_NO,
+        CASE WHEN MIN(CST_CD)=MAX(CST_CD) THEN MIN(CST_CD) END AS CST_CD
+    FROM dbo.PDTWHS_MST
+    WHERE UNT_CD=@site AND REPLACE(PDTWHS_DATE,'-','') BETWEEN @start AND @stop
+    GROUP BY UNT_CD,PDTWHS_DATE,PDTWHS_NO
+), Suppliers AS (
+    SELECT CST_CD,CASE WHEN MIN(CST_NM)=MAX(CST_NM) THEN MIN(CST_NM) END AS Supplier
+    FROM dbo.CSTMST_INFO WHERE CST_CD<>'' GROUP BY CST_CD
+), Purchases AS (
+    SELECT UNT_CD,CST_CD,PURORD_DATE,PURORD_NO,
+        CASE WHEN MIN(PROJECT)=MAX(PROJECT) THEN MIN(PROJECT) END AS ProjectName
+    FROM dbo.PURORD_MST WHERE UNT_CD=@site AND CST_CD<>'' AND PURORD_NO<>''
+    GROUP BY UNT_CD,CST_CD,PURORD_DATE,PURORD_NO
+)
+SELECT H.PDTWHS_DATE,H.ITM_CD,I.ITM_NM,H.WHS_QTY,H.PURORD_NO,C.Supplier,P.ProjectName
+FROM dbo.PDTWHS_HIS H
+JOIN Headers M ON M.UNT_CD=H.UNT_CD AND M.PDTWHS_DATE=H.PDTWHS_DATE AND M.PDTWHS_NO=H.PDTWHS_NO
+JOIN dbo.ITMMST_INFO I ON I.ITM_CD=H.ITM_CD AND I.PARTS_TYPE=H.PARTS_TYPE
+LEFT JOIN Suppliers C ON C.CST_CD=M.CST_CD
+LEFT JOIN Purchases P ON P.UNT_CD=H.UNT_CD AND P.CST_CD=M.CST_CD
+    AND P.PURORD_DATE=H.PURORD_DATE AND P.PURORD_NO=H.PURORD_NO
 WHERE H.UNT_CD=@site AND REPLACE(H.PDTWHS_DATE,'-','') BETWEEN @start AND @stop
-AND EXISTS(SELECT 1 FROM dbo.PDTWHS_MST M WHERE M.UNT_CD=H.UNT_CD AND M.PDTWHS_DATE=H.PDTWHS_DATE AND M.PDTWHS_NO=H.PDTWHS_NO)
 ORDER BY H.PDTWHS_DATE DESC,H.PDTWHS_NO DESC,H.PDTWHS_SEQ";
         internal IEnumerable<string[]> PhoneReceipts(string start,string stop){
             using(var cmd=Command(PhoneReceiptSql)){
@@ -147,7 +168,7 @@ ORDER BY H.PDTWHS_DATE DESC,H.PDTWHS_NO DESC,H.PDTWHS_SEQ";
                 cmd.Parameters.Add("@start",SqlDbType.VarChar,8).Value=start.Replace("-","");
                 cmd.Parameters.Add("@stop",SqlDbType.VarChar,8).Value=stop.Replace("-","");
                 using(var reader=cmd.ExecuteReader())
-                    while(reader.Read())yield return new[]{ReceiptReport.Day(reader[0]),Item.Identity(Text(reader,1),Text(reader,2)),Warehouse.Number(Quantity(reader,3)),Text(reader,4)};
+                    while(reader.Read())yield return new[]{ReceiptReport.Day(reader[0]),Item.Identity(Text(reader,1),Text(reader,2)),Warehouse.Number(Quantity(reader,3)),Text(reader,4),Text(reader,5),Text(reader,6)};
             }
         }
         // Detect committed changes by part and order. The watch query is only a wake-up
