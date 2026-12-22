@@ -57,11 +57,29 @@ namespace PurchaseInventory {
             title=app.Label(this,"",486,131,365,34,9,true,Ink);title.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;
             history=app.Btn(this,"이동 내역",872,131,132,ShowLog);history.Anchor=AnchorStyles.Right|AnchorStyles.Top;
             grid=Table(16,176,988,302);Controls.Add(grid);
+            var check=new DataGridViewCheckBoxColumn{Name="issue",ReadOnly=true,HeaderCell=issueHeader,HeaderText="선택",
+                AutoSizeMode=DataGridViewAutoSizeColumnMode.None,Width=44,MinimumWidth=38,
+                Resizable=DataGridViewTriState.False,SortMode=DataGridViewColumnSortMode.NotSortable};
+            check.DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleCenter;
+            grid.Columns.Add(check);
+            // Use the entire checkbox cell as a hit target, as in the main inventory list.
+            grid.MouseDown+=(s,e)=>{
+                if(returning||e.Button!=MouseButtons.Left)return;
+                var hit=grid.HitTest(e.X,e.Y);
+                if(hit.ColumnIndex!=CheckColumn)return;
+                if(hit.Type==DataGridViewHitTestType.ColumnHeader)ToggleEligible();
+                else if(hit.RowIndex>=0)ToggleRow(grid.Rows[hit.RowIndex]);
+            };
+            grid.KeyDown+=(s,e)=>{
+                if(e.KeyCode!=Keys.Space || grid.CurrentCell?.ColumnIndex!=CheckColumn)return;
+                e.SuppressKeyPress=true;
+                ToggleRow(grid.CurrentRow);
+            };
             string[] headers={"품번","품명","청구수량","불출수량","창고","현장","실재고"};
             int[] weights={240,227,105,115,95,95,103};
             grid.ColumnHeadersDefaultCellStyle.WrapMode=DataGridViewTriState.False;
             for(int i=0;i<headers.Length;i++){
-                var c=new DataGridViewTextBoxColumn{HeaderText=headers[i],ReadOnly=i!=QuantityColumn,
+                var c=new DataGridViewTextBoxColumn{HeaderText=headers[i],ReadOnly=i+1!=QuantityColumn,
                     MinimumWidth=i==0?161:i==1?125:i==2||i==3?91:73,FillWeight=weights[i],
                     AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill,SortMode=DataGridViewColumnSortMode.NotSortable};
                 if(i>=2){
@@ -71,24 +89,28 @@ namespace PurchaseInventory {
                 }
                 grid.Columns.Add(c);
             }
-            grid.Columns[5].DefaultCellStyle.BackColor=Color.FromArgb(221,246,240);
-            grid.Columns[6].DefaultCellStyle.ForeColor=Teal;
+            grid.Columns[6].DefaultCellStyle.BackColor=Color.FromArgb(221,246,240);
+            grid.Columns[7].DefaultCellStyle.ForeColor=Teal;
             grid.Columns[QuantityColumn].DefaultCellStyle.BackColor=Color.FromArgb(255,244,192);
             grid.Columns[QuantityColumn].DefaultCellStyle.SelectionBackColor=Color.FromArgb(255,229,137);
             grid.EditMode=DataGridViewEditMode.EditOnEnter;
-            grid.CellValueChanged+=(s,e)=>{if(!updating && e.RowIndex>=0 && e.ColumnIndex==QuantityColumn)Preview();};
+            grid.CellValueChanged+=(s,e)=>{
+                if(updating||e.RowIndex<0)return;
+                if(e.ColumnIndex==CheckColumn)UpdateChecks();
+                if(e.ColumnIndex==CheckColumn||e.ColumnIndex==QuantityColumn)Preview();
+            };
             grid.CellEnter+=(s,e)=>{if(!updating && e.RowIndex>=0)Preview(grid.Rows[e.RowIndex]);};
             grid.CellDoubleClick+=(s,e)=>{
-                if(e.RowIndex<0 || e.ColumnIndex<0 || e.ColumnIndex>1)return;
+                if(e.RowIndex<0 || e.ColumnIndex<1 || e.ColumnIndex>2)return;
                 var gr=grid.Rows[e.RowIndex];
                 if(gr.ReadOnly)return;
                 var cell=gr.Cells[QuantityColumn];
-                cell.Value=String.IsNullOrWhiteSpace(Convert.ToString(cell.Value))?Q(((PartGroup)gr.Tag).Maximum):"";
+                cell.Value=returning && !String.IsNullOrWhiteSpace(Convert.ToString(cell.Value))?"":Q(((PartGroup)gr.Tag).Maximum);
             };
             var bottom=AnchorStyles.Bottom|AnchorStyles.Left;
             var workerLabel=app.Label(this,"작업자",16,489,63,32,10,true,Ink);workerLabel.Anchor=bottom;
             worker=new TextBox{Location=new Point(83,493),Width=165,MaxLength=64,Anchor=bottom,AccessibleName="수령 또는 반납 작업자"};Controls.Add(worker);
-            var hint=app.Label(this,"V1 · V2 · V3 품번만 표시  /  불출·반납 시 실재고 유지",262,486,545,41,9,false,Muted);
+            var hint=app.Label(this,"V1 · V2 · V3 품번만 표시  /  체크한 품목만 불출합니다.",262,486,545,41,9,false,Muted);
             hint.Anchor=bottom|AnchorStyles.Right;
             commit=app.Btn(this,"불출 확인",823,488,181,Confirm,true);commit.Anchor=AnchorStyles.Right|AnchorStyles.Bottom;
             message=app.Label(this,"",16,529,988,68,10,true,Teal);message.Anchor=bottom|AnchorStyles.Right;
@@ -156,7 +178,33 @@ namespace PurchaseInventory {
                    code.EndsWith("V2",StringComparison.OrdinalIgnoreCase) ||
                    code.EndsWith("V3",StringComparison.OrdinalIgnoreCase);
         }
-        const int QuantityColumn=3;
+        const int CheckColumn=0,QuantityColumn=4;
+        readonly MarkHeaderCell issueHeader=new MarkHeaderCell();
+        void UpdateChecks(){
+            if(returning)return;
+            int eligible=0,selected=0;
+            foreach(DataGridViewRow row in grid.Rows){
+                if(row.ReadOnly)continue;
+                eligible++;
+                if(Equals(row.Cells[CheckColumn].Value,true))selected++;
+            }
+            issueHeader.UpdateState(eligible>0,selected,eligible);
+        }
+        void ToggleRow(DataGridViewRow row){
+            if(writing||updating||returning||row==null||row.ReadOnly||!grid.EndEdit())return;
+            var cell=row.Cells[CheckColumn];
+            cell.Value=!Equals(cell.Value,true);
+        }
+        void ToggleEligible(){
+            if(writing||updating||returning||!issueHeader.CanToggle||!grid.EndEdit())return;
+            bool check=issueHeader.MarkState!=CheckState.Checked;
+            updating=true;
+            try{
+                foreach(DataGridViewRow row in grid.Rows)
+                    if(!row.ReadOnly)row.Cells[CheckColumn].Value=check;
+            }finally{updating=false;}
+            UpdateChecks();Preview();
+        }
         sealed class PartGroup {
             internal Claim[] Lines;
             internal CountRecord Stock;
@@ -202,34 +250,41 @@ namespace PurchaseInventory {
                 commit.Text=returning?"반납 확인":opening.Checked?"기존 불출 등록":"불출 확인";
                 grid.Columns[QuantityColumn].HeaderText=returning?"반납수량":"불출수량";
                 grid.Rows.Clear();
+                grid.Columns[CheckColumn].Visible=!returning;
                 grid.SuspendLayout();
                 foreach(var parts in claims.Where(ListedPart).GroupBy(c=>c.Code,StringComparer.OrdinalIgnoreCase)){
                     var lines=parts.ToArray();
                     var g=GroupPart(lines);var r=g.Stock;
                     if(returning && g.Here==0)continue;
                     string name=lines.Select(c=>c.Name).FirstOrDefault(n=>!String.IsNullOrWhiteSpace(n))??r?.Item.Name??"";
-                    int i=grid.Rows.Add(parts.Key,name,Q(lines.Sum(c=>c.Qty)),g.Reason??"",
+                    decimal requested=lines.Sum(c=>c.Qty);
+                    int i=grid.Rows.Add(false,parts.Key,name,Q(requested),g.Reason??(returning?"":Q(g.Maximum)),
                         r==null?"—":Q(r.InWarehouse),r==null?"—":Q(r.FieldQty),r==null?"—":Q(r.Managed));
                     var gr=grid.Rows[i];gr.Tag=g;
-                    gr.Cells[2].ToolTipText=lines.Length+"개 청구행 합계 · "+lines[0].Unit;
-                    gr.Cells[5].ToolTipText="전체 현장재고 중 이 수주 잔량 "+Q(g.Here);
+                    gr.Cells[3].ToolTipText=lines.Length+"개 청구행 합계 · "+lines[0].Unit;
+                    gr.Cells[6].ToolTipText="전체 현장재고 중 이 수주 잔량 "+Q(g.Here);
                     var qty=gr.Cells[QuantityColumn];
                     qty.ToolTipText=g.Reason??("처리 가능 "+Q(g.Maximum)+" "+lines[0].Unit);
                     if(g.Reason!=null){
                         gr.ReadOnly=true;qty.Style.ForeColor=Muted;qty.Style.BackColor=Pale;
+                        gr.Cells[CheckColumn].ToolTipText=g.Reason;
+                        gr.Cells[CheckColumn].Style.BackColor=Pale;
+                    }else if(!returning && g.Maximum<requested){
+                        qty.Style.ForeColor=Color.Firebrick;
+                        qty.ToolTipText="기존 불출·납품과 창고재고를 반영한 최대 수량 "+Q(g.Maximum);
                     }
                 }
                 title.Text=order+" · "+grid.Rows.Count+"품목  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"품목";
-                grid.ClearSelection();
+                grid.ClearSelection();UpdateChecks();
             }finally{grid.ResumeLayout();updating=false;}
             Preview();
         }
         List<FieldEdit> Plan(){
             var edits=new List<FieldEdit>();
             foreach(DataGridViewRow gr in grid.Rows){
-                if(gr.ReadOnly)continue;
+                if(gr.ReadOnly || (!returning && !Equals(gr.Cells[CheckColumn].Value,true)))continue;
                 string raw=Convert.ToString(gr.Cells[QuantityColumn].Value).Trim();
-                if(raw=="")continue;
+                if(returning && raw=="")continue;
                 var g=(PartGroup)gr.Tag;
                 if(!System.Text.RegularExpressions.Regex.IsMatch(raw,@"^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,6})?$") ||
                    !Decimal.TryParse(raw,NumberStyles.Number,CultureInfo.InvariantCulture,out var q)||q<=0||q>g.Maximum
@@ -255,6 +310,8 @@ namespace PurchaseInventory {
                     var g=selected?.Tag as PartGroup;
                     Say(grid.Rows.Count==0?(returning?"이 수주에 반납할 V1·V2·V3 현장재고가 없습니다.":"품번이 V1, V2, V3로 끝나는 청구 부품이 없습니다."):
                         opening.Checked?"실재고에 이미 포함된 수량만 현장으로 구분합니다. 이전 수기 차감분은 중복 등록하지 마세요.":
+                        !returning?(g!=null && g.Reason!=null?g.Code+" · "+g.Reason:
+                        "불출할 품목만 체크하세요. 노란 칸의 수량을 수정할 수 있습니다. 빨간 숫자는 청구수량보다 적은 불출 가능 수량입니다."):
                         g!=null?g.Code+" · 이 수주 현장 잔량 "+Q(g.Here)+" · "+(g.Reason??("최대 "+Q(g.Maximum)+"까지 노란 칸에 입력하세요.")):
                         "노란 칸에 수량을 입력하세요. 품번이나 품명을 두 번 누르면 최대 수량을 입력하거나 지웁니다.");return;
                 }
