@@ -15,7 +15,7 @@ namespace PurchaseInventory
     internal sealed class Transfer
     {
         static readonly byte[] Magic=Encoding.ASCII.GetBytes("PSTOCK01");
-        static readonly string[] Names={"inventory.xml","favorites-100.xml","removed-100.xml"};
+        static readonly string[] Names={"inventory.xml","favorites-100.xml","removed-100.xml",InventoryStore.ExclusionsFile};
         static readonly string[] Locks={"inventory.lock","favorites-100.xml.lock","removed-100.xml.lock"};
         const string Drawings="drawings-100";
         const string Invalid="백업 파일이 손상되었거나 지원하지 않는 형식입니다.";
@@ -82,6 +82,7 @@ namespace PurchaseInventory
         static string Inspect(string path,int pictures){
             var store=new InventoryStore(path,"100");
             var rows=store.Load();
+            store.ReadFieldExclusions();
             var hidden=store.Removed.Read();
             var list=store.Favorites.Read(rows);
             int active=list.Keys.Count(k=>!hidden.ContainsKey(k));

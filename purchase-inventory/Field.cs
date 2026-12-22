@@ -25,6 +25,47 @@ namespace PurchaseInventory {
     internal string Version;
  }
  internal sealed partial class InventoryStore {
+    internal const string ExclusionsFile="field-exclusions-100.txt";
+    const string ExclusionsHeader="FieldExclusions/1";
+    internal static string CleanPartName(string name){
+        return String.Join(" ",(name??"").Split((char[])null,StringSplitOptions.RemoveEmptyEntries));
+    }
+    internal HashSet<string> ReadFieldExclusions(){
+        var result=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try{
+            using(var file=new FileStream(Path.Combine(folder,ExclusionsFile),FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete))
+            using(var input=new StreamReader(file,new System.Text.UTF8Encoding(false,true))){
+                if(input.ReadLine()!=ExclusionsHeader)throw new InvalidDataException("제외 품명 설정 파일을 확인하세요.");
+                string line;
+                while((line=input.ReadLine())!=null){
+                    var name=CleanPartName(line);
+                    if(name.Length==0 || name.Any(Char.IsControl) || !result.Add(name))
+                        throw new InvalidDataException("제외 품명 설정 파일을 확인하세요.");
+                }
+                return result;
+            }
+        }catch(FileNotFoundException){}catch(DirectoryNotFoundException){}
+        // An explicitly saved empty list must stay empty after restart.
+        result.UnionWith(new[]{"BASE","MAIN COVER","SENSOR DOG","FRONT COVER","REAR COVER"});
+        return result;
+    }
+    internal void SaveFieldExclusions(HashSet<string> original,HashSet<string> names){
+        if(names.Any(n=>String.IsNullOrWhiteSpace(n)||n!=CleanPartName(n)||n.Any(Char.IsControl)))
+            throw new InvalidDataException("제외할 품명을 확인하세요.");
+        Directory.CreateDirectory(folder);
+        var path=Path.Combine(folder,ExclusionsFile);
+        var temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        using(var gate=File.Open(Path.Combine(folder,"inventory.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)){
+            if(!original.SetEquals(ReadFieldExclusions()))
+                throw new InvalidDataException("다른 창에서 목록을 변경했습니다. 취소 후 다시 열어 주세요.");
+            try{
+                File.WriteAllLines(temp,new[]{ExclusionsHeader}.Concat(names.OrderBy(s=>s,StringComparer.OrdinalIgnoreCase)),new System.Text.UTF8Encoding(false,true));
+                if(File.Exists(path))File.Replace(temp,path,null);
+                else File.Move(temp,path);
+            }finally{if(File.Exists(temp))File.Delete(temp);}
+        }
+    }
+
     readonly List<string> review=new List<string>();
     static void ReadField(XmlElement row,CountRecord record){
         foreach(XmlElement e in row.SelectNodes("field")){

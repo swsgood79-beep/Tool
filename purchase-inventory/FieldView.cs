@@ -17,7 +17,8 @@ namespace PurchaseInventory {
         }
         dialogOpen=true;
         try{using(var w=new FieldWindow(this))w.ShowDialog(this);}
-        finally{dialogOpen=false;UpdateControls();if(!sampleMode)Synchronize(false);}
+        // The normal movement timer resumes when the dialog closes.
+        finally{dialogOpen=false;UpdateControls();}
     }
     internal sealed class FieldWindow:Form {
         readonly MainForm app;
@@ -26,7 +27,7 @@ namespace PurchaseInventory {
         readonly TextBox search;
         readonly Label orderNumber,projectName;
         readonly Label message,title;
-        readonly Button issue,back,commit,history,find,close;
+        readonly Button issue,back,commit,history,find,close,manage;
         readonly DataGridView grid;
         readonly CheckBox opening;
         bool writing,returning,updating;
@@ -40,12 +41,14 @@ namespace PurchaseInventory {
             ClientSize=new Size(1020,612);MinimumSize=new Size(930,510);AutoScaleMode=AutoScaleMode.Dpi;
             var top=new Panel{Dock=DockStyle.Top,Height=56,BackColor=Navy};Controls.Add(top);
             app.Label(top,"수주별 불출·반납",16,6,275,43,15,true,Color.White);
-            app.Label(top,sample?"예시 모드  ·  ERP 연결 안 함":"설계관리  ›  청구현황    ·    사업장 100    ·    ERP 읽기 전용",288,10,485,34,10,false,Color.FromArgb(185,233,232));
+            app.Label(top,sample?"예시 모드  ·  ERP 연결 안 함":"설계관리  ›  청구현황    ·    사업장 100    ·    ERP 읽기 전용",288,10,374,34,10,false,Color.FromArgb(185,233,232));
+            manage=app.Btn(top,"제외 품명 관리",764,10,138,EditExclusions);
+            manage.Anchor=AnchorStyles.Top|AnchorStyles.Right;
             close=app.Btn(top,"닫기",910,10,94,Close);close.Anchor=AnchorStyles.Top|AnchorStyles.Right;CancelButton=close;
             app.Label(this,"수주번호 · 프로젝트명 · 청구번호",16,61,260,26,9,true,Ink);
             search=new TextBox{Location=new Point(16,90),Width=260,MaxLength=120,AccessibleName="수주 검색"};
-            Controls.Add(search);find=app.Btn(this,"조회",283,85,68,()=>Fetch(true),true);
-            search.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Fetch(true);}};
+            Controls.Add(search);find=app.Btn(this,"조회",283,85,68,()=>Fetch(),true);
+            search.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;Fetch();}};
             app.Label(this,"수주번호",367,61,172,25,9,true,Ink);
             app.Label(this,"프로젝트명",549,61,250,25,9,true,Ink);
             orderNumber=app.Label(this,"",367,87,172,32,11,true,Blue);
@@ -135,7 +138,7 @@ namespace PurchaseInventory {
         void Say(string s,bool bad=false){message.ForeColor=bad?Color.Firebrick:Teal;message.Text=s;}
         void Lock(bool v){
             writing=v;
-            search.Enabled=find.Enabled=close.Enabled=!v;
+            search.Enabled=find.Enabled=close.Enabled=manage.Enabled=!v;
             grid.Enabled=opening.Enabled=issue.Enabled=back.Enabled=history.Enabled=!v && order!="";
             commit.Enabled=false;
         }
@@ -163,26 +166,24 @@ namespace PurchaseInventory {
             if(client=="" || name.StartsWith(client,StringComparison.OrdinalIgnoreCase))return name;
             return name==""?client:client+" "+name;
         }
-        async void Fetch(bool searchOrders,string notice=""){
+        async void Fetch(){
             if(writing)return;
-            string term=search.Text.Trim(),target=order,projectText=project,caption=projectName.Text;
+            string term=search.Text.Trim();
             ClearResult();
-            if(searchOrders && term==""){search.Focus();return;}
+            if(term==""){search.Focus();return;}
             Lock(true);Say("ERP 청구현황 조회 중…");
             try{
-                if(searchOrders){
-                    var matches=await Task.Run(()=>{using(var db=OpenChecked())return ((IClaims)db).Orders(term);});
-                    if(matches.Count==0){Say("일치하는 수주가 없습니다. 검색어를 확인하세요.");return;}
-                    var match=matches.FirstOrDefault(x=>String.Equals(x[0],term,StringComparison.OrdinalIgnoreCase));
-                    if(match==null && matches.Count>1){
-                        Say("여러 수주가 검색되었습니다. 수주번호를 정확히 입력해 주세요.",true);
-                        return;
-                    }
-                    match=match??matches[0];
-                    target=match[0];projectText=match[1];
-                    caption=ProjectCaption(match[2],projectText);
+                var matches=await Task.Run(()=>{using(var db=OpenChecked())return ((IClaims)db).Orders(term);});
+                if(matches.Count==0){Say("일치하는 수주가 없습니다. 검색어를 확인하세요.");return;}
+                var match=matches.FirstOrDefault(x=>String.Equals(x[0],term,StringComparison.OrdinalIgnoreCase));
+                if(match==null && matches.Count>1){
+                    Say("여러 수주가 검색되었습니다. 수주번호를 정확히 입력해 주세요.",true);
+                    return;
                 }
+                match=match??matches[0];
+                string target=match[0],projectText=match[1],caption=ProjectCaption(match[2],match[1]);
                 var store=app.Store(source);
+                exclusions=store.ReadFieldExclusions();
                 var lines=await Task.Run(()=>{
                     using(var db=OpenChecked()){
                         rows=store.Refresh(db);
@@ -195,9 +196,8 @@ namespace PurchaseInventory {
                 claims=lines;foreach(var c in claims)c.Project=project;
                 app.counts=rows;app.waiting=store.PendingOrders();app.minimums=store.Minimums;app.RecountFavorites();app.RefreshView(null);
                 Lock(false);Fill();
-                if(notice!="")Say(notice);
-                else if(app.waiting.Any(v=>v.StartsWith(order+" · "))) Say("납품 확인 필요 · 메인에서 ‘납품 확인 필요’를 눌러 세부 내역을 확인하세요.",true);
-            }catch(Exception e){ClearResult();Say((notice!=""?notice+" · ":"")+"조회 실패 · "+ErrorSummary(e),true);}
+                if(app.waiting.Any(v=>v.StartsWith(order+" · "))) Say("납품 확인 필요 · 메인에서 ‘납품 확인 필요’를 눌러 세부 내역을 확인하세요.",true);
+            }catch(Exception e){ClearResult();Say("조회 실패 · "+ErrorSummary(e),true);}
             finally{if(writing)Lock(false);}
         }
         CountRecord Row(Claim c)=>rows.TryGetValue(InventoryStore.Key(shownSite.Code,c.Code),out var row)?row:null;
@@ -205,11 +205,83 @@ namespace PurchaseInventory {
             if(writing)return;
             returning=backMode;updating=true;opening.Checked=false;updating=false;Fill();
         }
-        static readonly HashSet<string> ExcludedNames=new HashSet<string>(StringComparer.OrdinalIgnoreCase){
-            "BASE","MAIN COVER","SENSOR DOG","FRONT COVER","REAR COVER"
-        };
-        static bool ExcludedName(string name){
-            return ExcludedNames.Contains(String.Join(" ",name.Split((char[])null,StringSplitOptions.RemoveEmptyEntries)));
+        HashSet<string> exclusions;
+        void EditExclusions(){
+            if(writing || !grid.EndEdit())return;
+            var store=app.Store(source);
+            HashSet<string> original;
+            try{original=store.ReadFieldExclusions();}
+            catch(Exception ex){Say("제외 품명 조회 실패 · "+ErrorSummary(ex),true);return;}
+            var names=new HashSet<string>(original,StringComparer.OrdinalIgnoreCase);
+            using(var dialog=new Form{Text="제외 품명 관리",Font=app.Font,BackColor=Canvas,ClientSize=new Size(500,463),
+                FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,
+                MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi}){
+                var top=new Panel{Dock=DockStyle.Top,Height=52,BackColor=Navy};
+                dialog.Controls.Add(top);
+                app.Label(top,"제외 품명 관리",18,6,300,40,14,true,Color.White);
+                app.Label(dialog,"현장 불출과 창고 반납에서 품명이 일치하는 부품을 숨깁니다.",18,57,464,30,10,false,Ink);
+                var input=new TextBox{AccessibleName="제외할 품명",Location=new Point(18,99),Width=358,MaxLength=512};
+                var list=new ListBox{AccessibleName="제외 품명 목록",Location=new Point(18,179),Size=new Size(464,180),
+                    IntegralHeight=false,ItemHeight=24,HorizontalScrollbar=true,SelectionMode=SelectionMode.MultiExtended,ForeColor=Navy};
+                dialog.Controls.Add(input);dialog.Controls.Add(list);
+                var count=app.Label(dialog,"",18,137,215,35,10,true,Ink);
+                var note=app.Label(dialog,"",18,361,464,43,9,false,Muted);
+                note.UseMnemonic=false;
+                void Info(string text,bool error=false){note.Text=text;note.ForeColor=error?Color.Firebrick:Muted;}
+                void Render(){
+                    list.BeginUpdate();
+                    list.Items.Clear();
+                    foreach(var n in names.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase))list.Items.Add(n);
+                    list.ClearSelected();list.EndUpdate();
+                    count.Text="제외 목록  "+names.Count+"개";
+                }
+                var add=app.Btn(dialog,"추가",385,94,97,()=>{
+                    var name=InventoryStore.CleanPartName(input.Text);
+                    if(name.Length==0 || name.Any(Char.IsControl)){Info("제외할 품명을 입력하세요.",true);input.Focus();return;}
+                    if(!names.Add(name)){Info("이미 제외 목록에 있는 품명입니다.",true);input.SelectAll();input.Focus();return;}
+                    Render();list.SelectedItem=name;input.Clear();input.Focus();
+                    Info("목록에 추가했습니다. 저장하면 적용됩니다.");
+                },true);
+                var remove=app.Btn(dialog,"선택 삭제",375,137,107,()=>{
+                    foreach(string name in list.SelectedItems.Cast<string>().ToArray())names.Remove(name);
+                    Render();Info("저장하면 삭제한 품명이 다시 표시됩니다.");
+                });
+                remove.Enabled=false;
+                list.SelectedIndexChanged+=(s,e)=>remove.Enabled=list.SelectedIndex>=0;
+                var selected=Convert.ToString(grid.CurrentRow?.Cells[2].Value);
+                var copy=app.Btn(dialog,"선택 행 품명",247,137,120,()=>{input.Text=selected;input.Focus();input.SelectAll();});
+                copy.Enabled=!String.IsNullOrWhiteSpace(selected);
+                var cancel=app.Btn(dialog,"취소",244,410,108,()=>dialog.DialogResult=DialogResult.Cancel);
+                app.Btn(dialog,"저장",360,410,122,()=>{
+                    if(!String.IsNullOrWhiteSpace(input.Text)){Info("입력한 품명을 추가하거나 입력 칸을 비워 주세요.",true);input.Focus();return;}
+                    try{
+                        if(!original.SetEquals(names))store.SaveFieldExclusions(original,names);
+                        dialog.DialogResult=DialogResult.OK;
+                    }catch(Exception ex){Info("저장 실패 · "+ErrorSummary(ex),true);}
+                },true);
+                dialog.CancelButton=cancel;dialog.AcceptButton=add;
+                Render();Info("대소문자와 여분의 공백은 무시합니다. 저장하면 이 PC에 적용됩니다.");
+                dialog.Shown+=(s,e)=>input.Focus();
+                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+            }
+            if(exclusions!=null && exclusions.SetEquals(names))return;
+            exclusions=names;
+            if(order==""){Say("제외 품명 "+names.Count+"개 적용 · 수주를 조회하세요.");return;}
+            // Preserve unsaved quantities and checks for parts that remain visible.
+            var prior=grid.Rows.Cast<DataGridViewRow>().Where(r=>!r.ReadOnly)
+                .ToDictionary(r=>((PartGroup)r.Tag).Code,r=>new{Mark=r.Cells[CheckColumn].Value,Qty=r.Cells[QuantityColumn].Value},StringComparer.OrdinalIgnoreCase);
+            Fill();
+            updating=true;
+            try{
+                foreach(DataGridViewRow row in grid.Rows){
+                    if(!row.ReadOnly && prior.TryGetValue(((PartGroup)row.Tag).Code,out var edit)){
+                        row.Cells[QuantityColumn].Value=edit.Qty;
+                        row.Cells[CheckColumn].Value=edit.Mark;
+                    }
+                }
+                UpdateChecks();
+            }finally{updating=false;}
+            Preview();
         }
         static bool ListedPart(Claim c){
             string code=(c.Code??"").Trim();
@@ -297,7 +369,7 @@ namespace PurchaseInventory {
                     if(returning && g.Here==0)continue;
                     string name=lines.Select(c=>c.Name).FirstOrDefault(n=>!String.IsNullOrWhiteSpace(n))??r?.Item.Name??"";
                     // Only filter the displayed group. Keep all claims for delivery reconciliation and history.
-                    if(ExcludedName(name))continue;
+                    if(exclusions.Contains(InventoryStore.CleanPartName(name)))continue;
                     decimal requested=lines.Sum(c=>c.Qty);
                     int i=grid.Rows.Add(false,parts.Key,name,Q(requested),g.Reason??(returning?"":Q(g.Maximum)),
                         r==null?"—":Q(r.InWarehouse),r==null?"—":Q(r.FieldQty),r==null?"—":Q(r.Managed));
@@ -392,7 +464,9 @@ namespace PurchaseInventory {
             if(done){
                 updating=true;opening.Checked=false;updating=false;
                 app.RefreshView(null);
-                Fetch(false,order+"  ·  "+summary.Length+"품목 "+label+" 완료");
+                // MoveField has already validated the submitted claims and returned the saved balances.
+                Fill();
+                Say(order+"  ·  "+summary.Length+"품목 "+label+" 완료");
             }
         }
         void ShowLog(){
