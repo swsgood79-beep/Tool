@@ -10,6 +10,7 @@ import (
 )
 
 type pendingPeriodKey struct{}
+type pendingExcludeDeliveredKey struct{}
 type pendingLine struct {
 	Order    string  `json:"order"`
 	Purchase string  `json:"purchase"`
@@ -34,11 +35,12 @@ type pendingResult struct {
 	Error     string        `json:"error,omitempty"`
 }
 type pendingLoad struct {
-	done    chan struct{}
-	folder  string
-	period  erpDBPreviewRange
-	result  pendingResult
-	expires time.Time
+	done             chan struct{}
+	folder           string
+	period           erpDBPreviewRange
+	excludeDelivered bool
+	result           pendingResult
+	expires          time.Time
 }
 
 func pendingDate(s string) string {
@@ -122,11 +124,11 @@ func pendingList(report ERPDBReport, period erpDBPreviewRange, at time.Time) pen
 }
 
 // The caller holds a.mu. Share one in-flight read, never run PowerShell under the application lock.
-func (a *App) pendingRead(folder string, period erpDBPreviewRange, now time.Time, refresh bool) *pendingLoad {
-	if job := a.pendingOrders; job != nil && folder == job.folder && period == job.period && (job.expires.IsZero() || !refresh && job.expires.After(now)) {
+func (a *App) pendingRead(folder string, period erpDBPreviewRange, now time.Time, refresh, excludeDelivered bool) *pendingLoad {
+	if job := a.pendingOrders; job != nil && folder == job.folder && period == job.period && job.excludeDelivered == excludeDelivered && (job.expires.IsZero() || !refresh && job.expires.After(now)) {
 		return job
 	}
-	job := &pendingLoad{folder: folder, period: period, done: make(chan struct{})}
+	job := &pendingLoad{folder: folder, excludeDelivered: excludeDelivered, period: period, done: make(chan struct{})}
 	a.pendingOrders = job
 	probe := a.erpDBProbe
 	if probe == nil && !a.testMode {
@@ -137,7 +139,8 @@ func (a *App) pendingRead(folder string, period erpDBPreviewRange, now time.Time
 		defer cancel()
 		report := ERPDBReport{}
 		if probe != nil {
-			report = probe(context.WithValue(ctx, pendingPeriodKey{}, period), folder)
+			ctx = context.WithValue(ctx, pendingPeriodKey{}, period)
+			report = probe(context.WithValue(ctx, pendingExcludeDeliveredKey{}, excludeDelivered), folder)
 		}
 		result := pendingList(report, period, time.Now())
 		a.mu.Lock()
@@ -203,8 +206,15 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 		http.Error(w, "발주일 시작일과 종료일을 확인하세요.", 400)
 		return true
 	}
-	// Different ranges must never share a result. Wait without holding the application lock.
-	for a.pendingOrders != nil && a.pendingOrders.expires.IsZero() && a.pendingOrders.period != period {
+	q := r.URL.Query()
+	if q.Has("excludeDelivered") && (len(q["excludeDelivered"]) != 1 || q.Get("excludeDelivered") != "1" && q.Get("excludeDelivered") != "0") {
+		a.mu.Unlock()
+		http.Error(w, "납품 제외 조건을 확인하세요.", 400)
+		return true
+	}
+	excludeDelivered := q.Get("excludeDelivered") == "1"
+	// Different ranges and delivery filters must never share a result. Wait without holding the application lock.
+	for a.pendingOrders != nil && a.pendingOrders.expires.IsZero() && (a.pendingOrders.period != period || a.pendingOrders.excludeDelivered != excludeDelivered) {
 		done := a.pendingOrders.done
 		a.mu.Unlock()
 		select {
@@ -219,7 +229,7 @@ func (a *App) pendingHTTP(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 	}
-	job := a.pendingRead(a.erpDBSyncConfig().Folder, period, time.Now(), r.URL.Query().Get("refresh") == "1")
+	job := a.pendingRead(a.erpDBSyncConfig().Folder, period, time.Now(), q.Get("refresh") == "1", excludeDelivered)
 	a.mu.Unlock()
 	if !a.waitPending(w, r, job.done, job.folder) {
 		return true

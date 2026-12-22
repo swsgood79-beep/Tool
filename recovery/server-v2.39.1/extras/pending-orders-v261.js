@@ -3,6 +3,7 @@
  const $=id=>document.getElementById(id);
  const query=$('query'), vendor=$('vendor'), late=$('late'), items=$('items');
  let rows=[],today='',limit=50,available=false,busy=false,controller,epoch=0;
+ const excludeDelivered=$('exclude-delivered');
  const from=$('from'),to=$('to');
  const defaultPeriod=$('period').textContent;
  let active='',dirty=false;
@@ -431,8 +432,8 @@
  function warning(text){
    $('warning').textContent=text;$('warning').hidden=!text;
  }
- async function load(fresh=false){
-   if(busy||document.hidden||dirty)return;
+ async function load(fresh=false,filterChange=false){
+   if(busy||document.hidden||(dirty&&!filterChange))return;
    busy=true;$('refresh').disabled=$('apply').disabled=true;
    const turn=++epoch, cancel=controller=new AbortController();
    const timer=setTimeout(()=>cancel.abort(),45000);
@@ -441,6 +442,7 @@
    try{
      const params=new URLSearchParams(active);
      if(fresh)params.set('refresh','1');
+     if(excludeDelivered.checked)params.set('excludeDelivered','1');
      const res=await fetch('/pending-orders/data?'+params,{cache:'no-store',signal:cancel.signal,redirect:'error'});
      if(res.status===403){forgetDirectory();message='로그인 상태와 미입고 현황 권한을 확인해 주세요. 권한은 대표 관리자가 설정합니다.';throw Error()}
      const data=await res.json();
@@ -473,7 +475,16 @@
    indexProjects();
  }
  late.onclick=()=>{setLate(late.getAttribute('aria-pressed')!=='true');render()};
- $('clear').onclick=()=>{query.value='';setLate(false);pickVendor('')};
+ function changeDeliveryFilter(){
+   epoch++;controller?.abort();busy=false;
+   clearData();limit=50;warning('');
+   load(true,true);
+ }
+ excludeDelivered.onchange=changeDeliveryFilter;
+ $('clear').onclick=()=>{
+   query.value='';setLate(false);pickVendor('');
+   if(excludeDelivered.checked){excludeDelivered.checked=false;changeDeliveryFilter()}
+ };
  $('more').onclick=()=>{limit+=50;render(false)};
  function reload(){
    if(busy)return;
@@ -495,7 +506,7 @@
    epoch++;controller?.abort();busy=false;clearData();forgetDirectory();query.value='';
    // History restoration can fire visibilitychange before pageshow.
    // Discard the manual range before either event starts the next request.
-   active='';dirty=false;
+   active='';dirty=false;excludeDelivered.checked=false;
    $('dates').reset();to.setCustomValidity('');$('period').textContent=defaultPeriod;
  });
  window.addEventListener('pageshow',e=>{if(e.persisted)load(true)});

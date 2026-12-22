@@ -16,7 +16,11 @@ header button{width:76px;padding:0;font-size:13px;border-color:#61778d;backgroun
 .search{display:flex;align-items:center;gap:10px;padding:0 12px;background:white;color:#48637e;border:1px solid #b6c8dc;border-radius:12px}
 .search:focus-within{outline:2px solid #1d67cf}
 input{min-width:0;flex:1;padding:0;border:0;outline:0;color:#102b45;font-size:16px;min-height:48px}
-.filters{margin:10px 0 19px}
+.filters{margin:10px 0 4px}
+.delivery-filter{display:inline-flex;align-items:center;gap:8px;min-height:42px;margin:0 0 8px;color:#324d69;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.delivery-filter input{flex:none;width:18px;height:18px;min-height:18px;margin:0;accent-color:#185dbd;cursor:pointer}
+.delivery-filter input:focus-visible{outline:2px solid #185dbd;outline-offset:3px}
+.delivery-filter input:checked+span{color:#114fa3}
 select{flex:1;min-width:0;text-overflow:ellipsis;padding:0 8px;font-size:16px}
 #late[aria-pressed=true]{background:#ffe8e5;border-color:#edaba6;color:#ae2820}
 #warning{padding:12px;border-radius:10px;background:#fff0d6;color:#844700}

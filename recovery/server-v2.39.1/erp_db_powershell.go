@@ -30,6 +30,9 @@ func erpDBPowerShellCommand(ctx context.Context, folder string) *exec.Cmd {
 	if directory, _ := ctx.Value(pendingVendorsKey{}).(bool); directory {
 		prefix += "$PendingVendors=$true\n"
 	} else if dates, ok := ctx.Value(pendingPeriodKey{}).(erpDBPreviewRange); ok {
+		if exclude, _ := ctx.Value(pendingExcludeDeliveredKey{}).(bool); exclude {
+			prefix += "$ExcludeDelivered=$true\n"
+		}
 		prefix += "$PendingPurchases=$true\n$DateFrom='" + dates.From + "'\n$DateTo='" + dates.To + "'\n"
 	}
 	if syncOnly, _ := ctx.Value(erpDBSyncKey{}).(bool); syncOnly {

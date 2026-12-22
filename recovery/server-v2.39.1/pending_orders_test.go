@@ -40,7 +40,36 @@ func pendingFixture(ctx context.Context, folder string) ERPDBReport {
 		}
 		report.PendingRows = append(report.PendingRows, pendingDBRow{pendingLine: pendingLine{Project: "시범 자동화 라인", Order: fmt.Sprintf("AB1234-%03d", i/6+1), Purchase: fmt.Sprintf("TEST-%05d", i+1), Vendor: vendor, Code: fmt.Sprintf("DEMO-AX-%03d", i), Item: "모터 브래킷", Quantity: float64(i) + 1.5, Due: day.AddDate(0, 0, i-2).Format("20060102")}, Ordered: period.From})
 	}
+	if exclude, _ := ctx.Value(pendingExcludeDeliveredKey{}).(bool); exclude {
+		report.PendingRows = report.PendingRows[6:]
+	}
 	return report
+}
+func TestPendingExcludeDelivered(t *testing.T) {
+	a := fixture(t)
+	owner := adminCookie(a)
+	a.erpDBProbe = pendingFixture
+	for _, v := range []string{"1", "0", "1", ""} {
+		url := "/pending-orders/data"
+		if v != "" {
+			url += "?excludeDelivered=" + v
+		}
+		w := call(a, "GET", url, nil, owner)
+		if w.Code != 200 || strings.Contains(w.Body.String(), "AB1234-001") != (v != "1") || !strings.Contains(w.Body.String(), "AB1234-002") {
+			t.Fatal("delivery filter or cache", v, w.Code)
+		}
+		ctx := context.WithValue(context.Background(), pendingPeriodKey{}, pendingPeriod(time.Now()))
+		cmd := erpDBPowerShellCommand(context.WithValue(ctx, pendingExcludeDeliveredKey{}, v == "1"), "")
+		b, _ := io.ReadAll(cmd.Stdin)
+		if strings.Contains(string(b), "$ExcludeDelivered=$true") != (v == "1") || !strings.Contains(string(b), "dbo.PDTDEV_HIS d") || !strings.Contains(string(b), "HAVING SUM(CAST(d.DEV_QTY") {
+			t.Fatal("probe", v)
+		}
+	}
+	for _, v := range []string{"bogus", "1&excludeDelivered=0"} {
+		if w := call(a, "GET", "/pending-orders/data?excludeDelivered="+v, nil, owner); w.Code != 400 {
+			t.Fatal(v, w.Code)
+		}
+	}
 }
 func TestPendingQuery(t *testing.T) {
 	p := pendingPeriod(time.Date(2026, 1, 1, 17, 30, 0, 0, time.UTC))
@@ -137,7 +166,7 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 			t.Fatal("probe not running")
 		}
 		a.mu.Lock()
-		if a.pendingRead("", pendingPeriod(time.Now()), time.Now(), true) != a.pendingOrders {
+		if a.pendingRead("", pendingPeriod(time.Now()), time.Now(), true, false) != a.pendingOrders {
 			t.Fatal("job not shared")
 		}
 		if revokeMenu {
@@ -152,8 +181,8 @@ func TestPendingConcurrentRevoke(t *testing.T) {
 		}
 	}
 }
-func TestPendingBrowser264(t *testing.T) {
-	if os.Getenv("ALPHA264_BROWSER") != "1" {
+func TestPendingBrowser267(t *testing.T) {
+	if os.Getenv("ALPHA267_BROWSER") != "1" {
 		t.Skip("browser")
 	}
 	a := fixture(t)
@@ -163,7 +192,7 @@ func TestPendingBrowser264(t *testing.T) {
 	member := memberInspectorCookie(a, "quality")
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-pending-v1.4.264.cjs", srv.URL, owner.Name, owner.Value, member.Value)
+	cmd := exec.Command("node", "audit/browser-pending-v1.4.267.cjs", srv.URL, owner.Name, owner.Value, member.Value)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)

@@ -81,6 +81,17 @@ ORDER BY VendorName
    $unitExpr='1=1'
    if(!$reader.IsDBNull(1)){$unitExpr='LTRIM(RTRIM(c.UNT_CD))=@unit'}
   }finally{$reader.Close();$schema.Dispose()}
+  $deliveryFilter=''
+  if($ExcludeDelivered){
+   $deliveryFilter=@'
+ AND NOT EXISTS (
+  SELECT 1 FROM dbo.PDTDEV_HIS d
+  WHERE d.UNT_CD=@unit AND d.RCVORD_NO=NULLIF(LTRIM(RTRIM(__ORDER__)), '')
+  GROUP BY d.RCVORD_NO
+  HAVING SUM(CAST(d.DEV_QTY AS decimal(38,6)))>0
+ )
+'@
+  }
   $pendingSql=@'
 SELECT TOP (20001) m.PROJECT,h.ITM_CD,
  (SELECT CASE WHEN MIN(i.ITM_NM)=MAX(i.ITM_NM) THEN MIN(i.ITM_NM) END
@@ -104,10 +115,11 @@ LEFT JOIN (
 ) v ON v.SupplierCode=LTRIM(RTRIM(__CLIENT__))
 WHERE h.UNT_CD=@unit AND ISNULL(h.PUR_QTY,0)>ISNULL(h.IN_QTY,0)
  AND LEFT(REPLACE(REPLACE(REPLACE(LTRIM(RTRIM(CONVERT(varchar(32),h.PURORD_DATE,112))),'-',''),'/',''),'.',''),8) BETWEEN @start AND @end
+__DELIVERY_FILTER__
 ORDER BY h.PURORD_DATE DESC,h.PURORD_NO DESC,h.PURORD_SEQ
 '@
   $cmd=$conn.CreateCommand()
-  $cmd.CommandText=$pendingSql.Replace('__CLIENT__',$customerExpr).Replace('__UNIT__',$unitExpr).Replace('__ORDER__',$orderExpr)
+  $cmd.CommandText=$pendingSql.Replace('__DELIVERY_FILTER__',$deliveryFilter).Replace('__CLIENT__',$customerExpr).Replace('__UNIT__',$unitExpr).Replace('__ORDER__',$orderExpr)
   $cmd.CommandTimeout=20
   [void]$cmd.Parameters.Add('@unit',[Data.SqlDbType]::VarChar,12);$cmd.Parameters['@unit'].Value='100'
   [void]$cmd.Parameters.Add('@start',[Data.SqlDbType]::VarChar,8);$cmd.Parameters['@start'].Value=$DateFrom

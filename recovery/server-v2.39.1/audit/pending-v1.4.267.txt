@@ -1,0 +1,40 @@
+=== RUN   TestERPDBPowerShellCommandLineBounded
+=== RUN   TestERPDBPowerShellCommandLineBounded/metadata
+=== RUN   TestERPDBPowerShellCommandLineBounded/preview
+=== RUN   TestERPDBPowerShellCommandLineBounded/sync
+=== RUN   TestERPDBPowerShellCommandLineBounded/batch
+=== RUN   TestERPDBPowerShellCommandLineBounded/outstanding
+--- PASS: TestERPDBPowerShellCommandLineBounded (0.01s)
+    --- PASS: TestERPDBPowerShellCommandLineBounded/metadata (0.00s)
+    --- PASS: TestERPDBPowerShellCommandLineBounded/preview (0.00s)
+    --- PASS: TestERPDBPowerShellCommandLineBounded/sync (0.00s)
+    --- PASS: TestERPDBPowerShellCommandLineBounded/batch (0.00s)
+    --- PASS: TestERPDBPowerShellCommandLineBounded/outstanding (0.00s)
+=== RUN   TestPendingExcludeDelivered
+--- PASS: TestPendingExcludeDelivered (0.01s)
+=== RUN   TestPendingQuery
+--- PASS: TestPendingQuery (0.00s)
+=== RUN   TestPendingAccounts
+--- PASS: TestPendingAccounts (0.00s)
+=== RUN   TestPendingConcurrentRevoke
+--- PASS: TestPendingConcurrentRevoke (0.01s)
+=== RUN   TestPendingBrowser267
+PASS 390 app owner
+PASS 320 app inspector
+PASS 390 browser inspector
+PASS 1000 browser owner
+--- PASS: TestPendingBrowser267 (29.62s)
+=== RUN   TestPendingRangeAndVendors
+--- PASS: TestPendingRangeAndVendors (0.01s)
+=== RUN   TestPendingRefresh
+--- PASS: TestPendingRefresh (0.00s)
+=== RUN   TestPendingFromPreviousMonthStart
+--- PASS: TestPendingFromPreviousMonthStart (0.00s)
+=== RUN   TestPendingVendorDirectory
+--- PASS: TestPendingVendorDirectory (0.00s)
+=== RUN   TestPendingVendorRevocation
+--- PASS: TestPendingVendorRevocation (0.00s)
+=== RUN   TestPendingAccountToggle
+--- PASS: TestPendingAccountToggle (0.59s)
+PASS
+ok  	wanryotalk-reconstructed-server	30.588s
