@@ -15,9 +15,9 @@ namespace PurchaseInventory
             new Item("DEMO-1003", "리니어 가이드", "레일 300 mm", "SAMPLE-G300", "EA"),
             new Item("DEMO-1004", "볼 베어링", "내경 12 mm", "SAMPLE-B12", "EA"),
             new Item("DEMO-1005", "고정 브라켓", "알루미늄 · 25 mm", "", "EA"),
-            new Item("DEMO-1006", "볼 스크루", "직경 16 mm · 리드 5 mm", "SAMPLE-S1605", "EA"),
-            new Item("DEMO-1007", "드라이브 커플링", "축 10 × 12 mm", "SAMPLE-C1012", "EA"),
-            new Item("DEMO-1008", "클램프", "고정폭 20 mm", "", "EA"),
+            new Item("DEMO-1006-V1", "볼 스크루", "직경 16 mm · 리드 5 mm", "SAMPLE-S1605", "EA"),
+            new Item("DEMO-1007-V2", "드라이브 커플링", "축 10 × 12 mm", "SAMPLE-C1012", "EA"),
+            new Item("DEMO-1008-V3", "클램프", "고정폭 20 mm", "", "EA"),
         };
         private readonly Dictionary<string, Totals> stock = new Dictionary<string, Totals>(StringComparer.OrdinalIgnoreCase);
 
@@ -30,9 +30,9 @@ namespace PurchaseInventory
             Set("100", "DEMO-1003", 18, 18);
             Set("100", "DEMO-1004", 35, 10);
             Set("100", "DEMO-1005", 90, 27);
-            Set("100", "DEMO-1006", 32, 25);
-            Set("100", "DEMO-1007", 18, 6);
-            Set("100", "DEMO-1008", 50, 14);
+            Set("100", "DEMO-1006-V1", 32, 25);
+            Set("100", "DEMO-1007-V2", 18, 6);
+            Set("100", "DEMO-1008-V3", 50, 14);
             Set("200", "DEMO-1001", 30, 18);
             Set("200", "DEMO-1002", 20, 8);
         }

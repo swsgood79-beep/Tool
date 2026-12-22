@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.38.0.0")]
+[assembly: AssemblyVersion("0.39.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -157,7 +157,7 @@ namespace PurchaseInventory
                 BackgroundColor = Color.White, BorderStyle = BorderStyle.FixedSingle, ReadOnly = true,
                 VirtualMode = true, RowHeadersVisible = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false, AllowUserToAddRows = false, AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                AllowUserToResizeRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
                 EnableHeadersVisualStyles = false, GridColor = Color.FromArgb(218, 230, 242),
                 ColumnHeadersHeight = 37 };
             Grid.RowTemplate.Height = 33;
@@ -174,12 +174,15 @@ namespace PurchaseInventory
             Grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(247, 250, 253);
             Grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             SetupList();
-            AddColumn("품번", 30, 120);
-            AddColumn("품명", 20, 85);
-            AddColumn("창고재고",13,76,true);
-            AddColumn("현장재고",13,76,true);
-            AddColumn("실재고",12,70,true);
-            AddColumn("최소재고",12,76,true);
+            AddColumn("품번",120);
+            AddColumn("품명",85);
+            AddColumn("창고재고",76,true);
+            AddColumn("현장재고",76,true);
+            AddColumn("실재고",70,true);
+            AddColumn("최소재고",84,true);
+            // Only the name absorbs the remaining pixels and scrollbar changes.
+            Grid.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;
+            Grid.Columns[MinimumColumn].DefaultCellStyle.Padding=new Padding(0,0,7,0);
             Grid.Columns[FieldColumn].DefaultCellStyle.ForeColor=Teal;
             Grid.Columns[FieldColumn].DefaultCellStyle.BackColor=Color.FromArgb(222,246,240);
             Grid.Columns[1].DefaultCellStyle.ForeColor = Blue;
@@ -249,6 +252,8 @@ namespace PurchaseInventory
             {
                 if (e.Control && e.KeyCode == Keys.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.SuppressKeyPress = true; }
             };
+            // Grow after creating the anchored panels so the extra space reaches the list.
+            Width=Math.Min(Width+80,Screen.FromPoint(Cursor.Position).WorkingArea.Width);
             ReadPreferences();
             caption.Text = "사용 품목   ·   " + shownSite;
             UpdateControls();
@@ -281,9 +286,9 @@ namespace PurchaseInventory
             return button;
         }
 
-        private void AddColumn(string title, float weight, int min, bool right = false)
+        private void AddColumn(string title, int min, bool right = false)
         {
-            var col = new DataGridViewTextBoxColumn { HeaderText = title, FillWeight = weight,
+            var col = new DataGridViewTextBoxColumn { HeaderText = title,
                 MinimumWidth = min, SortMode = DataGridViewColumnSortMode.Programmatic };
             if (right)
                 col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;

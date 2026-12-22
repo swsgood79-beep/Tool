@@ -172,6 +172,21 @@ namespace PurchaseInventory
             ResizeDrawings();
         }
 
+        private void FitInventoryColumns()
+        {
+            // Reserve space for a vertical scrollbar even when only a few items are shown.
+            int available=Grid.ClientSize.Width-Grid.Columns[MarkColumn].Width
+                -SystemInformation.VerticalScrollBarWidth-2;
+            int minWidth=Grid.Columns.Cast<DataGridViewColumn>().Skip(1).Sum(c=>c.MinimumWidth);
+            int extra=Math.Max(0,available-minWidth);
+            int target(int column,int share) => Grid.Columns[column].MinimumWidth+extra*share/100;
+            Grid.Columns[1].Width=target(1,43);
+            Grid.Columns[WarehouseColumn].Width=target(WarehouseColumn,7);
+            Grid.Columns[FieldColumn].Width=target(FieldColumn,7);
+            Grid.Columns[ActualColumn].Width=target(ActualColumn,7);
+            Grid.Columns[MinimumColumn].Width=target(MinimumColumn,9);
+        }
+
         private bool fittingDrawing;
         private void ResizeDrawings()
         {
@@ -181,8 +196,11 @@ namespace PurchaseInventory
             {
                 int gap=Math.Max(8,Grid.Top/12);
                 int w=layout.ClientSize.Width-Grid.Left;
-                int right=w*40/100;
+                // Keep the drawing actions usable, giving the stock grid priority on small screens.
+                int scale=Math.Max(140,Grid.Top);
+                int right=Math.Min(w*40/100,Math.Max(350*scale/140,w-gap-760*scale/140));
                 Grid.Width=w-right-gap;
+                FitInventoryColumns();
                 drawingBox.SetBounds(Grid.Right+gap,Grid.Top,right,Grid.Height);
                 int inner=drawingBox.ClientSize.Width, bottom=drawingBox.ClientSize.Height-drawUpload.Height-6;
                 int unit=(inner-26)/3;

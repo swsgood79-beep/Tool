@@ -40,7 +40,7 @@ namespace PurchaseInventory {
             ClientSize=new Size(1020,612);MinimumSize=new Size(930,510);AutoScaleMode=AutoScaleMode.Dpi;
             var top=new Panel{Dock=DockStyle.Top,Height=56,BackColor=Navy};Controls.Add(top);
             app.Label(top,"수주별 불출·반납",16,6,275,43,15,true,Color.White);
-            app.Label(top,sample?"예시 모드  ·  ERP 연결 안 함":"설계관리  ›  청구현황    ·    사업장 100    ·    ERP 읽기 전용",288,10,580,34,10,false,Color.FromArgb(185,233,232));
+            app.Label(top,sample?"예시 모드  ·  ERP 연결 안 함":"설계관리  ›  청구현황    ·    사업장 100    ·    ERP 읽기 전용",288,10,485,34,10,false,Color.FromArgb(185,233,232));
             close=app.Btn(top,"닫기",910,10,94,Close);close.Anchor=AnchorStyles.Top|AnchorStyles.Right;CancelButton=close;
             app.Label(this,"수주번호 · 프로젝트명 · 청구번호",16,61,312,26,9,true,Ink);
             search=new TextBox{Location=new Point(16,90),Width=260,MaxLength=120,AccessibleName="수주 검색"};
@@ -57,29 +57,38 @@ namespace PurchaseInventory {
             title=app.Label(this,"",486,131,365,34,9,true,Ink);title.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;
             history=app.Btn(this,"이동 내역",872,131,132,ShowLog);history.Anchor=AnchorStyles.Right|AnchorStyles.Top;
             grid=Table(16,176,988,302);Controls.Add(grid);
-            grid.Columns.Add(new DataGridViewCheckBoxColumn{Name="choose",HeaderText="선택",Width=50,SortMode=DataGridViewColumnSortMode.NotSortable});
-            foreach(var s in new[]{"청구번호","수주행 / 로봇","품번","품명","청구","미불출","창고","현장","처리 수량","확인 사항"})
-                grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=s,ReadOnly=s!="처리 수량",SortMode=DataGridViewColumnSortMode.NotSortable});
-            int[] width={49,90,113,140,117,63,66,63,63,89,126};
-            for(int i=0;i<width.Length;i++){
-                var c=grid.Columns[i];c.Width=width[i];c.MinimumWidth=Math.Min(width[i],i==3?105:i==4?84:i==2?86:60);
-                c.FillWeight=width[i];c.AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;
-                if(i>=5 && i<=9)c.DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
+            string[] headers={"품번","품명","청구수량","불출수량","창고","현장","실재고"};
+            int[] weights={240,227,105,115,95,95,103};
+            grid.ColumnHeadersDefaultCellStyle.WrapMode=DataGridViewTriState.False;
+            for(int i=0;i<headers.Length;i++){
+                var c=new DataGridViewTextBoxColumn{HeaderText=headers[i],ReadOnly=i!=QuantityColumn,
+                    MinimumWidth=i==0?161:i==1?125:i==2||i==3?91:73,FillWeight=weights[i],
+                    AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill,SortMode=DataGridViewColumnSortMode.NotSortable};
+                if(i>=2){
+                    c.DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleRight;
+                    c.HeaderCell.Style.Alignment=DataGridViewContentAlignment.MiddleCenter;
+                    c.DefaultCellStyle.Padding=new Padding(0,0,5,0);
+                }
+                grid.Columns.Add(c);
             }
-            grid.Columns[8].DefaultCellStyle.BackColor=Color.FromArgb(221,246,240);
-            grid.Columns[9].DefaultCellStyle.BackColor=Color.FromArgb(255,244,192);
-            grid.Columns[10].DefaultCellStyle.ForeColor=Color.Firebrick;
-            grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(grid.IsCurrentCellDirty && grid.CurrentCell is DataGridViewCheckBoxCell)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};
-            grid.CellValueChanged+=(s,e)=>{if(!updating && e.RowIndex>=0){
-                if(e.ColumnIndex==9&&!grid.Rows[e.RowIndex].ReadOnly)grid[0,e.RowIndex].Value=true;
-                Preview();
-            }};
-            grid.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0 && e.ColumnIndex>0 && e.ColumnIndex!=9 && !grid.Rows[e.RowIndex].ReadOnly)
-                grid[0,e.RowIndex].Value=!Equals(grid[0,e.RowIndex].Value,true);};
+            grid.Columns[5].DefaultCellStyle.BackColor=Color.FromArgb(221,246,240);
+            grid.Columns[6].DefaultCellStyle.ForeColor=Teal;
+            grid.Columns[QuantityColumn].DefaultCellStyle.BackColor=Color.FromArgb(255,244,192);
+            grid.Columns[QuantityColumn].DefaultCellStyle.SelectionBackColor=Color.FromArgb(255,229,137);
+            grid.EditMode=DataGridViewEditMode.EditOnEnter;
+            grid.CellValueChanged+=(s,e)=>{if(!updating && e.RowIndex>=0 && e.ColumnIndex==QuantityColumn)Preview();};
+            grid.CellEnter+=(s,e)=>{if(!updating && e.RowIndex>=0)Preview(grid.Rows[e.RowIndex]);};
+            grid.CellDoubleClick+=(s,e)=>{
+                if(e.RowIndex<0 || e.ColumnIndex<0 || e.ColumnIndex>1)return;
+                var gr=grid.Rows[e.RowIndex];
+                if(gr.ReadOnly)return;
+                var cell=gr.Cells[QuantityColumn];
+                cell.Value=String.IsNullOrWhiteSpace(Convert.ToString(cell.Value))?Q(((PartGroup)gr.Tag).Maximum):"";
+            };
             var bottom=AnchorStyles.Bottom|AnchorStyles.Left;
             var workerLabel=app.Label(this,"작업자",16,489,63,32,10,true,Ink);workerLabel.Anchor=bottom;
             worker=new TextBox{Location=new Point(83,493),Width=165,MaxLength=64,Anchor=bottom,AccessibleName="수령 또는 반납 작업자"};Controls.Add(worker);
-            var hint=app.Label(this,"창고와 현장 간 이동은 실재고를 변경하지 않습니다.",262,486,545,41,9,false,Muted);
+            var hint=app.Label(this,"V1 · V2 · V3 품번만 표시  /  불출·반납 시 실재고 유지",262,486,545,41,9,false,Muted);
             hint.Anchor=bottom|AnchorStyles.Right;
             commit=app.Btn(this,"불출 확인",823,488,181,Confirm,true);commit.Anchor=AnchorStyles.Right|AnchorStyles.Bottom;
             message=app.Label(this,"",16,529,988,68,10,true,Teal);message.Anchor=bottom|AnchorStyles.Right;
@@ -141,6 +150,49 @@ namespace PurchaseInventory {
             if(writing)return;
             returning=backMode;updating=true;opening.Checked=false;updating=false;Fill();
         }
+        static bool ListedPart(Claim c){
+            string code=(c.Code??"").Trim();
+            return code.EndsWith("V1",StringComparison.OrdinalIgnoreCase) ||
+                   code.EndsWith("V2",StringComparison.OrdinalIgnoreCase) ||
+                   code.EndsWith("V3",StringComparison.OrdinalIgnoreCase);
+        }
+        const int QuantityColumn=3;
+        sealed class PartGroup {
+            internal Claim[] Lines;
+            internal CountRecord Stock;
+            internal decimal Maximum,Here;
+            internal string Reason;
+            internal string Code=>Lines[0].Code;
+        }
+        // One display row per part in this order. Keep the original ERP order of
+        // the claims so that the ledger still records each request independently.
+        PartGroup GroupPart(Claim[] lines){
+            var first=lines[0];
+            var r=Row(first);
+            var g=new PartGroup{Stock=r,Lines=lines,Here=lines.Sum(c=>r?.Here(c.Id)??0)};
+            if(r==null){g.Reason="실사 미등록";return g;}
+            if(lines.Any(c=>!String.Equals(c.Unit,r.Item.Unit,StringComparison.OrdinalIgnoreCase))){
+                g.Reason="단위 확인";return g;
+            }
+            var available=new List<Claim>();
+            string blocked=null;
+            foreach(var c in lines){
+                var prior=r.FieldLog.LastOrDefault(f=>f.Id==c.Id);
+                if(returning && r.Here(c.Id)==0)continue;
+                string reason=prior==null && r.History.Where(h=>h.Order==order).Sum(h=>h.Qty)>0?"기존 납품 차감":
+                    !c.PartsSent.HasValue?"소요량 확인":
+                    prior!=null&&(prior.Requirement!=c.Qty||prior.Ordered!=c.Ordered||prior.InitialSent+prior.Used!=c.PartsSent.Value)?"납품 확인":
+                    opening.Checked&&prior!=null?"이미 등록":null;
+                if(reason!=null){blocked=blocked??reason;continue;}
+                var room=InventoryStore.Room(c,r,returning);
+                if(room<=0)continue;
+                available.Add(c);g.Maximum+=room;
+            }
+            if(!returning)g.Maximum=Math.Max(0,Math.Min(g.Maximum,r.InWarehouse));
+            if(g.Maximum==0)g.Reason=blocked??(r.InWarehouse<=0?"창고 부족":"불출 완료");
+            else g.Lines=available.ToArray();
+            return g;
+        }
         void Fill(){
             updating=true;
             try{
@@ -148,28 +200,26 @@ namespace PurchaseInventory {
                 back.BackColor=returning?Teal:Pale;back.ForeColor=returning?Color.White:Ink;
                 opening.Visible=!returning;
                 commit.Text=returning?"반납 확인":opening.Checked?"기존 불출 등록":"불출 확인";
-                grid.Columns[9].HeaderText=returning?"반납 수량":"불출 수량";
+                grid.Columns[QuantityColumn].HeaderText=returning?"반납수량":"불출수량";
                 grid.Rows.Clear();
                 grid.SuspendLayout();
-                foreach(var c in claims){
-                    var r=Row(c);decimal here=r?.Here(c.Id)??0;
-                    if(returning && here==0)continue;
-                    var max=InventoryStore.Room(c,r,returning);
-                    var left=c.PartsSent.HasValue?Math.Max(0,c.Qty-c.PartsSent.Value-here):0;
-                    var prior=r?.FieldLog.LastOrDefault(f=>f.Id==c.Id);
-                    bool old=r!=null&&prior==null&&r.History.Where(h=>h.Order==order).Sum(h=>h.Qty)>0;
-                    string reason=r==null?"실사 미등록":old?"기존 납품 차감":!c.PartsSent.HasValue?"소요량 확인":
-                        prior!=null&&(prior.Requirement!=c.Qty||prior.Ordered!=c.Ordered||prior.InitialSent+prior.Used!=c.PartsSent.Value)?"납품 확인":
-                        opening.Checked&&prior!=null?"이미 등록":!returning&&!String.Equals(c.Unit,r.Item.Unit,StringComparison.OrdinalIgnoreCase)?"단위 확인":
-                        max<=0?(left==0?"불출 완료":"창고 부족"):"";
-                    int i=grid.Rows.Add(false,c.Request+" / "+c.Seq,c.Line+" · "+c.Product,c.Code,c.Name,Q(c.Qty),c.PartsSent.HasValue?Q(left):"확인",r==null?"—":Q(r.InWarehouse),Q(here),
-                        reason==""?Q(max):"",reason);
-                    var gr=grid.Rows[i];gr.Tag=c;
-                    gr.Cells[1].ToolTipText="청구일 "+c.Date+" · "+c.Request+" / "+c.Seq;
-                    gr.Cells[8].ToolTipText="이 수주 청구행의 현장 잔량";
-                    if(reason!=""){gr.ReadOnly=true;gr.DefaultCellStyle.ForeColor=Muted;}
+                foreach(var parts in claims.Where(ListedPart).GroupBy(c=>c.Code,StringComparer.OrdinalIgnoreCase)){
+                    var lines=parts.ToArray();
+                    var g=GroupPart(lines);var r=g.Stock;
+                    if(returning && g.Here==0)continue;
+                    string name=lines.Select(c=>c.Name).FirstOrDefault(n=>!String.IsNullOrWhiteSpace(n))??r?.Item.Name??"";
+                    int i=grid.Rows.Add(parts.Key,name,Q(lines.Sum(c=>c.Qty)),g.Reason??"",
+                        r==null?"—":Q(r.InWarehouse),r==null?"—":Q(r.FieldQty),r==null?"—":Q(r.Managed));
+                    var gr=grid.Rows[i];gr.Tag=g;
+                    gr.Cells[2].ToolTipText=lines.Length+"개 청구행 합계 · "+lines[0].Unit;
+                    gr.Cells[5].ToolTipText="전체 현장재고 중 이 수주 잔량 "+Q(g.Here);
+                    var qty=gr.Cells[QuantityColumn];
+                    qty.ToolTipText=g.Reason??("처리 가능 "+Q(g.Maximum)+" "+lines[0].Unit);
+                    if(g.Reason!=null){
+                        gr.ReadOnly=true;qty.Style.ForeColor=Muted;qty.Style.BackColor=Pale;
+                    }
                 }
-                title.Text=order+" · "+grid.Rows.Count+"행  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"행";
+                title.Text=order+" · "+grid.Rows.Count+"품목  /  처리 가능 "+grid.Rows.Cast<DataGridViewRow>().Count(r=>!r.ReadOnly)+"품목";
                 grid.ClearSelection();
             }finally{grid.ResumeLayout();updating=false;}
             Preview();
@@ -177,30 +227,40 @@ namespace PurchaseInventory {
         List<FieldEdit> Plan(){
             var edits=new List<FieldEdit>();
             foreach(DataGridViewRow gr in grid.Rows){
-                if(!Equals(gr.Cells[0].Value,true))continue;
-                var c=(Claim)gr.Tag;var row=Row(c);
-                string raw=Convert.ToString(gr.Cells[9].Value).Trim();
-                if(gr.ReadOnly || !System.Text.RegularExpressions.Regex.IsMatch(raw,@"^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,6})?$") ||
-                   !Decimal.TryParse(raw,NumberStyles.Number,CultureInfo.InvariantCulture,out var q)||q<=0||q>InventoryStore.Room(c,row,returning)
-                   ||(c.Unit.Equals("EA",StringComparison.OrdinalIgnoreCase)&&q!=Decimal.Truncate(q)))
-                    throw new InvalidDataException(c.Code+" · 수량을 확인하세요. 최대 "+Q(InventoryStore.Room(c,row,returning)));
-                edits.Add(new FieldEdit{Claim=c,Qty=q,Version=Warehouse.Version(row)});
+                if(gr.ReadOnly)continue;
+                string raw=Convert.ToString(gr.Cells[QuantityColumn].Value).Trim();
+                if(raw=="")continue;
+                var g=(PartGroup)gr.Tag;
+                if(!System.Text.RegularExpressions.Regex.IsMatch(raw,@"^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,6})?$") ||
+                   !Decimal.TryParse(raw,NumberStyles.Number,CultureInfo.InvariantCulture,out var q)||q<=0||q>g.Maximum
+                   ||(g.Lines[0].Unit.Equals("EA",StringComparison.OrdinalIgnoreCase)&&q!=Decimal.Truncate(q)))
+                    throw new InvalidDataException(g.Code+" · 수량을 확인하세요. 최대 "+Q(g.Maximum));
+                string version=Warehouse.Version(g.Stock);
+                foreach(var line in g.Lines){
+                    decimal take=Math.Min(q,InventoryStore.Room(line,g.Stock,returning));
+                    if(take<=0)continue;
+                    edits.Add(new FieldEdit{Claim=line,Qty=take,Version=version});
+                    q-=take;
+                    if(q==0)break;
+                }
+                if(q!=0)throw new InvalidDataException(g.Code+" · 처리 가능 수량을 다시 확인하세요.");
             }
-            if(!returning)foreach(var g in edits.GroupBy(e=>Row(e.Claim)))
-                if(g.Sum(e=>e.Qty)>g.Key.InWarehouse)throw new InvalidDataException(g.Key.Item.Code+" · 선택한 수량 합계가 창고재고보다 많습니다.");
             return edits;
         }
-        void Preview(){
+        void Preview(DataGridViewRow selected=null){
             if(updating || writing)return;
             commit.Enabled=false;
             try{
                 var edits=Plan();if(edits.Count==0){
-                    Say(grid.Rows.Count==0?(returning?"이 수주에 반납 가능한 현장재고가 없습니다.":"청구 부품이 없습니다."):
+                    var g=selected?.Tag as PartGroup;
+                    Say(grid.Rows.Count==0?(returning?"이 수주에 반납할 V1·V2·V3 현장재고가 없습니다.":"품번이 V1, V2, V3로 끝나는 청구 부품이 없습니다."):
                         opening.Checked?"실재고에 이미 포함된 수량만 현장으로 구분합니다. 이전 수기 차감분은 중복 등록하지 마세요.":
-                        "처리할 부품을 체크하고 수량을 입력하세요.  ·  현장은 선택한 수주의 잔량입니다.");return;
+                        g!=null?g.Code+" · 이 수주 현장 잔량 "+Q(g.Here)+" · "+(g.Reason??("최대 "+Q(g.Maximum)+"까지 노란 칸에 입력하세요.")):
+                        "노란 칸에 수량을 입력하세요. 품번이나 품명을 두 번 누르면 최대 수량을 입력하거나 지웁니다.");return;
                 }
                 var e=edits.First();var r=Row(e.Claim);var qty=edits.Where(x=>Row(x.Claim)==r).Sum(x=>x.Qty)*(returning?-1:1);
-                Say(edits.Count+"행 선택   ·   "+e.Claim.Code+"   창고 "+Q(r.InWarehouse)+" → "+Q(r.InWarehouse-qty)+"   /   현장 전체 "+Q(r.FieldQty)+" → "+Q(r.FieldQty+qty)+"   /   실재고 "+Q(r.Managed)+" 유지");
+                int count=edits.Select(x=>x.Claim.Code).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                Say(count+"품목 선택   ·   "+e.Claim.Code+"   창고 "+Q(r.InWarehouse)+" → "+Q(r.InWarehouse-qty)+"   /   현장 전체 "+Q(r.FieldQty)+" → "+Q(r.FieldQty+qty)+"   /   실재고 "+Q(r.Managed)+" 유지");
                 commit.Enabled=true;
             }catch(InvalidDataException e){Say(e.Message,true);}
         }
@@ -214,11 +274,13 @@ namespace PurchaseInventory {
             var admin=app.Admin;
             if(!admin.Configured){Say("먼저 메인 ‘비밀번호 설정’에서 관리자 비밀번호를 설정하세요.",true);return;}
             string label=returning?"반납":opening.Checked?"기존 불출 등록":"불출";
+            var summary=edits.GroupBy(x=>x.Claim.Code,StringComparer.OrdinalIgnoreCase)
+                .Select(g=>g.Key+"   "+g.First().Claim.Name+"   "+Q(g.Sum(x=>x.Qty))+" "+g.First().Claim.Unit).ToArray();
             bool done=false,initial=opening.Checked;
             app.StockDialog("수주별 "+label,388,w=>{
-                app.Label(w,order+"  ·  "+person+"  ·  "+edits.Count+"행",20,10,466,35,11,true,Navy);
+                app.Label(w,order+"  ·  "+person+"  ·  "+summary.Length+"품목",20,10,466,35,11,true,Navy);
                 w.Controls.Add(new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Location=new Point(20,52),Size=new Size(464,116),
-                    Lines=edits.Select(x=>x.Claim.Request+" / "+x.Claim.Seq+"   "+x.Claim.Code+"   "+Q(x.Qty)+" "+x.Claim.Unit).ToArray()});
+                    Lines=summary});
                 app.Label(w,returning?"현장 → 창고  ·  실재고 유지":"창고 → 현장  ·  실재고 유지",20,172,462,34,10,true,Teal);
                 var pw=app.Field(w,"관리자 비밀번호",220,true);
                 app.Submit(w,label+" 확정",()=>{
@@ -234,7 +296,7 @@ namespace PurchaseInventory {
             if(done){
                 updating=true;opening.Checked=false;updating=false;
                 app.RefreshView(null);
-                Fetch(false,order+"  ·  "+edits.Count+"행 "+label+" 완료");
+                Fetch(false,order+"  ·  "+summary.Length+"품목 "+label+" 완료");
             }
         }
         void ShowLog(){

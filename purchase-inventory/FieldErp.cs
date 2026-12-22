@@ -85,7 +85,7 @@ ORDER BY D.RCVORD_SEQ,D.DEMREQ_DATE,D.DEMREQ_NO,D.DEMREQ_SEQ";
     internal readonly List<Claim> TestClaims=new List<Claim>();
     public List<string[]> Orders(string text){
         if(TestClaims.Count==0)for(int j=1;j<=2;j++)for(int i=0;i<3;i++){
-            var a=items[i];
+            var a=items[i+5];
             TestClaims.Add(new Claim{Order="TEST-00"+j,Line="1",Product="ROBOT-"+j,Project=j==1?"조립라인 1호기":"이송장치 2호기",Date="20261201",Request="RQ-00"+j,Seq=(i+1).ToString(),Code=a.Code,Name=a.Name,Unit=a.Unit,Qty=j==1?10:5,Ordered=j==1?10:5,DeliveredOn="20261222"});
         }
         return TestClaims.Where(c=>c.Caption.IndexOf(text,StringComparison.OrdinalIgnoreCase)>=0 || c.Request.IndexOf(text,StringComparison.OrdinalIgnoreCase)>=0)
