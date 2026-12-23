@@ -129,6 +129,7 @@ func init() {
 			markup = strings.Replace(markup, `<div class="review-stages">`, `{{if .RejectionMessage}}<p class="inspection-rejected-notice" role="status">{{.RejectionMessage}}</p>{{end}}<div class="review-stages">`, 1)
 		}
 		if path == "web/project-card.html" {
+			markup = strings.Replace(markup, `<details class="project-details">`, `{{if .CanStageShippingPhotos}}<a class="worker-early-link" href="/work/{{.Board}}/shipping-early/{{.ID}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>출하사진 미리 등록</a>{{end}}<details class="project-details">`, 1)
 			markup = strings.Replace(markup, `<details class="project-details">`, `{{template "worker-special-review" .}}<details class="project-details">`, 1)
 			markup = strings.Replace(markup, `<details class="project-details">`, `{{if .RejectionMessage}}<p class="inspection-rejected-notice" role="status">{{.RejectionMessage}}</p>{{end}}<details class="project-details">`, 1)
 			markup = strings.Replace(markup, `<div class="worker-dialog-body">`, `<div class="worker-dialog-body">{{if .RejectionMessage}}<p class="inspection-rejected-notice" role="status">{{.RejectionMessage}}</p>{{end}}`, 1)
@@ -207,7 +208,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	if name == "work.html" {
 		s = strings.Replace(s, `<section class="worker-tools"`, a.announcementPanel()+`<section class="worker-tools"`, 1)
 		s = strings.Replace(s, `<span class="market-caption">시장 요약</span>`, `<span class="market-caption">시장정보</span>`, 1)
-		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/worker-special-review-v1.4.19.css"></head>`, 1)
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/worker-early-v272.css"><link rel="stylesheet" href="/worker-special-review-v1.4.19.css"></head>`, 1)
 	}
 	if name == "project-info.html" {
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/project-info-layout-v1.4.30.css?v=248"></head>`, 1)
@@ -781,7 +782,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.purchasingHTTP(w, r) {
 		return
 	}
-	if a.shippingEarlyPhotosHTTP(w, r) {
+	if a.workerEarlyPhotosHTTP(w, r) || a.shippingEarlyPhotosHTTP(w, r) {
 		return
 	}
 	if a.shippingRecordsHTTP(w, r) {

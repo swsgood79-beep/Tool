@@ -9,7 +9,7 @@ import (
 // additionally checks its current origin, leaving local/LAN/admin flows alone.
 func (a *App) workerReconnectMarkup(name string, value any) string {
 	root, _ := value.(map[string]any)
-	worker := name == "shipping-records.html" && root["ShippingAdmin"] != true || name == "work.html" || name == "worker-client-directory.html" || (name == "project-info.html" && root["AdminInfo"] != true) || (strings.HasPrefix(name, "community") && root["CommunityAdmin"] != true) || (strings.HasPrefix(name, "announcement") && root["NoticeWorker"] == true)
+	worker := (name == "shipping-early.html" && root["WorkerEarly"] == true) || (name == "shipping-records.html" && root["ShippingAdmin"] != true) || name == "work.html" || name == "worker-client-directory.html" || (name == "project-info.html" && root["AdminInfo"] != true) || (strings.HasPrefix(name, "community") && root["CommunityAdmin"] != true) || (strings.HasPrefix(name, "announcement") && root["NoticeWorker"] == true)
 	if !worker || a.testMode {
 		return ""
 	}

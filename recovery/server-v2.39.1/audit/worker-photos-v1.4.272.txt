@@ -1,0 +1,60 @@
+=== RUN   TestShippingArchiveAddAndListBrowser
+    shipping_archive_browser_test.go:16: optional actual archive list and append browser suite
+--- SKIP: TestShippingArchiveAddAndListBrowser (0.00s)
+=== RUN   TestShippingArchiveCancelBrowser
+    shipping_archive_cancel_browser_test.go:15: optional admin reset and recovery browser
+--- SKIP: TestShippingArchiveCancelBrowser (0.00s)
+=== RUN   TestShippingArchiveResetBrowser
+    shipping_archive_reset_browser_test.go:15: optional admin reset and recovery browser
+--- SKIP: TestShippingArchiveResetBrowser (0.00s)
+=== RUN   TestShippingAttachmentBrowser
+    shipping_attachments_browser_test.go:13: optional attachment/video compression browser
+--- SKIP: TestShippingAttachmentBrowser (0.00s)
+=== RUN   TestShippingAttachmentDeleteRequiresOwner
+--- PASS: TestShippingAttachmentDeleteRequiresOwner (0.03s)
+=== RUN   TestShippingAttachmentsChunksRangePersistenceAndPermissions
+--- PASS: TestShippingAttachmentsChunksRangePersistenceAndPermissions (0.10s)
+=== RUN   TestShippingAttachmentRetryLimitCleanupAndBackup
+--- PASS: TestShippingAttachmentRetryLimitCleanupAndBackup (0.02s)
+=== RUN   TestShippingAttachmentUploadDoesNotBlockOrders
+--- PASS: TestShippingAttachmentUploadDoesNotBlockOrders (0.01s)
+=== RUN   TestShippingAttachmentArchiveResetAndDelete
+--- PASS: TestShippingAttachmentArchiveResetAndDelete (0.01s)
+=== RUN   TestEarlyFilesBrowser271
+PASS early files 390
+PASS early files 320
+PASS early files 1100
+--- PASS: TestEarlyFilesBrowser271 (16.98s)
+=== RUN   TestEarlyFilesLifecycle271
+--- PASS: TestEarlyFilesLifecycle271 (0.24s)
+=== RUN   TestEarlyPhotosPersistMergeAndKeepInspectionState
+--- PASS: TestEarlyPhotosPersistMergeAndKeepInspectionState (0.01s)
+=== RUN   TestEarlyPhotosPermissionsCountAndPhotoOnlyArchive
+--- PASS: TestEarlyPhotosPermissionsCountAndPhotoOnlyArchive (0.04s)
+=== RUN   TestEarlyPhotosStorageFailureAndProductionPermission
+--- PASS: TestEarlyPhotosStorageFailureAndProductionPermission (0.01s)
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate/0
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate/50
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate/51
+--- PASS: TestShippingUploadLimitsFailureAndDuplicate (0.05s)
+    --- PASS: TestShippingUploadLimitsFailureAndDuplicate/0 (0.01s)
+    --- PASS: TestShippingUploadLimitsFailureAndDuplicate/50 (0.02s)
+    --- PASS: TestShippingUploadLimitsFailureAndDuplicate/51 (0.01s)
+=== RUN   TestShippingUpload164LimitsScoped
+--- PASS: TestShippingUpload164LimitsScoped (0.00s)
+=== RUN   TestShippingUpload164EarlyFifteenOriginalsOver48MB
+--- PASS: TestShippingUpload164EarlyFifteenOriginalsOver48MB (0.68s)
+=== RUN   TestWorkerEarlyBrowser272
+PASS worker photos 390
+PASS worker photos 320
+PASS worker photos 1100
+--- PASS: TestWorkerEarlyBrowser272 (12.92s)
+=== RUN   TestWorkerEarlyTransfer272
+--- PASS: TestWorkerEarlyTransfer272 (0.01s)
+=== RUN   TestWorkerEarlySplit272
+--- PASS: TestWorkerEarlySplit272 (0.03s)
+=== RUN   TestWorkerEarlyPending272
+--- PASS: TestWorkerEarlyPending272 (0.01s)
+PASS
+ok  	wanryotalk-reconstructed-server	31.540s

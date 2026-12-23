@@ -1,0 +1,8 @@
+html .work-list .work-item > a.worker-early-link {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  grid-column:1 / -1; order:10; margin-top:10px; min-height:42px;
+  border:1px solid var(--ui-line,#bed5f6); border-radius:10px;
+  background:var(--ui-blue-soft,#eaf3ff); color:var(--ui-link,#1156b5);
+  font-size:14px; font-weight:700; line-height:1.4; text-decoration:none;
+}
+html .work-item > a.worker-early-link:focus-visible {outline:3px solid currentColor}

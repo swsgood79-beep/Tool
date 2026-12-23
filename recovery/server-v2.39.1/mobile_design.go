@@ -38,7 +38,7 @@ func mobileDesignPreview(s, name string, v any) string {
 			role = "worker"
 			workerURL = "/work/" + root["Board"].(string)
 		}
-		if name == "shipping-records.html" && root["ShippingAdmin"] != true {
+		if (name == "shipping-early.html" && root["WorkerEarly"] == true) || (name == "shipping-records.html" && root["ShippingAdmin"] != true) {
 			role = "worker"
 			workerURL = "/work/" + root["Board"].(string)
 		}

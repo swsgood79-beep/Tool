@@ -4,7 +4,7 @@ import "strings"
 
 func shippingPhotoRequestLimit(path string) int64 {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
-	photo := false
+	photo := len(parts) == 5 && parts[0] == "work" && parts[2] == "shipping-early" && number(parts[3]) > 0 && parts[4] == "save"
 	if len(parts) == 3 && parts[0] == "shipping-photo-admin" && number(parts[1]) > 0 && parts[2] == "save" {
 		photo = true
 	}

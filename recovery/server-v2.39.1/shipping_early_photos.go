@@ -101,8 +101,8 @@ func earlyShippingRevision(s *State, p Project) string {
 	photos, _, target := earlyShippingPhotos(s, p)
 	return digest(jsonRaw([]any{target, photos}))
 }
-func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request) error {
-	current, keys, target := earlyShippingPhotos(&a.state, p)
+func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request, worker bool) error {
+	current, keys, target := uploadPhotoTarget(&a.state, p, worker)
 	key := r.FormValue("upload_key")
 	if !validPhotoID.MatchString(key) {
 		return errors.New("사진 추가 화면을 다시 열어 주세요")
@@ -112,7 +112,7 @@ func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request) error {
 			return nil
 		}
 	}
-	if !equal(r.FormValue("photo_revision"), earlyShippingRevision(&a.state, p)) {
+	if !equal(r.FormValue("photo_revision"), uploadPhotoRevision(&a.state, p, worker)) {
 		return errors.New("검사 상태나 사진이 변경되었습니다. 새로고침 후 다시 선택해 주세요")
 	}
 	count := 0
@@ -128,7 +128,7 @@ func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request) error {
 	}
 	e = a.commitAnnouncement(func(s *State) error {
 		project := s.project(p.ID)
-		if project == nil || !equal(r.FormValue("photo_revision"), earlyShippingRevision(s, *project)) {
+		if project == nil || (worker && !project.CanStageShippingPhotos()) || !equal(r.FormValue("photo_revision"), uploadPhotoRevision(s, *project, worker)) {
 			return errors.New("수주나 검사 상태가 바뀌었습니다. 다시 열어 주세요")
 		}
 		if target != "" {
@@ -176,7 +176,7 @@ func (a *App) shippingEarlyPhotosHTTP(w http.ResponseWriter, r *http.Request) bo
 			http.Error(w, "인증 정보가 올바르지 않습니다", 403)
 			return true
 		}
-		if e := a.saveEarlyShippingPhotos(*p, r); e != nil {
+		if e := a.saveEarlyShippingPhotos(*p, r, false); e != nil {
 			http.Error(w, e.Error(), 400)
 			return true
 		}
