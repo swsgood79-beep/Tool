@@ -1,8 +1,8 @@
 {
-  "version": "1.4.272",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.272.zip",
-  "sha256": "1b003219a0bdc8283ce2ba82e7a0c7f26a97f3ebf4b373e56504ed9885ddce6c",
-  "exe_sha256": "9b1545e52ddc07d7efc14b7609c96cea49caed93f081b65449a25b516b964d77",
-  "bytes": 40175543,
-  "notes": "작업자 수주 카드의 출하사진 미리 등록에서 사진을 저장할 수 있습니다. 출하검사가 승인되면 같은 수주의 출하기록으로 자동 연결됩니다. 분할 출고는 다음 승인 차수에 연결됩니다."
+  "version": "1.4.273",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.273.zip",
+  "sha256": "3ad88f3dc1e4f591ecbfeae883e0512280d1b2d6b666bbbf4b4d54ced86e3af8",
+  "exe_sha256": "956d39b331fe1818855fe9387d600fdef4579c58ab624071a29b776b1d6de4e1",
+  "bytes": 40178192,
+  "notes": "작업자 출하사진 미리 등록 화면의 초기 로딩을 줄이고 촬영과 앨범 선택을 기존 사진보다 먼저 표시합니다."
 }
