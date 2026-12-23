@@ -1,8 +1,8 @@
 {
-  "version": "1.4.270",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.270.zip",
-  "sha256": "7d38b7b1d9094f19a821f51bb7b25f2ca3db49ebd1c0af149c62db80d2919c91",
-  "exe_sha256": "8e46fd2d6c16c972de0312bcdd7e5a8df641be633ef81c256ced5deafffbf107",
-  "bytes": 40161646,
-  "notes": "알파 잭팟의 보유 코인과 최고 기록을 키우고 점수표 보기를 추가했습니다. 777 슈퍼 잭팟은 매회 0.01% 확률로 500코인을 지급합니다. 플레이 비용은 1코인입니다."
+  "version": "1.4.271",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.271.zip",
+  "sha256": "63606e8dc4def1404b09e5ecece3853b58001b8d11625d1649b397f15643719a",
+  "exe_sha256": "c56f718276b740d8925e11624b0ef4b631b5b81bf8bb09c476c822f93d9aa237",
+  "bytes": 40169519,
+  "notes": "관리자 수주 목록의 출하사진·파일 추가에서 사진 없이도 파일을 미리 저장할 수 있습니다. 검사 승인 후 출하기록의 파일·동영상에서 원래 이름으로 다운로드할 수 있습니다."
 }
