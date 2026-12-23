@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 재고 실사")]
-[assembly: AssemblyVersion("0.57.0.0")]
+[assembly: AssemblyVersion("0.58.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -142,6 +142,10 @@ namespace PurchaseInventory
             Label(toolbar, "범위 선택 · 첫 행 → Shift + 끝 행", 200, 66, 204, 24, 9, true, Teal);
             duplicateButton=Btn(toolbar,"중복 품번 조회",408,64,114,CheckDuplicates);
             duplicateButton.Height=28;duplicateButton.ForeColor=Teal;
+            excelButton=Btn(toolbar,"엑셀 저장",530,64,108,ExportList);
+            excelButton.Height=duplicateButton.Height;
+            excelButton.BackColor=Teal;
+            excelButton.ForeColor=Color.White;
             // On narrow windows use the free end of the search toolbar for ERP status.
             var compactMode=Label(toolbar,"",765,65,363,26,9,true,Teal);
             compactMode.TextAlign=ContentAlignment.MiddleRight;
@@ -593,6 +597,7 @@ namespace PurchaseInventory
             mode.Text=sampleMode?"예시 모드":connected?"품목 연결됨  ·  직접 입력":shownSource!=""?"저장한 사용 품목":"ERP 연결 대기";
             sample.Text = sampleMode ? "예시 닫기" : "예시 보기";
             duplicateButton.Enabled=!busy;
+            excelButton.Enabled=!busy && items.Count>0;
             updateButton.Enabled = !busy;
             search.Enabled = chooseFolder.Enabled = sample.Enabled = showAll.Enabled =
                 CodeBox.Enabled=NameBox.Enabled=FamilyOnly.Enabled=ExactName.Enabled=clearSearch.Enabled=
