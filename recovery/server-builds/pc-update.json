@@ -1,8 +1,8 @@
 {
-  "version": "1.4.271",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.271.zip",
-  "sha256": "63606e8dc4def1404b09e5ecece3853b58001b8d11625d1649b397f15643719a",
-  "exe_sha256": "c56f718276b740d8925e11624b0ef4b631b5b81bf8bb09c476c822f93d9aa237",
-  "bytes": 40169519,
-  "notes": "관리자 수주 목록의 출하사진·파일 추가에서 사진 없이도 파일을 미리 저장할 수 있습니다. 검사 승인 후 출하기록의 파일·동영상에서 원래 이름으로 다운로드할 수 있습니다."
+  "version": "1.4.272",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.272.zip",
+  "sha256": "1b003219a0bdc8283ce2ba82e7a0c7f26a97f3ebf4b373e56504ed9885ddce6c",
+  "exe_sha256": "9b1545e52ddc07d7efc14b7609c96cea49caed93f081b65449a25b516b964d77",
+  "bytes": 40175543,
+  "notes": "작업자 수주 카드의 출하사진 미리 등록에서 사진을 저장할 수 있습니다. 출하검사가 승인되면 같은 수주의 출하기록으로 자동 연결됩니다. 분할 출고는 다음 승인 차수에 연결됩니다."
 }
