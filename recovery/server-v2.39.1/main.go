@@ -297,7 +297,7 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	}
 	s = a.shippingRecordMarkup(s, name, v)
 	if name == "admin.html" {
-		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipping-early-v1.4.158.css"><script defer src="/shipping-early-v1.4.158.js"></script></head>`, 1)
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/shipping-early-v1.4.158.css"><script defer src="/shipping-early-v1.4.158.js?v=271"></script></head>`, 1)
 	}
 	s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/split-shipping-v1.4.105.css"></head>`, 1)
 	if name == "inspection-review.html" || name == "shipping-records.html" || name == "inspection-inspectors.html" || name == "admin-accounts.html" {

@@ -13,7 +13,7 @@ for(const input of form.querySelectorAll('input[type=file]'))input.addEventListe
   queue.push({file,kind,key:nonce(),original:file.size})
  }input.value='';render()
 });
-async function request(action,body,query='',signal=controller?.signal){const response=await fetch(base+'/'+action+query,{method:'POST',headers:{'X-CSRF-Token':csrf,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal});if(!response.ok){const text=await response.text();throw Error(text.length<600?text.trim():'첨부를 저장하지 못했습니다. 연결 상태를 확인해 주세요.')}const result=await response.json();if(result.ok!==true)throw Error('저장 결과를 확인하지 못했습니다.');return result}
+async function request(action,body,query='',signal=controller?.signal){const response=await fetch(base+'/'+action+query,{method:'POST',headers:{'X-CSRF-Token':csrf,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal});if(form.dataset.filesOnly&&response.status===404)throw Error('수주나 검사 상태가 바뀌었습니다. 페이지를 새로 열어 주세요.');if(!response.ok){const text=await response.text();throw Error(text.length<600?text.trim():'첨부를 저장하지 못했습니다. 연결 상태를 확인해 주세요.')}const result=await response.json();if(result.ok!==true)throw Error('저장 결과를 확인하지 못했습니다.');return result}
 function chunk(file,upload,part,offset){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('POST',base+'/chunk?upload='+encodeURIComponent(upload)+'&part='+part);xhr.setRequestHeader('X-CSRF-Token',csrf);xhr.timeout=180000;const onAbort=()=>xhr.abort();controller.signal.addEventListener('abort',onAbort,{once:true});const done=()=>controller.signal.removeEventListener('abort',onAbort);xhr.upload.onprogress=e=>{status.textContent=file.name+' · 업로드 '+Math.min(100,Math.floor((offset+e.loaded)/file.size*100))+'%'};xhr.onload=()=>{done();if(xhr.status===200)resolve();else reject(Error(xhr.responseText.length<600?xhr.responseText.trim():'첨부 전송에 실패했습니다.'))};xhr.onerror=xhr.ontimeout=()=>{done();reject(Error('연결이 끊겼습니다. 다시 시도해 주세요.'))};xhr.onabort=()=>{done();reject(Error('업로드를 취소했습니다.'))};xhr.send(file.slice(offset,Math.min(offset+4*1024*1024,file.size)))})}
 function appendSaved(item,id){
  const row=node('article');
@@ -51,7 +51,7 @@ async function save(){if(running)return false;if(!queue.length)return true;runni
   const start=await request('start',{Key:item.key,Name:item.file.name,Kind:item.kind,Size:item.file.size,OriginalSize:item.original});upload=start.id;
   if(!start.complete){for(let part=start.next,offset=part*4*1024*1024;offset<item.file.size;part++,offset+=4*1024*1024){let sent=false;for(let attempt=0;attempt<3;attempt++){try{await chunk(item.file,upload,part,offset);sent=true;break}catch(e){if(controller.signal.aborted||attempt===2)throw e;status.textContent='연결을 다시 확인하고 재시도합니다…'}}if(!sent)throw Error('전송하지 못했습니다.')}await request('finish',undefined,'?upload='+encodeURIComponent(upload))}
   appendSaved(item,upload);uploaded.push(item);queue.shift();upload='';render()
- }form.reset();status.textContent='파일·동영상을 저장했습니다.';return true;
+ }form.reset();status.textContent=form.dataset.filesOnly?'파일을 저장했습니다.':'파일·동영상을 저장했습니다.';return true;
  }catch(e){error.textContent=controller.signal.aborted?'업로드를 취소했습니다. 이미 저장된 첨부는 유지됩니다.':e.message;error.hidden=false;if(upload&&controller.signal.aborted)request('cancel',undefined,'?upload='+encodeURIComponent(upload),null).catch(()=>{});return false}
  finally{running=false;delete form.dataset.sending;cancel.hidden=true;render()}
 }
@@ -59,7 +59,7 @@ form.addEventListener('submit',e=>{e.preventDefault();save()});cancel.onclick=()
 // Persist selected attachments before the existing photo completion form submits.
 // Both forms reset only after confirmed persistence, preserving the existing dirty guards.
 document.getElementById('shipment-photo-form')?.addEventListener('submit',async e=>{if(!queue.length&&!running)return;e.preventDefault();e.stopImmediatePropagation();if(running)return;const photos=e.currentTarget;if(await save())photos.requestSubmit()},true);
-let deleteTarget=null;const dialog=node('dialog');dialog.className='shipment-attachment-dialog';dialog.append(node('h3','첨부를 삭제할까요?'),node('p','선택한 파일 또는 동영상만 삭제됩니다.'));const no=node('button','취소'),yes=node('button','삭제');no.type=yes.type='button';no.className='quiet';yes.className='danger';dialog.append(no,yes);document.body.append(dialog);no.onclick=()=>dialog.close();
+let deleteTarget=null;const dialog=node('dialog');dialog.className='shipment-attachment-dialog';dialog.append(node('h3','첨부를 삭제할까요?'),node('p',form.dataset.filesOnly?'선택한 파일만 삭제됩니다.':'선택한 파일 또는 동영상만 삭제됩니다.'));const no=node('button','취소'),yes=node('button','삭제');no.type=yes.type='button';no.className='quiet';yes.className='danger';dialog.append(no,yes);document.body.append(dialog);no.onclick=()=>dialog.close();
 list.addEventListener('click',e=>{const b=e.target.closest('[data-attachment-delete]');if(!b||running)return;deleteTarget=b;dialog.showModal()});yes.onclick=async()=>{yes.disabled=true;try{await request('delete',{ID:deleteTarget.dataset.attachmentDelete},'',null);deleteTarget.closest('[data-attachment-row]').remove();dialog.close();status.textContent='선택한 첨부를 삭제했습니다.';render()}catch(e){error.textContent=e.message;error.hidden=false;dialog.close()}finally{yes.disabled=false}};
 render();
 })();

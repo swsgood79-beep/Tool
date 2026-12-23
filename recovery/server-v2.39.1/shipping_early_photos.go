@@ -6,12 +6,13 @@ import (
 	"strings"
 )
 
-// Photos staged against an existing order, with no uploader/actor fields.
+// Photos and files staged against an existing order, with no uploader/actor fields.
 // Approval moves these references into its normal shipment snapshot atomically.
 type ShippingPhotoDraft struct {
-	ProjectID  int64
-	Photos     []Photo
-	UploadKeys []string
+	ProjectID   int64
+	Photos      []Photo
+	UploadKeys  []string
+	Attachments []ShippingAttachment `json:",omitempty"`
 }
 
 func earlyShippingDraft(s *State, id int64) *ShippingPhotoDraft {
@@ -22,10 +23,21 @@ func earlyShippingDraft(s *State, id int64) *ShippingPhotoDraft {
 	}
 	return nil
 }
+func ensureShippingDraft(s *State, id int64) *ShippingPhotoDraft {
+	if d := earlyShippingDraft(s, id); d != nil {
+		return d
+	}
+	s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts, ShippingPhotoDraft{ProjectID: id})
+	return &s.ShippingPhotoDrafts[len(s.ShippingPhotoDrafts)-1]
+}
+func (d ShippingPhotoDraft) assets() []Photo {
+	return shippingStoredAssets(ShippingRecord{Photos: d.Photos, Attachments: d.Attachments})
+}
 func takeEarlyShippingPhotos(s *State, record *ShippingRecord) {
 	for i, d := range s.ShippingPhotoDrafts {
 		if d.ProjectID == record.Project.ID {
 			record.Photos = append(record.Photos, d.Photos...)
+			record.Attachments = append(record.Attachments, d.Attachments...)
 			record.PhotoUploadKeys = append(record.PhotoUploadKeys, d.UploadKeys...)
 			s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts[:i], s.ShippingPhotoDrafts[i+1:]...)
 			return
@@ -33,14 +45,17 @@ func takeEarlyShippingPhotos(s *State, record *ShippingRecord) {
 	}
 }
 func restoreEarlyShippingPhotos(s *State, record ShippingRecord) {
-	if len(record.Photos) == 0 {
+	var staged []ShippingAttachment
+	for _, f := range record.Attachments {
+		if f.Early {
+			staged = append(staged, f)
+		}
+	}
+	if len(record.Photos) == 0 && len(staged) == 0 {
 		return
 	}
-	d := earlyShippingDraft(s, record.Project.ID)
-	if d == nil {
-		s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts, ShippingPhotoDraft{ProjectID: record.Project.ID})
-		d = &s.ShippingPhotoDrafts[len(s.ShippingPhotoDrafts)-1]
-	}
+	d := ensureShippingDraft(s, record.Project.ID)
+	d.Attachments = append(d.Attachments, staged...)
 	seen := map[string]bool{}
 	for _, p := range d.Photos {
 		seen[p.ID] = true
@@ -121,11 +136,7 @@ func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request) error {
 			record.Photos = append(record.Photos, photos...)
 			record.PhotoUploadKeys = append(record.PhotoUploadKeys, key)
 		} else {
-			d := earlyShippingDraft(s, p.ID)
-			if d == nil {
-				s.ShippingPhotoDrafts = append(s.ShippingPhotoDrafts, ShippingPhotoDraft{ProjectID: p.ID})
-				d = &s.ShippingPhotoDrafts[len(s.ShippingPhotoDrafts)-1]
-			}
+			d := ensureShippingDraft(s, p.ID)
 			d.Photos = append(d.Photos, photos...)
 			d.UploadKeys = append(d.UploadKeys, key)
 		}
@@ -186,6 +197,19 @@ func (a *App) shippingEarlyPhotosHTTP(w http.ResponseWriter, r *http.Request) bo
 		return true
 	}
 	w.Header().Set("Content-Security-Policy", strings.Replace(w.Header().Get("Content-Security-Policy"), "img-src 'self' data:", "img-src 'self' data: blob:", 1))
-	a.render(w, "shipping-early.html", map[string]any{"Project": *p, "Photos": photos, "Target": target, "CSRF": session.CSRF, "Base": base, "Revision": earlyShippingRevision(&a.state, *p), "UploadKey": token(), "Saved": r.URL.Query().Get("saved") == "1", "CanAdd": len(photos) < shippingPhotoLimit, "WorkerURL": "/work/" + a.state.Board})
+	dest := shipmentFileTarget{ProjectID: p.ID, Record: target}
+	files := dest.attachments(&a.state, false)
+	var visible []ShippingAttachment
+	for _, f := range *files {
+		if f.Kind == "file" {
+			visible = append(visible, f)
+		}
+	}
+	route := target
+	if route == "" {
+		route = "draft"
+	}
+	a.render(w, "shipping-early.html", map[string]any{
+		"Attachments": visible, "FileBase": base + "/attachment/" + route, "CanDeleteShipmentAttachments": session.AccountID == "", "Project": *p, "Photos": photos, "Target": target, "CSRF": session.CSRF, "Base": base, "Revision": earlyShippingRevision(&a.state, *p), "UploadKey": token(), "Saved": r.URL.Query().Get("saved") == "1", "CanAdd": len(photos) < shippingPhotoLimit, "WorkerURL": "/work/" + a.state.Board})
 	return true
 }

@@ -1,0 +1,18 @@
+.shipping-early-page .early-file-info{margin:10px 0 16px;line-height:1.55;word-break:keep-all}
+.early-files{border-block:1px solid var(--ui-line,#ccd7e7);padding:16px 0;margin:0 0 18px}
+.early-files h3{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+#shipment-attachment-total{background:var(--ui-blue-soft,#e8f1ff);color:var(--ui-link,#1764cf);font-size:14px;padding:3px 10px;border-radius:16px}
+.early-files .muted{margin:8px 0 12px;font-size:14px}
+.early-files .shipment-attachment-controls{margin-top:10px}
+.early-files .shipment-attachment-controls :is(label,button){display:flex;flex:1 1 110px;align-items:center;justify-content:center;margin:0;min-height:44px;padding:8px;border-radius:10px;font-size:15px}
+.early-files .shipment-attachment-controls [hidden],.early-files .shipment-attachment-status:empty{display:none}
+.early-files .shipment-attachment-controls label:focus-within{outline:2px solid var(--ui-link,#1764cf)}
+.early-files .shipment-attachment-status{margin:10px 0 0;color:var(--ui-green-ink,#086950)}
+.early-files .shipment-attachment-row strong{min-width:0;overflow-wrap:anywhere}
+@media(max-width:369px){
+ .early-files .shipment-attachment-row--file{grid-template-columns:minmax(0,1fr);padding:10px;gap:6px}
+ .early-files .shipment-attachment-actions{justify-content:flex-end}
+ .early-files .shipment-attachment-controls :is(label,button){flex-basis:96px}
+}
+.early-files #shipment-attachment-list{max-height:36vh;overflow:auto;overscroll-behavior:contain}
+.early-files .shipment-attachment-row--file .shipment-attachment-actions :is(.button,button){white-space:nowrap}

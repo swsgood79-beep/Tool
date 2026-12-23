@@ -38,6 +38,7 @@ type ShippingAttachment struct {
 	CreatedAt                 time.Time
 	Parts                     []Photo
 	Hashes                    []string
+	Early                     bool                `json:",omitempty"`
 	Playback                  *ShippingAttachment `json:",omitempty"`
 }
 
@@ -75,10 +76,11 @@ func shippingStoredAssets(r ShippingRecord) []Photo {
 }
 
 type shippingAttachmentStage struct {
-	ID, Record, Owner, Dir string
-	File                   ShippingAttachment
-	Received               int64
-	Updated                time.Time
+	ID, Owner, Dir string
+	Target         shipmentFileTarget
+	File           ShippingAttachment
+	Received       int64
+	Updated        time.Time
 }
 
 // Upload I/O has its own lock; App.mu is held only for authorization and metadata commits.
@@ -141,8 +143,45 @@ func (a *App) cleanupAttachmentStagesLocked() {
 	}
 }
 
+// Early uploads are bound to both the order and the displayed inspection
+// cycle. Never redirect an in-flight transfer to another split shipment.
+type shipmentFileTarget struct {
+	ProjectID int64  // Zero for the normal archive and worker routes.
+	Record    string // Empty only for a pre-inspection draft.
+}
+
+func (t shipmentFileTarget) attachments(s *State, create bool) *[]ShippingAttachment {
+	if t.ProjectID == 0 {
+		if rec := shippingRecord(s, t.Record); rec != nil {
+			return &rec.Attachments
+		}
+		return nil
+	}
+	p := s.project(t.ProjectID)
+	if p == nil {
+		return nil
+	}
+	if rec := earlyShippingTarget(s, *p); rec != nil {
+		if t.Record != rec.ID {
+			return nil
+		}
+		return &rec.Attachments
+	}
+	if t.Record != "" {
+		return nil
+	}
+	d := earlyShippingDraft(s, t.ProjectID)
+	if d == nil {
+		if !create {
+			return &[]ShippingAttachment{}
+		}
+		d = ensureShippingDraft(s, t.ProjectID)
+	}
+	return &d.Attachments
+}
+
 // Return the record route and required authority without reading any upload body.
-func (a *App) attachmentAuthority(w http.ResponseWriter, r *http.Request, admin bool, board, id string) (string, bool) {
+func (a *App) attachmentAuthority(w http.ResponseWriter, r *http.Request, admin bool, board string, target shipmentFileTarget) (string, bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	owner, csrf := "worker:"+a.state.Board, a.state.Board
@@ -152,6 +191,10 @@ func (a *App) attachmentAuthority(w http.ResponseWriter, r *http.Request, admin 
 		}
 		s, ok := a.admin(w, r)
 		if !ok {
+			return "", false
+		}
+		if target.ProjectID != 0 && !adminMenus(&a.state, s).Production {
+			http.Error(w, "수주 관리 권한이 필요합니다", 403)
 			return "", false
 		}
 		owner = "admin:" + s.AccountID
@@ -170,7 +213,7 @@ func (a *App) attachmentAuthority(w http.ResponseWriter, r *http.Request, admin 
 			return "", false
 		}
 	}
-	if shippingRecord(&a.state, id) == nil {
+	if target.attachments(&a.state, false) == nil {
 		http.NotFound(w, r)
 		return "", false
 	}
@@ -185,7 +228,16 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 	admin := len(p) > 0 && p[0] == "shipping-archive-admin"
 	board := ""
 	var rest []string
-	if admin {
+	var target shipmentFileTarget
+	if len(p) >= 4 && p[0] == "shipping-photo-admin" && p[2] == "attachment" {
+		admin = true
+		target.ProjectID = number(p[1])
+		if target.ProjectID <= 0 || (p[3] != "draft" && !validPhotoID.MatchString(p[3])) {
+			http.NotFound(w, r)
+			return true
+		}
+		rest = append([]string{p[3], "attachment"}, p[4:]...)
+	} else if admin {
 		rest = p[1:]
 	} else if len(p) >= 2 && p[0] == "shipping-records" {
 		board = p[1]
@@ -201,16 +253,20 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		return true
 	}
 	id, action := rest[0], rest[2]
-	owner, ok := a.attachmentAuthority(w, r, admin, board, id)
+	target.Record = id
+	if target.ProjectID != 0 && id == "draft" {
+		target.Record = ""
+	}
+	owner, ok := a.attachmentAuthority(w, r, admin, board, target)
 	if !ok {
 		return true
 	}
 	fail := func(err error) { http.Error(w, err.Error(), 400) }
 	if action == "file" && (len(rest) == 4 || len(rest) == 5) && r.Method == "GET" {
-		a.serveShippingAttachment(w, r, id, rest[3])
+		a.serveShippingAttachment(w, r, target, rest[3])
 		return true
 	}
-	if action == "playback" && len(rest) == 4 && r.Method == "GET" {
+	if target.ProjectID == 0 && action == "playback" && len(rest) == 4 && r.Method == "GET" {
 		a.shippingVideoHTTP(w, r, id, rest[3])
 		return true
 	}
@@ -228,6 +284,10 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 			fail(errors.New("첨부 정보를 읽을 수 없습니다."))
 			return true
 		}
+		if target.ProjectID != 0 && v.Kind != "file" {
+			fail(errors.New("출하 전에는 일반 파일만 선택해 주세요."))
+			return true
+		}
 		name, err := attachmentFileMeta(v.Name, v.Kind, v.Size)
 		if err != nil {
 			fail(err)
@@ -238,13 +298,13 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 			return true
 		}
 		a.mu.Lock()
-		record := shippingRecord(&a.state, id)
-		if record == nil {
+		files := target.attachments(&a.state, false)
+		if files == nil {
 			a.mu.Unlock()
 			http.NotFound(w, r)
 			return true
 		}
-		for _, f := range record.Attachments {
+		for _, f := range *files {
 			if equal(f.Key, v.Key) {
 				if f.Name != name || f.Kind != v.Kind || f.Size != v.Size {
 					a.mu.Unlock()
@@ -256,9 +316,9 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 				return true
 			}
 		}
-		quota := len(record.Attachments) >= 20
+		quota := len(*files) >= 20
 		var total int64
-		for _, f := range record.Attachments {
+		for _, f := range *files {
 			total += f.Size
 		}
 		quota = quota || total+v.Size > 1<<30
@@ -274,7 +334,7 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 			a.attachmentTransfers.Stages = map[string]*shippingAttachmentStage{}
 		}
 		for _, s := range a.attachmentTransfers.Stages {
-			if s.Owner == owner && s.Record == id && equal(s.File.Key, v.Key) {
+			if s.Owner == owner && s.Target == target && equal(s.File.Key, v.Key) {
 				if s.File.Name != name || s.File.Size != v.Size || s.File.Kind != v.Kind {
 					fail(errors.New("업로드 내용이 변경되었습니다."))
 					return true
@@ -296,7 +356,7 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 			fail(errors.New("첨부 저장 공간을 준비하지 못했습니다."))
 			return true
 		}
-		stage := &shippingAttachmentStage{ID: upload, Record: id, Owner: owner, Dir: dir, Updated: time.Now(), File: ShippingAttachment{ID: upload, Key: v.Key, Name: name, Kind: v.Kind, Size: v.Size, OriginalSize: max(v.Size, v.OriginalSize), CreatedAt: time.Now(), MIME: "application/octet-stream"}}
+		stage := &shippingAttachmentStage{ID: upload, Target: target, Owner: owner, Dir: dir, Updated: time.Now(), File: ShippingAttachment{ID: upload, Early: target.ProjectID != 0, Key: v.Key, Name: name, Kind: v.Kind, Size: v.Size, OriginalSize: max(v.Size, v.OriginalSize), CreatedAt: time.Now(), MIME: "application/octet-stream"}}
 		a.attachmentTransfers.Stages[upload] = stage
 		jsonReply(w, map[string]any{"ok": true, "id": upload, "next": 0, "chunk": shippingAttachmentChunk})
 		return true
@@ -320,16 +380,16 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		}
 		var removed []Photo
 		err := a.commitAnnouncement(func(s *State) error {
-			rec := shippingRecord(s, id)
-			if rec == nil {
+			files := target.attachments(s, false)
+			if files == nil {
 				return errors.New("기록이 변경되었습니다.")
 			}
-			for i, f := range rec.Attachments {
-				if f.ID == v.ID {
+			for i, f := range *files {
+				if f.ID == v.ID && (target.ProjectID == 0 || f.Kind == "file") {
 					for _, file := range f.files() {
 						removed = append(removed, file.Parts...)
 					}
-					rec.Attachments = append(rec.Attachments[:i], rec.Attachments[i+1:]...)
+					*files = append((*files)[:i], (*files)[i+1:]...)
 					return nil
 				}
 			}
@@ -359,13 +419,13 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 	a.attachmentTransfers.Lock()
 	defer a.attachmentTransfers.Unlock()
 	stage := a.attachmentTransfers.Stages[upload]
-	if stage == nil || stage.Owner != owner || stage.Record != id {
+	if stage == nil || stage.Owner != owner || stage.Target != target {
 		if action == "finish" {
 			a.mu.Lock()
-			rec := shippingRecord(&a.state, id)
+			files := target.attachments(&a.state, false)
 			found := false
-			if rec != nil {
-				for _, f := range rec.Attachments {
+			if files != nil {
+				for _, f := range *files {
 					found = found || f.ID == upload
 				}
 			}
@@ -443,7 +503,7 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		// Recheck authentication after the transfer, including logout/account revocation.
 		if admin {
 			s, ok := a.session(r)
-			if !ok || "admin:"+s.AccountID != owner || purchasingSession(&a.state, s) {
+			if !ok || "admin:"+s.AccountID != owner || purchasingSession(&a.state, s) || (target.ProjectID != 0 && !adminMenus(&a.state, s).Production) {
 				http.Error(w, "관리자 로그인을 다시 확인해 주세요.", 401)
 				return true
 			}
@@ -464,23 +524,23 @@ func (a *App) shippingAttachmentsHTTP(w http.ResponseWriter, r *http.Request) bo
 		}
 		if err == nil {
 			err = a.commitAnnouncement(func(s *State) error {
-				rec := shippingRecord(s, id)
-				if rec == nil {
+				files := target.attachments(s, true)
+				if files == nil {
 					return errors.New("보관 자료가 변경되었습니다.")
 				}
-				for _, f := range rec.Attachments {
-					if f.ID == upload {
-						return nil
+				for _, f := range *files {
+					if f.ID == upload || equal(f.Key, stage.File.Key) {
+						return errors.New("이미 저장된 파일입니다. 새로고침해 주세요.")
 					}
 				}
 				var total int64
-				for _, f := range rec.Attachments {
+				for _, f := range *files {
 					total += f.Size
 				}
-				if len(rec.Attachments) >= 20 || total+stage.File.Size > 1<<30 {
+				if len(*files) >= 20 || total+stage.File.Size > 1<<30 {
 					return errors.New("수주당 첨부 20개·총 1GB 한도입니다.")
 				}
-				rec.Attachments = append(rec.Attachments, stage.File)
+				*files = append(*files, stage.File)
 				return nil
 			})
 		}
@@ -594,9 +654,18 @@ func openShippingAttachment(dir string, file ShippingAttachment) (*attachmentRea
 	return reader, nil
 }
 
-func (a *App) serveShippingAttachment(w http.ResponseWriter, r *http.Request, id, fileID string) {
+func (a *App) serveShippingAttachment(w http.ResponseWriter, r *http.Request, target shipmentFileTarget, fileID string) {
 	a.mu.Lock()
-	file := shippingAttachment(&a.state, id, fileID)
+	var file *ShippingAttachment
+	if files := target.attachments(&a.state, false); files != nil {
+		for i := range *files {
+			f := &(*files)[i]
+			if f.ID == fileID && (target.ProjectID == 0 || f.Kind == "file") {
+				file = f
+				break
+			}
+		}
+	}
 	if file == nil {
 		a.mu.Unlock()
 		http.NotFound(w, r)

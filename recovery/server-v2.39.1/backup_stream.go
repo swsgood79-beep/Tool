@@ -57,6 +57,9 @@ func backupAssets(s State) []Photo {
 	for _, p := range s.Community {
 		add(p.Photos)
 	}
+	for _, d := range s.ShippingPhotoDrafts {
+		add(d.assets())
+	}
 	for _, r := range s.ShippingRecords {
 		add(shippingStoredAssets(r))
 	}
@@ -308,6 +311,9 @@ func verifyPortableFile(ctx context.Context, path, dir string, key RecoveryKey, 
 		}
 	}
 	records := append([]ShippingRecord{}, m.State.ShippingRecords...)
+	for _, d := range m.State.ShippingPhotoDrafts {
+		records = append(records, ShippingRecord{Attachments: d.Attachments})
+	}
 	for _, post := range m.State.Manuals {
 		records = append(records, ShippingRecord{Attachments: post.Files})
 	}
@@ -356,7 +362,7 @@ func copyBackup(ctx context.Context, w io.Writer, r io.Reader, limit int64) (int
 	}
 }
 func backupEmpty(s State) bool {
-	return len(s.DeletedProjects) == 0 && len(s.MachiningReportPhotos) == 0 && len(s.MachiningTestRecipients) == 0 && len(s.AssemblyTestRecipients) == 0 && len(s.MachiningResets) == 0 && len(s.TeamNotices) == 0 && len(s.MachiningJobs) == 0 && len(s.MachiningImports) == 0 && len(s.MachiningAdjustments) == 0 && len(s.Manuals) == 0 && len(s.PurchasingCalls) == 0 && len(s.AdminAccounts) == 0 && len(s.ShippingRecords) == 0 && len(s.Community) == 0 && len(s.Announcements) == 0 && len(s.Projects) == 0 && len(s.Events) == 0 && len(s.Designers) == 0 && len(s.ClientNotes) == 0 && len(s.NativeAdminLogins) == 0 && (s.NativeAdminPush == nil || len(s.NativeAdminPush.Devices) == 0) && s.Integration.Phone.Subscription == nil
+	return len(s.DeletedProjects) == 0 && len(s.MachiningReportPhotos) == 0 && len(s.MachiningTestRecipients) == 0 && len(s.AssemblyTestRecipients) == 0 && len(s.MachiningResets) == 0 && len(s.TeamNotices) == 0 && len(s.MachiningJobs) == 0 && len(s.MachiningImports) == 0 && len(s.MachiningAdjustments) == 0 && len(s.Manuals) == 0 && len(s.PurchasingCalls) == 0 && len(s.AdminAccounts) == 0 && len(s.ShippingPhotoDrafts) == 0 && len(s.ShippingRecords) == 0 && len(s.Community) == 0 && len(s.Announcements) == 0 && len(s.Projects) == 0 && len(s.Events) == 0 && len(s.Designers) == 0 && len(s.ClientNotes) == 0 && len(s.NativeAdminLogins) == 0 && (s.NativeAdminPush == nil || len(s.NativeAdminPush.Devices) == 0) && s.Integration.Phone.Subscription == nil
 }
 func (a *App) applyVerifiedPortable(v verifiedPortable) error {
 	if !backupEmpty(a.state) {

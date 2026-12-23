@@ -195,6 +195,9 @@ func decodePortable(encrypted []byte, key RecoveryKey) (PortableManifest, map[st
 		}
 	}
 	records := append([]ShippingRecord{}, m.State.ShippingRecords...)
+	for _, d := range m.State.ShippingPhotoDrafts {
+		records = append(records, ShippingRecord{Attachments: d.Attachments})
+	}
 	for _, post := range m.State.Manuals {
 		records = append(records, ShippingRecord{Attachments: post.Files})
 	}
@@ -313,7 +316,7 @@ func (a *App) maybeBackup(ctx context.Context) {
 	}
 }
 func (a *App) restorePortable(key RecoveryKey, encrypted []byte) error {
-	if len(a.state.DeletedProjects) > 0 || len(a.state.MachiningReportPhotos) > 0 || len(a.state.MachiningTestRecipients) > 0 || len(a.state.AssemblyTestRecipients) > 0 || len(a.state.MachiningResets) > 0 || len(a.state.MachiningJobs) > 0 || len(a.state.MachiningImports) > 0 || len(a.state.MachiningAdjustments) > 0 || len(a.state.Manuals) > 0 || len(a.state.PurchasingCalls) > 0 || len(a.state.AdminAccounts) > 0 || len(a.state.ShippingRecords) > 0 || len(a.state.Community) > 0 || len(a.state.Announcements) > 0 || len(a.state.Projects) > 0 || len(a.state.Events) > 0 || len(a.state.Designers) > 0 || len(a.state.ClientNotes) > 0 || a.state.Integration.Phone.Subscription != nil {
+	if len(a.state.DeletedProjects) > 0 || len(a.state.MachiningReportPhotos) > 0 || len(a.state.MachiningTestRecipients) > 0 || len(a.state.AssemblyTestRecipients) > 0 || len(a.state.MachiningResets) > 0 || len(a.state.MachiningJobs) > 0 || len(a.state.MachiningImports) > 0 || len(a.state.MachiningAdjustments) > 0 || len(a.state.Manuals) > 0 || len(a.state.PurchasingCalls) > 0 || len(a.state.AdminAccounts) > 0 || len(a.state.ShippingPhotoDrafts) > 0 || len(a.state.ShippingRecords) > 0 || len(a.state.Community) > 0 || len(a.state.Announcements) > 0 || len(a.state.Projects) > 0 || len(a.state.Events) > 0 || len(a.state.Designers) > 0 || len(a.state.ClientNotes) > 0 || a.state.Integration.Phone.Subscription != nil {
 		return errors.New("자료가 없는 새 복구 서버에서만 복원할 수 있습니다")
 	}
 	m, entries, e := decodePortable(encrypted, key)

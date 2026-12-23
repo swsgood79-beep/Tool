@@ -18,8 +18,15 @@ func pruneCancelledShippingRecords(s *State) []Photo {
 		if cancelled {
 			restoreEarlyShippingPhotos(s, r)
 			removed = append(removed, r.Project.Photos...)
-			// Pending shipment photos remain staged for this order after cancellation.
-			removed = append(removed, attachmentParts(r)...)
+			// Early files return to the draft. Ordinary pending uploads keep
+			// the original cleanup behavior.
+			for _, f := range r.Attachments {
+				if !f.Early {
+					for _, file := range f.files() {
+						removed = append(removed, file.Parts...)
+					}
+				}
+			}
 		} else {
 			records = append(records, r)
 		}
