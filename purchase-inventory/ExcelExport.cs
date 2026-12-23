@@ -109,19 +109,24 @@ namespace PurchaseInventory
             string Font(string color,int size,bool bold=false) =>
                 "<font>"+(bold?"<b/>":"")+"<sz val='"+size+"'/><color rgb='FF"+color+"'/><name val='맑은 고딕'/></font>";
             string Fill(string color) => "<fill><patternFill patternType='solid'><fgColor rgb='FF"+color+"'/><bgColor indexed='64'/></patternFill></fill>";
-            string Style(int font,int fill,string align,int format=0) =>
-                $"<xf numFmtId='{format}' fontId='{font}' fillId='{fill}' borderId='0' xfId='0' applyAlignment='1' applyNumberFormat='1' applyFont='1' applyFill='1'>"+
+            string Border(string vertical,string horizontal) {
+                string Edge(string side,string color) => $"<{side} style='thin'><color rgb='FF{color}'/></{side}>";
+                return "<border>"+Edge("left",vertical)+Edge("right",vertical)+Edge("top",horizontal)+Edge("bottom",horizontal)+"<diagonal/></border>";
+            }
+            string Style(int font,int fill,string align,int format=0,int border=1) =>
+                $"<xf numFmtId='{format}' fontId='{font}' fillId='{fill}' borderId='{border}' xfId='0' applyBorder='1' applyAlignment='1' applyNumberFormat='1' applyFont='1' applyFill='1'>"+
                 $"<alignment horizontal='{align}' vertical='center' {(align=="center"?"":"indent='1'")} wrapText='1'/></xf>";
             return "<styleSheet xmlns='"+SheetNS+"'><numFmts count='1'><numFmt numFmtId='164' formatCode='#,##0.######'/></numFmts>"+
                 "<fonts count='6'>"+Font("1C3753",10)+Font("FFFFFF",15,true)+Font("FFFFFF",10,true)+Font("40617A",10)+Font("00675B",11,true)+Font("9A5300",10,true)+"</fonts>"+
-                "<fills count='7'><fill><patternFill patternType='none'/></fill><fill><patternFill patternType='gray125'/></fill>"+
-                Fill("142E4B")+Fill("EBF3FB")+Fill("146998")+Fill("F2F7FA")+Fill("FFF0C6")+"</fills>"+
-                "<borders count='1'><border><left/><right/><top/><bottom/><diagonal/></border></borders>"+
+                "<fills count='9'><fill><patternFill patternType='none'/></fill><fill><patternFill patternType='gray125'/></fill>"+
+                Fill("142E4B")+Fill("EBF3FB")+Fill("146998")+Fill("F2F7FA")+Fill("FFF0C6")+Fill("E9F8F4")+Fill("DCF2ED")+"</fills>"+
+                "<borders count='3'><border><left/><right/><top/><bottom/><diagonal/></border>"+
+                Border("A5BBCE","B9CBDB")+Border("80B7D3","105678")+"</borders>"+
                 "<cellStyleXfs count='1'><xf numFmtId='0' fontId='0' fillId='0' borderId='0'/></cellStyleXfs>"+
-                "<cellXfs count='12'><xf numFmtId='0' fontId='0' fillId='0' borderId='0' xfId='0'/>"+
-                Style(1,2,"left")+Style(3,3,"left")+Style(2,4,"center")+
-                Style(0,0,"left",49)+Style(0,5,"left",49)+Style(4,0,"right",3)+Style(4,5,"right",3)+
-                Style(5,6,"center")+Style(3,0,"center")+Style(3,5,"center")+Style(4,0,"right",164)+
+                "<cellXfs count='13'><xf numFmtId='0' fontId='0' fillId='0' borderId='0' xfId='0'/>"+
+                Style(1,2,"left",0,0)+Style(3,3,"left",0,0)+Style(2,4,"center",0,2)+
+                Style(0,0,"left",49)+Style(0,5,"left",49)+Style(4,7,"right",3)+Style(4,8,"right",3)+
+                Style(5,6,"center")+Style(3,0,"center")+Style(3,5,"center")+Style(4,7,"right",164)+Style(4,8,"right",164)+
                 "</cellXfs><cellStyles count='1'><cellStyle name='Normal' xfId='0' builtinId='0'/></cellStyles></styleSheet>";
         }
 
@@ -148,7 +153,7 @@ namespace PurchaseInventory
             }
             w.WriteStartElement("worksheet",SheetNS);
             w.WriteRaw("<sheetPr><pageSetUpPr fitToPage='1'/></sheetPr><sheetViews><sheetView workbookViewId='0' showGridLines='0'><pane ySplit='3' topLeftCell='A4' activePane='bottomLeft' state='frozen'/></sheetView></sheetViews>"+
-                "<sheetFormatPr defaultRowHeight='22'/><cols><col min='1' max='1' width='34' customWidth='1'/><col min='2' max='2' width='38' customWidth='1'/><col min='3' max='3' width='21' customWidth='1'/><col min='4' max='4' width='11' customWidth='1'/></cols>");
+                "<sheetFormatPr defaultRowHeight='24'/><cols><col min='1' max='1' width='34' customWidth='1'/><col min='2' max='2' width='38' customWidth='1'/><col min='3' max='3' width='21' customWidth='1'/><col min='4' max='4' width='11' customWidth='1'/></cols>");
             w.WriteStartElement("sheetData",SheetNS);
             Begin(1,34);Cell("A1",1,"재고 실사 목록");w.WriteEndElement();
             int saved=rows.Count(r=>r.Count.HasValue);
@@ -162,7 +167,7 @@ namespace PurchaseInventory
                     string digits=q.ToString("0.######",CultureInfo.InvariantCulture);
                     // Excel rounds after 15 significant digits. Preserve longer counts as text.
                     bool numeric=digits.Replace(".","").TrimStart('0').Length<=15;
-                    Cell("C"+n,q==decimal.Truncate(q)?6+band:11,digits,numeric);
+                    Cell("C"+n,(q==decimal.Truncate(q)?6:11)+band,digits,numeric);
                 } else Cell("C"+n,8,"미입력");
                 Cell("D"+n,9+band,r.Unit);w.WriteEndElement();
             }

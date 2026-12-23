@@ -4,7 +4,7 @@
 
 | 프로그램 | 버전 | 소스 폴더 | 복구 대상 |
 |---|---|---|---|
-| 구매재고 | 0.58 | [purchase-inventory](purchase-inventory) | 품목 선택, 실사수량 직접 입력, 엑셀 저장, 백업과 복원 |
+| 구매재고 | 0.59 | [purchase-inventory](purchase-inventory) | 품목 선택, 실사수량 직접 입력, 엑셀 저장, 백업과 복원 |
 | POP 공정 도우미 | 0.13 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
 | 공정검사 성적서 | 1.8.4 | [order-inspection](order-inspection) | 성적서 작성, 편집과 인쇄 |
 | ERP 검사성적서 자동화 | 0.51 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
@@ -39,7 +39,7 @@ Go 실행기는 erp-autoinput/ERP_AutoInput.exe로 생성됩니다. 원본 Windo
 
 ## 구매재고 휴대폰 연결
 
-구매재고 0.58의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.
+구매재고 0.59의 고정 페이지 소스는 `purchase-inventory/mobile`에 있습니다. 이 폴더에서 `node build.mjs`를 실행하면 Worker 파일이 생성됩니다. D1 연결 이름은 `DB`이며 초기 표는 `drizzle/0000_links.sql`에 정의되어 있습니다. 복구 시 기존 사이트 주소를 유지하세요. 다른 주소를 쓰려면 PC 소스의 `WarehouseLink.Site`도 변경해야 합니다. 전용 링크와 실제 재고, 비밀번호는 포함하지 않습니다.
 
 ## 구매재고 0.36 관리자 비밀번호 재설정
 
@@ -162,3 +162,7 @@ PC와 휴대폰은 관리자가 직접 저장한 수량을 표시합니다. 기�
 ## 구매재고 0.58 엑셀 저장
 
 PC의 현재 목록을 검색, 필터, 정렬 순서대로 저장합니다. 미입력과 0을 구분하며 복구용 백업 형식은 기존과 같습니다.
+
+## 구매재고 0.59 엑셀 서식
+
+열 사이 구분선과 행 테두리를 표시합니다. 실사수량은 청록색 배경, 미입력은 노란색 배경입니다.

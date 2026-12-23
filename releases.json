@@ -1,12 +1,12 @@
 [
   {
     "name": "purchase-inventory",
-    "version": "0.58",
-    "commit": "76898feef6587251ec32276ff7fe1ccbe19cd281",
-    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/76898feef6587251ec32276ff7fe1ccbe19cd281/PurchaseInventory-0.58-Windows.zip",
-    "zip_sha256": "1c22b002c680e4f1dd4f8bc30e39ba714a6830d4f4e9521ed9f87d8f29d6e956",
+    "version": "0.59",
+    "commit": "581a8457b148f94b49b5c084851a27bc5904cda5",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/581a8457b148f94b49b5c084851a27bc5904cda5/PurchaseInventory-0.59-Windows.zip",
+    "zip_sha256": "b4c8ecb9c858e8d896cc39df386e1595f0feaa638afc11baa4bd3f56275e6dfa",
     "exe": "build/PurchaseInventory.exe",
-    "exe_sha256": "f93e284a880f319ae53fae3cf254b3886aa704cf7b7838a4c9bdb8fdc8d03d8e"
+    "exe_sha256": "aca7a4187be54a2ca3efdcb440c834f4c6b54b95090f871c683ec261e0389155"
   },
   {
     "name": "pop-assistant",
