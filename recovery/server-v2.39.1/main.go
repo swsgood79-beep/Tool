@@ -317,6 +317,9 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 		s = strings.Replace(s, "</body>", `</body>`, 1)
 	}
 	s = a.workerAppMarkup(s, name, v)
+	if name == "shipping-early.html" && speechRoot["WorkerEarly"] == true {
+		s = lightWorkerPhotoPage(s)
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Write([]byte(s))
 }
@@ -650,6 +653,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" && r.Method != "POST" {
 		w.Header().Set("Allow", "GET, POST")
 		http.Error(w, "지원하지 않는 요청 방식", 405)
+		return
+	}
+	if serveWorkerPhotoResource(w, r) {
 		return
 	}
 	if r.URL.Path == "/favicon.ico" && r.Method == "GET" {

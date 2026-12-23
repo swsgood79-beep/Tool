@@ -21,6 +21,8 @@ const photo={name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGg
    await link.click();
    await p.waitForURL('**/shipping-early/'+id);
    assert.equal(await p.locator('#shipment-attachment-form').count(),0);
+   assert.equal(await p.locator('script[src],link[rel=stylesheet]').count(),2);
+   assert(await p.locator('#shipment-album').count()===1);
    await p.locator('#shipment-album').setInputFiles(photo);
    await p.locator('#shipment-photo-preview img').waitFor();
    await p.locator('#shipment-finish').click();
@@ -28,7 +30,10 @@ const photo={name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGg
    await p.reload();
    const image=p.locator('[data-shipment-photo-group="shipping"] img');
    assert.equal(await image.count(),1);
+   await image.scrollIntoViewIfNeeded();
+   await image.evaluate(img=>img.decode());
    assert(await image.evaluate(img=>img.naturalWidth>0));
+   assert(await p.evaluate(()=>document.querySelector('#shipment-photo-form').getBoundingClientRect().top<document.querySelector('[data-shipment-photo-group]').getBoundingClientRect().top));
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    if(width===390)await shot('saved');
    const res=await ctx.request.post(base+'/__approve?id='+id);
