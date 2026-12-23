@@ -133,7 +133,7 @@ namespace PurchaseInventory
 
     internal sealed partial class MainForm
     {
-        private const int MarkColumn = 0, WarehouseColumn = 3, FieldColumn = 4, ActualColumn = 5, MinimumColumn = 6;
+        private const int MarkColumn = 0, ActualColumn = 3;
         private List<ItemResult> catalog = new List<ItemResult>();
         private Dictionary<string,Item> removed = ItemListFile.Empty();
         private readonly HashSet<string> marked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -211,11 +211,8 @@ namespace PurchaseInventory
             editFavorites = Btn(layout,"사용 품목에 추가",favoriteView.Right+5,100,139,ChangeFavorites);
             editFavorites.ForeColor = Teal;
             editFavorites.BackColor = Color.FromArgb(213,243,234);
-            lowButton=Btn(layout,"최소재고 이하 (0)",editFavorites.Right+5,100,126,ToggleLow);
+            lowButton=Btn(layout,"미입력만 (0)",editFavorites.Right+5,100,126,ToggleLow);
             changeList = Btn(layout,"선택 삭제",editFavorites.Right+5,100,126,ChangeList);
-            qualityButton=Btn(layout,"전체 불량 이력",932,100,116,()=>ShowDetails(null,PageKind.Defects));
-            qualityButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;
-            qualityButton.ForeColor=Color.Firebrick;
             ConfirmListChange = message => MessageBox.Show(this,message,"이 PC의 품번 목록",
                 MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2) == DialogResult.Yes;
             var box = new DataGridViewCheckBoxColumn { Name="Mark", HeaderCell=markHeader, HeaderText="선택",
@@ -323,7 +320,7 @@ namespace PurchaseInventory
             changeList.Visible = !showingFavorites;
             lowButton.Visible=showingFavorites;
             lowButton.Enabled=!busy && shownSource!="";
-            lowButton.Text=(lowCount>=1000?"최소이하 (":"최소재고 이하 (")+Q(lowCount)+")";
+            lowButton.Text=(lowCount>=1000?"미입력 (":"미입력만 (")+Q(lowCount)+")";
             lowButton.BackColor=lowOnly ? Color.FromArgb(148,19,31) : Color.FromArgb(204,37,49);
             lowButton.ForeColor=Color.White;
             markHeader.UpdateState(!busy && items.Count>0,marked.Count,items.Count);
@@ -344,7 +341,7 @@ namespace PurchaseInventory
             string message = "선택한 품번 "+count+"개를 이 PC의 목록"+(restore ? "에 복원할까요?" : "에서 삭제할까요?")
                 + "\n\n" + String.Join("\n", batch.Take(5).Select(i=>i.Code+"   "+i.Name))
                 + (batch.Count>5 ? "\n외 "+Q(batch.Count-5)+"개" : "")
-                + "\n\nERP 원본과 실사·입고·납품 기록은 그대로 유지됩니다."
+                + "\n\nERP 원본과 기존 실사 기록은 유지됩니다."
                 + (restore ? "" : "\n‘ERP 전체목록’에서 [제외] 품번을 다시 추가할 수 있습니다.");
             dialogOpen = true;
             try { if (!ConfirmListChange(message)) return; }
@@ -365,10 +362,10 @@ namespace PurchaseInventory
         private void FilterList()
         {
             lowCount=showingFavorites ? catalog.Count(row=>!removed.ContainsKey(row.Item.Id) &&
-                favorites.ContainsKey(row.Item.Id) && IsLow(row.Item)) : 0;
+                favorites.ContainsKey(row.Item.Id) && NotCounted(row.Item)) : 0;
             items=catalog.Where(row=>showingFavorites
                 ? !removed.ContainsKey(row.Item.Id) && favorites.ContainsKey(row.Item.Id) &&
-                    (!lowOnly || IsLow(row.Item)) && appliedSearch.Matches(row.Item)
+                    (!lowOnly || NotCounted(row.Item)) && appliedSearch.Matches(row.Item)
                 : appliedSearch.Matches(row.Item) && (justRemoved.Count==0 || !justRemoved.Contains(row.Item.Id))).ToList();
             if (rangeAnchor!=null && !items.Any(r=>StringComparer.OrdinalIgnoreCase.Equals(r.Item.Id,rangeAnchor)))
                 StartRange(null);
@@ -381,10 +378,9 @@ namespace PurchaseInventory
         {
             if (sortBy<0) return;
             IOrderedEnumerable<ItemResult> ordered;
-            if (sortBy==ActualColumn || sortBy==WarehouseColumn || sortBy==FieldColumn || sortBy==MinimumColumn)
+            if (sortBy==ActualColumn)
             {
-                Func<ItemResult,decimal?> qty = r => sortBy==ActualColumn ? Record(r.Item)?.Managed : sortBy==MinimumColumn ? Minimum(r.Item) :
-                    sortBy==FieldColumn ? Record(r.Item)?.FieldQty : Record(r.Item)?.InWarehouse;
+                Func<ItemResult,decimal?> qty = r => Record(r.Item)?.ManualCount;
                 // Nulls always come last. A zero is an actual balance.
                 ordered = items.OrderBy(r=>!qty(r).HasValue);
                 ordered = descending ? ordered.ThenByDescending(qty) : ordered.ThenBy(qty);

@@ -197,10 +197,7 @@ namespace PurchaseInventory
             int extra=Math.Max(0,available-minWidth);
             int target(int column,int share) => Grid.Columns[column].MinimumWidth+extra*share/100;
             Grid.Columns[1].Width=target(1,43);
-            Grid.Columns[WarehouseColumn].Width=target(WarehouseColumn,7);
-            Grid.Columns[FieldColumn].Width=target(FieldColumn,7);
-            Grid.Columns[ActualColumn].Width=target(ActualColumn,7);
-            Grid.Columns[MinimumColumn].Width=target(MinimumColumn,9);
+            Grid.Columns[ActualColumn].Width=target(ActualColumn,17);
         }
 
         private bool fittingDrawing;

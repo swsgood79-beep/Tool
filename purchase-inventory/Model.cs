@@ -115,6 +115,11 @@ namespace PurchaseInventory
         internal readonly Item Item;
         internal readonly Site Site;
         internal readonly decimal Physical;
+        // Absence means never counted under the manual-only rules, including
+        // every legacy balance. A physical zero is an explicit count.
+        internal decimal? ManualCount;
+        internal DateTime ManualTime;
+
         // Keep explicit working-list exclusions across a bulk zero count.
         internal long ListStamp;
         internal Totals Baseline {get;private set;}
@@ -234,9 +239,10 @@ namespace PurchaseInventory
             using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
                 document.Load(reader);
             XmlElement root = document.DocumentElement;
-            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5" && root.GetAttribute("version") != "6" && root.GetAttribute("version") != "7"))
+            if (root == null || root.Name != "purchaseInventory" || (root.GetAttribute("version") != "1" && root.GetAttribute("version") != "2" && root.GetAttribute("version") != "3" && root.GetAttribute("version") != "4" && root.GetAttribute("version") != "5" && root.GetAttribute("version") != "6" && root.GetAttribute("version") != "7" && root.GetAttribute("version") != "8"))
                 throw new InvalidDataException("재고 저장 파일의 형식을 확인하세요.");
-            bool paired=root.GetAttribute("version")=="7";
+            bool manual=root.GetAttribute("version")=="8";
+            bool paired=manual || root.GetAttribute("version")=="7";
             fieldFormat=root.GetAttribute("version")=="6" || paired;
             revisionFormat=root.GetAttribute("version")=="5" || fieldFormat;
             stockFormat=revisionFormat || root.GetAttribute("version")=="4";
@@ -264,6 +270,11 @@ namespace PurchaseInventory
                 var site = new Site(Attr(row, "site"), Attr(row, "siteName"));
                 var record = new CountRecord(item, site, Number(row, "physical"),
                     ParseSnapshot(row["baseline"]), ParseSnapshot(row["last"]));
+                if(manual && row.HasAttribute("manualCount")){
+                    record.ManualCount=Number(row,"manualCount");
+                    record.ManualTime=new DateTime(XmlConvert.ToInt64(Attr(row,"manualTime")),DateTimeKind.Utc);
+                    ValidateCount(record.ManualCount.Value);
+                }
                 if(row.HasAttribute("listStamp"))record.ListStamp=XmlConvert.ToInt64(row.GetAttribute("listStamp"));
                 ReadDeductions(row,record); ReadField(row,record);
                 record.Quality.Read(row["quality"],item.Code);
@@ -294,7 +305,7 @@ namespace PurchaseInventory
                     using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Indent = true }))
                     {
                         writer.WriteStartElement("purchaseInventory");
-                        writer.WriteAttributeString("version","7");
+                        writer.WriteAttributeString("version","8");
                         writer.WriteAttributeString("qualityVersion","2");
                         WriteMinimums(writer);
                         foreach (var pair in states)
@@ -325,6 +336,10 @@ namespace PurchaseInventory
                             writer.WriteAttributeString("unit", row.Item.Unit);
                             writer.WriteAttributeString("site", row.Site.Code);
                             writer.WriteAttributeString("siteName", row.Site.Name);
+                            if(row.ManualCount.HasValue){
+                                writer.WriteAttributeString("manualCount",XmlConvert.ToString(row.ManualCount.Value));
+                                writer.WriteAttributeString("manualTime",XmlConvert.ToString(row.ManualTime.Ticks));
+                            }
                             writer.WriteAttributeString("physical", XmlConvert.ToString(row.Physical));
                             writer.WriteAttributeString("carried", XmlConvert.ToString(row.Carried));
                             if(row.Deductions.Count>0){
@@ -387,6 +402,34 @@ namespace PurchaseInventory
                     Save(rows);
                 return rows;
             }
+        }
+
+        static void ValidateCount(decimal count){
+            if(count<0 || count>999999999999M || decimal.Round(count,6)!=count)
+                throw new InvalidDataException("실사수량은 0 이상, 소수점 6자리까지 입력하세요.");
+        }
+        // The password is verified by the submitting PC or phone. No ERP
+        // connection or reconciliation is needed inside the inventory lock.
+        internal Dictionary<string,CountRecord> SaveCount(Item item,decimal count,string expected){
+            ValidateCount(count);
+            var site=Site.Alpha;
+            if(scope!=site.Code || String.IsNullOrWhiteSpace(item.Code))
+                throw new InvalidDataException("사용 품목을 다시 선택하세요.");
+            return Change(rows=>{
+                string key=Key(site.Code,item.Id);
+                rows.TryGetValue(key,out var row);
+                if(Warehouse.Version(row)!=expected)
+                    throw new InvalidDataException("재고가 변경되었습니다. 새로고침 후 다시 입력하세요.");
+                var now=DateTime.UtcNow;
+                if(row==null){
+                    var empty=new Totals(0,0,now,false);
+                    rows[key]=row=new CountRecord(item,site,0,empty,empty);
+                }
+                row.ManualCount=count;
+                row.ManualTime=now>row.ManualTime?now:row.ManualTime.AddTicks(1);
+                row.ListStamp=row.ManualTime.Ticks;
+                return true;
+            });
         }
 
         // A history is append-only until the next physical count. Use its original

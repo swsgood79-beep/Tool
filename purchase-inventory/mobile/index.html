@@ -204,11 +204,15 @@ dialog input,textarea{margin:5px 0}dialog .step{width:100%}dialog .step input{fo
  nav button{min-height:46px}nav svg{display:inline-block;margin:0 4px 0 0;width:18px}
  #paper{max-height:43dvh}
 }
+.manual-count{margin-top:10px;border-top:1px solid var(--line);padding-top:9px;flex-wrap:wrap;gap:8px}
+.manual-count b{font-size:1.1rem;color:#006e64;margin-left:5px;overflow-wrap:anywhere}
+.manual-count b.missing{color:#955600;font-size:.95rem}
+.manual-count button{min-width:94px}
 </style></head>
 <body>
 <header><div class="flex"><div class="row"><h1 id="title">구매재고</h1></div><div class="row"><small id="stamp"></small><button id="update" hidden aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg></button></div></div></header>
 <main><div id="notice" role="status"></div>
-<section id="guide" class="card"><h2>구매 PC의 전용 링크로 열어 주세요</h2><p>창고 입력과 수주별 불출·반납은 구매 PC에 연결해야 사용할 수 있습니다.</p><ol><li>구매재고 PC에서 <b>휴대폰 연결</b>을 누르세요.</li><li>관리자 비밀번호를 입력하고 <b>켜고 링크 복사</b>를 선택하세요.</li><li>본인 휴대폰으로 전용 링크를 보내고 Chrome에서 연 뒤 <b>홈 화면에 추가</b>를 누르세요.</li></ol><p class="sub">이미 저장한 전용 링크는 그대로 사용하세요. 링크를 가진 사람은 재고를 볼 수 있으니 공유하지 마세요.</p></section>
+<section id="guide" class="card"><h2>구매 PC의 전용 링크로 열어 주세요</h2><p>실사수량 입력은 구매 PC에 연결해야 사용할 수 있습니다.</p><ol><li>구매재고 PC에서 <b>휴대폰 연결</b>을 누르세요.</li><li>관리자 비밀번호를 입력하고 <b>켜고 링크 복사</b>를 선택하세요.</li><li>본인 휴대폰으로 전용 링크를 보내고 Chrome에서 연 뒤 <b>홈 화면에 추가</b>를 누르세요.</li></ol><p class="sub">이미 저장한 전용 링크는 그대로 사용하세요. 링크를 가진 사람은 재고를 볼 수 있으니 공유하지 마세요.</p></section>
 <div id="page"></div>
 </main>
 <div class="commit" hidden id="bar"><div><button class="primary" id="commit"></button></div></div>
@@ -255,8 +259,8 @@ const icons=['M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5V14','M3
 const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const now=new Date(),terms=['','','',''],limits=[40,80,60,40];
 let stockStamp='';
-let tab=0,modern=false,list=[],busy=false,grant='',expires=0,lowOnly=false,back=false,order=null,events=null,kind='전체',erp=false,found=null,start=day(new Date(now.getFullYear(),now.getMonth(),1)),stop=day(now),action,validate,view,zoom=1,noticeTimer;
-const low=r=>r.real!==''&&r.min!==''&&Number(r.real)<=Number(r.min);
+let tab=0,manualOnly=false,modern=false,list=[],busy=false,grant='',expires=0,lowOnly=false,back=false,order=null,events=null,kind='전체',erp=false,found=null,start=day(new Date(now.getFullYear(),now.getMonth(),1)),stop=day(now),action,validate,view,zoom=1,noticeTimer;
+const low=r=>manualOnly?r.real==='':r.real!==''&&r.min!==''&&Number(r.real)<=Number(r.min);
 function notice(msg='',cls=''){
  clearTimeout(noticeTimer);$('notice').textContent=msg;$('notice').className=cls;
  if(cls==='ok')noticeTimer=setTimeout(()=>notice(),4000)
@@ -301,6 +305,7 @@ async function rpc(op,a='',b='',c='',d='',pw=''){
 }
 async function load(){
  const [head,...rows]=await call(['list']);if(head[0]!=='list')throw Error();
+ manualOnly=head[3]==='57';
  modern=head[3]==='51';if(!modern)tab=0;
  list=rows.map(([code,name,unit,real,min,ver,wh='',field='',id='',drawing=''],index)=>({code,name,unit,real,min,ver,wh,field,id,drawing,index}));
  // Keep the sync time paired with this stock snapshot, even when viewing older events.
@@ -341,11 +346,11 @@ const button=(op,label,cls='',index='',disable=false)=>'<button type="button" cl
 const matches=(r,q)=>q.trim().toLowerCase().split(/\s+/).every(w=>(r.code+' '+r.name).toLowerCase().includes(w));
 function render(){
  $('page').dataset.mode=['inventory','orders','history','catalog'][tab];
- $('title').textContent=titles[tab];
- $('tabs').innerHTML=tabs.map((s,i)=>'<button data-tab="'+i+'"'+(tab===i?' aria-current="page"':'')+'>'+icon(icons[i])+s+'</button>').join('');
+ $('title').textContent=manualOnly?'재고 실사':titles[tab];
+ $('tabs').innerHTML=manualOnly?'':tabs.map((s,i)=>'<button data-tab="'+i+'"'+(tab===i?' aria-current="page"':'')+'>'+icon(icons[i])+s+'</button>').join('');
  $('bar').hidden=true;
  let top='';
- if(tab===0)top=(modern?'':'<p class="hint">구매 PC를 0.51 이상으로 업데이트하면 네 메뉴를 모두 쓸 수 있습니다.</p>')+search('품번 또는 품명 검색')+'<div class="tools bottom" id="filter"></div>';
+ if(tab===0)top=(modern||manualOnly?'':'<p class="hint">구매 PC를 0.51 이상으로 업데이트하면 네 메뉴를 모두 쓸 수 있습니다.</p>')+search('품번 또는 품명 검색')+'<div class="tools bottom" id="filter"></div>';
  if(tab===1)top='<div class="switch">'+button('issue','현장 불출',back?'':'on')+button('return','창고 반납',back?'on':'')+'</div>'+search('수주번호 · 프로젝트명 · 청구번호',true);
  if(tab===2)top=search('품번 또는 품명 검색')+'<div class="row dates"><input type="date" id="start" aria-label="시작일" value="'+start+'">~<input type="date" id="stop" aria-label="종료일" value="'+stop+'">'+button('run','조회','blue')+'</div><div class="chips" id="chips"></div>';
  if(tab===3)top='<div class="switch tabs">'+button('used','사용 품목',erp?'':'on')+button('erp','ERP 전체목록',erp?'on':'')+'</div>'+search('품번 또는 품명 검색',erp);
@@ -364,7 +369,7 @@ function draw(){
  const el=$('results'),term=terms[tab];
  if(tab===1){drawOrder(el);return}
  if(tab===2){drawHistory(el);return}
- if(tab===0)$('filter').innerHTML=button('all','사용 품목 '+list.length,lowOnly?'':'primary')+button('low','최소재고 이하 <b class="'+(lowOnly?'':'red')+'">'+list.filter(low).length+'</b>',lowOnly?'primary':'');
+ if(tab===0)$('filter').innerHTML=button('all','사용 품목 '+list.length,lowOnly?'':'primary')+button('low',(manualOnly?'미입력만 ':'최소재고 이하 ')+'<b class="'+(lowOnly?'':'red')+'">'+list.filter(low).length+'</b>',lowOnly?'primary':'');
  let rows=list.filter(r=>matches(r,term)&&(tab!==0||!lowOnly||low(r)));
  if(tab===3&&erp){
   if(!found){el.innerHTML=empty('검색어를 입력하거나 검색을 누르면 ERP 품목을 조회합니다.');return}
@@ -378,6 +383,13 @@ function stockStats(r){
  return (modern?[['창고',r.wh],['현장',r.field],['실재고',r.real]]:[['실재고',r.real]]).map(([k,v])=>'<div>'+k+'<b class="'+(k==='실재고'&&low(r)?'red':'')+'">'+qty(v)+'</b></div>').join('');
 }
 function stockCard(r){
+ if(manualOnly){
+  const missing=r.real==='';
+  return '<article class="card item"><h2>'+h(r.name)+'</h2><div class="code">'+h(r.code)+'</div>'+
+   '<div class="flex manual-count"><div>실사수량 <b class="num '+(missing?'missing':'')+'">'+
+   (missing?'미입력':num(r.real)+' '+h(r.unit))+'</b></div>'+
+   button('count',missing?'수량 입력':'수량 수정','primary',r.index)+'</div></article>';
+ }
  const min='<span class="'+(low(r)?'badge red':'sub')+'">최소재고 '+(r.min===''?'미설정':num(r.min))+'</span>';
  return '<article class="card item"><div class="flex"><h2>'+h(r.name)+'</h2>'+min+'</div><div class="flex"><div class="code">'+h(r.code)+'</div><small>'+h(r.unit)+'</small></div>'+
   '<div class="stats num" '+(modern?'':'style="display:block"')+'>'+stockStats(r)+'</div><div class="tools">'+button('count','실사 등록','primary',r.index)+button('deduct','수기 차감','blue',r.index,Number(modern?r.wh:r.real)<=0)+'</div></article>'
@@ -420,15 +432,15 @@ function editItem(op,r,event){
  const title=({count:'실사 등록',deduct:'수기 차감',minimum:'최소재고 설정',correct:'수기 차감 수정',add:'사용 품목 추가'})[op];
  let body=heading(r);
  if(!add){
-  const hint=count?(modern?'창고와 현장 수량의 합계를 입력하세요. 기존 현장 '+(r.field===''?'0':qty(r.field))+'개는 유지됩니다.':'창고와 현장을 합한 전체 실재고를 입력하세요.'):min?'값을 비우면 최소재고 설정이 해제됩니다.':cor?(event.hash.endsWith('*')?'이전 실사 기록입니다. 이력만 수정합니다.':'차감량 차이만큼 실재고에 반영합니다.'):(modern?'창고재고 '+qty(r.wh)+'개 안에서만 차감할 수 있습니다.':'현재 실재고 '+qty(r.real));
-  body+='<div class="hint">'+hint+'</div><b>'+(count?'실사 수량':min?'최소재고':'차감 수량')+'</b>'+stepper(min?r.min:cor?String(-Number(event.amount)):'');
+  const hint=manualOnly?'직접 센 전체 수량을 입력하세요. 재고가 없으면 0을 입력하세요.':count?(modern?'창고와 현장 수량의 합계를 입력하세요. 기존 현장 '+(r.field===''?'0':qty(r.field))+'개는 유지됩니다.':'창고와 현장을 합한 전체 실재고를 입력하세요.'):min?'값을 비우면 최소재고 설정이 해제됩니다.':cor?(event.hash.endsWith('*')?'이전 실사 기록입니다. 이력만 수정합니다.':'차감량 차이만큼 실재고에 반영합니다.'):(modern?'창고재고 '+qty(r.wh)+'개 안에서만 차감할 수 있습니다.':'현재 실재고 '+qty(r.real));
+  body+='<div class="hint">'+hint+'</div><b>'+(count?'실사 수량':min?'최소재고':'차감 수량')+'</b>'+stepper(manualOnly?r.real:min?r.min:cor?String(-Number(event.amount)):'');
   if(!min&&!count)body+='<label>차감 사유<textarea id="reason" required rows="2" maxlength="500">'+h(cor?event.info:'')+'</textarea></label>'
  }
  ask(title,body,add?'추가':'저장',async(pw,{q,why})=>{
   if(count||op==='deduct'){
-   const [[,ticket]]=modern?await call(['ticket']):await call(['list']);
+   const [[,ticket]]=modern||manualOnly?await call(['ticket']):await call(['list']);
    const [[,code,v]]=await call([op,r.code,r.ver,q,why,pw,ticket]);
-   return written(code+' · 실재고 '+num(v)+' '+r.unit)
+   return written(code+(manualOnly?' · 실사수량 ':' · 실재고 ')+num(v)+' '+r.unit)
   }
   const [[,msg]]=await rpc(op,r.id,cor?event.pos:min?r.min:'',q,cor?event.hash+'\n'+why:'',pw);
   return written(msg,cor?getEvents:null)
@@ -641,6 +653,7 @@ $('page').onclick=e=>{
  const b=e.target.closest('button[data-op]')||e.target.closest('.event')?.querySelector('.open-event');
  if(!b||busy||b.disabled)return;
  const op=b.dataset.op,i=Number(b.dataset.i),r=list[i];notice();
+ if(manualOnly&&!['more','low','all','count','run'].includes(op))return;
  switch(op){
   case 'more':if(tab===3&&erp)return run(true);limits[tab]+=60;return draw();
   case 'run':return run();

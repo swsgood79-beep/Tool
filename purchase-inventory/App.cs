@@ -9,8 +9,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("구매팀 품목·재고 관리")]
-[assembly: AssemblyVersion("0.56.0.0")]
+[assembly: AssemblyTitle("구매팀 재고 실사")]
+[assembly: AssemblyVersion("0.57.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -49,9 +49,9 @@ namespace PurchaseInventory
         internal readonly TextBox SearchBox;
         internal readonly Button SetCount;
 
-        private readonly Button search, chooseFolder, sample, refresh, exampleReceipt, exampleDelivery, history, receipts, pending;
-        private string[] waiting = new string[0];
-        private readonly Label minimumText, mode, caption, status, itemCountLabel, itemTitle, erpText, countText, movementText;
+        private readonly Button search, chooseFolder, sample, refresh;
+
+        private readonly Label mode, caption, status, itemCountLabel, itemTitle, countText, movementText;
         private readonly Panel layout;
         private string folder = "";
         private string lastSource = "";
@@ -69,7 +69,7 @@ namespace PurchaseInventory
                 "AlphaRobot","PurchaseInventory","Security");
             demoFolder = Path.Combine(Path.GetTempPath(), "purchase-inventory-demo-" + Guid.NewGuid().ToString("N"));
             if(storage==null)startup=PhoneStartup.Windows(home);
-            Text = "구매팀 품목·재고 관리 " + UpdateFeed.Display(UpdateFeed.Current);
+            Text = "구매팀 재고 실사 " + UpdateFeed.Display(UpdateFeed.Current);
             Font = new Font(Environment.OSVersion.Platform == PlatformID.Win32NT ? "Malgun Gothic" : "Noto Sans CJK KR", 9.5F);
             ClientSize = new Size(1180, 720);
             MinimumSize = new Size(1060, 574);
@@ -80,15 +80,12 @@ namespace PurchaseInventory
 
             var header = new Panel { Dock = DockStyle.Top, Height = 68, BackColor = Navy };
             Controls.Add(header);
-            var heading = Label(header, "구매팀 품목·재고 관리", 22, 11, 310, 42, 17, true, Color.White);
-            heading.AccessibleName = "구매팀 품목·재고 관리";
+            var heading = Label(header, "구매팀 재고 실사", 22, 11, 310, 42, 17, true, Color.White);
+            heading.AccessibleName = "구매팀 재고 실사";
             adminButton=Btn(header,"비밀번호 설정",317,16,133,PasswordSettings);
             transferButton=Btn(header,"백업·복원",458,16,119,TransferMenu);
             phoneButton=Btn(header,"휴대폰 연결",585,16,120,PhoneSettings);
-            fieldButton=Btn(header,"수주별 불출·반납",713,16,148,ShowField);
-            fieldButton.BackColor=Teal;
-            fieldButton.ForeColor=Color.White;
-            mode = Label(header, "ERP 연결 대기", 869, 15, 133, 38, 10, true, Color.FromArgb(168, 226, 222));
+            mode = Label(header, "ERP 연결 대기", 720, 15, 274, 38, 10, true, Color.FromArgb(168, 226, 222));
             mode.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             mode.TextAlign = ContentAlignment.MiddleRight;
             mode.AutoEllipsis = true;
@@ -122,7 +119,7 @@ namespace PurchaseInventory
                 LoadPage(ItemSearch.Empty,favoritesOnly:false);
             });
             showAll.Anchor=AnchorStyles.Top|AnchorStyles.Right;
-            refresh = Btn(toolbar, "ERP 동기화", 856, 27, 96, () => Synchronize(false));
+            refresh = Btn(toolbar, "목록 갱신", 856, 27, 96, () => Synchronize(false));
             chooseFolder = Btn(toolbar, "ERP 폴더", 958, 27, 82, PickFolder);
             sample = Btn(toolbar, "예시 보기", 1046, 27, 82, ToggleSample);
             foreach(var b in new[]{search,clearSearch,refresh,chooseFolder,sample})
@@ -141,17 +138,15 @@ namespace PurchaseInventory
             }
             LayoutSearchFields();
             search.LocationChanged+=(s,e)=>LayoutSearchFields();
-            Label(toolbar, "실재고 = 창고재고 + 현장재고", 12, 66, 184, 24, 9, false, Muted);
+            Label(toolbar, "실사수량만 직접 입력", 12, 66, 184, 24, 9, false, Muted);
             Label(toolbar, "범위 선택 · 첫 행 → Shift + 끝 행", 200, 66, 204, 24, 9, true, Teal);
             duplicateButton=Btn(toolbar,"중복 품번 조회",408,64,114,CheckDuplicates);
             duplicateButton.Height=28;duplicateButton.ForeColor=Teal;
-            pending = Btn(toolbar, "", 528, 64, 225, PendingOrders);
-            pending.Height = 28;
             // On narrow windows use the free end of the search toolbar for ERP status.
             var compactMode=Label(toolbar,"",765,65,363,26,9,true,Teal);
             compactMode.TextAlign=ContentAlignment.MiddleRight;
             void FitStatus(){
-                int gap=Math.Max(4,fieldButton.Left-phoneButton.Right);
+                int gap=Math.Max(4,8);
                 mode.Width=Math.Max(0,updateButton.Left-gap-mode.Left);
                 compactMode.Width=Math.Max(0,toolbar.ClientSize.Width-CodeBox.Left-compactMode.Left);
                 bool compact=mode.Width<TextRenderer.MeasureText(mode.Text,mode.Font).Width;
@@ -163,7 +158,7 @@ namespace PurchaseInventory
             updateButton.LocationChanged+=(s,e)=>FitStatus();
             toolbar.SizeChanged+=(s,e)=>FitStatus();
             FitStatus();
-            pending.ForeColor = Color.Firebrick;
+
 
             caption = Label(layout, "품목 목록", 0, 104, 219, 30, 10, true, Ink);
             itemCountLabel = Label(layout, "", 1054, 105, 84, 28, 9, true, Muted);
@@ -194,15 +189,9 @@ namespace PurchaseInventory
             SetupList();
             AddColumn("품번",120);
             AddColumn("품명",85);
-            AddColumn("창고재고",76,true);
-            AddColumn("현장재고",76,true);
-            AddColumn("실재고",70,true);
-            AddColumn("최소재고",84,true);
-            // Only the name absorbs the remaining pixels and scrollbar changes.
+            AddColumn("실사수량",112,true);
             Grid.Columns[2].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;
-            Grid.Columns[MinimumColumn].DefaultCellStyle.Padding=new Padding(0,0,7,0);
-            Grid.Columns[FieldColumn].DefaultCellStyle.ForeColor=Teal;
-            Grid.Columns[FieldColumn].DefaultCellStyle.BackColor=Color.FromArgb(222,246,240);
+            Grid.Columns[ActualColumn].DefaultCellStyle.Padding=new Padding(0,0,8,0);
             Grid.Columns[1].DefaultCellStyle.ForeColor = Blue;
             Grid.CellValueNeeded += ProvideCell;
             Grid.CellFormatting += FormatManaged;
@@ -211,7 +200,7 @@ namespace PurchaseInventory
                 if(e.Button != MouseButtons.Left || e.RowIndex < 0 || e.ColumnIndex <= MarkColumn ||
                     (ModifierKeys & Keys.Shift) != 0 || busy || dialogOpen) return;
                 var row = At(e.RowIndex);
-                if(row != null) ShowDetails(row.Item,PageKind.Receipts);
+                if(row != null) EditCount();
             };
             layout.Controls.Add(Grid);
             SetupDrawings();
@@ -220,10 +209,8 @@ namespace PurchaseInventory
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right };
             layout.Controls.Add(detail);
             itemTitle = Label(detail, "품목을 선택하세요", 12, 5, 510, 29, 11, true, Ink);
-            erpText = Label(detail, "", 12, 36, 146, 24, 10, false, Muted);
-            countText = Label(detail, "", 161, 34, 136, 29, 12, true, Teal);
-            minimumText=Label(detail,"",301,36,133,24,10,true,Muted);
-            movementText = Label(detail, "", 12, 62, 700, 24, 9, false, Muted);
+            countText = Label(detail, "", 12, 37, 410, 27, 12, true, Teal);
+            movementText = Label(detail, "", 12, 66, 700, 21, 9, false, Muted);
             var menu=new ContextMenuStrip();
             menu.Items.Add("품번 복사",null,(s,e)=>CopyCode());
             Grid.Disposed+=(s,e)=>menu.Dispose();
@@ -235,28 +222,18 @@ namespace PurchaseInventory
             Grid.KeyDown+=(s,e)=>{
                 if(e.Control && e.KeyCode==Keys.C){CopyCode();e.SuppressKeyPress=true;}
             };
-            receipts=Btn(detail,"입고 내역",570,28,96,ShowReceipts);
-            history=Btn(detail,"차감 내역",672,28,96,ShowHistory);
-            SetCount=Btn(detail,"실사 수량 등록",786,28,116,EditCount,true);
-            minimumButton=Btn(detail,"최소재고 설정",908,28,114,EditMinimum);
-            manualButton=Btn(detail,"수기 차감",1028,28,98,EditDeduction);
-            manualButton.BackColor=Teal;
-            manualButton.ForeColor=Color.White;
-            exampleReceipt = Btn(toolbar, "예시 입고 +5", 528, 64, 108, AddDemoReceipt);
-            exampleDelivery = Btn(toolbar, "예시 납품 3개", 642, 64, 108, AddDemoDelivery);
-            exampleDelivery.Height=exampleReceipt.Height=28;
-            movementText.Width = itemTitle.Width = 545;
+            SetCount=Btn(detail,"실사수량 입력",940,26,182,EditCount,true);
+            SetCount.Height=42;
+            SetCount.BackColor=Teal;
+            SetCount.ForeColor=Color.White;
+            movementText.Width = itemTitle.Width = 910;
             movementText.Anchor = itemTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            foreach (var button in new[] { SetCount, history, receipts, minimumButton, manualButton })
-                button.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            SetCount.Anchor=AnchorStyles.Top|AnchorStyles.Right;
 
             status = Label(layout, "", 0, 480, 1140, 36, 9, false, Muted);
             status.Anchor = AnchorStyles.Left | AnchorStyles.Bottom | AnchorStyles.Right;
             timer = new System.Windows.Forms.Timer { Interval = 1000 };
-            timer.Tick += async (sender,e) => {
-                if(sampleMode)return;
-                if(!RetryStartupLoad())await CheckMovements();
-            };
+            timer.Tick += (sender,e) => RetryStartupLoad();
             timer.Start();
             FormClosing += (sender,e) => { if(phoneWriting)e.Cancel=true; };
             FormClosed += (sender,e) =>
@@ -387,12 +364,12 @@ namespace PurchaseInventory
 
         private sealed class CatalogPage
         {
-            internal Dictionary<string,decimal> Minimums;
+
             internal List<ItemResult> Rows;
             internal Dictionary<string,Item> Removed, Favorites;
             internal bool FavoritesOnly;
-            internal string[] Waiting;
-            internal string QualityWarning="",Source;
+
+            internal string Source;
             internal Dictionary<string, CountRecord> Counts;
         }
 
@@ -421,7 +398,7 @@ namespace PurchaseInventory
             ClearSelectionMarks();
             FilterList();
             RenderRows();
-            Inform("ERP 전체목록 중 "+Q(items.Count)+"개 표시 · 새 품목은 ERP 동기화로 갱신하세요.");
+            Inform("ERP 전체목록 중 "+Q(items.Count)+"개 표시 · 새 품목은 목록 갱신으로 갱신하세요.");
         }
 
         private int FirstVisible { get { return Math.Max(0, Grid.FirstDisplayedScrollingRowIndex); } }
@@ -431,7 +408,7 @@ namespace PurchaseInventory
             bool isSample = sampleMode;
             string erpFolder = folder;
             if(!isSample&&shownSource=="")startupRetry.Restart();
-            Run("ERP 품목과 재고를 조회하는 중…", () =>
+            Run("품목 목록을 불러오는 중…", () =>
             {
                 using (var db = Open(isSample, erpFolder))
                 {
@@ -442,9 +419,9 @@ namespace PurchaseInventory
                     var saved = store.Favorites.Read(records);
                     var hidden = store.Removed.Read();
                     bool useFavorites = favoritesOnly;
-                    var rows = useFavorites ? FavoriteRows(db,saved) : db.Find(term,shownSite.Code);
-                    return new CatalogPage { Minimums=store.Minimums, Source = db.SourceKey, Counts = records, Rows = rows, Removed = hidden,
-                        Favorites = saved, FavoritesOnly = useFavorites, Waiting = store.PendingOrders() };
+                    var rows = useFavorites ? FavoriteRows(saved) : db.Find(term,shownSite.Code);
+                    return new CatalogPage {  Source = db.SourceKey, Counts = records, Rows = rows, Removed = hidden,
+                        Favorites = saved, FavoritesOnly = useFavorites };
                 }
             }, result =>
             {
@@ -458,20 +435,11 @@ namespace PurchaseInventory
                 Apply(result, term);
                 if (showingFavorites) Inform(FavoritesHint());
                 else Inform(items.Count == 0 ? "검색 결과가 없습니다." : "쓸 품번을 체크하고 ‘사용 품목에 추가’를 누르세요. [제외] 품번도 다시 추가할 수 있습니다.");
-                if(connected && counts.Values.Any(x=>x.BeforeSplit && x.Site.Code==shownSite.Code) && resetOffered.Add(shownSource)){
-                    BeginInvoke((Action)(()=>{
-                        if(IsDisposed || busy || !connected || shownSource!=result.Source)return;
-                        if(Admin.Configured)ResetQuantities(shownSource,Admin,true);
-                        else Inform("비밀번호 설정 후 백업·복원에서 전체 수량을 초기화하세요.");
-                        if(!IsDisposed && !busy)Synchronize(true,true);
-                    }));
-                }
-                else if (connected && lastSync == default(DateTime))
-                    BeginInvoke((Action)(() => Synchronize(true, true)));
+                lastSync = DateTime.Now;
+                if(connected)ResumePhoneAfterSync();
             });
         }
 
-        readonly HashSet<string> resetOffered=new HashSet<string>();
         private void ShowSavedList()
         {
             string source=lastSource;
@@ -483,20 +451,20 @@ namespace PurchaseInventory
                 var rows=saved.Values.OrderBy(i=>i.Code,StringComparer.OrdinalIgnoreCase)
                     .Select(i=>new ItemResult(i,records.TryGetValue(InventoryStore.Key(shownSite.Code,i.Id),out var row)
                         ? row.Last : new Totals(0,0,DateTime.MinValue,false))).ToList();
-                return new CatalogPage { Minimums=store.Minimums, Source=source, Counts=records, Favorites=saved, FavoritesOnly=true,
-                    Removed=store.Removed.Read(), Waiting=store.PendingOrders(), Rows=rows };
+                return new CatalogPage {  Source=source, Counts=records, Favorites=saved, FavoritesOnly=true,
+                    Removed=store.Removed.Read(),  Rows=rows };
             }, result =>
             {
                 Apply(result,ItemSearch.Empty);
-                Inform("저장된 사용 품목입니다. ERP 연결 후 ‘ERP 동기화’를 눌러 현재 재고를 확인하세요.");
+                Inform("저장한 사용 품목입니다. 실사수량은 이 PC에 저장됩니다.");
             });
         }
 
         private void Apply(CatalogPage result, ItemSearch term)
         {
-            qualityWarning=result.QualityWarning;
-            counts = result.Counts; minimums=result.Minimums;
-            waiting = result.Waiting;
+
+            counts = result.Counts;
+
             shownSource = result.Source;
             catalog = result.Rows;
             lowOnly=false;
@@ -544,39 +512,24 @@ namespace PurchaseInventory
                 case MarkColumn: e.Value = marked.Contains(item.Id); break;
                 case 1: e.Value = showingFavorites ? item.Code : (removed.ContainsKey(item.Id) ? "[제외] " : favorites.ContainsKey(item.Id) ? "[사용 중] " : "")+item.Code; break;
                 case 2: e.Value = item.Name; break;
-                case FieldColumn: case WarehouseColumn:
-                    var r=Record(item);
-                    e.Value=r==null?"미등록":Q(e.ColumnIndex==FieldColumn?r.FieldQty:r.InWarehouse); break;
-                case MinimumColumn:
-                    var limit=Minimum(item);
-                    e.Value=limit.HasValue?Q(limit.Value):"미설정";
-                    break;
                 case ActualColumn:
-                    var record = Record(item);
-                    e.Value = record == null ? "미등록" : Q(record.Managed);
+                    var value=Record(item)?.ManualCount;
+                    e.Value=value.HasValue?Q(value.Value):"미입력";
                     break;
             }
-        }
-
-        private void HighlightActual(DataGridViewCellStyle style,CountRecord record)
-        {
-            style.BackColor = Color.FromArgb(255,243,177);
-            style.SelectionBackColor = Color.FromArgb(255,221,108);
-            style.Font = Grid.ColumnHeadersDefaultCellStyle.Font;
-            style.SelectionForeColor = style.ForeColor = record == null ? Muted : record.Managed < 0 ? Color.Firebrick : Teal;
         }
 
         private void FormatManaged(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (e.ColumnIndex != ActualColumn) return;
-            var row = At(e.RowIndex);
-            if (row == null) return;
-            HighlightActual(e.CellStyle,Record(row.Item));
-            if(IsLow(row.Item)){
-                e.CellStyle.BackColor=Color.FromArgb(255,232,231);
-                e.CellStyle.SelectionBackColor=Color.FromArgb(255,210,209);
-                e.CellStyle.SelectionForeColor=e.CellStyle.ForeColor=Color.FromArgb(169,28,36);
-            }
+            if(e.ColumnIndex!=ActualColumn || e.RowIndex<0)return;
+            var row=At(e.RowIndex);
+            if(row==null)return;
+            bool entered=Record(row.Item)?.ManualCount!=null;
+            var style=e.CellStyle;
+            style.BackColor=entered?Color.FromArgb(221,246,238):Color.FromArgb(255,246,221);
+            style.SelectionBackColor=entered?Color.FromArgb(185,233,218):Color.FromArgb(255,228,155);
+            style.SelectionForeColor=style.ForeColor=entered?Teal:Color.FromArgb(139,84,8);
+            style.Font=Grid.ColumnHeadersDefaultCellStyle.Font;
         }
 
         private int SelectedIndex { get { return Grid.CurrentCell == null ? -1 : Grid.CurrentCell.RowIndex; } }
@@ -608,7 +561,7 @@ namespace PurchaseInventory
                 Grid.Columns[c].HeaderCell.SortGlyphDirection = c!=sortBy ? SortOrder.None :
                     (descending ? SortOrder.Descending : SortOrder.Ascending);
             itemCountLabel.Text = "총 " + Q(items.Count) + "개";
-            caption.Text = lowOnly ? "최소재고 이하  ·  사용 품목" : (showingFavorites ? "사용 품목" : "ERP 전체") +
+            caption.Text = lowOnly ? "미입력  ·  사용 품목" : (showingFavorites ? "사용 품목" : "ERP 전체") +
                 "  ·  " + (sampleMode ? "100 예시" : "100 알파로보틱스");
             ShowItem();
         }
@@ -620,54 +573,26 @@ namespace PurchaseInventory
             if (selected == null)
             {
                 itemTitle.Text = "품목을 선택하세요";
-                minimumText.Text = erpText.Text = countText.Text = movementText.Text = "";
+                countText.Text=movementText.Text="";
             }
             else
             {
-                var item = selected.Item;
-                var rows = Records(item);
-                var minimum=Minimum(item);
-                minimumText.Text="최소재고  "+(minimum.HasValue?Q(minimum.Value):"미설정");
-                minimumText.ForeColor=IsLow(item)?Color.Firebrick:Muted;
-                countText.ForeColor=IsLow(item)?Color.Firebrick:Teal;
-                itemTitle.Text = item.Code + "   ·   " + item.Name;
-                erpText.Text = selected.Erp.Basis=="named"?"품명별 입고 반영":selected.Erp.Basis=="missing"?"품명 확인 필요":"ERP 재고  " + Qty(selected.Erp) + " " + item.Unit;
-                countText.Text = "실재고  " + (rows.Length == 0 ? "미등록" : Q(rows.Sum(row => row.Managed)) + " " + item.Unit);
-                movementText.Text = rows.Length == 0 ? "이 품번과 품명의 실사 수량을 등록하세요."
-                    : String.Format("실사 {0}    입고 {1}    납품 차감 {2}{4}    수기 차감 {3}    불량 증감 {5}",
-                        Q(rows.Sum(row => row.Physical)), Q(rows.Sum(row => row.ReceivedAfter)), Q(rows.Sum(row => row.IssuedAfter)),
-                        Q(rows[0].ManualAfter),
-                        rows.Sum(r => r.Carried) == 0 ? "" : "    구버전 출고 " + Q(rows.Sum(r => r.Carried)), Q(rows[0].Quality.Adjustment));
+                var item=selected.Item;
+                var record=Record(item);
+                itemTitle.Text=item.Code+"   ·   "+item.Name;
+                bool counted=record?.ManualCount!=null;
+                countText.Text="실사수량   "+(counted?Q(record.ManualCount.Value)+" "+item.Unit:"미입력");
+                movementText.Text=counted?"저장일시   "+record.ManualTime.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"):
+                    "품목을 두 번 클릭하거나 실사수량 입력을 누르세요.";
             }
             UpdateControls();
         }
 
-        private void PendingOrders()
-        {
-            dialogOpen = true;
-            try
-            {
-                using (var box = new Form { Text = "납품 · 청구 확인 필요", ClientSize = new Size(560, 380),
-                    Font = Font, StartPosition = FormStartPosition.CenterParent, BackColor = Canvas })
-                {
-                    Label(box, "수주별 납품 · 청구 확인 필요", 18, 10, 520, 32, 11, true, Ink);
-                    box.Controls.Add(new TextBox { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical,
-                        Location = new Point(18, 48), Size = new Size(524, 264), Lines = waiting });
-                    Label(box, "납품은 해당 청구의 현장 잔량까지만 차감합니다. 불출 기록이 없으면 차감하지 않습니다.",
-                        18, 318, 524, 54, 9, false, Muted);
-                    box.ShowDialog(this);
-                }
-            }
-            finally { dialogOpen = false; }
-        }
-
         private void UpdateControls()
         {
-            mode.Text = sampleMode ? "예시 모드 · ERP 연결 안 함" : connected ? (watchDelayed ? "ERP 변동 확인 지연 · 재시도 중" : "ERP 입고·납품 변동 확인 중") : shownSource!="" ? "ERP 미연결 · 저장된 재고" : "ERP 연결 대기";
+            mode.Text=sampleMode?"예시 모드":connected?"품목 연결됨  ·  직접 입력":shownSource!=""?"저장한 사용 품목":"ERP 연결 대기";
             sample.Text = sampleMode ? "예시 닫기" : "예시 보기";
-            duplicateButton.Enabled=qualityButton.Enabled=!busy;
-            qualityButton.Text=qualityWarning==""?"전체 불량 이력":"전체 불량 이력 (!)";
-            if(qualityWarning!="")mode.Text="수입검사 확인 필요";
+            duplicateButton.Enabled=!busy;
             updateButton.Enabled = !busy;
             search.Enabled = chooseFolder.Enabled = sample.Enabled = showAll.Enabled =
                 CodeBox.Enabled=NameBox.Enabled=FamilyOnly.Enabled=ExactName.Enabled=clearSearch.Enabled=
@@ -677,26 +602,12 @@ namespace PurchaseInventory
             refresh.Enabled = !busy && (sampleMode || connected || lastSource != "");
             SetCount.Enabled = !busy && Selection != null && shownSite.Code != "" &&
                 (sampleMode ? shownSource == SampleCatalog.DemoSource : shownSource != "");
-            SetCount.Text = Selection != null && Records(Selection.Item).Length > 0 ? "다시 실사 등록" : "실사 수량 등록";
-            fieldButton.Enabled=!busy;
-            pending.Visible = waiting.Length > 0 && !sampleMode;
-            pending.Enabled = !busy;
-            pending.Text = "납품 확인 필요 " + waiting.Length + "건 보기";
-            receipts.Enabled = !busy && Selection != null && shownSource != "" && sampleMode == (shownSource == SampleCatalog.DemoSource);
-            // A modal history window temporarily disables its owner during a sync.
-            // Use selection state directly instead of reading another button's effective Enabled.
-            bool counted = !busy && Selection != null && Record(Selection.Item) != null;
-            history.Enabled = counted;
+            SetCount.Text=Selection!=null && Record(Selection.Item)?.ManualCount!=null?"실사수량 수정":"실사수량 입력";
             adminButton.Enabled=!busy;
             phoneButton.Enabled=!busy;
             phoneButton.Text=phone==null?"휴대폰 연결":phone.Ready?(startupEnabled?"자동 연결 중 ✓":"휴대폰 연결 중 ✓"):"연결 확인";
             if(phone!=null && (phone.Source!=shownSource || sampleMode))StopPhone();
             transferButton.Enabled=!busy && !sampleMode;
-            minimumButton.Enabled=SetCount.Enabled;
-            manualButton.Enabled=counted && SetCount.Enabled && Record(Selection.Item).Managed>0;
-            exampleDelivery.Visible = exampleReceipt.Visible = sampleMode;
-            exampleDelivery.Enabled = counted && shownSite.Code == "100";
-            exampleReceipt.Enabled = SetCount.Enabled;
         }
 
         internal void ToggleSample()
@@ -705,7 +616,7 @@ namespace PurchaseInventory
             ResetWatch();
             sampleMode = connected = false;
             lastSync = default(DateTime);
-            waiting = new string[0];
+
             shownSource = "";
             appliedSearch=ItemSearch.Empty;
             erpChoices=null;
@@ -716,7 +627,7 @@ namespace PurchaseInventory
             removed.Clear();
             favorites.Clear();
             showingFavorites = true;
-            lowOnly=false; minimums.Clear();
+            lowOnly=false;
             RecountFavorites();
             items.Clear();
             counts = EmptyCounts();
@@ -744,48 +655,30 @@ namespace PurchaseInventory
             }
             var item=selected.Item;
             var prior=Record(item);
-            bool isSample=sampleMode;
-            string erpFolder=folder,expectedSource=shownSource;
-            StockDialog(prior==null?"실사 수량 등록":"다시 실사 등록",370,w=>{
-                Label(w,item.Code+"  ·  "+item.Name,20,12,464,33,11,true,Ink);
-                Label(w,prior==null?"불합격 수량을 제외한 사용 가능 수량을 입력하세요.":
-                    "창고 + 현장 합계를 입력하세요. 현장 "+Q(prior.FieldQty)+" "+item.Unit+" 유지 · 납품 차감 기준 초기화.",
-                    20,49,464,46,10,false,prior==null?Muted:Color.Firebrick);
-                Label(w,"실사 수량 ("+item.Unit+")",20,103,130,30,10,true,Ink);
-                var qty=new NumericUpDown{AccessibleName="실사 수량",Location=new Point(153,105),
-                    Width=328,Maximum=999999999999M,DecimalPlaces=6,ThousandsSeparator=true,Increment=1};
-                qty.Value=prior==null?0:Math.Max(0,Math.Min(qty.Maximum,prior.Managed));
-                w.Controls.Add(qty);
-                var password=Field(w,"관리자 비밀번호",155,true);
-                Label(w,"수기 차감과 같은 비밀번호를 입력하세요.\n실사 후에도 불량 이력과 수기 차감 기록은 남습니다.",20,196,464,55,9,false,Muted);
-                w.Shown+=(sender,e)=>{qty.Focus();qty.Select(0,qty.Text.Length);};
-                Submit(w,"실사 등록",()=>{
-                    decimal quantity=qty.Value;
+            string source=shownSource;
+            string expected=Warehouse.Version(prior);
+            StockDialog("실사수량 입력",330,w=>{
+                Label(w,item.Code+"  ·  "+item.Name,20,12,464,45,11,true,Ink);
+                Label(w,"현재 실사수량   "+(prior?.ManualCount==null?"미입력":Q(prior.ManualCount.Value)+" "+item.Unit),
+                    20,57,464,30,10,true,Teal);
+                var input=Field(w,"실사수량 ("+item.Unit+")",100);
+                if(prior?.ManualCount!=null)input.Text=Warehouse.Number(prior.ManualCount.Value);
+                var password=Field(w,"관리자 비밀번호",148,true);
+                Label(w,"직접 센 전체 수량을 입력하세요. 재고가 없으면 0을 입력하세요.",20,190,465,46,10,false,Muted);
+                w.Shown+=(sender,e)=>{input.Focus();input.SelectAll();};
+                Submit(w,"수량 저장",()=>{
+                    decimal quantity=ParseAmount(input.Text);
                     string secret=password.Text;
                     if(secret.Length==0)throw new InvalidDataException("관리자 비밀번호를 입력하세요.");
+                    var store=Store(source);
                     return ()=>{
-                        // Authenticate every submit before opening the ERP or updating the count baseline.
-                        var result=admin.WithPassword(secret,()=>{
-                            using(var db=Open(isSample,erpFolder)){
-                                if(db.SourceKey!=expectedSource)
-                                    throw new InvalidDataException("조회한 ERP와 연결 대상이 다릅니다. 품목을 다시 조회하세요.");
-                                var store=Store(db.SourceKey);
-                                var records=store.Refresh(db,item,shownSite,quantity,Warehouse.Version(prior));
-                                return new CatalogPage { Minimums=store.Minimums, QualityWarning=store.QualityWarning,
-                                    Counts=records,Favorites=store.Favorites.Read(records),Removed=store.Removed.Read(),
-                                    Waiting=store.PendingOrders() };
-                            }
-                        });
+                        var rows=admin.WithPassword(secret,()=>store.SaveCount(item,quantity,expected));
+                        var saved=store.Favorites.Read(rows);
                         return ()=>{
-                            qualityWarning=result.QualityWarning;
-                            counts=result.Counts;
-                            minimums=result.Minimums;
-                            waiting=result.Waiting;
-                            removed=result.Removed;
-                            favorites=result.Favorites;
+                            favorites=saved;
                             RecountFavorites();
-                            RefreshView(null);
-                            Inform(item.Code+" · 실사 "+Q(quantity)+" 등록 · 이후 입고와 납품등록을 반영합니다.");
+                            lastSync=DateTime.Now;
+                            ApplyStock(store,rows,item.Code+" · "+item.Name+"   실사수량 "+Q(quantity)+" "+item.Unit+" 저장 완료");
                         };
                     };
                 });
@@ -800,183 +693,19 @@ namespace PurchaseInventory
                 catalog = fresh;
                 if(!showingFavorites)erpChoices=fresh.Select(row=>row.Item).ToList();
             }
-            for (int i=0; i<catalog.Count; i++)
-            {
-                CountRecord row = Record(catalog[i].Item);
-                if (row != null && row.Last.ReadAt >= catalog[i].Erp.ReadAt)
-                    catalog[i] = new ItemResult(catalog[i].Item, row.Last);
-            }
+
             FilterList();
             int index = code == null ? 0 : items.FindIndex(r => r.Item.Id == code);
             RenderRows(index, index < 0 ? 0 : first);
         }
 
-        private void AddDemoReceipt()
-        {
-            if (!sampleMode || Selection == null || shownSite.Code == "") return;
-            demo.AddExampleReceipt(shownSite.Code, Selection.Item.Code);
-            Synchronize(false);
-        }
-
-        private void AddDemoDelivery()
-        {
-            if (!sampleMode || Selection == null || shownSite.Code != "100") return;
-            demo.AddDelivery(Selection.Item.Code);
-            Synchronize(false);
-        }
-
-        private Label openHistoryStatus;
-        private void DelayWatch()
-        {
-            retryClock.Restart();
-            watchDelayed=true;
-            if(openHistoryStatus!=null && !openHistoryStatus.IsDisposed){
-                openHistoryStatus.Text="ERP 확인이 지연되어 마지막 수량을 표시합니다. 자동으로 다시 확인합니다.";
-                openHistoryStatus.ForeColor=Color.Firebrick;
-            }
-        }
-        private Action updateHistory;
-        private Action<ReceiptReport> updateReceipts;
-        private string receiptCode;
-        private int watchGeneration;
-        private bool watching,watchDelayed;
-        private string appliedStamp;
-        private readonly System.Diagnostics.Stopwatch qualityClock=new System.Diagnostics.Stopwatch();
-        private readonly System.Diagnostics.Stopwatch fullClock=new System.Diagnostics.Stopwatch();
-        private readonly System.Diagnostics.Stopwatch retryClock=new System.Diagnostics.Stopwatch();
-
-        private void ResetWatch()
-        {
+        private bool CanSync => !busy && !dialogOpen;
+        private void ResetWatch(){
             StopPhone();
-            watchGeneration++;
-            appliedStamp=null;
             lastSync=default(DateTime);
-            fullClock.Reset();
-            qualityClock.Reset();
-            retryClock.Reset();
-            watchDelayed=false;
         }
-
-        private bool CanSync => !editingDeduction && !busy && (!dialogOpen || updateHistory!=null || updateReceipts!=null);
-        // Only a changed stamp triggers an early refresh. No grid reset, inventory
-        // file write, or full catalog request on an idle one-second tick.
-        internal async Task CheckMovements()
-        {
-            // Let the main window take input before resuming any overdue automatic checks.
-            if(fieldReturn.IsRunning && fieldReturn.ElapsedMilliseconds<5000)return;
-            if(IsDisposed || watching || !CanSync || shownSource=="" ||
-                shownSource!=(sampleMode?SampleCatalog.DemoSource:lastSource))return;
-            if(retryClock.IsRunning && retryClock.ElapsedMilliseconds<5000)return;
-            if(!fullClock.IsRunning || fullClock.ElapsedMilliseconds>=60000 || (!sampleMode && !connected)){
-                Synchronize(true);
-                return;
-            }
-            var source=shownSource;
-            var path=folder;
-            var demoMode=sampleMode;
-            var generation=watchGeneration;
-            bool qualityChanged=false;
-            var previousStamp=appliedStamp;
-            var warning=qualityWarning;
-            var poll=counts.Count!=0 && (!qualityClock.IsRunning || qualityClock.ElapsedMilliseconds>=5000);
-            watching=true;
-            try{
-                string stamp=await Task.Run(()=>{
-                    using(var db=Open(demoMode,path)){
-                        if(db.SourceKey!=source)throw new InvalidDataException("ERP 연결이 바뀌었습니다. 다시 조회하세요.");
-                        var current=db.MovementStamp();
-                        if(current==previousStamp && poll){
-                            var store=Store(source);
-                            qualityChanged=store.PollQuality(db);
-                            warning=store.QualityWarning;
-                        }
-                        return current;
-                    }
-                });
-                if(IsDisposed || generation!=watchGeneration || !CanSync || shownSource!=source)return;
-                if(poll)qualityClock.Restart();
-                if(stamp!=appliedStamp || watchDelayed || qualityChanged || warning!=qualityWarning)
-                    Synchronize(true,false,stamp);
-            }catch(Exception ex){
-                if(IsDisposed || generation!=watchGeneration)return;
-                DelayWatch();
-                Inform("입고·납품 변동 확인 지연 · "+ErrorSummary(ex));
-                UpdateControls();
-            }finally{watching=false;}
-        }
-
-        internal void Synchronize(bool automatic, bool justLoaded = false, string detectedStamp = null)
-        {
-            if (!CanSync) return;
-            string source = sampleMode ? SampleCatalog.DemoSource : lastSource;
-            if (source == "" || shownSource != source)
-            {
-                if (!automatic)
-                    Inform("동기화할 ERP 품목을 먼저 조회하세요.");
-                return;
-            }
-            bool isSample = sampleMode, savedOnly = showingFavorites;
-            string erpFolder = folder;
-
-            Site site = shownSite;
-            int favoritesCount=favorites.Count;
-            var receiptTarget=updateReceipts;
-            var detailsCode=receiptCode;
-            var generation=++watchGeneration;
-            string stamp=detectedStamp;
-            bool failedProbe=false;
-            ReceiptReport details=null;
-            Run("ERP 입고와 납품등록을 확인하는 중…", () =>
-            {
-                using (var db = Open(isSample, erpFolder))
-                {
-                    if (db.SourceKey != source)
-                        throw new InvalidDataException("조회한 ERP와 연결 대상이 다릅니다. 품목을 다시 조회하세요.");
-                    // Sample before reconciling. A transaction committed during
-                    // the refresh will still be observed on the next tick.
-                    if(stamp==null){
-                        try { stamp=db.MovementStamp(); }
-                        catch(System.Data.SqlClient.SqlException){failedProbe=true;}
-                        catch(InvalidDataException){failedProbe=true;}
-                    }
-                    var store = Store(source);
-                    var records = store.Refresh(db);
-                    var saved = store.Favorites.Read(records);
-                    // Counted favorites already have a fresh ERP snapshot in records.
-                    bool countedOnly=savedOnly && saved.Count==favoritesCount &&
-                        saved.Keys.All(code=>records.ContainsKey(InventoryStore.Key(site.Code,code)));
-                    var catalog = justLoaded || countedOnly
-                        ? null : savedOnly ? FavoriteRows(db,saved) : db.Find(ItemSearch.Empty,site.Code);
-                    if(receiptTarget!=null)details=db.Receipts(site.Code,detailsCode);
-                    return new CatalogPage { Minimums=store.Minimums, QualityWarning=store.QualityWarning, Counts = records, Rows = catalog, Favorites = saved,
-                        Removed = store.Removed.Read(), Waiting = store.PendingOrders() };
-                }
-            }, result =>
-            {
-                qualityWarning=result.QualityWarning;
-                counts = result.Counts; minimums=result.Minimums;
-                waiting = result.Waiting;
-                removed = result.Removed;
-                if (result.Favorites!=null) favorites = result.Favorites;
-                RecountFavorites();
-                RefreshView(result.Rows);
-                lastSync = DateTime.Now;
-                if(generation==watchGeneration){
-                    qualityClock.Restart();
-                    appliedStamp=stamp;
-                    watchDelayed=failedProbe;
-                    if(failedProbe)retryClock.Restart();else retryClock.Reset();
-                    if(detectedStamp==null)fullClock.Restart();
-                }
-                if(receiptTarget!=null && receiptTarget==updateReceipts)receiptTarget(details);
-                updateHistory?.Invoke();
-                if (!automatic) RestartIndex();
-                connected = !isSample;
-                Inform("동기화 " + lastSync.ToString("HH:mm:ss") + " · 사용 품목 " + Q(favoriteCount) + "개 · "
-                    + (waiting.Length > 0 ? "청구 부품 미확인 " + waiting.Length + "건 · 다음 조회 때 재확인" : isSample ? "예시 데이터" : failedProbe ? "변동 확인 지연 · 60초 전체 대조 유지" :
-                        "입고·납품 1초 · 수입검사 5초 · 전체 대조 60초"));
-                if(!isSample)ResumePhoneAfterSync();
-            }, DelayWatch);
+        internal void Synchronize(bool automatic,bool justLoaded=false){
+            if(CanSync && !automatic)LoadPage(ItemSearch.Empty,showingFavorites);
         }
 
         private async void Run<T>(string progress, Func<T> work, Action<T> apply, Action onFailure=null)
@@ -1019,7 +748,7 @@ namespace PurchaseInventory
             return "조회 또는 저장 중 오류가 발생했습니다. ERP 폴더와 저장 위치를 확인하세요.";
         }
 
-        private void Inform(string text) { status.Text = qualityWarning=="" ? text : qualityWarning+"  ·  "+text; }
+        private void Inform(string text) { status.Text = text; }
     }
     internal sealed partial class MainForm
     {

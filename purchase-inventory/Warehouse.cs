@@ -84,7 +84,7 @@ internal sealed class Warehouse:IDisposable {
   readonly object sync=new object();
   readonly Action<string> net;
   readonly Func<Warehouse,string[],string> handler;
-  internal readonly PhoneDesk Desk=new PhoneDesk();
+
   readonly Dictionary<string,DateTime> seen=new Dictionary<string,DateTime>();
   readonly Queue<DateTime> errors=new Queue<DateTime>();
   volatile bool stopped;
@@ -109,7 +109,8 @@ internal sealed class Warehouse:IDisposable {
   }
   internal static string Version(CountRecord r){
     if(r==null)return "new";
-    var value=String.Join("|",r.Baseline.ReadAt.Ticks.ToString(),Number(r.Physical),Number(r.Managed),r.Deductions.Count.ToString(),r.History.Count.ToString(),Number(r.ManualAfter),Number(r.ReceivedAfter),Number(r.IssuedAfter),r.FieldLog.Count.ToString(),Number(r.FieldQty));
+    var value=r.ManualTime.Ticks.ToString(CultureInfo.InvariantCulture)+"|"+
+        (r.ManualCount.HasValue?Number(r.ManualCount.Value):"unset");
     using(var hash=SHA256.Create())return WarehouseLink.Hex(hash.ComputeHash(Encoding.UTF8.GetBytes(value)));
   }
   internal static string Number(decimal n)=>n.ToString("0.############################",CultureInfo.InvariantCulture);
@@ -191,14 +192,15 @@ internal sealed class Warehouse:IDisposable {
       var ticket=WarehouseLink.Hex(key);
       answer=fields[0]=="ticket"?Pack("ticket",ticket):handler(this,new[]{"list",ticket});
       seen[ticket]=now.AddMinutes(10);
-    }else if(fields.Length==7 && (fields[0]=="count" || fields[0]=="deduct" || PhoneDesk.Supported(fields[0]))){
+    }else if(fields.Length==7 && fields[0]=="count"){
       if(!seen.Remove(fields[6]))answer=Fail("이미 처리했거나 입력 시간이 지났습니다. 재고를 다시 확인하세요.");
       else if(errors.Count>=5)answer=Fail("입력 오류가 반복되었습니다. 2분 후에 다시 시도하세요.");
       else{
         answer=handler(this,fields);
         if(answer.StartsWith(Pack("error")+".") || answer.StartsWith(Pack("denied")+"."))errors.Enqueue(now);
       }
-    }else return null;
+    }else if(fields.Length==7)answer=Fail("실사수량만 입력할 수 있습니다. 휴대폰 화면을 다시 여세요.");
+    else return null;
     return Ready && address==Address ? Access.Wrap(Encoding.UTF8.GetBytes(answer),parts[0]):null;
   }
   void Accept(){

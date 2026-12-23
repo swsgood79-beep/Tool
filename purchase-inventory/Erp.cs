@@ -67,19 +67,8 @@ namespace PurchaseInventory
             ORDER BY I.PARTS_TYPE,I.ITM_NM,I.ITM_SIZE,I.PART_NO,I.STD_UNIT1) AS row_no
     FROM dbo.ITMMST_INFO I
     WHERE I.ITM_CD <> '' AND " + ItemFilter + @"
-), SingleName AS (
-    SELECT ITM_CD FROM dbo.ITMMST_INFO
-    GROUP BY ITM_CD
-    HAVING MIN(COALESCE(UPPER(LTRIM(RTRIM(ITM_NM))),''))=MAX(COALESCE(UPPER(LTRIM(RTRIM(ITM_NM))),''))
-), Inventory AS (
-    SELECT W.ITM_CD,SUM(COALESCE(W.WHO_QTY,0)) AS Received,SUM(COALESCE(W.DEV_QTY,0)) AS Issued
-    FROM dbo.INVENT_WRK W
-    WHERE W.UNT_CD = @site
-    GROUP BY W.ITM_CD
 )
-SELECT R.ITM_CD,R.ITM_NM,R.ITM_SIZE,R.PART_NO,R.STD_UNIT1,I.Received,I.Issued
-FROM Ranked R LEFT JOIN SingleName S ON S.ITM_CD=R.ITM_CD
-LEFT JOIN Inventory I ON I.ITM_CD=S.ITM_CD
+SELECT R.ITM_CD,R.ITM_NM,R.ITM_SIZE,R.PART_NO,R.STD_UNIT1 FROM Ranked R
 WHERE R.row_no=1
 ORDER BY R.ITM_CD,R.ITM_NM";
         internal const string SitesSql = @"SELECT DISTINCT UNT_CD,UNT_NM FROM dbo.UNTMST_INFO
@@ -423,13 +412,12 @@ GROUP BY RCVORD_NO";
                 command.Parameters.Add("@itemName",SqlDbType.NVarChar,120).Value=term.Name;
                 command.Parameters.Add("@exact",SqlDbType.Bit).Value=term.ExactName;
                 command.CommandTimeout = 60;
-                command.Parameters.Add("@site", SqlDbType.VarChar, 32).Value = site;
                 using (var reader = command.ExecuteReader())
                 {
                     while (reader.Read())
                     {
                         var item = new Item(Text(reader, 0), Text(reader, 1), Text(reader, 2), Text(reader, 3), Text(reader, 4));
-                        rows.Add(new ItemResult(item, new Totals(Quantity(reader, 5), Quantity(reader, 6), at, !reader.IsDBNull(5))));
+                        rows.Add(new ItemResult(item, new Totals(0,0,at,false)));
                     }
                 }
             }

@@ -55,19 +55,10 @@ namespace PurchaseInventory
             LoadPage(ItemSearch.Empty,favoritesOnly:true);
         }
 
-        // Keep ERP descriptive fields from the selected entry. Fetch current balances only for saved codes.
-        private static List<ItemResult> FavoriteRows(ICatalog db,Dictionary<string,Item> saved)
+        private static List<ItemResult> FavoriteRows(Dictionary<string,Item> saved)
         {
-            var rows=new List<ItemResult>(saved.Count);
-            var list=saved.Values.OrderBy(item=>item.Id,StringComparer.OrdinalIgnoreCase).ToArray();
-            for(int start=0;start<list.Length;start+=ErpDatabase.BatchSize)
-            {
-                var batch=new ArraySegment<Item>(list,start,Math.Min(ErpDatabase.BatchSize,list.Length-start));
-                var totals=db.Snapshots(shownSite.Code,batch.Select(item=>item.Id).ToArray());
-                foreach(var item in batch)
-                    rows.Add(new ItemResult(item,totals[InventoryStore.Key(shownSite.Code,item.Id)]));
-            }
-            return rows;
+            return saved.Values.OrderBy(i=>i.Id,StringComparer.OrdinalIgnoreCase)
+                .Select(i=>new ItemResult(i,new Totals(0,0,DateTime.MinValue,false))).ToList();
         }
 
         private void ChangeFavorites()
@@ -93,8 +84,8 @@ namespace PurchaseInventory
                     {
                         if (db.SourceKey!=source)
                             throw new System.IO.InvalidDataException("ERP 연결이 변경되었습니다. 다시 검색하세요.");
-                        var page=new CatalogPage { Minimums=store.Minimums, Source=source, FavoritesOnly=true, Counts=records,
-                            Removed=store.Removed.Read(), Waiting=store.PendingOrders(), Rows=FavoriteRows(db,planned) };
+                        var page=new CatalogPage {  Source=source, FavoritesOnly=true, Counts=records,
+                            Removed=store.Removed.Read(),  Rows=FavoriteRows(planned) };
                         page.Favorites=local.Change(batch,false,records);
                         if(batch.Any(i=>page.Removed.ContainsKey(i.Id)))
                             page.Removed=store.Removed.Change(batch,true);
@@ -117,7 +108,7 @@ namespace PurchaseInventory
                 if (favoriteCount==0) { appliedSearch=ItemSearch.Empty; ClearSearch(); }
                 FilterList();
                 RenderRows(index,first);
-                Inform("사용 품목에서 "+Q(batch.Count)+"개를 뺐습니다. ERP와 실사·입고·납품 기록은 유지됩니다.");
+                Inform("사용 품목에서 "+Q(batch.Count)+"개를 뺐습니다. ERP 원본과 실사 기록은 유지됩니다.");
             });
         }
     }
