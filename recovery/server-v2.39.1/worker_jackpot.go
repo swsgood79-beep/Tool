@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/json"
+	"math/big"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -29,13 +30,57 @@ type jackpotStore struct{ mu sync.Mutex }
 func jackpotPoints(i [3]int) int {
 	switch {
 	case i == [3]int{3, 3, 3}:
-		return 10
+		return 500
 	case i[0] == i[1] && i[1] == i[2]:
 		return 4
 	case i[0] == i[1] || i[1] == i[2] || i[0] == i[2]:
 		return 1
 	}
 	return 0
+}
+
+// Each spin draws one of 10,000 equal tickets, then a uniform matching
+// combination. The same tiers drive the worker's paytable.
+type jackpotTier struct {
+	Coins    int `json:"coins"`
+	Tickets  int `json:"tickets"`
+	patterns [][3]int
+}
+
+var jackpotTiers = func() []jackpotTier {
+	tiers := []jackpotTier{{Coins: 500, Tickets: 1}, {Coins: 4, Tickets: 231}, {Coins: 1, Tickets: 4167}, {Coins: 0, Tickets: 5601}}
+	for n := 0; n < 216; n++ {
+		icons := [3]int{n / 36, n / 6 % 6, n % 6}
+		for i := range tiers {
+			if tiers[i].Coins == jackpotPoints(icons) {
+				tiers[i].patterns = append(tiers[i].patterns, icons)
+				break
+			}
+		}
+	}
+	return tiers
+}()
+
+func jackpotForTicket(ticket int) jackpotTier {
+	for _, tier := range jackpotTiers {
+		if ticket < tier.Tickets {
+			return tier
+		}
+		ticket -= tier.Tickets
+	}
+	panic("invalid jackpot ticket")
+}
+func drawJackpot() ([3]int, error) {
+	t, err := rand.Int(rand.Reader, big.NewInt(10000))
+	if err != nil {
+		return [3]int{}, err
+	}
+	tier := jackpotForTicket(int(t.Int64()))
+	n, err := rand.Int(rand.Reader, big.NewInt(int64(len(tier.patterns))))
+	if err != nil {
+		return [3]int{}, err
+	}
+	return tier.patterns[n.Int64()], nil
 }
 func (g *jackpotPlayer) refill(today string) bool {
 	if g.Coins != 0 || g.Played >= today {
@@ -120,17 +165,10 @@ func (a *App) jackpotHTTP(w http.ResponseWriter, r *http.Request) {
 					http.Error(w, "내일 코인 30개가 지급됩니다.", 409)
 					return
 				}
-				// Reject the four extra byte values so all six symbols are equally likely.
-				var icons [3]int
-				for j := range icons {
-					var raw [1]byte
-					for {
-						rand.Read(raw[:])
-						if raw[0] < 252 {
-							icons[j] = int(raw[0] % 6)
-							break
-						}
-					}
+				icons, err := drawJackpot()
+				if err != nil {
+					http.Error(w, "다시 시도하세요.", http.StatusServiceUnavailable)
+					return
 				}
 				g.spin(icons, today)
 				write = true
@@ -192,5 +230,5 @@ func (a *App) jackpotHTTP(w http.ResponseWriter, r *http.Request) {
 			visible = append(visible, record)
 		}
 	}
-	jsonReply(w, map[string]any{"game": g, "ranks": visible})
+	jsonReply(w, map[string]any{"game": g, "ranks": visible, "paytable": jackpotTiers})
 }

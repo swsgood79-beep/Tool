@@ -21,7 +21,7 @@ func TestJackpotBrowser(t *testing.T) {
 	a.state.Announcements = []Announcement{{ID: token(), Title: "작업장 안내", Text: "작업 전 안전 장비를 확인해 주세요.", Published: true, Pinned: true, CreatedAt: time.Now(), UpdatedAt: time.Now()}}
 	srv := httptest.NewServer(a)
 	defer srv.Close()
-	cmd := exec.Command("node", "audit/browser-worker-jackpot-269.cjs", srv.URL, "/work/"+a.state.Board)
+	cmd := exec.Command("node", "audit/browser-worker-jackpot-270.cjs", srv.URL, "/work/"+a.state.Board)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
 		t.Fatal(err)
@@ -33,17 +33,17 @@ func TestJackpot(t *testing.T) {
 		t.Fatal(g)
 	}
 	g.spin([3]int{3, 3, 3}, g.Played)
-	if g.Peak != 39 || g.Coins != 39 || g.refill("2026-01-02") {
+	if g.Peak != 529 || g.Coins != 529 || g.refill("2026-01-02") {
 		t.Fatal(g)
 	}
 	g.spin([3]int{0, 0, 0}, g.Played)
 	g.spin([3]int{2, 1, 2}, g.Played)
 	g.spin([3]int{1, 3, 0}, g.Played)
-	if g.Peak != 42 || g.Coins != 41 {
+	if g.Peak != 532 || g.Coins != 531 {
 		t.Fatal(g)
 	}
 	g.Coins = 0
-	if g.refill(g.Played) || !g.refill("2026-01-02") || g.Coins != 30 || g.Peak != 42 {
+	if g.refill(g.Played) || !g.refill("2026-01-02") || g.Coins != 30 || g.Peak != 532 {
 		t.Fatal(g)
 	}
 	a := fixture(t)
@@ -86,7 +86,7 @@ func TestJackpot(t *testing.T) {
 		t.Fatal(err)
 	}
 	for id, p := range saved {
-		if p.Name != "테스트" || p.Turn != 1 || p.Peak > 39 {
+		if p.Name != "테스트" || p.Turn != 1 || p.Peak > 529 {
 			t.Fatal(p)
 		}
 		cookie = nil
@@ -97,16 +97,25 @@ func TestJackpot(t *testing.T) {
 	}
 }
 
-func TestJackpotOdds269(t *testing.T) {
-	var cnt [11]int
-	for a := 0; a < 6; a++ {
-		for b := 0; b < 6; b++ {
-			for c := 0; c < 6; c++ {
-				cnt[jackpotPoints([3]int{a, b, c})]++
+func TestJackpotOdds270(t *testing.T) {
+	counts := map[int]int{}
+	for ticket := 0; ticket < 10000; ticket++ {
+		counts[jackpotForTicket(ticket).Coins]++
+	}
+	want := map[int][2]int{500: {1, 1}, 4: {231, 5}, 1: {4167, 90}, 0: {5601, 120}}
+	seen := map[[3]int]bool{}
+	for _, tier := range jackpotTiers {
+		if [2]int{counts[tier.Coins], len(tier.patterns)} != want[tier.Coins] {
+			t.Fatal(tier.Coins, counts, len(tier.patterns))
+		}
+		for _, p := range tier.patterns {
+			if seen[p] || jackpotPoints(p) != tier.Coins || (p == [3]int{3, 3, 3}) != (tier.Coins == 500) {
+				t.Fatal(p, tier.Coins)
 			}
+			seen[p] = true
 		}
 	}
-	if cnt[0] != 120 || cnt[1] != 90 || cnt[4] != 5 || cnt[10] != 1 {
-		t.Fatal(cnt)
+	if len(seen) != 216 {
+		t.Fatal(len(seen))
 	}
 }

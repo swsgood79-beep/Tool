@@ -42,7 +42,7 @@
    if(button.getAttribute('aria-busy')==='true')return;
    button.setAttribute('aria-busy','true');
    try{
-    const game=await import('/worker-jackpot-v1.4.269.js');
+    const game=await import('/worker-jackpot-v1.4.270.js');
     if(button.isConnected&&button.getClientRects().length)game.openGame();
    }catch(_){alert('게임을 열 수 없습니다. 연결을 확인하고 화면을 새로고침하세요.')}
    finally{button.removeAttribute('aria-busy')}
