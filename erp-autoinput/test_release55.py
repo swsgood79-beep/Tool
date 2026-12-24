@@ -30,7 +30,8 @@ class Completed(unittest.TestCase):
             for k,v in selected.items():
                 self.assertNotEqual(old.values[k][1],v)
                 self.assertEqual(proof[-1].values[k][1],v)
-                self.assertEqual(proof[-1].values[k][2],sample_values.SELECTION_NOTE)
+                self.assertEqual(proof[-1].values[k][2],old.values[k][2])
+                self.assertNotIn((k,'비고'),p.overwrite)
         self.assertEqual(len(self.f.ui.saved),2)
 
     def test_drive_and_item(self):
@@ -58,14 +59,27 @@ class Completed(unittest.TestCase):
         self.f.execute(p)
         saved=self.f.ui.db[self.f.job.serial].values
         self.assertEqual(saved[2],('75','66.4',''))
-        self.assertTrue(saved[4][2].startswith('PREVIOUS'))
-        self.assertTrue(saved[4][2].endswith(sample_values.SELECTION_NOTE))
+        self.assertEqual(saved[4][2],'PREVIOUS')
+
+    def test_existing_remark_never_rewritten_by_reading_change(self):
+        rows=list(self.old.values)
+        rows[2]=('75','64','기존 · 규칙 선정(미실측)')
+        rows[8]=(*rows[8][:2],'PM-Y65D')
+        old=self.f.old=replace(self.old,values=tuple(rows))
+        self.f.ui.db[self.f.job.serial]=old
+        p,issues=b.correction_plan(self.d,old,{2:'66.4'},selected=self.choose(old))
+        self.assertFalse(issues)
+        self.f.execute(p)
+        saved=self.f.ui.db[self.f.job.serial].values
+        self.assertEqual(saved[2][1],'66.4')
+        self.assertEqual([v[2] for v in saved],[v[2] for v in old.values])
+        self.assertTrue(all(k==1 for r,k,_,_ in p.corrections))
 
     def test_unapproved_draw_and_modified_target(self):
         p,issues=b.correction_plan(self.d,self.old,{},selected=self.choose(self.old))
         self.assertFalse(issues)
         with self.assertRaises(ValueError):self.f.execute(p,False)
-        p.notes[4]=''
+        p.notes[4]='UNEXPECTED'
         with self.assertRaises(ValueError):self.f.execute(p)
         self.assertFalse(self.f.ui.opened)
 

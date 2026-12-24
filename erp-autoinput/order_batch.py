@@ -216,10 +216,6 @@ def correction_plan(d,old,entered,*,selected=None,edits=None,drives=()):
         p.result[r]=value
         if r not in entered:
             p.assigned[r]=value
-            p.notes[r]=sample_values.selection_note(p.notes[r])
-            if len(p.notes[r])>120:issues.append(READINGS[r]+' 비고 길이 확인')
-        elif p.notes[r].endswith(sample_values.SELECTION_NOTE):
-            p.notes[r]=p.notes[r].removesuffix(sample_values.SELECTION_NOTE)+'실측 입력'
         elif p.notes[r]==sample_values.ORIGIN:issues.append(READINGS[r]+' 이전 선정값 비고 확인')
     p.corrections=revision_changes(p,old)
     p.overwrite={(r,FIELDS[k]) for r,k,_,_ in p.corrections}
@@ -231,8 +227,9 @@ def check_correction(d,old):
             d.overwrite=={(r,FIELDS[col]) for r,col,_,_ in d.corrections} and
             not revision_issues(d),'완료 축 수정 범위나 값이 변경됐습니다. 다시 확인하세요.')
     for r in d.assigned:
-        require((r,FIELDS[1]) in d.overwrite and d.notes[r].endswith(sample_values.SELECTION_NOTE),
-                '선정값과 실측값 표시를 확인하세요.')
+        require((r,FIELDS[1]) in d.overwrite and d.result[r]==d.assigned[r]
+                and (r,FIELDS[2]) not in d.overwrite and d.notes[r]==old.values[r][2],
+                '선정값과 기존 비고를 확인하세요.')
 
 def snapshot(grid,d):
     return tuple(tuple(grid.read(i,col).strip() for col in FIELDS)

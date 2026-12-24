@@ -736,7 +736,7 @@ class Dialog:
             selection+=f'기존 성적서 {len(revisions)}개 축 · {len(changes)}칸 변경\n'+'\n'.join(changes[:5])+'\n'
             if len(changes)>5:selection+='나머지 변경은 각 축 상세에서 확인하세요.\n'
             if len(revisions)==len(tasks):mode='변경한 칸만 저장합니다.'
-            if any(d.assigned for _,d in revisions):selection+='완료 축의 선정값은 비고에 규칙 선정(미실측)으로 표시됩니다.\n'
+            if any(d.assigned for _,d in revisions):selection+='완료 축의 선정값(미실측)은 도우미에서만 구분하며 ERP 비고를 변경하지 않습니다.\n'
         substitutes=sum(1 for _,d,old in tasks if d.alternative_speed)
         if substitutes:
             selection+=f'Max Speed 대체 계산 {substitutes}축 · 리드와 스트로크에 따른 계산값입니다.\n도면과 검사 결과에 맞는지 확인하세요.\n\n'

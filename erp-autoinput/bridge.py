@@ -79,9 +79,7 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             sample_values.validate(product_for(job),assigned)
             results=list(results)
             for i,number in assigned.items():
-                labelled=((i,"비고") in approved_cells and notes[i].endswith(sample_values.SELECTION_NOTE)
-                          and precheck and final_check)
-                require(not results[i] and (not notes[i] or labelled),f"{i+1}행의 입력 계획이 중복됩니다.")
+                require(not results[i] and not notes[i],f"{i+1}행의 입력 계획이 중복됩니다.")
                 results[i]=number
         # Only an explicit, confirmed drive blank authorizes deletion. An absent
         # proposal, an unchecked item or the general overwrite option never does.

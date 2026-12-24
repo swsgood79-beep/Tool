@@ -54,11 +54,6 @@ def draw(ranges,previous=None,rng=random,*,different_each=False,stored=None):
 
 # Recognize the note used by 0.24 on existing ERP records.
 ORIGIN = "미실측·난수"
-SELECTION_NOTE = "규칙 선정(미실측)"
-
-def selection_note(text):
-    if text.endswith(SELECTION_NOTE):return text
-    return (text+" · " if text else "")+SELECTION_NOTE
 
 
 def validate(product, selected):
