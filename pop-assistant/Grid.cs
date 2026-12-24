@@ -196,7 +196,7 @@ class Grid:Win {
         // Accept one live selection from this grid, including a child ID or a
         // selected cell whose row also confirms selection. Ambiguity falls back.
         // Only accept an explicit selected row with the validated POP layout.
-        if(selectionOnly&&(kind==1||kind==2)){
+        if(selectionOnly&&(kind==1||kind==2||kind==4)){
             try{
                 var selection=root.a.accSelection;
                 if(selection is int&&((int)selection)>0)selection=root.a.get_accChild(selection);
@@ -210,7 +210,7 @@ class Grid:Win {
                     }
                     if(role==28&&(node.Flags&2)!=0){
                         var row=new Row{Node=node,Kind=kind,Browse=false};
-                        if(row.C.Count==(kind==1?14:7)){
+                        if(row.C.Count==(kind==1?14:kind==4?2:7)){
                             Rows.Add(row);chosen=row;DirectSelection=true;return;
                         }
                     }

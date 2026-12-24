@@ -119,7 +119,7 @@ class Pop:Win,IPanel {
             Stop();
             try{return f();}
             catch(Exception e)when((e is COMException||e is Problem||e is InvalidComObjectException)&&i<attempts){
-                Wait(popupRead?Math.Min(25<<(i-1),250):registration?Math.Min(i*180,800):Math.Min(i*60,300));
+                Wait(popupRead?Math.Min(8<<(i-1),250):registration?Math.Min(i*180,800):Math.Min(i*60,300));
             }
         }
     }
@@ -588,7 +588,11 @@ class Pop:Win,IPanel {
     public string SlowestStep="";
     public string Timing{get{return "지시·축 이동 합계 "+moveMs+"ms · 전체 재검색 "+Searches+"회 · 합계 "+ReloadMs+"ms · 가장 오래 걸린 체크 "+(SlowestStep==""?"없음":SlowestStep+" "+SlowestMs+"ms")+
         "\r\n체크 "+requestsSent+"회 · 추가 간격 "+PauseMs+"ms (대기 합계 "+pauseTotal+"ms) · 사원 선택 "+employeeMs+"ms"+
-        "\r\n공정 판독 "+snapshots+"회 / "+readMs+"ms · 선택 행 직접 확인 "+directReads+"회 / 목록 판독 "+scanReads+"회 · 인접 축 이동 "+pageMoves+"회";}}
+        "\r\n공정 판독 "+snapshots+"회 / "+readMs+"ms · 선택 행 직접 확인 "+directReads+"회 / 목록 판독 "+scanReads+"회 · 인접 축 이동 "+pageMoves+"회"+
+        "\r\n평균 · 클릭 준비 "+Mean(beforeClickMs,requestsSent)+" · 체크→사원창 "+Mean(openMs,opened)+
+        " · 사원 선택 "+Mean(employeeMs,chosen)+" · 선택→반영 확인 "+Mean(appliedMs,applied)+" · 종료 반영 "+Mean(endMs,ended)+
+        "\r\n사원 처리 합계 · 표 찾기 "+lookupMs+"ms · 명단 확인 "+rosterMs+"ms · 선택 확인 "+confirmMs+
+        "ms · 선택 행 직접 확인 "+directEmployees+"회 / 명단 재조회 "+fullEmployees+"회";}}
     public State Reload(Axis x){
         var watch=Stopwatch.StartNew();
         Stage="이상 감지 · POP 재조회";RequireRegistration();
@@ -620,44 +624,87 @@ class Pop:Win,IPanel {
         Need(names.Length>0,"사원 정보가 없습니다.");return names;
     }
     string[] lastRoster;
-    void Employee(IntPtr popup,Person worker){
-        Need(PID(popup)==pid&&!IsWindowEnabled(main)&&GetForegroundWindow()==popup,"사원창 확인 필요");
-        Need(registration,"조회 중에는 사원을 선택하지 않습니다.");Stage="사원 선택";
-        var h=Retry(()=>{
-            Need(PID(popup)==pid&&GetForegroundWindow()==popup&&!IsWindowEnabled(main),"사원창 확인 필요");
-            // A single filtered query is usually cheaper than asking Windows
-            // for the automation ID of every control on each worker popup.
+    string employeeClass;
+    int directEmployees,fullEmployees;
+    long lookupMs,rosterMs,confirmMs;
+    void WorkerWindow(IntPtr popup,IntPtr grid){
+        Stop();
+        Need(registration&&PID(popup)==pid&&!IsWindowEnabled(main)&&GetForegroundWindow()==popup&&
+            Title(popup).Contains("PG01F1100"),"사원창 확인 필요");
+        if(grid!=IntPtr.Zero)Need(PID(grid)==pid&&GetAncestor(grid,2)==popup&&IsWindowVisible(grid)&&
+            IsWindowEnabled(grid),"사원 목록 갱신 중");
+    }
+    IntPtr EmployeeGrid(IntPtr popup){
+        WorkerWindow(popup,IntPtr.Zero);
+        // Only the native class is a hint. Resolve the current HWND and automation
+        // ID on every popup. A descendant UIA query also walks all virtual cells.
+        string hint=employeeClass??Class(ctl["gridControl1"]);
+        var candidates=Windows(pid,popup).Where(w=>Class(w)==hint).Take(2).ToList();
+        if(hint!=""&&candidates.Count==1){
+            var candidate=candidates[0];
             try{
-                var matches=AutomationElement.FromHandle(popup).FindAll(TreeScope.Descendants,
-                    new PropertyCondition(AutomationElement.AutomationIdProperty,"gridControl1"));
-                if(matches.Count==1){
-                    var handle=new IntPtr(matches[0].Current.NativeWindowHandle);
-                    if(handle!=IntPtr.Zero&&PID(handle)==pid&&GetAncestor(handle,2)==popup&&IsWindowVisible(handle))
-                        return handle;
+                if(AutomationElement.FromHandle(candidate).Current.AutomationId=="gridControl1"){
+                    WorkerWindow(popup,candidate);
+                    return candidate;
                 }
-            }catch(ElementNotAvailableException){}catch(InvalidOperationException){}catch(COMException){}catch(NotSupportedException){}catch(ArgumentException){}
-            var controls=Controls(popup);
-            Need(controls.ContainsKey("gridControl1"),"사원 표가 없습니다.");
-            return controls["gridControl1"];
-        },6,true);
-        Func<Grid> grid=()=>{
-            Need(PID(popup)==pid&&GetForegroundWindow()==popup&&!IsWindowEnabled(main)&&GetAncestor(h,2)==popup,"사원창 확인 필요");
-            var g=new Grid(h);Need(g.Rows.Count>0&&g.Rows.All(r=>r.V.Length==2),"사원 목록 갱신 중");return g;};
+            }catch(Exception e)when(e is ElementNotAvailableException||e is InvalidOperationException||
+                e is COMException||e is NotSupportedException||e is ArgumentException){}
+        }
+        IntPtr h;
+        Need(Controls(popup).TryGetValue("gridControl1",out h),"사원 표가 없습니다.");
+        WorkerWindow(popup,h);
+        employeeClass=Class(h);
+        return h;
+    }
+    void Employee(IntPtr popup,Person worker){
+        Stage="사원 표 찾기";
+        var timer=Stopwatch.StartNew();
+        var h=Retry(()=>EmployeeGrid(popup),8,true);
+        lookupMs+=timer.ElapsedMilliseconds;
+        timer.Restart();
+        Stage="사원명 · 사번 확인";
+        int index=-1;
         var a=Retry(()=>{
-            var loaded=grid();
-            worker.Find(loaded.Rows.Select(r=>r.V).ToList());
-            return loaded;
-        },8,true);
-        var names=Roster(a);
-        if(Found!=null&&(lastRoster==null||!lastRoster.SequenceEqual(names))){Found(names);lastRoster=names;}
-        int i=worker.Find(a.Rows.Select(r=>r.V).ToList());
-        Stop();if(a.Rows.Count>1&&!a.Rows[i].Selected)a.Focus(a.Rows[i],1,popup);
+            WorkerWindow(popup,h);
+            var grid=new Grid(h,4);
+            // Always resolve the person against this popup's complete live list.
+            // This also rejects ambiguous names and duplicate employee codes.
+            Need(grid.Rows.Count>0&&grid.Rows.All(r=>r.V.Length==2),"사원 목록 갱신 중");
+            index=worker.Find(grid.Rows.Select(r=>r.V).ToList());
+            return grid;
+        },10,true);
+        rosterMs+=timer.ElapsedMilliseconds;
+        timer.Restart();
+        Stage="사원 선택";
+        var row=a.Rows[index];
+        bool focus=a.Rows.Count>1&&!row.Selected;
+        WorkerWindow(popup,h);
+        if(focus)a.Focus(row,1,popup);
         var selected=Retry(()=>{
-            var b=grid();int index=worker.Find(b.Rows.Select(r=>r.V).ToList());
-            Need(b.Rows[index]==b.Selected()&&PID(popup)==pid&&!IsWindowEnabled(main)&&GetForegroundWindow()==popup,"사원 선택을 확인하지 못했습니다.");
-            return b.Rows[index].C[1];
-        },6,true);
-        Stop();SendCell(h,popup,selected,true);
+            WorkerWindow(popup,h);
+            // The original row may move after focus. Read the live unique
+            // selection and verify BOTH values, never reuse the old row index.
+            var fresh=new Grid(h,4,false,true);
+            var current=fresh.Selected();
+            if(!fresh.DirectSelection){
+                Need(fresh.Rows.All(r=>r.V.Length==2),"사원 목록 갱신 중");
+                int found=worker.Find(fresh.Rows.Select(r=>r.V).ToList());
+                Need(current==fresh.Rows[found],"사원 선택을 확인하지 못했습니다.");
+            }
+            var values=current.V;
+            Need(values.Length==2&&values[0]==worker.Code&&values[1]==worker.Name,
+                "선택된 사원명 또는 사번이 다릅니다.");
+            if(fresh.DirectSelection)directEmployees++;else fullEmployees++;
+            return current.C[1];
+        },8,true);
+        WorkerWindow(popup,h);
+        SendCell(h,popup,selected,true);
+        confirmMs+=timer.ElapsedMilliseconds;
+        // Update the helper's suggestions only after sending the confirmed choice.
+        if(Found!=null){
+            var names=Roster(a);
+            if(lastRoster==null||!lastRoster.SequenceEqual(names)){Found(names);lastRoster=names;}
+        }
     }
     void CancelBox(IntPtr popup){
         Need(registration,"조회 중에는 출력 질문에 응답하지 않습니다.");Stage="박스 출력 취소";
@@ -668,11 +715,14 @@ class Pop:Win,IPanel {
             Need(body.Count==1&&Title(popup)=="도움말"&&PID(cancel)==pid&&Class(cancel)=="Button"&&
                 (Title(cancel)=="취소"||Title(cancel)=="Cancel")&&IsWindowEnabled(cancel)&&IsWindowVisible(cancel),"박스 라벨 질문이 맞는지 직접 확인해 주세요.");
             return cancel;
-        },5,true);
+        },6,true);
         Stop();Need(GetForegroundWindow()==popup&&GetDlgItem(popup,2)==button&&PostMessage(button,245,IntPtr.Zero,IntPtr.Zero),"박스 출력 취소 요청 실패");
     }
     public int PauseMs;
     long pauseTotal,employeeMs;
+    long beforeClickMs,openMs,appliedMs,endMs;
+    int opened,chosen,applied,ended;
+    static string Mean(long total,int n){return n==0?"—":(total/(double)n).ToString("0.0")+"ms ("+n+"회)";}
     public string RequestNote="이번 등록에서 공정 체크 요청을 보내지 않았습니다.";
     int requestsSent;
     public string ActionTrace="";
@@ -698,6 +748,7 @@ class Pop:Win,IPanel {
         }
     }
     State CheckOnce(Axis x,State s,Person p){
+        var preparationTimer=Stopwatch.StartNew();
         RequireRegistration();Stage=s.Kind+" "+s.Next;
         bool start=s.Pos%2==0;
         // Reuse a verified layout for pointer movement only. No click until
@@ -733,18 +784,22 @@ class Pop:Win,IPanel {
         RequireRegistration();
         RequestNote="클릭 전달 여부 확인 필요 · "+s.Next+" (앞서 전송 "+requestsSent+"회)";
         ClickCheck(fresh.H,main,target,pt,Stop);
-        requestsSent++;
+        requestsSent++;beforeClickMs+=preparationTimer.ElapsedMilliseconds;
         RequestNote="Windows 클릭 전송 "+requestsSent+"회 · 마지막 "+s.Next+" · POP 저장 여부를 확인하세요.";
         Trace(s.Next+" · Windows 클릭 전송");
         Stage=s.Next+(start?" · 사원창 대기":" · POP 응답 대기");
         var watch=Stopwatch.StartNew();bool emp=false,box=false;
         string note="반응을 확인하지 못했습니다.";
-        int poll=0;
+        int poll=0;long choiceAt=0;
         while(watch.ElapsedMilliseconds<18000){
             // Respond promptly to a ready popup. Back off for a slow POP without
             // sending any additional mouse or keyboard input.
             if(poll==0&&(!IsWindowEnabled(main)||emp||box))Stop();
-            else Wait(poll==0?3:poll<4?10:poll<9?30:100);
+            else if(!IsWindowEnabled(main)||start&&!emp){
+                // Waiting for a modal or its dismissal needs only window handles.
+                // Do not add a 100 ms tail to every slow worker popup.
+                Wait(poll==0?3:poll<12?8:poll<110?15:poll<180?35:80);
+            }else Wait(poll==0?3:poll<5?8:poll<12?20:poll<40?40:100);
             poll++;
             if(!IsWindowEnabled(main)){
                 var popup=GetForegroundWindow();
@@ -752,7 +807,15 @@ class Pop:Win,IPanel {
                 Need(PID(popup)==pid,"다른 창으로 전환되었습니다.");
                 if(watch.ElapsedMilliseconds<450&&Title(popup)=="")continue;
                 if(start&&Title(popup).Contains("PG01F1100")){
-                    if(!emp){var workerTimer=Stopwatch.StartNew();Employee(popup,p);employeeMs+=workerTimer.ElapsedMilliseconds;emp=true;poll=0;Trace("사원 선택 요청");Stage=s.Next+" · 작업자 반영 대기";}
+                    if(!emp){
+                        long arrived=watch.ElapsedMilliseconds;
+                        openMs+=arrived;opened++;
+                        Employee(popup,p);
+                        choiceAt=watch.ElapsedMilliseconds;
+                        employeeMs+=choiceAt-arrived;chosen++;
+                        emp=true;poll=0;Trace("사원창 "+arrived+"ms · 사원 선택 "+(choiceAt-arrived)+"ms");
+                        Stage=s.Next+" · 작업자 반영 대기";
+                    }
                 }else if(!start&&s.Next=="포장 종료"&&Class(popup)=="#32770"){
                     if(!box){CancelBox(popup);box=true;poll=0;}
                 }else throw new Problem("예상하지 못한 POP 알림입니다. 창을 직접 확인하세요.");
@@ -761,7 +824,12 @@ class Pop:Win,IPanel {
             if(GetForegroundWindow()!=main){if(watch.ElapsedMilliseconds<1200)continue;Ready();}
             // The start action opens a modal. Avoid walking three remote
             // tables while the popup is taking focus.
-            if(start&&!emp&&watch.ElapsedMilliseconds<350)continue;
+            if(start&&!emp){
+                // Give a slow modal a chance to appear without blocking its UI
+                // thread on continuous accessibility reads. Still check for
+                // unexpected changes if the modal never arrives.
+                if(watch.ElapsedMilliseconds<350||poll%12!=0)continue;
+            }
             State next;
             try{next=Snapshot(x,out g);}
             catch(StatusIssue ex){
@@ -781,6 +849,8 @@ class Pop:Win,IPanel {
                 Wait(300);
                 throw new EndReset();
             }
+            if(emp){appliedMs+=watch.ElapsedMilliseconds-choiceAt;applied++;}
+            else{endMs+=watch.ElapsedMilliseconds;ended++;}
             // Runner verifies progress, worker, serial and quantity before proceeding.
             return next;
         }

@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 
 
-[assembly:System.Reflection.AssemblyVersion("0.14.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.15.0.0")]
 sealed partial class App:Form {
     readonly Color navy=Color.FromArgb(18,46,74),teal=Color.FromArgb(0,111,104),blue=Color.FromArgb(27,92,169);
     sealed class AxisGrid:DataGridView {public AxisGrid(){DoubleBuffered=true;}}
@@ -281,7 +281,7 @@ sealed partial class App:Form {
     void Diagnose(){
         try{
             if(diagnostic==""){try{diagnostic=new Pop(()=>{},s=>{}).Diagnostic(Handle);}catch{if(issue=="")throw;}}
-            Clipboard.SetText(diagnostic+"\r\n"+issue);status.Text="화면 구조와 오류 유형을 복사했습니다. 채팅창에 붙여 넣으세요.";
+            Clipboard.SetText(diagnostic+"\r\n"+issue);status.Text="화면 구조와 구간별 진단 결과를 복사했습니다. 채팅창에 붙여 넣으세요.";
         }catch{status.Text="POP 기본 화면이 열려 있는지 확인하세요.";}
     }
     void Ui(Action a){if(!IsDisposed)Invoke(a);}
@@ -337,7 +337,7 @@ sealed partial class App:Form {
                 ticker.Start();
             }
             await Task.Run(()=>{
-                var pop=new Pop(check,log);pop.PauseMs=delay;Volatile.Write(ref active,pop);pop.Found=names=>Ui(()=>AddPeople(names));
+                var pop=new Pop(check,log);pop.PauseMs=delay;Volatile.Write(ref active,pop);pop.Found=names=>BeginInvoke((Action)(()=>AddPeople(names)));
                 pop.Prepare(helper,mode==ActionMode.Register,h=>Ui(()=>{
                     var fg=Win.GetForegroundWindow();
                     if(!ct.IsCancellationRequested&&(fg==helper||(indicator!=IntPtr.Zero&&fg==indicator)))

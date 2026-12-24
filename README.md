@@ -5,7 +5,7 @@
 | 프로그램 | 버전 | 소스 폴더 | 복구 대상 |
 |---|---|---|---|
 | 구매재고 | 0.59 | [purchase-inventory](purchase-inventory) | 품목 선택, 실사수량 직접 입력, 엑셀 저장, 백업과 복원 |
-| POP 공정 도우미 | 0.14 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
+| POP 공정 도우미 | 0.15 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
 | 공정검사 성적서 | 1.8.4 | [order-inspection](order-inspection) | 성적서 작성, 편집과 인쇄 |
 | ERP 검사성적서 자동화 | 0.57 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
 | 미입고 현황 단독판 | 0.3 | [pending-mobile](pending-mobile) | 마지막 공개 단독판의 PC 프로그램과 웹 화면 |
