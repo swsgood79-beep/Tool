@@ -1,8 +1,8 @@
 {
-  "version": "1.4.274",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.274.zip",
-  "sha256": "77fa82ac36c8314028333fdd16e35dec1332bbb22568adf2c55b76c9de1eed96",
-  "exe_sha256": "032ed7d34f7590dbe03bc040d588b61770bbd81a82f5dec87820c00d1d8e9c62",
-  "bytes": 43703157,
-  "notes": "작업자 첫 화면의 잭팟 아래에 로봇 포격전을 추가했습니다. 동료와 방 코드 6자리로 온라인 1대1 대전을 시작하세요."
+  "version": "1.4.275",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.275.zip",
+  "sha256": "8ed74a3f0544fb5150ce288b8db79a13f718f7438f82a612f8f65b2c47c267cf",
+  "exe_sha256": "de8b75eb742b327b4fe7b0206531e73b62fbd814a9748de28d69fd98c89db238",
+  "bytes": 43707318,
+  "notes": "로봇 포격전 연속 이동과 발사 반응, 지형 표시 속도를 개선했습니다. 상대방이 나가거나 통신이 끊기면 대전 화면에서 알려 드립니다."
 }
