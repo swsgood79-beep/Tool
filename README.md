@@ -1,9 +1,12 @@
-# POP 공정 등록 도우미 0.17
+# POP 공정 등록 도우미 0.18
 
-[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.17-Windows.zip)
+[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.18-Windows.zip)
 
 압축을 푼 후 PopAssistant.exe를 실행하세요. Windows와 .NET Framework 4.8이 필요합니다.
 
+- 같은 생산지시의 다음 축으로 이동할 때 마지막 확인에서 읽은 목록을 이용합니다. 현재 축과 다음 축의 지시번호를 다시 확인합니다.
+- 미시작 축은 이동 직후와 클릭 직전에 상태를 대조합니다. 진행 중이거나 완료된 축, 재조회와 포장 최종 확인은 기존 검증을 유지합니다.
+- 진단 복사에 출력창 표시, 포장 최종 확인, 축 찾기, 이동 후 첫 클릭까지의 평균 시간을 추가했습니다.
 - 기본은 빠른 조회입니다. 생산지시의 전체 축이 보이면 시리얼이 없는 축은 일괄로 불러와 ‘등록 시 공정 확인’으로 표시합니다.
 - 시리얼이 있는 축은 공정표를 확인합니다. 포장 완료와 확인 필요 축은 전체 선택에서 제외됩니다.
 - 조회할 때 전부 확인하려면 ‘모든 축 공정 미리 조회’를 체크한 후 수주 전체 불러오기를 누르세요.
