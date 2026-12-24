@@ -148,6 +148,7 @@ class Row:Rules {
     public Cell Node;
     public int Kind;
     public bool Browse;
+    public bool KnownProcess;
     List<Cell> cells;
     string[] values;
     public List<Cell> C {
@@ -156,7 +157,12 @@ class Row:Rules {
             var all=Node.Children().ToList();
             // In the fixed POP preview layouts we know the column count and validate
             // the row values separately. Avoid a cross-process role call per cell.
-            // In registration the process and employee grids retain full role checks.
+            // For a validated fixed process layout we still read all seven
+            // values and verify both actionable cells on each new row.
+            if(KnownProcess&&Kind==3&&all.Count==7){
+                Need(all[0].Role==29&&all[6].Role==29,"공정 체크 열이 바뀌었습니다.");
+                return cells=all;
+            }
             if(Browse&&Kind>=1&&Kind<=3&&all.Count==(Kind==1?14:7))return cells=all;
             if(!Browse&&(Kind==1||Kind==2)&&all.Count==(Kind==1?14:7)){
                 var indices=Kind==1?new[]{1,4,7,8,9}:new[]{1,4,6};
@@ -190,7 +196,45 @@ class Grid:Win {
     readonly int kind;
     Row chosen;
     readonly bool browse;
-    public Grid(IntPtr h,int listKind=0,bool preview=false,bool selectionOnly=false){
+    // A layout hint consists only of the depth and size of a contiguous set
+    // of sibling rows. Never carry an old value, row or COM object into a read.
+    internal sealed class Layout {
+        public int Depth,Count,Kind;
+        public IntPtr Handle;
+    }
+    public Layout Shape{get;private set;}
+    public bool Compact{get;private set;}
+    int rowDepth=-1;
+    bool simple=true;
+    bool TryCompact(Cell root,Layout hint,bool selectionOnly){
+        if(hint==null||hint.Handle!=H||hint.Kind!=kind||hint.Count<2)return false;
+        if(!selectionOnly&&kind!=3)return false;
+        var parent=root;
+        for(int i=1;i<hint.Depth;i++){
+            var children=parent.Children().Take(2).ToList();
+            if(children.Count!=1||children[0].Role==28||children[0].Role==25)return false;
+            parent=children[0];
+        }
+        var nodes=parent.Children().ToList();
+        if(nodes.Count!=hint.Count)return false;
+        if(selectionOnly){
+            // Providers without accSelection: check every row's live selected
+            // or focused state. Multi-selection, cell-only flags, or a missing
+            // row use the full parser. Never guess the selected ordinal.
+            var marked=nodes.Where(c=>(c.Flags&6)!=0).Take(2).ToList();
+            if(marked.Count!=1||marked[0].Role!=28)return false;
+            var selected=new Row{Node=marked[0],Kind=kind};
+            if(selected.C.Count!=(kind==1?14:kind==4?2:7))return false;
+            Rows.Add(selected);chosen=selected;
+        }else{
+            if((nodes.Count!=4&&nodes.Count!=5)||nodes.Any(c=>c.Role!=28))return false;
+            foreach(var node in nodes)Rows.Add(new Row{Node=node,Kind=3,KnownProcess=true});
+        }
+        Shape=hint;
+        Compact=true;
+        return true;
+    }
+    public Grid(IntPtr h,int listKind=0,bool preview=false,bool selectionOnly=false,Layout hint=null){
         H=h;kind=listKind;browse=preview;
         var root=Cell.Root(h);
         // Accept one live selection from this grid, including a child ID or a
@@ -218,18 +262,27 @@ class Grid:Win {
             }catch(Exception e)when(e is COMException||e is InvalidComObjectException||
                 e is NotImplementedException||e is NotSupportedException||e is ArgumentException||e is Problem){}
         }
+        if(hint!=null&&TryCompact(root,hint,selectionOnly))return;
         Walk(root,0);
+        if(simple&&rowDepth>0&&Rows.Count>=2&&headerCells.Count==0)
+            Shape=new Layout{Count=Rows.Count,Depth=rowDepth,Kind=kind,Handle=h};
     }
     void Walk(Cell c,int depth){
         Need(depth<=12,"POP 표 구조를 확인하세요.");
         int role=c.Role;
         if(role==28){
+            if(rowDepth==-1)rowDepth=depth;
+            if(depth!=rowDepth)simple=false;
             var row=new Row{Node=c,Kind=kind,Browse=browse};
-            if(kind==1||kind==2||row.C.Count>0)Rows.Add(row);
+            if(kind==1||kind==2||row.C.Count>0)Rows.Add(row);else simple=false;
             return;
         }
         if(role==25){headerCells.Add(c);return;}
-        foreach(var ch in c.Children())Walk(ch,depth+1);
+        var children=c.Children().ToList();
+        if(children.Count==0)simple=false;
+        int start=Rows.Count;
+        foreach(var ch in children)Walk(ch,depth+1);
+        if(children.Count>1&&(rowDepth!=depth+1||Rows.Count-start!=children.Count))simple=false;
     }
     public Row Selected(){
         if(chosen!=null)return chosen;

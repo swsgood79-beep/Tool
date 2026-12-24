@@ -97,12 +97,18 @@ class Pop:Win,IPanel {
         Ready();
     }
     void Wait(int ms){for(int i=0;i<ms;i+=40){Stop();Thread.Sleep(Math.Min(40,ms-i));}Stop();}
+    readonly Grid.Layout[] layouts=new Grid.Layout[4];
+    int compactLists,compactProcesses;
+    void ResetLayout(){Array.Clear(layouts,0,layouts.Length);}
     Grid Table(int k,bool selectionOnly=false){
         var h=ctl["gridControl"+k];
         Need(GetAncestor(h,2)==main&&PID(h)==pid,"POP가 다시 시작되었습니다. 다시 불러오세요.");
-        var grid=new Grid(h,k,!registration,selectionOnly);
+        bool reuse=registration&&(selectionOnly||k==3);
+        var grid=new Grid(h,k,!registration,selectionOnly,reuse?layouts[k]:null);
+        if(reuse)layouts[k]=grid.Shape;
+        if(grid.Compact&&k==3)compactProcesses++;
         if(selectionOnly){
-            if(grid.DirectSelection)directReads++;else scanReads++;
+            if(grid.DirectSelection)directReads++;else if(grid.Compact)compactLists++;else scanReads++;
         }
         return grid;
     }
@@ -440,6 +446,7 @@ class Pop:Win,IPanel {
     string previousJob="";
     Axis firstRead;
     public void Go(Axis x){
+        ResetLayout();
         LastProcess="";firstRead=null;
         if(registration){
             RequireRegistration();
@@ -518,7 +525,7 @@ class Pop:Win,IPanel {
     public string LastProcess="";
     Grid lastAim;
     string aimAxis="";
-    long readMs;
+    long readMs,listTime,processTime;
     int snapshots;
     State Snapshot(Axis x,out Grid g){
         // The first preview sample can use the immediately preceding verified selection.
@@ -527,12 +534,15 @@ class Pop:Win,IPanel {
         var prior=firstRead;firstRead=null;
         var a=!registration&&prior!=null&&prior.Key==x.Key?prior:Match(x);
         if(registration)a.Qty.Validate();
+        long lookup=watchRead.ElapsedMilliseconds;
         Ready();g=Table(3);
         if(registration){lastAim=g;aimAxis=x.Key;}
         var rows=g.Rows.Select(r=>r.V).ToList();
         LastProcess=DescribeProcess(rows);
         var state=new State(rows,a.Serial){Qty=a.Qty};
-        readMs+=watchRead.ElapsedMilliseconds;
+        long elapsed=watchRead.ElapsedMilliseconds;
+        listTime+=lookup;processTime+=elapsed-lookup;
+        readMs+=elapsed;
         snapshots++;
         return state;
     }
@@ -592,8 +602,10 @@ class Pop:Win,IPanel {
         "\r\n평균 · 클릭 준비 "+Mean(beforeClickMs,requestsSent)+" · 체크→사원창 "+Mean(openMs,opened)+
         " · 사원 선택 "+Mean(employeeMs,chosen)+" · 선택→반영 확인 "+Mean(appliedMs,applied)+" · 종료 반영 "+Mean(endMs,ended)+
         "\r\n사원 처리 합계 · 표 찾기 "+lookupMs+"ms · 명단 확인 "+rosterMs+"ms · 선택 확인 "+confirmMs+
-        "ms · 선택 행 직접 확인 "+directEmployees+"회 / 명단 재조회 "+fullEmployees+"회";}}
+        "ms · 선택 행 직접 확인 "+directEmployees+"회 / 선택 표시 확인 "+compactEmployees+"회 / 명단 재조회 "+fullEmployees+"회"+
+        "\r\n목록 판독 "+listTime+"ms · 공정표 판독 "+processTime+"ms · 목록 선택 표시 확인 "+compactLists+"회 · 공정표 간소화 "+compactProcesses+"회";}}
     public State Reload(Axis x){
+        ResetLayout();
         var watch=Stopwatch.StartNew();
         Stage="이상 감지 · POP 재조회";RequireRegistration();
         Match(x);
@@ -625,7 +637,7 @@ class Pop:Win,IPanel {
     }
     string[] lastRoster;
     string employeeClass;
-    int directEmployees,fullEmployees;
+    int directEmployees,fullEmployees,compactEmployees;
     long lookupMs,rosterMs,confirmMs;
     void WorkerWindow(IntPtr popup,IntPtr grid){
         Stop();
@@ -684,9 +696,9 @@ class Pop:Win,IPanel {
             WorkerWindow(popup,h);
             // The original row may move after focus. Read the live unique
             // selection and verify BOTH values, never reuse the old row index.
-            var fresh=new Grid(h,4,false,true);
+            var fresh=new Grid(h,4,false,true,a.Shape);
             var current=fresh.Selected();
-            if(!fresh.DirectSelection){
+            if(!fresh.DirectSelection&&!fresh.Compact){
                 Need(fresh.Rows.All(r=>r.V.Length==2),"사원 목록 갱신 중");
                 int found=worker.Find(fresh.Rows.Select(r=>r.V).ToList());
                 Need(current==fresh.Rows[found],"사원 선택을 확인하지 못했습니다.");
@@ -694,7 +706,7 @@ class Pop:Win,IPanel {
             var values=current.V;
             Need(values.Length==2&&values[0]==worker.Code&&values[1]==worker.Name,
                 "선택된 사원명 또는 사번이 다릅니다.");
-            if(fresh.DirectSelection)directEmployees++;else fullEmployees++;
+            if(fresh.DirectSelection)directEmployees++;else if(fresh.Compact)compactEmployees++;else fullEmployees++;
             return current.C[1];
         },8,true);
         WorkerWindow(popup,h);
