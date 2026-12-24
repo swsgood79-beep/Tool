@@ -400,7 +400,7 @@ class Dialog:
     def dirty(self,i):
         return any(self.entries[k].get().strip()!=self.baseline[k] for k in self.editable(i))
 
-    def redraw(self):
+    def redraw(self,*,completed_only=False):
         if self.app.busy:return
         def feedback(message,details=''):
             self.details_note.config(text=message,fg='#6631a3')
@@ -421,6 +421,7 @@ class Dialog:
         protected=0
         for i in self.display_rows():
             if i not in self.picked:continue
+            if completed_only and i not in self.completed:continue
             if i not in self.plans or i in self.finished or (invalid and i==self.current):
                 skipped+=1
                 continue
@@ -453,6 +454,11 @@ class Dialog:
         for i in updates:self.refresh(i)
         if captured and self.current not in updates:self.refresh(self.current)
         if captured or self.current in updates:self.show()
+        if completed_only:
+            if invalid:feedback('현재 축 입력 확인 · '+invalid)
+            elif updates:feedback(f'완료 {len(updates)}축 · 미실측 선정값 {changed}칸 변경 예정')
+            else:feedback('완료 축에 새로 선정할 항목이 없습니다. 직접 입력한 실측값은 유지합니다.')
+            return invalid
         reason=[]
         if protected:reason.append(f'직접 입력·기존 값 {protected}칸 유지')
         if skipped:reason.append(f'처리 제외 {skipped}축')
@@ -660,8 +666,17 @@ class Dialog:
         if self.app.busy:return
         self.picked=set(self.display_rows())-self.finished
         if ready_only:self.picked.difference_update(self.held)
+        # Stage revisions at selection time only. Preview, confirmation and
+        # dispatch must use the exact same values, including after a cancel.
+        done=self.picked & self.completed
+        invalid=''
+        if not ready_only and done and self.replace_readings:
+            invalid=self.redraw(completed_only=True)
         for i in self.display_rows():self.refresh(i)
-        self.status.config(text=f'{len(self.picked)}개 선택 · 저장 가능 {len(self.picked-self.held)}개 · 확인 필요 {len(self.picked & self.held)}개')
+        modified=sum(bool(self.draft(i)[0].corrections) for i in done-self.held)
+        keep=len(done-self.held)-modified
+        self.status.config(text=(f'{len(self.picked)}개 선택 · 완료 축 수정 {modified}개 · 완료 축 유지 {keep}개 · 확인 필요 {len(self.picked & self.held)}개'
+                                 +(' · 현재 축 입력 확인 · '+invalid if invalid else '')))
 
     def clear(self):
         if self.app.busy:return
@@ -685,11 +700,14 @@ class Dialog:
         self.status.config(text='선택한 축의 입력값과 저장 가능 여부를 확인하고 있습니다.')
         self.w.update_idletasks()
         tasks=[]
+        unchanged=0
         for i in indices:
             if i not in self.plans:continue
             plan,issues=self.draft(i)
             if issues and not probe:continue
-            if not probe and self.plans[i][1].complete() and not plan.corrections:continue
+            if not probe and self.plans[i][1].complete() and not plan.corrections:
+                unchanged+=1
+                continue
             tasks.append((self.jobs[i],plan,self.plans[i][1]))
         if not tasks and set(indices)<=self.completed:
             return self.status.config(text='저장할 변경이 없습니다. 값을 수정하거나 선택 축 다시 뽑기를 누르세요. 보류 항목은 상태 열을 확인하세요.')
@@ -733,10 +751,12 @@ class Dialog:
         if revisions:
             changes=[f'{j.serial}  {d.names[r]} {batch.FIELDS[col]}  {before or "빈칸"} → {after or "빈칸"}'
                      for j,d in revisions for r,col,before,after in d.corrections]
-            selection+=f'기존 성적서 {len(revisions)}개 축 · {len(changes)}칸 변경\n'+'\n'.join(changes[:5])+'\n'
+            selection+=f'작성 완료 축 {len(revisions)}개 수정 · {len(changes)}칸 변경\n'+'\n'.join(changes[:5])+'\n'
             if len(changes)>5:selection+='나머지 변경은 각 축 상세에서 확인하세요.\n'
             if len(revisions)==len(tasks):mode='변경한 칸만 저장합니다.'
-            if any(d.assigned for _,d in revisions):selection+='완료 축의 선정값(미실측)은 도우미에서만 구분하며 ERP 비고를 변경하지 않습니다.\n'
+            if any(d.assigned for _,d in revisions):
+                selection='주의 · 완료 축의 기존 측정값을 새 선정값(미실측)으로 교체합니다.\n'+selection
+                selection+='완료 축의 선정값(미실측)은 도우미에서만 구분하며 ERP 비고를 변경하지 않습니다.\n'
         substitutes=sum(1 for _,d,old in tasks if d.alternative_speed)
         if substitutes:
             selection+=f'Max Speed 대체 계산 {substitutes}축 · 리드와 스트로크에 따른 계산값입니다.\n도면과 검사 결과에 맞는지 확인하세요.\n\n'
@@ -751,7 +771,7 @@ class Dialog:
                     self.app.erp_tasks.put(warm.warm)
                     self.app.erp_tasks.put(lambda:prepare_navigation(prepared,cancel))
                 if not messagebox.askyesno('ERP 수주 일괄 저장',
-                    f'{self.order}  ·  선택 {len(indices)}개 중 {len(tasks)}개를 표시 순서로 저장합니다. 보류 {len(indices)-len(tasks)}개는 제외합니다.\n\n'
+                    f'{self.order}  ·  선택 {len(indices)}개 중 {len(tasks)}개를 표시 순서로 저장합니다. 완료 유지 {unchanged}개 · 보류 {len(indices)-len(tasks)-unchanged}개.\n\n'
                     +selection+'선정값 사용 범위와 실제 검사 결과(OK, Check 포함)를 확인하셨나요?\n'
                     +mode+'\n시리얼마다 ERP 저장을 한 번 실행합니다.\n'
                     'ERP에 저장하지 않은 수정 사항이 있으면 취소하세요.',

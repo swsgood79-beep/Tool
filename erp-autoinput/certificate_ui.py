@@ -454,41 +454,101 @@ def native_parent(info):
         info=getattr(info,'parent',None)
     return 0
 
+class ListPositionChanged(ValueError):
+    """Only raised before dispatch. A lookup can be repeated, never a click."""
+
+
+def physical_window(win,point):
+    # UIA rectangles are physical even when the ERP and helper use different DPI.
+    import ctypes as ct
+    from ctypes import wintypes as wt
+    if not hasattr(ct,'WinDLL'):return win.WindowFromPoint(point)
+    try:at=ct.WinDLL('user32').WindowFromPhysicalPoint
+    except AttributeError:return win.WindowFromPoint(point)
+    at.argtypes=[wt.POINT]
+    at.restype=wt.HWND
+    return at(wt.POINT(*point))
+
+
+def list_client_point(win,grid,point):
+    import ctypes as ct
+    from ctypes import wintypes as wt
+    def local(pt):
+        x,y=win.ScreenToClient(grid,pt)
+        _,_,width,height=win.GetClientRect(grid)
+        require(0<=x<min(width,32768) and 0<=y<min(height,32768)
+                and win.ClientToScreen(grid,(x,y))==pt,'SERIAL_NO 좌표가 목록 밖으로 이동했습니다.')
+        return x,y
+    if not hasattr(ct,'WinDLL'):return local(point)
+    user=ct.WinDLL('user32')
+    try:
+        change=user.SetThreadDpiAwarenessContext
+        context=user.GetWindowDpiAwarenessContext
+        convert=user.PhysicalToLogicalPointForPerMonitorDPI
+    except AttributeError:return local(point)
+    change.argtypes=[ct.c_void_p]
+    change.restype=ct.c_void_p
+    context.argtypes=[wt.HWND]
+    context.restype=ct.c_void_p
+    convert.argtypes=[wt.HWND,ct.POINTER(wt.POINT)]
+    convert.restype=wt.BOOL
+    old=change(context(grid))
+    require(old,'ERP 목록 화면 배율을 확인하지 못했습니다.')
+    try:
+        pt=wt.POINT(*point)
+        require(convert(grid,ct.byref(pt)),'SERIAL_NO 좌표의 화면 배율 변환 실패')
+        return local((pt.x,pt.y))
+    finally:change(old)
+
+
 def click_serial(hwnd,table,serial,product,job,guard):
-    """Only the read-only SERIAL_NO cell of the live list may receive the local click."""
+    """Only dispatch to the verified list, never to an overlay or editor."""
     import win32gui as win,win32process
     from pywinauto.uia_element_info import UIAElementInfo
     guard()
     same_cells(serial,product,job)
     point=serial_point(table,serial)
-    grid=win.WindowFromPoint(point)
-    require(grid and win.IsChild(hwnd,grid) and win.IsWindowEnabled(grid) and
-            win32process.GetWindowThreadProcessId(grid)[1]==win32process.GetWindowThreadProcessId(hwnd)[1],
-            'ERP 목록 위에 다른 창이 있습니다.')
-    handle=native_parent(table.element_info)
-    identity=norm(getattr(table.element_info,'automation_id',''))
-    native,_=certificate_tabs.metadata(grid)
-    require((handle==grid or (not table.element_info.handle and native=='gridcontrol1')) and
-            not any(x.startswith('gridcontrol') and x!='gridcontrol1' for x in (identity,native)),
-            'SERIAL_NO 칸이 ERP 품번 목록에 속하는지 확인하지 못했습니다.')
-    # If the provider exposes a hit-tested cell, it too must match. Some
-    # DevExpress versions expose only the containing grid at a point.
-    hit=UIAElementInfo.from_point(*point)
-    field,row=column(hit.name or '')
-    if field:
-        require(field=='serialno' and row==column(serial.window_text())[1] and
-                value(bridge.wrap_cell(hit.element))==job.serial.upper(),
-                'SERIAL_NO 위치에서 다른 셀이 감지되었습니다.')
-    else:
-        require(hit.control_type in ('Table','DataGrid','Pane','Custom') and native_parent(hit)==grid
-                and (hit.handle==grid or not hit.name or re.fullmatch(r'(행|row)[:#]?\d+',norm(hit.name))),
-                'SERIAL_NO 위치가 다른 컨트롤과 겹칩니다.')
-    x,y=win.ScreenToClient(grid,point)
-    _,_,width,height=win.GetClientRect(grid)
-    require(0<=x<width and 0<=y<height,'시리얼이 화면 밖에 있습니다.')
+    pid=win32process.GetWindowThreadProcessId(hwnd)[1]
+    def locate():
+        at=physical_window(win,point)
+        require(at and win.IsChild(hwnd,at) and win.IsWindowEnabled(at) and
+                win32process.GetWindowThreadProcessId(at)[1]==pid,'ERP 목록 위에 다른 창이 있습니다.')
+        handle=native_parent(table.element_info)
+        identity=norm(getattr(table.element_info,'automation_id',''))
+        native,_=certificate_tabs.metadata(at)
+        if any(x.startswith('gridcontrol') and x!='gridcontrol1' for x in (identity,native)):
+            raise ValueError('SERIAL_NO 위치에 다른 ERP 표가 있습니다.')
+        if handle==at or (not table.element_info.handle and native=='gridcontrol1'):
+            return at,at
+        # WinForms can expose a child HWND inside the grid. Require both the
+        # named parent and a live, exact UIA cell hit before using the parent.
+        if (identity=='gridcontrol1' and handle and win.IsChild(hwnd,handle)
+                and win.IsChild(handle,at) and win.IsWindowEnabled(handle)
+                and win.IsWindowVisible(handle) and win32process.GetWindowThreadProcessId(handle)[1]==pid
+                and certificate_tabs.metadata(handle)[0]=='gridcontrol1'):
+            return handle,at
+        raise ListPositionChanged('SERIAL_NO 위치와 품번 목록이 다릅니다. 목록 가림 및 화면 배율을 확인하세요.')
+    grid,at=locate()
+    def confirm_hit():
+        hit=UIAElementInfo.from_point(*point)
+        field,row=column(hit.name or '')
+        if field:
+            require(field=='serialno' and row==column(serial.window_text())[1] and
+                    value(bridge.wrap_cell(hit.element))==job.serial.strip().upper(),
+                    'SERIAL_NO 위치에서 다른 셀이 감지되었습니다.')
+            if grid!=at:
+                require(hit.control_type in ('DataItem','Custom','Text') and native_parent(hit) in (grid,at),
+                        'SERIAL_NO 위치가 목록의 다른 컨트롤과 겹칩니다.')
+        else:
+            require(at==grid and hit.control_type in ('Table','DataGrid','Pane','Custom') and native_parent(hit)==grid
+                    and (hit.handle==grid or not hit.name or re.fullmatch(r'(행|row)[:#]?\d+',norm(hit.name))),
+                    'SERIAL_NO 위치가 다른 컨트롤과 겹칩니다.')
+    confirm_hit()
+    x,y=list_client_point(win,grid,point)
     same_cells(serial,product,job)
-    require(serial_point(table,serial)==point and win.WindowFromPoint(point)==grid and
-            win.ClientToScreen(grid,(x,y))==point,'SERIAL_NO 칸이 이동했습니다.')
+    if serial_point(table,serial)!=point or locate()!=(grid,at) or list_client_point(win,grid,point)!=(x,y):
+        raise ListPositionChanged('SERIAL_NO 칸이 이동했습니다.')
+    confirm_hit()
     guard()
     certificate_tabs.press(grid,x,y)
 
@@ -788,7 +848,21 @@ class CertificateUI:
         table,el,product=self.lookup_row(job)
         require(current_page(self.win,table,self.reader)==LIST,'ERP 목록이 바뀌었습니다. 시리얼 이동을 중지했습니다.')
         if preview_matches(self.win,job):return
-        click_serial(self.hwnd,table,el,product,job,self.guard)
+        try:click_serial(self.hwnd,table,el,product,job,self.guard)
+        except ListPositionChanged:
+            # Rebuild the list after a save or scroll, before any click was sent.
+            self.guard()
+            if isinstance(self.win,Navigation):
+                self.win.views.clear()
+                self.win.index=RowIndex()
+            time.sleep(.075)
+            self.guard()
+            fresh=self.list_for_search()
+            table,el,product=row_cells([fresh],job,self.reader)
+            same_cells(el,product,job)
+            if preview_matches(self.win,job):return
+            self.guard()
+            click_serial(self.hwnd,table,el,product,job,self.guard)
         issue=self.wait_report(job,6)
         require(not issue,'시리얼 행 이동 후 '+issue)
         if fast:self.route='click'
