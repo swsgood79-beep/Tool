@@ -7,7 +7,7 @@
 | 구매재고 | 0.59 | [purchase-inventory](purchase-inventory) | 품목 선택, 실사수량 직접 입력, 엑셀 저장, 백업과 복원 |
 | POP 공정 도우미 | 0.18 | [pop-assistant](pop-assistant) | 공정 조회와 등록 |
 | 공정검사 성적서 | 1.8.4 | [order-inspection](order-inspection) | 성적서 작성, 편집과 인쇄 |
-| ERP 검사성적서 자동화 | 0.62 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
+| ERP 검사성적서 자동화 | 0.63 | [erp-autoinput](erp-autoinput) | Python 프로그램, 업데이트용 모듈과 Go 실행기 |
 | 미입고 현황 단독판 | 0.3 | [pending-mobile](pending-mobile) | 마지막 공개 단독판의 PC 프로그램과 웹 화면 |
 
 현재 미입고 화면의 변경은 알파 PC 복구 브랜치에서 진행합니다. 구형 단독판은 이력 보관용입니다. 자동 연결을 시작하거나 실제 자료로 실행할 필요 없이 아래 순서로 빌드할 수 있습니다.
@@ -29,7 +29,7 @@ python restore.py
 
 [releases.json](releases.json)에 각 공개 ZIP의 고정 주소, 커밋, 파일 해시와 빌드 경로가 있습니다. 빌드한 실행 파일의 SHA-256이 기존 공개 ZIP 안의 실행 파일과 일치할 때 PASS를 표시합니다. 원본 그대로 복구했는지 확인하기 위한 검사이므로 소스를 수정한 뒤에는 해시가 달라질 수 있습니다. 기존 버전은 보존하고 새 버전으로 검증하세요.
 
-## 성적서 자동화 0.62
+## 성적서 자동화 0.63
 
 Go 실행기는 erp-autoinput/ERP_AutoInput.exe로 생성됩니다. 원본 Windows 배포 ZIP에서 ERP_AutoInput/runtime 폴더를 실행기 옆으로 복사해야 Windows에서 실행할 수 있습니다. Python 모듈과 Go 소스는 해당 ZIP에 들어 있는 버전으로 보관했습니다. 업데이트 파일의 진입점은 기존 공개 PYZ에서 가져왔습니다. 복구 시 원본과 같은 순서와 압축 설정으로 PYZ를 생성하고 SHA-256을 대조합니다. 새 파일에는 기존 배포 서명을 재사용하지 마세요.
 

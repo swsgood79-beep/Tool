@@ -334,7 +334,7 @@ def wheel_step(hwnd,table,direction,guard):
     import win32gui as win,win32process
     r=table.rectangle()
     point=((r.left+r.right)//2,(r.top+r.bottom)//2)
-    grid=win.WindowFromPoint(point)
+    grid=physical_window(win,point)
     require(grid and grid==table.element_info.handle and win.IsChild(hwnd,grid)
             and win.IsWindowEnabled(grid) and win.IsWindowVisible(grid)
             and win32process.GetWindowThreadProcessId(grid)[1]==win32process.GetWindowThreadProcessId(hwnd)[1]
@@ -345,7 +345,7 @@ def wheel_step(hwnd,table,direction,guard):
     send.restype=wt.LPARAM
     guard()
     x,y=point
-    require(win.WindowFromPoint(point)==grid and
+    require(physical_window(win,point)==grid and
             send(grid,0x020A,((-direction*120)&0xffff)<<16,(x&0xffff)|((y&0xffff)<<16),
                  0x22,400,ct.byref(ct.c_size_t())),
             '목록 스크롤 응답이 없습니다. 해당 행을 직접 표시하세요.')
@@ -442,7 +442,9 @@ def serial_point(table,cell):
     box=cell.rectangle()
     left,right=max(grid.left,box.left),min(grid.right,box.right)
     top,bottom=max(grid.top,box.top),min(grid.bottom,box.bottom)
-    require(cell.is_visible() and cell.is_enabled() and right-left>=10 and bottom-top>=6,
+    if not cell.is_visible() or bottom-top<6 or top>box.top+1 or bottom<box.bottom-1:
+        raise SerialObscured('SERIAL_NO 행이 목록 밖으로 이동했습니다.')
+    require(cell.is_enabled() and right-left>=10,
             'SERIAL_NO 칸이 가려졌습니다. ERP 목록의 가로 스크롤을 확인하세요.')
     return (left+right)//2,(top+bottom)//2
 
@@ -456,6 +458,10 @@ def native_parent(info):
 
 class ListPositionChanged(ValueError):
     """Only raised before dispatch. A lookup can be repeated, never a click."""
+
+
+class SerialObscured(ListPositionChanged):
+    """A clipped cell or a non-cell hit inside the list, before dispatch."""
 
 
 def physical_window(win,point):
@@ -532,17 +538,19 @@ def click_serial(hwnd,table,serial,product,job,guard):
     def confirm_hit():
         hit=UIAElementInfo.from_point(*point)
         field,row=column(hit.name or '')
+        if hit.control_type in ('Header','HeaderItem','ScrollBar','Thumb'):
+            raise SerialObscured('SERIAL_NO 행이 목록 머리글이나 스크롤 막대에 가려졌습니다.')
         if field:
             require(field=='serialno' and row==column(serial.window_text())[1] and
                     value(bridge.wrap_cell(hit.element))==job.serial.strip().upper(),
                     'SERIAL_NO 위치에서 다른 셀이 감지되었습니다.')
             if grid!=at:
-                require(hit.control_type in ('DataItem','Custom','Text') and native_parent(hit) in (grid,at),
-                        'SERIAL_NO 위치가 목록의 다른 컨트롤과 겹칩니다.')
+                if hit.control_type not in ('DataItem','Custom','Text') or native_parent(hit) not in (grid,at):
+                    raise SerialObscured('SERIAL_NO 위치가 목록의 다른 컨트롤과 겹칩니다.')
         else:
-            require(at==grid and hit.control_type in ('Table','DataGrid','Pane','Custom') and native_parent(hit)==grid
-                    and (hit.handle==grid or not hit.name or re.fullmatch(r'(행|row)[:#]?\d+',norm(hit.name))),
-                    'SERIAL_NO 위치가 다른 컨트롤과 겹칩니다.')
+            if not (at==grid and hit.control_type in ('Table','DataGrid','Pane','Custom') and native_parent(hit)==grid
+                    and (hit.handle==grid or not hit.name or re.fullmatch(r'(행|row)[:#]?\d+',norm(hit.name)))):
+                raise SerialObscured('SERIAL_NO 위치가 다른 컨트롤과 겹칩니다.')
     confirm_hit()
     x,y=list_client_point(win,grid,point)
     same_cells(serial,product,job)
@@ -750,9 +758,9 @@ class CertificateUI:
                 'ERP 품번·SERIAL_NO 목록이 바뀌었거나 여러 개입니다. 목록 하나만 열어 주세요.')
         return tables[0]
 
-    def search_pages(self,job):
+    def search_pages(self,job,handle=None):
         # Only reached on a miss. Give a freshly opened tab a chance to settle.
-        table=self.list_for_search()
+        table=self.list_for_search(handle)
         handle=table.element_info.handle
         deadline=time.perf_counter()+24
         def read():
@@ -795,6 +803,36 @@ class CertificateUI:
         if not moved:
             raise MissingSerial('SERIAL_NO 일치 0건 · 목록이 이동하지 않았습니다. 해당 행을 직접 표시하고 조회 조건을 확인하세요.')
         raise MissingSerial('탐색한 목록에서 SERIAL_NO 일치 0건 · 수주, 조회 기간 및 필터를 확인하세요.')
+
+    def fresh_serial(self,job,handle):
+        self.guard()
+        if isinstance(self.win,Navigation):
+            self.win.views.clear()
+            self.win.index=RowIndex()
+        table=self.list_for_search(handle)
+        try:pair=row_cells([table],job,self.reader)
+        except MissingSerial:return self.search_pages(job,handle)
+        same_cells(pair[1],pair[2],job)
+        if not in_list_view(table,pair[1]):return self.search_pages(job,handle)
+        return pair
+
+    def uncover_serial(self,job,table,cell):
+        # The grid rectangle may include frozen headers and scroll bars.
+        # Scroll away from the nearest edge and discard the entire old row.
+        handle=table.element_info.handle
+        bounds=table.rectangle()
+        rect=cell.rectangle()
+        direction=1 if rect.top+rect.bottom>=bounds.top+bounds.bottom else -1
+        before=page_signature(table,self.reader)
+        self.guard()
+        table=self.list_for_search(handle)
+        step_list(self.hwnd,table,direction,self.guard)
+        for wait in (.035,.07,.12):
+            time.sleep(wait)
+            self.guard()
+            current=page_signature(self.list_for_search(handle),self.reader)
+            if current and current!=before:break
+        return self.fresh_serial(job,handle)
 
     def _select_serial(self,job):
         try:table,el,product=self.lookup_row(job)
@@ -845,24 +883,30 @@ class CertificateUI:
                 if fast:self.route='focus'
                 return
         self.guard()
-        table,el,product=self.lookup_row(job)
-        require(current_page(self.win,table,self.reader)==LIST,'ERP 목록이 바뀌었습니다. 시리얼 이동을 중지했습니다.')
-        if preview_matches(self.win,job):return
-        try:click_serial(self.hwnd,table,el,product,job,self.guard)
-        except ListPositionChanged:
-            # Rebuild the list after a save or scroll, before any click was sent.
+        handle=getattr(getattr(table,"element_info",None),"handle",None)
+        try:table,el,product=self.lookup_row(job)
+        except MissingSerial:table,el,product=self.search_pages(job,handle)
+        # Retry only failures that predate the click. Never repeat a press
+        # if the report takes time to change or the save is delayed.
+        refreshed=False
+        nudges=0
+        while True:
             self.guard()
-            if isinstance(self.win,Navigation):
-                self.win.views.clear()
-                self.win.index=RowIndex()
-            time.sleep(.075)
-            self.guard()
-            fresh=self.list_for_search()
-            table,el,product=row_cells([fresh],job,self.reader)
-            same_cells(el,product,job)
+            require((handle is None or table.element_info.handle==handle) and current_page(self.win,table,self.reader)==LIST,
+                    'ERP 목록이 바뀌었습니다. 시리얼 이동을 중지했습니다.')
             if preview_matches(self.win,job):return
-            self.guard()
-            click_serial(self.hwnd,table,el,product,job,self.guard)
+            try:
+                click_serial(self.hwnd,table,el,product,job,self.guard)
+                break
+            except ListPositionChanged as exc:
+                if not refreshed:
+                    refreshed=True
+                    time.sleep(.075)
+                    table,el,product=self.fresh_serial(job,handle)
+                elif isinstance(exc,SerialObscured) and nudges<3:
+                    nudges+=1
+                    table,el,product=self.uncover_serial(job,table,el)
+                else:raise
         issue=self.wait_report(job,6)
         require(not issue,'시리얼 행 이동 후 '+issue)
         if fast:self.route='click'
