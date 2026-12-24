@@ -1,9 +1,12 @@
-# POP 공정 등록 도우미 0.15
+# POP 공정 등록 도우미 0.16
 
-[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.15-Windows.zip)
+[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.16-Windows.zip)
 
 압축을 푼 후 PopAssistant.exe를 실행하세요. Windows와 .NET Framework 4.8이 필요합니다.
 
+- 선택 행을 직접 알려주지 않는 POP에서도 표 구조가 일정하면 각 행의 선택 표시를 확인해 필요한 행을 찾습니다.
+- 공정마다 수주와 축, 수량, 시리얼, 작업자, 시작·종료 상태를 새로 읽습니다. 여러 행이 선택되거나 판독이 불확실하면 전체 표에서 다시 확인합니다.
+- 진단 복사에 지시·축 목록과 공정표의 판독 시간 및 표 구조 확인을 줄인 횟수를 추가했습니다.
 - 체크 후 사원창과 작업자 반영을 더 자주 확인합니다. 사원 표를 찾을 때 창 전체의 가상 셀 검색을 줄였습니다.
 - 사원창마다 이름과 사번을 대조합니다. 선택한 행을 직접 확인할 수 있으면 해당 행을 다시 읽고, 구분이 어려우면 명단을 다시 조회합니다.
 - 등록 후 진단 복사에서 체크 준비, 사원창 표시, 사원 선택, 반영 확인과 종료 처리의 평균 시간을 확인할 수 있습니다.
