@@ -29,17 +29,21 @@ def bands(p):
     return ranges
 
 
-def draw(ranges,previous=None,rng=random):
+def draw(ranges,previous=None,rng=random,*,different_each=False):
     """Weight integers near the model's nominal point. Avoid identical sets."""
     result={}
     for i,((low,high),target,sign,unit) in ranges.items():
         values=range(low,high+1)
+        if different_each and previous and i in previous and low<high:
+            values=[n for n in values if f"{sign}{n}"!=previous[i][0]]
         width=max(.5,(high-low)/4)
         weights=[1/(1+((n-target)/width)**2) for n in values]
         val=rng.choices(values,weights=weights,k=1)[0]
         result[i]=(f"{sign}{val}",f"{sign}{low}~{high} {unit}")
     if result and result==previous:
-        i=rng.choice(list(ranges))
+        mutable=[i for i,((lo,hi),_,_,_) in ranges.items() if lo<hi]
+        if not mutable:return result
+        i=rng.choice(mutable)
         (low,high),_,sign,_=ranges[i]
         alternatives=[f"{sign}{n}" for n in range(low,high+1) if f"{sign}{n}"!=result[i][0]]
         result[i]=(rng.choice(alternatives),result[i][1])

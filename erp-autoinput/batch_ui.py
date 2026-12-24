@@ -347,26 +347,56 @@ class Dialog:
 
     def redraw(self):
         if self.app.busy:return
+        def feedback(message,details=''):
+            self.details_note.config(text=message,fg='#6631a3')
+            self.status.config(text=message+(' · '+details if details else ''))
         if not self.picked:
-            return self.status.config(text='다시 뽑을 축을 왼쪽 선택 칸에서 체크하세요.')
+            return feedback('왼쪽 선택 칸에서 다시 뽑을 축을 체크하세요.')
+        # Keep pending measurements local to their serial. A bad edit must
+        # not discard the text or stop other checked serials from updating.
+        invalid=''
+        captured=False
         if self.current in self.picked and self.dirty(self.current):
-            return self.status.config(text='수정한 실측값을 먼저 반영하세요. 선정값은 바꾸지 않았습니다.')
-        # Stage independent draws by job ID, including checked rows outside the viewport.
+            try:self.capture(self.current)
+            except ValueError as ex:invalid=str(ex)
+            else:captured=True
         updates={}
+        changed=0
+        skipped=0
+        protected=0
         for i in self.display_rows():
-            if i not in self.picked or i not in self.plans or i in self.finished:continue
+            if i not in self.picked:continue
+            if i not in self.plans or i in self.finished or (invalid and i==self.current):
+                skipped+=1
+                continue
             plan,_=self.draft(i)
-            if not plan.assigned:continue
             bands=sample_values.bands(engine.parse_product(self.jobs[i].product))
+            protected+=len(bands.keys()-plan.assigned.keys())
+            if not plan.assigned:continue
             ranges={r:bands[r] for r in plan.assigned}
             previous={r:self.examples[i][r] for r in ranges}
-            updates[i]={**self.examples[i],**sample_values.draw(ranges,previous)}
-        if not updates:
-            return self.status.config(text='선택한 축에 다시 뽑을 선정값이 없습니다.')
+            fresh=sample_values.draw(ranges,previous,different_each=True)
+            count=sum(fresh[r][0]!=plan.assigned[r] for r in fresh)
+            if not count:continue
+            changed+=count
+            updates[i]={**self.examples[i],**fresh}
         self.examples.update(updates)
         for i in updates:self.refresh(i)
-        if self.current in updates:self.show()
-        self.status.config(text=f'선택 {len(self.picked)}개 중 {len(updates)}개 축의 선정값을 다시 뽑았습니다. ERP에 저장하기 전 변경값을 확인하세요.')
+        if captured and self.current not in updates:self.refresh(self.current)
+        if captured or self.current in updates:self.show()
+        reason=[]
+        if protected:reason.append(f'직접 입력·기존 값 {protected}칸 유지')
+        if skipped:reason.append(f'처리 제외 {skipped}축')
+        if invalid:reason.append('현재 축 입력 확인 · '+invalid)
+        if updates:
+            summary=f'{len(updates)}개 축 · 보라색 선정값 {changed}칸 변경'
+            if invalid:summary+=' · 현재 축 입력 확인'
+            reason.append('ERP 저장 전')
+        elif invalid:summary='현재 축 입력 확인 · '+invalid
+        elif skipped==len(self.picked):summary='체크한 축의 상태를 확인하세요.'
+        elif protected:summary='선정값 없음 · 직접 입력한 값과 교체 대상이 아닌 기존 값은 유지합니다.'
+        else:summary='체크한 축에 다시 뽑을 수 있는 검사 항목이 없습니다.'
+        feedback(summary,' · '.join(reason))
 
     def editable(self,i):
         if i not in self.plans or i in self.finished:return set()

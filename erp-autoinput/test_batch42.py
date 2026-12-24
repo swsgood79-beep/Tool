@@ -20,6 +20,7 @@ class Redraw(unittest.TestCase):
         v.picked={0,1,3,4,5}
         v.finished={4}
         v.status=Mock()
+        v.details_note=Mock()
         v.show=Mock()
         v.refresh=Mock()
         v.display_rows=lambda:[5,1,0,4,2,3]
@@ -56,6 +57,7 @@ class Redraw(unittest.TestCase):
         v.app.busy=True
         v.redraw()
         v.app.busy=False
+        v.capture=Mock(side_effect=ValueError('입력 확인'))
         v.dirty=lambda i:True
         v.redraw()
         self.assertEqual(v.examples,self.original)
