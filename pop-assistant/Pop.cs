@@ -466,6 +466,59 @@ class Pop:Win,IPanel {
     // Hint only for adjacent rows on the same job. Never use cached quantities,
     // workers, serials or process flags in a registration decision.
     Grid previousPage;
+    Grid jobPage;
+    Row jobRow;
+    Axis entering;
+    int quickStarts,navigationSamples,packingReads,entrances;
+    long packingReadMs,enterMs;
+    void RememberPosition(int k,Grid g,Row row){
+        if(k==1){jobPage=g;jobRow=row;}
+        else{previousPage=g;previousIndex=g.Rows.IndexOf(row);}
+    }
+    bool CheckPosition(int k,Grid g,string target){
+        var row=g.Selected();
+        if(Id(row,k)!=target)return false;
+        RememberPosition(k,g,row);
+        return true;
+    }
+    // Reuse only the row addresses from navigation for the initial sample.
+    // Resolve both live selections and all business fields. Before any click
+    // CheckOnce always acquires another independent snapshot after aiming.
+    Axis ReadPosition(Axis x){
+        if(jobRow==null||jobPage==null||previousPage==null||
+           previousIndex<0||previousIndex>=previousPage.Rows.Count)return null;
+        RequireRegistration();
+        try{
+            var detail=previousPage.Rows[previousIndex];
+            if(jobPage.H!=ctl["gridControl1"]||previousPage.H!=ctl["gridControl2"])return null;
+            foreach(var grid in new[]{jobPage,previousPage})
+                if(GetAncestor(grid.H,2)!=main||PID(grid.H)!=pid||!IsWindowEnabled(grid.H))return null;
+            if(!jobRow.Selected||!detail.Selected)return null;
+            var current=Index.Detail(detail.Live(),Index.Master(jobRow.Live()));
+            if(current.Key!=x.Key||current.Serial!=(x.Serial??""))return null;
+            current.Qty.Validate();
+            navigationSamples++;
+            return current;
+        }catch(Exception e)when(e is COMException||e is InvalidComObjectException||e is Problem||
+            e is ArgumentException||e is NotSupportedException||e is QuantityIssue){return null;}
+    }
+    public void GoForRun(Axis x){
+        RequireRegistration();
+        entering=null;
+        var move=Stopwatch.StartNew();
+        // Refresh the navigation hints from the most recent fully confirmed
+        // table. accSelection sometimes returns only one row: keep the page
+        // from Locate in that case, subject to live ID checks in AdvanceOnPage.
+        if(lastLocated!=null&&lastLocated.Order==x.Order&&lastLocated.Job==x.Job){
+            if(observedMaster!=null)RememberPosition(1,observedMaster,observedMaster.Selected());
+            if(observedDetail!=null&&observedDetail.Rows.Count>1)
+                RememberPosition(2,observedDetail,observedDetail.Selected());
+        }else{jobPage=null;jobRow=null;}
+        Go(x);
+        enterMs+=move.ElapsedMilliseconds;entrances++;
+        entering=x;
+        firstClickTimer=Stopwatch.StartNew();
+    }
     int previousIndex;
     bool AdvanceOnPage(Axis x){
         var page=previousPage;
@@ -479,8 +532,19 @@ class Pop:Win,IPanel {
             RequireRegistration();
             Need(page.H==ctl["gridControl2"]&&GetAncestor(page.H,2)==main&&PID(page.H)==pid&&IsWindowEnabled(page.H),"축 목록 갱신 중");
             // Selection only; never send a positional click through a reused handle.
-            page.SelectForRead(next);
-            if(!next.Selected||!next.PointsTo(2,x.Id)||current.Selected)return false;
+            // Some POP installations ignore MSAA selection. If this occurs,
+            // use one Down on the next verified adjacent transition. Never
+            // issue both requests for the same move or use old coordinates.
+            if(usePageKey)Key(page,40);
+            else page.SelectForRead(next);
+            bool moved=next.Selected;
+            if(!moved){Wait(8);moved=next.Selected;}
+            if(!moved&&!usePageKey){Wait(16);moved=next.Selected;}
+            if(!moved){
+                if(current.Selected&&current.PointsTo(2,lastLocated.Id))usePageKey=!usePageKey;
+                return false;
+            }
+            if(!next.PointsTo(2,x.Id)||current.Selected)return false;
             previousPage=page;
             previousIndex++;
             pageMoves++;
@@ -489,6 +553,7 @@ class Pop:Win,IPanel {
         return false;
     }
     int pageMoves;
+    bool usePageKey;
     Axis lastLocated;
     long moveMs;
     bool Locate(int k,Axis x,Grid initial=null){
@@ -500,7 +565,7 @@ class Pop:Win,IPanel {
             var selected=g.Selected();
             string current=Id(selected,k);
             if(current==target){
-                if(k==2){previousPage=g;previousIndex=g.Rows.IndexOf(selected);}
+                RememberPosition(k,g,selected);
                 return true;
             }
             int next=g.Rows.IndexOf(selected)+1;
@@ -514,7 +579,7 @@ class Pop:Win,IPanel {
                     if(next==g.Rows.Count&&adjacent){
                         // Cross a virtual page boundary with one Down instead of rewinding.
                         Key(g,40);
-                        return Id(Table(k).Selected(),k)==target;
+                        return CheckPosition(k,Table(k),target);
                     }
                     row=g.Rows.FirstOrDefault(r=>r.PointsTo(k,target));
                 }
@@ -522,13 +587,13 @@ class Pop:Win,IPanel {
             if(row==null||Id(row,k)!=target)return false;
             Navigate(g,row);
             if(row.Selected&&row.PointsTo(k,target)){
-                if(k==2){previousPage=g;previousIndex=g.Rows.IndexOf(row);}
+                RememberPosition(k,g,row);
                 return true;
             }
             Wait(8);
-            var live=Id(Table(k).Selected(),k);
-            if(live==current){Wait(35);live=Id(Table(k).Selected(),k);}
-            return live==target;
+            var live=Table(k);
+            if(Id(live.Selected(),k)==current){Wait(35);live=Table(k);}
+            return CheckPosition(k,live,target);
         }catch(COMException){return false;}
         catch(InvalidComObjectException){return false;}
         catch(Problem){Ready();return false;}
@@ -563,7 +628,7 @@ class Pop:Win,IPanel {
             Stage="축 이동";
             if(!Locate(2,x,detail))Move(2,x.Id);
             lastLocated=x;moveMs+=moving.ElapsedMilliseconds;
-            // Every registration Go is immediately followed by a fresh two-sample Read.
+            // Never register from a navigation result alone.
             return;
         }
         Move(1,x.Job);
@@ -617,12 +682,12 @@ class Pop:Win,IPanel {
     string aimAxis="";
     long readMs,listTime,processTime;
     int snapshots;
-    State Snapshot(Axis x,out Grid g){
-        // The first preview sample can use the immediately preceding verified selection.
-        // Always resolve the second sample and all registration reads directly from POP.
+    State Snapshot(Axis x,out Grid g,bool usePosition=false){
+        // Only the optional first sample can use the live navigation rows.
         var watchRead=Stopwatch.StartNew();
         var prior=firstRead;firstRead=null;
-        var a=!registration&&prior!=null&&prior.Key==x.Key?prior:Match(x);
+        var a=usePosition?ReadPosition(x):null;
+        if(a==null)a=!registration&&prior!=null&&prior.Key==x.Key?prior:Match(x);
         if(registration)a.Qty.Validate();
         long lookup=watchRead.ElapsedMilliseconds;
         Ready();g=Table(3);
@@ -637,16 +702,33 @@ class Pop:Win,IPanel {
         return state;
     }
     public State Read(Axis x,bool confirmPacking=false){
-        Stage="공정표 판독";
+        Stage=confirmPacking?"포장 완료 재확인":"공정표 판독";
+        bool initial=registration&&!confirmPacking&&ReferenceEquals(entering,x);
+        entering=null;
+        var confirm=confirmPacking?Stopwatch.StartNew():null;
         return Retry(()=>{
             Grid g;
             var interval=Stopwatch.StartNew();
-            var s=Snapshot(x,out g);
+            bool first=initial;
+            initial=false;
+            var s=Snapshot(x,out g,first);
             // The runner already has a complete post-click sample. It compares
             // that sample to this fresh one before advancing to the next axis.
-            if(confirmPacking&&registration)return s;
+            if(confirmPacking&&registration){
+                packingReadMs+=confirm.ElapsedMilliseconds;packingReads++;
+                return s;
+            }
             int remaining=(registration?24:40)-(int)interval.ElapsedMilliseconds;
             if(remaining>0)Wait(remaining);
+            // A new, untouched axis gets its second verification immediately
+            // before the click. Completed axes, resumed work and recovery
+            // still require two matching samples here.
+            if(first&&s.Pos==0&&string.IsNullOrEmpty(x.Serial)&&!x.NeedsReview&&!x.Interrupted&&
+               (x.Verified==null||x.Verified.Pos==0)&&x.Packed!=true){
+                s.CheckCount();
+                quickStarts++;
+                return s;
+            }
             var t=Snapshot(x,out g);
             if(registration)s.Qty.Expect(t.Qty,0);
             State.Verify(s.Signature==t.Signature,"공정표 갱신 중");return t;});
@@ -694,7 +776,10 @@ class Pop:Win,IPanel {
         "\r\n사원 처리 합계 · 표 찾기 "+lookupMs+"ms · 명단 확인 "+rosterMs+"ms · 선택 확인 "+confirmMs+
         "ms · 선택 행 직접 확인 "+directEmployees+"회 / 선택 표시 확인 "+compactEmployees+"회 / 명단 재조회 "+fullEmployees+"회"+
         "\r\n목록 판독 "+listTime+"ms · 공정표 판독 "+processTime+"ms · 목록 선택 표시 확인 "+compactLists+"회 · 공정표 간소화 "+compactProcesses+"회"+
-        "\r\n체크 응답 · 현재 셀 확인 "+liveResults+"회 / 전체 판독 전환 "+liveMisses+"회 · 현재 셀 조회 합계 "+liveElapsed+"ms";}}
+        "\r\n체크 응답 · 현재 셀 확인 "+liveResults+"회 / 전체 판독 전환 "+liveMisses+"회 · 현재 셀 조회 합계 "+liveElapsed+"ms"+
+        "\r\n축 전환 평균 · 출력창 표시 "+Mean(packBoxMs,packBoxes)+" · 포장 최종 확인 "+Mean(packingReadMs,packingReads)+
+        " · 축 찾기 "+Mean(enterMs,entrances)+" · 축 이동 후 첫 클릭 "+Mean(startClickMs,startClicks)+
+        "\r\n첫 판독 · 이동 행 활용 "+navigationSamples+"회 · 미시작 축 중복 조회 생략 "+quickStarts+"회";}}
     public State Reload(Axis x){
         ResetLayout();
         var watch=Stopwatch.StartNew();
@@ -822,6 +907,10 @@ class Pop:Win,IPanel {
         Stop();Need(GetForegroundWindow()==popup&&GetDlgItem(popup,2)==button&&PostMessage(button,245,IntPtr.Zero,IntPtr.Zero),"박스 출력 취소 요청 실패");
     }
     public int PauseMs;
+    Stopwatch firstClickTimer;
+    long startClickMs,packBoxMs;
+    int startClicks,packBoxes;
+    bool expectBox;
     long pauseTotal,employeeMs;
     long beforeClickMs,openMs,appliedMs,endMs;
     int opened,chosen,applied,ended;
@@ -888,6 +977,10 @@ class Pop:Win,IPanel {
         RequestNote="클릭 전달 여부 확인 필요 · "+s.Next+" (앞서 전송 "+requestsSent+"회)";
         ClickCheck(fresh.H,main,target,pt,Stop);
         requestsSent++;beforeClickMs+=preparationTimer.ElapsedMilliseconds;
+        if(firstClickTimer!=null){
+            startClickMs+=firstClickTimer.ElapsedMilliseconds;startClicks++;
+            firstClickTimer=null;
+        }
         RequestNote="Windows 클릭 전송 "+requestsSent+"회 · 마지막 "+s.Next+" · POP 저장 여부를 확인하세요.";
         Trace(s.Next+" · Windows 클릭 전송");
         Stage=s.Next+(start?" · 사원창 대기":" · POP 응답 대기");
@@ -920,7 +1013,11 @@ class Pop:Win,IPanel {
                         Stage=s.Next+" · 작업자 반영 대기";
                     }
                 }else if(!start&&s.Next=="포장 종료"&&Class(popup)=="#32770"){
-                    if(!box){CancelBox(popup);box=true;poll=0;}
+                    if(!box){
+                        packBoxMs+=watch.ElapsedMilliseconds;packBoxes++;
+                        CancelBox(popup);box=true;poll=0;
+                        Stage="포장 종료 반영 대기";
+                    }
                 }else throw new Problem("예상하지 못한 POP 알림입니다. 창을 직접 확인하세요.");
                 continue;
             }
@@ -932,6 +1029,12 @@ class Pop:Win,IPanel {
                 // thread on continuous accessibility reads. Still check for
                 // unexpected changes if the modal never arrives.
                 if(watch.ElapsedMilliseconds<350||poll%12!=0)continue;
+            }
+            // A label dialog may be about to open. Avoid a blocking full scan
+            // while the checkbox is still clear and the modal takes focus.
+            if(expectBox&&!start&&!box&&s.Next=="포장 종료"&&poll<=5&&watch.ElapsedMilliseconds<70){
+                try{if(CheckValue(target.Value)==false)continue;}
+                catch(COMException){}catch(InvalidComObjectException){}
             }
             State next;
             try{
@@ -956,6 +1059,7 @@ class Pop:Win,IPanel {
                 Wait(300);
                 throw new EndReset();
             }
+            if(s.Next=="포장 종료")expectBox=box;
             if(emp){appliedMs+=watch.ElapsedMilliseconds-choiceAt;applied++;}
             else{endMs+=watch.ElapsedMilliseconds;ended++;}
             // Runner verifies progress, worker, serial and quantity before proceeding.

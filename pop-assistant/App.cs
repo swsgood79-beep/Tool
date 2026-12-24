@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 
 
-[assembly:System.Reflection.AssemblyVersion("0.17.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.18.0.0")]
 sealed partial class App:Form {
     readonly Color navy=Color.FromArgb(18,46,74),teal=Color.FromArgb(0,111,104),blue=Color.FromArgb(27,92,169);
     sealed class AxisGrid:DataGridView {public AxisGrid(){DoubleBuffered=true;}}
@@ -395,7 +395,7 @@ sealed partial class App:Form {
                         status.Text=a.Id+"    "+t+"    ("+step+" / "+selected.Count+")";
                     }));
                     Volatile.Write(ref position,completed+deferred+1);
-                    show("현재 축 확인 중");pop.Go(a);
+                    show("현재 축 확인 중");pop.GoForRun(a);
                     State s;
                     try{s=Runner.Run(pop,a,crew,t=>{if(t.Contains("건너뜀"))skipped++;if(t.Contains("재조회"))pop.RecordVerification(t);show(t);},check);}
                     catch(Deferred){
