@@ -27,7 +27,7 @@ const offline=globalThis.location?.protocol==='file:'
 
 const now=()=>Date.now()+delta, txt=(id,v)=>{const el=$(id);if(el.textContent!==String(v))el.textContent=v}
 function toast(str){txt('toast',str);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2600)}
-function modal(title,str){txt('dTitle',title);$('dBody').innerHTML=str;$('dialog').showModal()}
+function modal(title,str){if(charge)interruptInput();txt('dTitle',title);$('dBody').innerHTML=str;$('dialog').showModal()}
 $('closeDialog').onclick=()=>$('dialog').close()
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('이 브라우저에서는 전체 화면을 지원하지 않습니다.')}}
 function weapons(t){
@@ -72,7 +72,7 @@ function detail(t){
 }
 $('passive').onclick=()=>detail(type)
 $('info').onclick=()=>detail(game.players[game.side].type)
-$('guide').onclick=()=>modal('조작법','<h3>이동과 조준</h3><p>◀ ▶ 또는 A / D로 이동합니다. ⇄ 또는 F로 방향을 바꾸고 ↑ ↓로 각도를 조절합니다. W / S로 파워를 조절합니다. 전장을 위로 끌면 각도가 올라가고 발사 방향으로 끌면 파워가 올라갑니다. ± 버튼은 한 칸씩 조절하며 길게 누를 수도 있습니다. 민트색 게이지는 남은 이동량입니다.</p><p>금색 눈금은 직전 발사 설정입니다. 점선과 원은 예상 경로와 첫 충돌 지점입니다. 산탄은 분열 지점을 표시하고 연발탄은 대표 경로를 보여줍니다. 연막 안에서는 더 짧아집니다.</p><h3>발사와 SS</h3><p>1, 2, 3으로 무기를 고르세요. 파워를 정한 뒤 발사 버튼이나 스페이스를 짧게 누르세요. 길게 누르면 파워가 오르내리며 놓을 때 발사합니다. SS는 사용 뒤 자기 차례 세 번을 쉬면 다시 쓸 수 있습니다.</p><h3>승리 조건</h3><p>상대를 낙사시키거나 체력을 모두 깎으면 승리합니다. 한 턴은 45초입니다. 누적 딜레이가 짧은 기체는 최대 두 번까지 연속으로 공격합니다. 장판은 턴 시작 시 피해를 주거나 조준과 이동을 방해합니다.</p><p>기체별 특수 조작은 패시브 또는 기체 정보에서 확인하세요. 도움말을 보는 동안에도 시간은 흐릅니다.</p>')
+$('guide').onclick=()=>modal('조작법','<h3>이동과 조준</h3><p>◀ ▶ 또는 A / D로 이동합니다. ⇄ 또는 F로 방향을 바꾸고 ↑ ↓로 각도를 조절합니다. W / S로 파워를 조절합니다. 전장을 위로 끌면 각도가 올라가고 발사 방향으로 끌면 파워가 올라갑니다. ± 버튼은 한 칸씩 조절하며 길게 누를 수도 있습니다. 기체 위 막대는 남은 체력이고, 이동 버튼 위 막대는 남은 이동량입니다.</p><p>금색 눈금은 직전 발사 설정입니다. 점선과 원은 예상 경로와 첫 충돌 지점입니다. 산탄은 분열 지점을 표시하고 연발탄은 대표 경로를 보여줍니다. 연막 안에서는 더 짧아집니다.</p><h3>발사와 SS</h3><p>1, 2, 3으로 무기를 고르세요. 파워를 정한 뒤 발사 버튼이나 스페이스를 짧게 누르세요. 파워 막대를 누르거나 끌면 분홍색 기준선이 생깁니다. 같은 위치를 다시 누르면 지워집니다. 파워 막대나 발사 버튼, 스페이스를 길게 누르면 파워가 1%부터 약 5초간 차오릅니다. 원하는 눈금에 맞춰 손을 떼세요. 100%에서는 그대로 유지됩니다. SS는 사용 뒤 자기 차례 세 번을 쉬면 다시 쓸 수 있습니다.</p><h3>승리 조건</h3><p>상대를 낙사시키거나 체력을 모두 깎으면 승리합니다. 한 턴은 45초입니다. 누적 딜레이가 짧은 기체는 최대 두 번까지 연속으로 공격합니다. 장판은 턴 시작 시 피해를 주거나 조준과 이동을 방해합니다.</p><p>기체별 특수 조작은 패시브 또는 기체 정보에서 확인하세요. 도움말을 보는 동안에도 시간은 흐릅니다.</p>')
 const box=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
 function line(c,x,y,X,Y,color,w=1){c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
 function oval(c,x,y,w,h,color,stroke=0){
@@ -470,11 +470,12 @@ function drawWorld(time){
   if(!ended){
    box(c,x-68,y-136,136,32,'#071625eb')
    label(c,(j?'P2  ':'P1  ')+U[t].id,x,y-112,active?'#fff':col,21)
+   const health=clamp(v.hp/U[t].hp,0,1)
+   box(c,x-68,y-104,136,13,'#051322')
+   box(c,x-65,y-102,130*health,9,health<=.25?'#ff5263':health<=.5?'#ffc04b':'#5bffb0')
    if(active){
     let y1=y-147+3*Math.sin(time/180);label(c,'▼',x,y1,col,26)
     if(!anim&&!pend){
-     const remain=clamp(1-v.spent/E.budget(s,v),0,1)
-     box(c,x-68,y-104,136,11,'#051322');box(c,x-65,y-102,130*remain,7,remain<.25?'#ff9553':'#5bffb0')
      if(canPlay()&&!beam){
       const X=x+face*12,Y=y-44,rad=q.angle*Math.PI/180
       line(c,X+face*74,Y,X+face*128,Y,'#ffffffaf',3)
@@ -555,7 +556,7 @@ $('map').onchange=explainMap;explainMap()
 function enter(g){
  dropPrediction();$('linkState').hidden=true
  mix.start()
- game=g;sky=null;cam={x:0,y:0,z:1};frameKey='';ending=false;charge=0;choices=[{},{}];motion=null;aiAt=0
+ game=g;sky=null;cam={x:0,y:0,z:1};frameKey='';ending=false;charge=0;choices=[{},{}];marks=[null,null];motion=null;aiAt=0
  $('dialog').close();show('battle');ready()
 }
 function start(round=1){
@@ -686,7 +687,7 @@ function canDive(){return game&&game.winner<0&&game.pending&&mine()&&!busy&&now(
 function ready(){
  const k=game.round+'/'+game.turn
  if(frameKey===k)return
- frameKey=k;charge=0;drag=null;stopRepeat()
+ frameKey=k;charge=0;drag=pinDrag=null;stopRepeat()
  let p=current(),target=clamp(game.players[1-game.side].x,52,W-52)
  aim={dir:Math.sign(target-p.x)||1,angle:38,power:[44,66,58,66][p.type],gun:0,shift:p.shift,...choices[game.side],target}
  if(p.cd&&aim.gun===2)aim.gun=0
@@ -747,12 +748,32 @@ function action(a){
  }catch(e){toast(e.message)}
 }
 function shoot(){if(canPlay()){normalize();action({action:'fire',...aim})}}
-function press(){
+// A tap fires the preset. A long press starts a fresh, monotonic ramp.
+// Local time keeps server clock corrections from changing shot strength.
+const holdMs=260,rampMs=5000
+let source=null,basePower=0
+function press(id,primed=false){
  if(canDive()){action({action:'dive'});return}
  if(!canPlay()||charge)return
- chargeBase=aim.power;charge=now()
+ source=id;basePower=aim.power;charge=performance.now()-(primed?holdMs:0)
 }
-function release(){if(charge){charge=0;shoot()}}
+function sampleCharge(){
+ if(!charge||targeting())return false
+ const elapsed=performance.now()-charge-holdMs
+ if(elapsed<0)return false
+ aim.power=1+Math.floor(99*Math.min(1,elapsed/rampMs))
+ return true
+}
+function cancelCharge(){
+ if(charge)aim.power=basePower
+ charge=0;source=null
+}
+function release(id){
+ if(!charge||id!==source)return
+ if(!canPlay()||$('dialog').open)return cancelCharge()
+ sampleCharge()
+ charge=0;source=null;shoot()
+}
 function move(dir){if(canPlay()&&!charge){mix.play('step',.24);action({action:'move',dir})}}
 function choose(g){if(canPlay()&&!charge&&(!current().cd||g!==2)){aim.gun=g;mix.play('click')}}
 $('left').onclick=()=>move(-1);$('right').onclick=()=>move(1)
@@ -761,9 +782,86 @@ Array.from($('weapons').children).forEach((b,j)=>b.onclick=()=>choose(j))
 for(let mode of ['speed','torque'])$(mode).onclick=()=>{if(canPlay())action({action:'mode',mode})}
 const targeting=()=>current().type===3&&aim.gun===2
 $('angle').oninput=e=>{if(canPlay())aim[targeting()?'target':'angle']=+e.target.value}
-$('power').oninput=e=>{if(canPlay()&&!charge)aim.power=+e.target.value}
+// A reference is local to this player, never part of a fire request.
+let marks=[null,null],pinDrag=null
+const powerBar=$('powerBar'),pinInput=$('power')
+function pinPoint(e){
+ const r=powerBar.getBoundingClientRect()
+ const fraction=rotated()?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width
+ return 1+Math.round(clamp(fraction,0,1)*99)
+}
+function markPower(v){
+ marks[game.side]=v
+ showMark(v,true)
+}
+function showMark(v,enabled){
+ const pin=$('powerPin'),label=$('pinLabel')
+ pinInput.setAttribute('aria-valuenow',v??aim.power)
+ pinInput.setAttribute('aria-disabled',String(!enabled))
+ pinInput.tabIndex=enabled?0:-1
+ pinInput.setAttribute('aria-valuetext',v==null?'기준선 없음':v+'%')
+ pin.hidden=!enabled||v==null
+ label.hidden=!enabled
+ powerBar.classList.toggle('marked',!pin.hidden)
+ powerBar.classList.toggle('endMark',v>50)
+ if(!pin.hidden)powerBar.style.setProperty('--pin',100*(v-1)/99+'%')
+ txt('pinLabel',v==null?'기준선 찍기':v+'%')
+}
+pinInput.onpointerdown=e=>{
+ if(e.button!==0||pinDrag||!canPlay()||targeting()||charge)return
+ e.preventDefault()
+ const value=pinPoint(e)
+ pinDrag={id:e.pointerId,start:value,old:marks[game.side],moved:false,at:e.timeStamp,
+          tolerance:Math.max(2,Math.ceil((e.pointerType==='touch'?6:3)*99/powerBar.clientWidth))}
+ pinInput.setPointerCapture(e.pointerId)
+ // A short tap places a mark. Dragging it must never arm a shot.
+ const pointer=pinDrag
+ setTimeout(()=>{
+  if(pinDrag!==pointer||pointer.moved||charge||!canPlay()||targeting())return
+  press(pointer,true)
+ },480)
+}
+pinInput.onpointermove=e=>{
+ if(pinDrag?.id!==e.pointerId||!canPlay()||(charge&&source!==pinDrag))return
+ const value=pinPoint(e)
+ if(Math.abs(value-pinDrag.start)>pinDrag.tolerance)pinDrag.moved=true
+ if(pinDrag.moved){
+  if(source===pinDrag)cancelCharge()
+  markPower(value)
+ }
+}
+pinInput.onpointerup=e=>{
+ if(pinDrag?.id!==e.pointerId)return
+ const pointer=pinDrag,{start,old,moved}=pointer
+ pinDrag=null
+ const value=pinPoint(e)
+ const tap=!moved&&Math.abs(start-value)<=pointer.tolerance
+ if(source===pointer){
+  if(tap&&e.timeStamp-pointer.at>=480)return release(pointer)
+  cancelCharge()
+ }
+ if(!canPlay()||charge)return
+ markPower(tap&&old!=null&&Math.abs(value-old)<=2?null:value)
+}
+pinInput.onlostpointercapture=pinInput.onpointercancel=e=>{
+ if(pinDrag?.id===e.pointerId){
+  if(source===pinDrag)cancelCharge()
+  if(game)markPower(pinDrag.old)
+  pinDrag=null
+ }
+}
+pinInput.oncontextmenu=e=>e.preventDefault()
+pinInput.onkeydown=e=>{
+ if(!canPlay()||charge||targeting())return
+ const value=marks[game.side]??aim.power
+ const next={ArrowLeft:value-1,ArrowDown:value-1,ArrowRight:value+1,ArrowUp:value+1,
+             PageUp:value+10,PageDown:value-10,Home:1,End:100,Delete:null,Backspace:null}
+ if(!Object.hasOwn(next,e.key))return
+ e.preventDefault();e.stopPropagation()
+ markPower(next[e.key]===null?null:clamp(next[e.key],1,100))
+}
 $('shift').oninput=e=>{if(canPlay())aim.shift=+e.target.value}
-let drag=null,repeatTimer,chargeBase=0
+let drag=null,repeatTimer
 function stopRepeat(){clearTimeout(repeatTimer)}
 function adjust(k,d){
  if(!canPlay()||charge)return
@@ -806,15 +904,17 @@ $('world').onpointerdown=e=>{
 }
 $('world').onpointermove=dragAim
 $('world').onpointerup=$('world').onpointercancel=$('world').onlostpointercapture=()=>drag=null
-$('fire').onpointerdown=e=>{if(e.button===0){e.preventDefault();$('fire').setPointerCapture(e.pointerId);press()}}
-$('fire').onpointerup=release
-$('fire').onpointercancel=()=>charge=0
+$('fire').onpointerdown=e=>{if(e.button===0&&!charge){e.preventDefault();$('fire').setPointerCapture(e.pointerId);press(e.pointerId)}}
+$('fire').onpointerup=e=>release(e.pointerId)
+$('fire').onlostpointercapture=$('fire').onpointercancel=e=>{if(source===e.pointerId)cancelCharge()}
 $('fire').oncontextmenu=e=>e.preventDefault()
-$('fire').onclick=e=>{if(!e.detail){press();release()}}
-window.addEventListener('blur',()=>{charge=0;drag=null;stopRepeat()})
+$('fire').onclick=e=>{if(!e.detail&&!charge){press('tap');release('tap')}}
+function interruptInput(){cancelCharge();drag=pinDrag=null;stopRepeat()}
+window.addEventListener('blur',interruptInput)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptInput()})
 window.addEventListener('keydown',e=>{
  if(!game||$('dialog').open||e.ctrlKey||e.metaKey||e.altKey)return
- if(e.code==='Space'){e.preventDefault();if(!e.repeat)press();return}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)press('key');return}
  if(!canPlay())return
  let k=e.key.toLowerCase()
  if(['arrowleft','arrowright','arrowup','arrowdown'].includes(k))e.preventDefault()
@@ -829,7 +929,7 @@ window.addEventListener('keydown',e=>{
   else {aim.angle+=d;normalize()}
  }
 })
-window.addEventListener('keyup',e=>{if(e.code==='Space'){if($('dialog').open)charge=0;else release()}})
+window.addEventListener('keyup',e=>{if(e.code==='Space')release('key')})
 function hud(time){
  let s=game,l=s.last,anim=l&&time<s.start,view=anim&&time<l.at+l.duration?l.before:s
  let i=anim?l.i:s.side,p=view.players[i],u=U[p.type],enabled=!!canPlay(),dive=!!canDive()
@@ -848,7 +948,7 @@ function hud(time){
  txt('clock',anim?'포격 중':s.winner>=0?'종료':s.pending?'비행 중':s.turn+'턴 · '+Math.max(0,Math.ceil((s.end-time)/1000))+'초')
  txt('location',E.maps[s.map]+(room?' · '+room.code:''))
  txt('phase',anim?u.guns[l.q.gun].n:s.winner>=0?s.reason:time<s.start?'대전 준비':p.name+(mine()?' 차례':' 조준 중'))
- for(let id of ['angle','power','left','right','flip','shift','speed','torque'])$(id).disabled=!enabled
+ for(let id of ['angle','left','right','flip','shift','speed','torque'])$(id).disabled=!enabled
  $('speed').disabled=$('torque').disabled=!enabled||!!op.spent
  $('gear').hidden=op.type!==2;$('stroke').hidden=op.type!==0
  $('emote').hidden=!room||room.me===-1
@@ -870,22 +970,25 @@ function hud(time){
  txt('gunName',gun.n);txt('angText',beam?'폭격 위치':'각도')
  const [lo,hi]=beam?[52,W-52]:E.angles(board,op,q.dir)
  let input=$('angle');input.min=lo;input.max=hi;input.value=beam?q.target:q.angle
- $('power').value=q.power;$('power').disabled=beam||!enabled;$('shift').value=q.shift
+ showMark(marks[i],!beam&&enabled)
+ $('shift').value=q.shift
  const prev=choices[i]||{}
  for(let k of ['angle','power']){
-  const el=$(k),bar=$(k+'Bar'),v=+el.value,lower=k==='power'?1:lo,upper=k==='power'?100:hi
+  const el=$(k),bar=$(k+'Bar'),v=k==='power'?q.power:+el.value,lower=k==='power'?1:lo,upper=k==='power'?100:hi
   const pct=n=>100*(n-lower)/Math.max(1,upper-lower)+'%'
   bar.style.setProperty('--pct',beam&&k==='power'?'0%':pct(v))
   let n=prev[k]
   bar.style.setProperty('--last',!beam&&n>=lower&&n<=upper?pct(n):'-10000px')
-  $(k+'Minus').disabled=el.disabled||v<=lower
-  $(k+'Plus').disabled=el.disabled||v>=upper
+  const disabled=!enabled||k==='power'&&beam
+  $(k+'Minus').disabled=disabled||v<=lower
+  $(k+'Plus').disabled=disabled||v>=upper
  }
  txt('powerVal',beam?'자동':q.power+'%');txt('angVal',beam?Math.round(q.target*100/W)+'%':q.angle+'°')
  txt('flip','⇄')
  $('fire').disabled=!(enabled||dive)
- txt('fireText',dive?'급강하':charge&&time-charge>350?'충전 중':beam?'폭격':'발사')
- txt('fireHelp',dive?'지금 누르세요':charge&&time-charge>350?'놓으면 발사':beam?'지점 선택 후 발사':'길게 눌러 충전')
+ const filling=charge&&performance.now()-charge>=holdMs&&!beam
+ txt('fireText',dive?'급강하':filling?'놓으면 발사':beam?'폭격':'발사')
+ txt('fireHelp',dive?'지금 누르세요':filling?q.power+'%':beam?'지점 선택 후 발사':'길게 눌러 충전')
  let fields=E.status(s,current()).map(k=>E.zones[k][0])
  txt('hint',dive?'스페이스나 전장을 눌러 수직 낙하하세요.':anim?p.name+' · '+u.guns[l.q.gun].n:room?.me===-1?'관전 중':(fields.length?fields.join(' · ')+' 적용 중　':'')+gun.desc)
  txt('back',s.winner>=0?'결과 보기':'나가기')
@@ -901,10 +1004,8 @@ function tick(ts){
  if(!mode&&game.side===1&&time>aiAt&&game.winner<0&&!game.pending&&time>=game.start){
   const a=E.bot(game,1,+$('level').value);aiAt=Infinity;aim={...aim,...a};action(a)
  }
- if(charge&&!canPlay())charge=0
- const charging=charge&&time-charge>350&&!targeting()
- mix.charging(charging)
- if(charging)aim.power=Math.round(100-Math.abs(((chargeBase-1+(time-charge-350)*.046)%198)-99))
+ if(charge&&!canPlay())cancelCharge()
+ mix.charging(sampleCharge())
  if(ts-lastHud>42||charge||game.pending){hud(time);lastHud=ts}
  drawWorld(time)
  if(game.winner>=0&&time>=game.start&&!ending){mix.play('ready');endGame()}

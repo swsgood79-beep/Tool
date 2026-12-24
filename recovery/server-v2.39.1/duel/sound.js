@@ -3,7 +3,7 @@ const mix=(()=>{
  const clips={pulse:[0,.39],vacuum:[.47,.93],rail:[.48,.89,1.35],shell:[1.98,.96],drill:[5.97,1],heavy:[1.98,.98,.76],
  twin:[2.98,.65,1.28],cluster:[2.98,.7],guided:[.48,.88,1.24],elbow:[0,.4,.78],sync:[5.98,.98,1.28],beam:[5.98,.97,1.6],
  charge:[10.32,1.73],super:[11.25,.76,1.38],click:[12.71,.14],ready:[12.97,.48],impact:[13.97,1.61],step:[7.01,.62,1.43]}
- const volume=['music','effects'].map(k=>clamp(+store.read(k,k==='music'?27:74),0,100))
+ const volume=['music','effects'].map(k=>clamp(+store.read(k,k==='music'?60:74),0,100))
  let ctx,buses=[],song,fx,active=false,playing,shotAt=-1,heard=new Set(),nodes=new Set(),whir
  function refresh(){
   if(!ctx)return
@@ -53,7 +53,7 @@ const mix=(()=>{
   modal('소리 설정',['배경음악','효과음'].map((name,j)=>'<label class="volume">'+name+'<input type="range" min="0" max="100" id="vol'+j+'" value="'+volume[j]+'"><b id="volLabel'+j+'">'+volume[j]+'%</b><button id="mute'+j+'">'+(volume[j]?'끄기':'켜기')+'</button></label>').join('')+'<p>배경음악은 대전 중에 재생됩니다.</p>')
   volume.forEach((v,j)=>{
    const bar=$('vol'+j),name=j?'effects':'music'
-   let prior=v|| (j?74:27)
+   let prior=v|| (j?74:60)
    bar.oninput=()=>{
     volume[j]=+bar.value;store.save(name,volume[j]);refresh()
     if(volume[j])prior=volume[j]
@@ -64,6 +64,7 @@ const mix=(()=>{
   })
  }
  window.addEventListener('pointerdown',unlock)
+ window.addEventListener('click',unlock)
  window.addEventListener('keydown',unlock)
  document.addEventListener?.('visibilitychange',()=>{if(ctx)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})})
  $('sound').onclick=$('soundTop').onclick=settings

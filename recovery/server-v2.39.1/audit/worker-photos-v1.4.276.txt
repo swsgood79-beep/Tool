@@ -1,0 +1,91 @@
+=== RUN   TestShippingArchiveAddAndListBrowser
+    shipping_archive_browser_test.go:16: optional actual archive list and append browser suite
+--- SKIP: TestShippingArchiveAddAndListBrowser (0.00s)
+=== RUN   TestShippingArchiveCancelBrowser
+    shipping_archive_cancel_browser_test.go:15: optional admin reset and recovery browser
+--- SKIP: TestShippingArchiveCancelBrowser (0.00s)
+=== RUN   TestShippingArchiveResetBrowser
+    shipping_archive_reset_browser_test.go:15: optional admin reset and recovery browser
+--- SKIP: TestShippingArchiveResetBrowser (0.00s)
+=== RUN   TestShippingAttachmentBrowser
+    shipping_attachments_browser_test.go:13: optional attachment/video compression browser
+--- SKIP: TestShippingAttachmentBrowser (0.00s)
+=== RUN   TestShippingAttachmentDeleteRequiresOwner
+--- PASS: TestShippingAttachmentDeleteRequiresOwner (0.02s)
+=== RUN   TestShippingAttachmentsChunksRangePersistenceAndPermissions
+--- PASS: TestShippingAttachmentsChunksRangePersistenceAndPermissions (0.60s)
+=== RUN   TestShippingAttachmentRetryLimitCleanupAndBackup
+--- PASS: TestShippingAttachmentRetryLimitCleanupAndBackup (0.05s)
+=== RUN   TestShippingAttachmentUploadDoesNotBlockOrders
+--- PASS: TestShippingAttachmentUploadDoesNotBlockOrders (0.08s)
+=== RUN   TestShippingAttachmentArchiveResetAndDelete
+--- PASS: TestShippingAttachmentArchiveResetAndDelete (0.08s)
+=== RUN   TestEarlyFilesBrowser271
+PASS early files 390
+PASS early files 320
+PASS early files 1100
+--- PASS: TestEarlyFilesBrowser271 (82.45s)
+=== RUN   TestEarlyFilesLifecycle271
+--- PASS: TestEarlyFilesLifecycle271 (0.70s)
+=== RUN   TestEarlyPhotosPersistMergeAndKeepInspectionState
+--- PASS: TestEarlyPhotosPersistMergeAndKeepInspectionState (0.06s)
+=== RUN   TestEarlyPhotosPermissionsCountAndPhotoOnlyArchive
+--- PASS: TestEarlyPhotosPermissionsCountAndPhotoOnlyArchive (0.03s)
+=== RUN   TestEarlyPhotosStorageFailureAndProductionPermission
+--- PASS: TestEarlyPhotosStorageFailureAndProductionPermission (0.01s)
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate/0
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate/50
+=== RUN   TestShippingUploadLimitsFailureAndDuplicate/51
+--- PASS: TestShippingUploadLimitsFailureAndDuplicate (0.08s)
+    --- PASS: TestShippingUploadLimitsFailureAndDuplicate/0 (0.01s)
+    --- PASS: TestShippingUploadLimitsFailureAndDuplicate/50 (0.04s)
+    --- PASS: TestShippingUploadLimitsFailureAndDuplicate/51 (0.02s)
+=== RUN   TestShippingUpload164LimitsScoped
+--- PASS: TestShippingUpload164LimitsScoped (0.00s)
+=== RUN   TestShippingUpload164EarlyFifteenOriginalsOver48MB
+--- PASS: TestShippingUpload164EarlyFifteenOriginalsOver48MB (1.87s)
+=== RUN   TestDuel274
+--- PASS: TestDuel274 (1.38s)
+=== RUN   TestDuelBrowser274
+console Failed to load resource: net::ERR_FILE_NOT_FOUND blob home
+console Failed to load resource: net::ERR_FILE_NOT_FOUND blob home
+PASS duel charge and music
+PASS immediate local movement, five moves then fire
+PASS absent player warning and recovery
+PASS coworker match, mobile 320/390, same shot on both clients
+PASS opponent exit notice
+PASS results, rankings, return to work
+--- PASS: TestDuelBrowser274 (62.90s)
+=== RUN   TestDuelWeapons274
+--- PASS: TestDuelWeapons274 (0.86s)
+=== RUN   TestDuelPresence275
+--- PASS: TestDuelPresence275 (0.08s)
+=== RUN   TestDuelWake275
+--- PASS: TestDuelWake275 (0.07s)
+=== RUN   TestWorkerEarlyBrowser272
+PASS worker photos 390
+PASS worker photos 320
+PASS worker photos 1100
+--- PASS: TestWorkerEarlyBrowser272 (59.10s)
+=== RUN   TestWorkerEarlyTransfer272
+--- PASS: TestWorkerEarlyTransfer272 (0.55s)
+=== RUN   TestWorkerEarlySplit272
+--- PASS: TestWorkerEarlySplit272 (0.21s)
+=== RUN   TestWorkerEarlyPending272
+--- PASS: TestWorkerEarlyPending272 (0.05s)
+=== RUN   TestWorkerFast273
+    worker_fast_test.go:35: /worker-photo-1.4.276.css bytes 165629 gzip 32505
+    worker_fast_test.go:35: /worker-photo-1.4.276.js bytes 78803 gzip 25945
+--- PASS: TestWorkerFast273 (0.02s)
+=== RUN   TestJackpotBrowser
+PASS worker 390
+PASS worker 320
+PASS worker 1080
+--- PASS: TestJackpotBrowser (119.21s)
+=== RUN   TestJackpot
+--- PASS: TestJackpot (0.01s)
+=== RUN   TestJackpotOdds270
+--- PASS: TestJackpotOdds270 (0.00s)
+PASS
+ok  	wanryotalk-reconstructed-server	331.402s

@@ -9,6 +9,14 @@ const [base,path]=process.argv.slice(2);
   p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,90),m.location().url.split(':')[0].slice(0,12),p.url().endsWith('duel')?'game':'home')});
+  await p.addInitScript(()=>{
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){
+    const result=start.apply(this,args);
+    if(this.loop&&this.buffer?.duration>30)window.duelMusic=this;
+    return result
+   }
+  });
   await p.goto(base+path+'?entry=skip');
   let entry=p.locator('.jackpot-banner + .duel-banner');
   await entry.waitFor();
@@ -27,6 +35,27 @@ const [base,path]=process.argv.slice(2);
  await Promise.all([a,b].map(p=>p.locator('#battle').waitFor()));
  // Hold the first movement response while further controls are used.
  await a.locator('#fire:enabled').waitFor();
+ await a.waitForFunction(()=>window.duelMusic?.context.state==='running'&&window.duelMusic.context.currentTime>0);
+ const bar=await a.locator('#powerBar').boundingBox();
+ const init=await a.evaluate(()=>aim.power);
+ await a.touchscreen.tap(bar.x+bar.width*.68,bar.y+bar.height/2);
+ const mark=await a.evaluate(()=>marks[0]);
+ assert(Math.abs(mark-68)<=2);
+ assert.equal(await a.evaluate(()=>aim.power),init);
+ assert(await a.locator('#powerPin').isVisible());
+ await a.keyboard.down('Space');
+ await a.waitForFunction(()=>charge&&aim.power>=5&&aim.power<35);
+ const chargeResult=await a.evaluate(()=>{
+  const partial=aim.power, t=performance.now();
+  charge=t-holdMs-rampMs*.5; sampleCharge();const half=aim.power;
+  charge=t-holdMs-rampMs*1.4; sampleCharge();const full=aim.power;
+  window.dispatchEvent(new Event('blur'));
+  return [partial,half,full,aim.power,game.turn,marks[0]]
+ });
+ await a.keyboard.up('Space');
+ assert(chargeResult[0]<chargeResult[1]);
+ assert.deepEqual(chargeResult.slice(1),[50,100,init,1,mark]);
+ console.log('PASS duel charge and music');
  await a.route('**/worker-duel',async route=>{
   if(route.request().postDataJSON().action==='move')await new Promise(resolve=>setTimeout(resolve,250));
   await route.continue()
