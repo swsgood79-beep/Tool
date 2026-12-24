@@ -1,10 +1,10 @@
-"""독립형 ERP 검사성적서 입력 도우미 0.55"""
+"""독립형 ERP 검사성적서 입력 도우미 0.56"""
 import ctypes, ntpath, os, sys, time, threading, queue, subprocess
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 import engine as e
-import sample_values
+import sample_values, batch_editor
 import br_rules, br_speed
 import bridge, lookup, screen_reader, inspection, json
 from dataclasses import replace
@@ -33,7 +33,13 @@ def table(parent,headings,widths,height,center):
     scroll.pack(side="right",fill="y")
     bar=ttk.Scrollbar(box,orient="horizontal",command=tr.xview)
     bar.pack(side="bottom",fill="x")
-    tr.config(yscrollcommand=scroll.set,xscrollcommand=bar.set)
+    def scroll_x(first,last):
+        bar.set(first,last)
+        if float(first)<=0 and float(last)>=1:
+            if bar.winfo_manager():bar.pack_forget()
+        elif not bar.winfo_manager():
+            bar.pack(side="bottom",fill="x",before=tr)
+    tr.config(yscrollcommand=scroll.set,xscrollcommand=scroll_x)
     tr.pack(fill="both",expand=True)
     for k,bg,fg in [("fill","#eaf3ff",BLUE),("part","#e2f6f1",TEAL),("even","#f6f9fd",INK),("done","#dbf2e8",TEAL)]:
         tr.tag_configure(k,background=bg,foreground=fg)
@@ -53,7 +59,7 @@ def saved_folder(options):
 class App:
     def __init__(self,root):
         self.root=root
-        root.title("검사성적서 입력 도우미   0.55")
+        root.title("검사성적서 입력 도우미   0.56")
         self.build=root.title().split(".")[-1]
         root.configure(bg=BG)
         root.geometry(f"{min(root.winfo_screenwidth()-40,1340)}x{min(root.winfo_screenheight()-85,860)}")
@@ -139,7 +145,7 @@ class App:
         body.pack(fill="both",expand=True,padx=14,pady=14)
         body.columnconfigure(1,weight=1)
         body.rowconfigure(0,weight=1)
-        left=tk.Frame(body,bg=WHITE,padx=12,pady=12,width=390)
+        left=tk.Frame(body,bg=WHITE,highlightbackground="#becfe1",highlightthickness=1,padx=12,pady=12,width=390)
         left.grid(row=0,column=0,sticky="ns",padx=(0,12))
         left.grid_propagate(False)
         left.columnconfigure(0,weight=1)
@@ -163,25 +169,24 @@ class App:
         self.info.grid(row=4,column=0,sticky="ew",pady=8)
         tools=tk.Frame(left,bg=WHITE)
         tools.grid(row=5,column=0,sticky='ew')
-        for r,title in enumerate(("모터","감속기")):
-            label(tools,title,10,True).grid(row=r,column=0,sticky="w",padx=(1,8))
-        self.mits=btn(tools,"미쯔비시",lambda:self.choose(motor="미쯔비시"))
-        self.mits.grid(row=0,column=1,sticky='ew',pady=3)
-        self.none=btn(tools,"사급품 없음",lambda:self.choose(motor="사급품 없음"))
-        self.none.grid(row=0,column=2,sticky='ew',padx=5)
-        self.red=btn(tools,"사급품 없음",lambda:self.choose(reducer=True))
-        self.red.grid(row=1,column=1,sticky="ew")
-        self.exc=btn(tools,"센서 B / LM",self.exceptions)
-        self.exc.grid(row=1,column=2,sticky="ew",padx=5)
-        btn(tools,"초기화",self.select).grid(row=0,column=3,sticky="ew")
-        self.order_drive_button=btn(tools,"수주 전체 적용",self.apply_order_drive)
-        self.order_drive_button.grid(row=2,column=1,columnspan=2,sticky="ew",pady=(4,0))
-        for w in tools.winfo_children():
-            if isinstance(w,tk.Button):w.configure(padx=7,pady=4,font=(FONT,9,"bold"))
-        tools.columnconfigure((1,2),weight=1)
+        tools.columnconfigure(0,weight=1)
+        motor=batch_editor.drive_group(tools,label,"모터")
+        gear=batch_editor.drive_group(tools,label,"감속기")
+        motor.master.grid(row=0,column=0,sticky="ew",pady=(0,4))
+        gear.master.grid(row=1,column=0,sticky="ew")
+        self.mits=btn(motor,"미쯔비시",lambda:self.choose(motor="미쯔비시"))
+        self.none=btn(motor,"사급품 없음",lambda:self.choose(motor="사급품 없음"))
+        self.red=btn(gear,"사급품 없음",lambda:self.choose(reducer=True))
+        actions=tk.Frame(tools,bg=WHITE)
+        actions.grid(row=2,column=0,sticky='ew',pady=(6,0))
+        self.exc=btn(actions,"센서 B / LM",self.exceptions)
+        self.order_drive_button=btn(actions,"수주 전체 적용",self.apply_order_drive)
+        for button in (self.mits,self.none,self.red,self.exc,btn(actions,"초기화",self.select),self.order_drive_button):
+            button.configure(padx=5,pady=3,font=(FONT,9,"bold"))
+            button.pack(side="left",fill="x",expand=True,padx=2)
         self.notice=label(left,"",9,True,"#854800",bg="#fff4d9",anchor="w",justify="left",wraplength=310,padx=8,pady=8)
         self.notice.grid(row=7,column=0,sticky="ew",pady=(8,0))
-        right=tk.Frame(body,bg=WHITE,padx=12,pady=12)
+        right=tk.Frame(body,bg=WHITE,highlightbackground="#becfe1",highlightthickness=1,padx=12,pady=12)
         right.grid(row=0,column=1,sticky="nsew")
         top=tk.Frame(right,bg=WHITE)
         top.pack(fill="x",pady=(0,10))
@@ -510,7 +515,7 @@ class App:
         self.mode.config(text="화면 감지 중")
         self.status.set("열린 ERP 창에서 품번을 찾고 있어요. 창을 전환하지 않아도 됩니다.")
         def worker():
-            info=["검사성적서 입력 도우미 0.55 · 화면 감지"]
+            info=["검사성적서 입력 도우미 0.56 · 화면 감지"]
             code=None
             try:
                 code=screen_reader.probe(info)
@@ -645,7 +650,7 @@ class App:
         ar=p and p["계열"]=="AR" and self.plan
         for button,active in ((self.mits,self.choice.motor=="미쯔비시"),(self.none,self.choice.motor=="사급품 없음"),(self.red,self.choice.reducer)):
             enabled=ar or (br_rules.supported(p) and self.plan)
-            button.config(state="normal" if enabled else "disabled",bg=BLUE if enabled and active else "#e5eef9",fg=WHITE if enabled and active else INK)
+            batch_editor.paint_option(button,"감속기" if button is self.red else "모터",enabled and active,enabled)
         self.order_drive_button.config(state="normal" if self.can_apply_order_drive() else "disabled")
         geared=br_rules.supported(p) and self.plan
         self.reference_button.config(text=f"{p['계열']} 실측 입력" if geared else "속도표")
@@ -1043,7 +1048,7 @@ class App:
             except Exception as ex: msg=f"화면 연동 중지({type(ex).__name__}) · ERP에서 입력 상태를 확인하세요."
             finally:
                 if key==7 or first_only or not success:
-                    diag=["도우미 0.55 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
+                    diag=["도우미 0.56 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
                     diag.extend(getattr(grid,"info",[]))
                     if grid is not None:diag.extend(vars(grid).get("trace",[]))
                     diag.append(msg)

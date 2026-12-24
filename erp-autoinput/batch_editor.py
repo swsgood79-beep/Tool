@@ -10,6 +10,24 @@ MITS='미쯔비시'
 MODEL='모델 직접 입력'
 BLANK='빈칸'
 
+# The same group heading and selection color are used in all three editors.
+DRIVE_COLORS={'모터':('#195bb7','#e8f1ff','#80a9e2'),
+              '감속기':('#007265','#ddf5f0','#69b9ac')}
+
+def drive_group(parent,label,title):
+    accent,tint,line=DRIVE_COLORS[title]
+    frame=tk.Frame(parent,bg='white',highlightthickness=1,highlightbackground=line)
+    label(frame,title,10,True,accent,bg=tint,padx=10,pady=2).pack(side='left',fill='y')
+    body=tk.Frame(frame,bg='white')
+    body.pack(side='left',fill='both',expand=True,padx=3,pady=3)
+    return body
+
+def paint_option(button,title,active,enabled):
+    accent,tint,_=DRIVE_COLORS[title]
+    button.config(bg=accent if active else '#f0f4f9',fg='white' if active else '#203d5b',
+                  activebackground=accent if active else tint,activeforeground='white' if active else accent,
+                  disabledforeground=tint if active else '#657b91',state='normal' if enabled else 'disabled')
+
 def settings(motor,model,reducer,gear):
     out={}
     if motor!=UNCHANGED:
@@ -166,9 +184,8 @@ class Drives(Popup):
         self.fields=[]
         ttk.Style(w).configure('Drive.TRadiobutton',background='white')
         for title,items in [('모터',(UNCHANGED,MITS,NONE,BLANK,MODEL)),('감속기',(UNCHANGED,NONE,BLANK,MODEL))]:
-            line=tk.Frame(w,bg='white')
-            line.pack(fill='x',pady=4)
-            self.label(line,title,10,True,width=8,anchor='w').pack(side='left')
+            line=drive_group(w,self.label,title)
+            line.master.pack(fill='x',pady=5)
             picked=tk.StringVar(master=w,value=UNCHANGED)
             field=ttk.Entry(line,width=20,state='disabled')
             for item in items:

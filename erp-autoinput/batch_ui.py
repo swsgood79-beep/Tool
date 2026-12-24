@@ -76,75 +76,118 @@ class Dialog:
         self.buttons=[]
         self.actual=app.batch_actual
         self.examples=app.batch_examples
-        def bar(side):
-            b=tk.Frame(w,bg='white')
-            b.pack(side=side,fill='x',pady=4)
-            return b
-        def button(parent,title,cmd,primary=False):
+        w.configure(bg='#eff4fa',padx=10,pady=9)
+        w.columnconfigure(0,weight=1)
+        w.rowconfigure(2,weight=4,uniform='tables')
+        w.rowconfigure(4,weight=6,uniform='tables')
+        def panel(row,color='white',border='#b9cbe0',gap=6,**kw):
+            frame=tk.Frame(w,bg=color,highlightbackground=border,highlightthickness=1,**kw)
+            frame.grid(row=row,column=0,sticky='nsew',pady=(0,gap))
+            return frame
+        def button(parent,title,cmd,primary=False,side='left',gap=3):
             b=btn(parent,title,cmd,primary)
-            b.pack(side='left',padx=(0,6))
+            b.config(padx=8,pady=5,activeforeground='#102d50')
+            b.pack(side=side,padx=gap)
             self.buttons.append(b)
             return b
-        top=bar('top')
-        label(top,self.order,13,True,padx=4).pack(side='left',padx=(0,14))
-        button(top,'전체 선택',lambda:self.all(False))
-        button(top,'준비된 축 선택',self.all)
-        button(top,'선택 해제',self.clear)
-        button(top,'실측값 붙여넣기',self.paste)
-        button(top,'저장값 다시 조회',self.reload)
-        self.count=label(top,'',9,True,'#006f64')
+        top=panel(0,'#153458','#153458',padx=8,pady=6)
+        label(top,self.order,12,True,'white',padx=5).pack(side='left',padx=(0,9))
+        self.count=label(top,'',10,True,'#d6f7ff',padx=4)
         self.count.pack(side='right')
-        controls=bar('bottom')
-        button(controls,'현재 행 화면 확인',lambda:self.start(True))
-        button(controls,'선택 축 입력·저장',lambda:self.start(False),True)
-        stop=btn(controls,'중지  Esc',app.stop.set)
-        stop.config(bg='#a73329',fg='white')
-        stop.pack(side='left')
-        btn(controls,'닫기',self.close).pack(side='right')
-        self.status=label(w,'',10,True,'#174d88',anchor='w',justify='left',wraplength=830)
-        self.status.pack(side='bottom',fill='x',pady=4)
-        tools=bar('top')
-        label(tools,'모터',10,True).pack(side='left',padx=(2,8))
-        self.mits=button(tools,'미쯔비시',lambda:self.choose_drive('motor',batch_editor.MITS))
-        self.none=button(tools,'사급품 없음',lambda:self.choose_drive('motor',batch_editor.NONE))
-        self.motor_blank=button(tools,'빈칸',lambda:self.choose_drive('motor',batch_editor.BLANK))
-        label(tools,'감속기',10,True).pack(side='left',padx=(10,8))
-        self.red=button(tools,'사급품 없음',lambda:self.choose_drive('reducer',True))
-        self.reducer_blank=button(tools,'빈칸',lambda:self.choose_drive('reducer',batch_editor.BLANK))
-        self.reset_drive=button(tools,'초기화',lambda:self.choose_drive(None,None))
-        self.use_order=button(tools,'수주 전체 적용',self.apply_drives,True)
-        button(tools,'모델 직접 설정',self.drives)
-        for child in tools.winfo_children():
-            if isinstance(child,tk.Button):child.config(padx=6)
-        button(controls,'Max Speed 입력',lambda:self.edit_row(3))
-        button(controls,'확인 항목 수정',self.edit_problem)
-        self.list=table(w,['선택','시리얼','로봇품번','소음','반복','평행도','Max Speed','상태'],[56,125,215,60,60,64,100,213],6,[0,3,4,5,6])
+        pick=tk.Frame(top,bg=top['bg'])
+        pick.pack(side='left')
+        for text,action in [('전체 선택',lambda:self.all(False)),('준비된 축 선택',self.all),
+                            ('선택 해제',self.clear),('실측값 붙여넣기',self.paste),('저장값 다시 조회',self.reload)]:
+            if text=='실측값 붙여넣기':
+                tk.Frame(pick,bg='#7692af',width=1,height=21).pack(side='left',padx=7)
+            button(pick,text,action).config(bg='#2c5179',fg='white',activebackground='#436e9d',activeforeground='white')
+        tools=tk.Frame(w,bg=w['bg'])
+        tools.grid(row=1,column=0,sticky='ew',pady=(0,6))
+        motor=batch_editor.drive_group(tools,label,'모터')
+        gear=batch_editor.drive_group(tools,label,'감속기')
+        motor.master.pack(side='left',fill='y',padx=(0,9))
+        gear.master.pack(side='left',fill='y')
+        self.mits=button(motor,'미쯔비시',lambda:self.choose_drive('motor',batch_editor.MITS))
+        self.none=button(motor,'사급품 없음',lambda:self.choose_drive('motor',batch_editor.NONE))
+        self.motor_blank=button(motor,'빈칸',lambda:self.choose_drive('motor',batch_editor.BLANK))
+        self.red=button(gear,'사급품 없음',lambda:self.choose_drive('reducer',True))
+        self.reducer_blank=button(gear,'빈칸',lambda:self.choose_drive('reducer',batch_editor.BLANK))
+        actions=tk.Frame(tools,bg=tools['bg'])
+        actions.pack(side='right')
+        self.reset_drive=button(actions,'초기화',lambda:self.choose_drive(None,None))
+        custom=button(actions,'모델 직접 설정',self.drives)
+        self.use_order=button(actions,'수주 전체 적용',self.apply_drives,True)
+        for b in (self.reset_drive,custom):
+            b.config(bg='#dce7f5')
+        self.list=table(panel(2),['선택','시리얼','로봇품번','소음','반복정밀도','LM 평행도','Max Speed','상태'],[56,125,215,60,94,94,100,213],6,[0,3,4,5,6])
         for col in SORT_FIELDS:
             self.list.heading(col,command=lambda key=col:self.sort(key))
         self.list.tag_configure('held',background='#fff1cb',foreground='#824600')
         self.list.bind('<<TreeviewSelect>>',self.show)
         self.list.bind('<Button-1>',self.click)
         self.list.bind('<space>',self.space)
-        edit=bar('top')
-        self.title=label(edit,'',10,True,width=16,anchor='w')
-        self.title.pack(side='left')
+        inp=panel(3,padx=6,pady=5,border='#9bb7d6')
+        edit=tk.Frame(inp,bg='white')
+        edit.pack(fill='x')
+        self.title=label(edit,'',10,True,'#164d8f',bg='#e7f1ff',padx=10,pady=6)
+        self.title.pack(side='left',padx=(0,5))
+        fields=tk.Frame(edit,bg='white')
+        fields.pack(side='left')
         for i,name in batch.READINGS.items():
-            label(edit,name,10).pack(side='left',padx=(6,4))
-            field=ttk.Entry(edit,width=9)
-            field.pack(side='left',ipady=4,padx=(0,6))
+            label(fields,name,10,True).pack(side='left',padx=(8,4))
+            field=ttk.Entry(fields,width=8)
+            field.pack(side='left',ipady=4,padx=(0,5))
             field.bind('<Return>',lambda _:self.apply())
             self.entries[i]=field
-        button(edit,'반영 후 다음 축',self.apply,True)
-        button(edit,'선택 축 다시 뽑기',self.redraw)
-        info=bar('top')
+        apply=tk.Frame(edit,bg='white')
+        apply.pack(side='right')
+        button(apply,'반영 후 다음 축',self.apply,True)
+        button(apply,'선택 축 다시 뽑기',self.redraw).config(bg='#eae2ff',fg='#542497',activebackground='#dacbfc')
+        info=tk.Frame(inp,bg='white')
+        info.pack(fill='x',pady=(4,0))
         self.replace_readings=True
         self.replace_var=tk.BooleanVar(master=w,value=True)
-        opt=ttk.Checkbutton(info,text='기존 소음·반복정밀도·LM 평행도 교체',variable=self.replace_var,command=self.toggle_replacement)
+        opt=ttk.Checkbutton(info,text='기존 소음·반복정밀도·LM 평행도 교체',style='Review.TCheckbutton',variable=self.replace_var,command=self.toggle_replacement)
         opt.pack(side='left',padx=(0,14))
         self.buttons.append(opt)
         self.details_note=label(info,'보라색은 규칙 선정값입니다. 실측값이 있으면 입력하거나 붙여넣으세요.',9,fg='#6631a3')
         self.details_note.pack(anchor='w')
-        self.details=table(w,['No','검사 항목','기준치','측정값','비고','근거 / 확인 사항'],[44,220,97,104,105,228],10,[0])
+        self.details=table(panel(4),['No','검사 항목','기준치','측정값','비고','근거 / 확인 사항'],[44,220,97,104,105,228],10,[0])
+        style=ttk.Style(w)
+        style.configure('Axis.Treeview.Heading',background='#d8e6f6',foreground='#12365c',padding=5)
+        style.configure('Check.Treeview.Heading',background='#d7e9eb',foreground='#123f46',padding=5)
+        for tr,theme in ((self.list,'Axis'),(self.details,'Check')):
+            tr.config(style=theme+'.Treeview')
+            tr.tag_configure('done',background='#eaf7f4',foreground='#135b52')
+        foot=panel(5,gap=0)
+        self.status=label(foot,'',9,True,'#1a4979',bg='#e3edf9',anchor='w',justify='left',wraplength=820,padx=9,pady=4)
+        self.status.pack(fill='x')
+        controls=tk.Frame(foot,bg='white',padx=4,pady=6)
+        controls.pack(fill='x')
+        button(controls,'현재 행 화면 확인',lambda:self.start(True))
+        button(controls,'Max Speed 입력',lambda:self.edit_row(3))
+        button(controls,'확인 항목 수정',self.edit_problem)
+        close=btn(controls,'닫기',self.close)
+        close.pack(side='right',padx=(9,3))
+        stop=btn(controls,'중지  Esc',app.stop.set)
+        stop.config(bg='#aa3027',fg='white',activeforeground='white',activebackground='#92291e')
+        stop.pack(side='right',padx=3)
+        button(controls,'선택 축 입력·저장',lambda:self.start(False),True,side='right')
+        # Fit toolbars independently of the number of rows in either table.
+        family=w.tk.splitlist(self.title['font'])[0]
+        def fit(event):
+            if event.widget is not w or getattr(self,'_layout_width',None)==event.width:return
+            self._layout_width=event.width
+            small=event.width<1070
+            self.status.configure(wraplength=event.width-54)
+            font=(family,9 if small else 10,'bold')
+            for b in self.buttons+[stop,close]:
+                if isinstance(b,tk.Button):
+                    b.config(padx=4 if small else 9,pady=4 if small else 5,
+                             font=font)
+            self.count.config(font=font)
+            for field in self.entries.values():field.config(width=6 if small else 8)
+        w.bind('<Configure>',fit,add='+')
         self.details.bind('<Double-Button-1>',self.double)
         self.details.bind('<Return>',lambda _:self.edit_row(int(self.details.focus())) if self.details.focus() else None)
         self.details.tag_configure('clear',background='#fff1e6',foreground='#9d3900')
@@ -173,8 +216,8 @@ class Dialog:
         editable=self.current in self.plans and self.current not in self.finished and not self.app.busy
         for b,on in ((self.mits,c.motor==batch_editor.MITS),(self.none,c.motor==batch_editor.NONE),(self.red,c.reducer),
                      (self.motor_blank,c.motor_blank),(self.reducer_blank,c.reducer_blank)):
-            b.config(bg='#135fc5' if on else '#e5eef9',fg='white' if on else '#162e4b',
-                     state='normal' if editable else 'disabled')
+            title='감속기' if b in (self.red,self.reducer_blank) else '모터'
+            batch_editor.paint_option(b,title,on,editable)
         self.reset_drive.config(state='normal' if editable else 'disabled')
         self.use_order.config(state='normal' if editable and batch_editor.drive_settings(c) else 'disabled')
 
