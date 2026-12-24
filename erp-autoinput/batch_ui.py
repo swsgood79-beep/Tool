@@ -836,6 +836,7 @@ class Dialog:
                 if stopped():raise ValueError('사용자가 중지했습니다.')
                 session.begin_read(tasks[0][0].serial)
                 ui=CertificateUI(stopped,prepared)
+                ui.search_status=lambda job,msg:self.app.post('db',(self.update,job,msg))
                 if prepared:prepared.clear()
                 batch.run(tasks,ui,read,stopped,report,probe,approved=approved,begin_read=session.begin_read,review_notes=not probe,
                           on_saved=lambda j,proof:self.app.post('db',(self.saved,j,proof)))

@@ -314,7 +314,7 @@ def visible_page(win,reader=None):
     return pages[0] if pages else None
 
 class MissingSerial(ValueError):
-    """Only an absent serial is retryable. Never scroll past ambiguous matches."""
+    """An absent serial is retryable. Never scroll past ambiguous matches."""
 
 
 def in_list_view(table,cell):
@@ -378,10 +378,57 @@ def page_signature(table,reader):
                    if column(cell.window_text())[0]=='serialno']
             bounds=table.rectangle()
             live=tuple((n,v,r.top) for n,v,r in parts if v and r.bottom>bounds.top and r.top<bounds.bottom)
-            if live:return live
+            if live:return tuple(sorted(live,key=lambda item:item[2]))
         except Exception:pass
     return tuple((el.window_text(),value(el)) for el in table.descendants()
                  if column(el.window_text())[0]=='serialno' and in_list_view(table,el))
+
+
+def serials_on_page(table,reader):
+    # UIA can recycle row numbers and jitter coordinates without scrolling.
+    return tuple(v.strip().upper() for _,v,*_ in page_signature(table,reader) if v.strip())
+
+
+def serial_hint(page,target):
+    """Signed distance from the nearest edge, only a hint, never an identity."""
+    rows=[re.fullmatch(r'(.*?)([0-9]{1,24})',v) for v in (*page,target)]
+    if len(page)<2 or not all(rows) or len({v[1] for v in rows})!=1:return 0
+    *numbers,goal=[int(v[2]) for v in rows]
+    sign=1 if numbers[-1]>numbers[0] else -1
+    if any((b-a)*sign!=1 for a,b in zip(numbers,numbers[1:])):return 0
+    return min(0,(goal-numbers[0])*sign)+max(0,(goal-numbers[-1])*sign)
+
+
+def jump_in_list(table,distance,count,guard):
+    # A contiguous serial run can estimate a distant viewport. Sorted-by-model
+    # lists can break the run, so always continue searching both ways on miss.
+    if abs(distance)<count or count<2:return False
+    try:
+        scroll=table.iface_scroll
+        if not scroll.CurrentVerticallyScrollable:return False
+        pos=float(scroll.CurrentVerticalScrollPercent)
+        view=float(scroll.CurrentVerticalViewSize)
+        if not (0<=pos<=100 and 0<view<100):return False
+        per_row=100*view/((100-view)*count)
+        delta=distance+(1 if distance>0 else -1)*(count-1)/2
+        dest=max(0.,min(100.,pos+delta*per_row))
+        if abs(dest-pos)<.01:return False
+    except Exception:return False
+    guard()
+    try:scroll.SetScrollPercent(-1.,dest)
+    except Exception:return False
+    return True
+
+
+def page_stride(before,after,direction):
+    """Measure how far a single command moved. Retain an overlapping row."""
+    if direction<0:before,after=after,before
+    size=min(len(before),len(after))
+    if size<3 or len(set(before))!=len(before):return 1
+    for n in range(size-1,0,-1):
+        if before[-n:]==after[:n]:
+            return min(16,max(1,(size-1)//(len(before)-n)))
+    return 1
 
 
 def row_cells(tables,job,reader=None):
@@ -573,6 +620,7 @@ class CertificateUI:
     def __init__(self,stop,prepared=None):
         self.stop=stop
         self.route=None
+        self.search_status=None
         self.metrics={'시리얼':0.,'탭':0.}
         self.first_delays=[]
         self.first_parts=[]
@@ -762,7 +810,9 @@ class CertificateUI:
         # Only reached on a miss. Give a freshly opened tab a chance to settle.
         table=self.list_for_search(handle)
         handle=table.element_info.handle
-        deadline=time.perf_counter()+24
+        wanted=job.serial.strip().upper()
+        def progress(message):
+            if self.search_status:self.search_status(job,message)
         def read():
             self.guard()
             if isinstance(self.win,Navigation):self.win.index=RowIndex()
@@ -773,31 +823,70 @@ class CertificateUI:
             same_cells(pair[1],pair[2],job)
             self.guard()
             return t,pair
+
+        def after_move(previous):
+            for wait in (.028,.065,.12,.20):
+                time.sleep(wait)
+                t=self.list_for_search(handle)
+                page=serials_on_page(t,self.reader)
+                if wanted in page:
+                    t,pair=read()
+                    if pair:return t,page,pair
+                    # A sliver can be reported before the row is selectable.
+                    # Keep moving rather than mistaking it for the end.
+                    if page!=previous:return t,page,None
+                    continue
+                if page and page!=previous:return t,page,None
+            return t,previous,None
+
         time.sleep(.06)
         table,pair=read()
         if pair:return pair
-        previous=page_signature(table,self.reader)
+        previous=serials_on_page(table,self.reader)
         require(previous,'SERIAL_NO 값을 읽지 못했습니다. 목록의 표시 열과 조회 결과를 확인하세요.')
         moved=False
-        for direction in (1,-1):
-            for _ in range(256):
-                require(time.perf_counter()<deadline,'목록 탐색 시간 초과 · 해당 시리얼을 화면에 표시하세요.')
-                self.guard()
-                table=self.list_for_search(handle)
-                step_list(self.hwnd,table,direction,self.guard)
-                for wait in (.028,.065,.12):
-                    time.sleep(wait)
+        hint=serial_hint(previous,wanted)
+        if abs(hint)>=len(previous):progress('시리얼 위치 찾는 중')
+        if jump_in_list(table,hint,len(previous),self.guard):
+            table,current,pair=after_move(previous)
+            if pair:return pair
+            moved=current!=previous
+            previous=current
+            hint=serial_hint(previous,wanted)
+
+        # Bound stalled and cyclic providers by actual page contents rather
+        # than elapsed time. A slow but progressing list must not time out.
+        first=-1 if hint<0 else 1
+        gap=False
+        for sweep,direction in enumerate((first,-first,first)):
+            if sweep==2 and not gap:break
+            seen={previous}
+            stride=1
+            for page_no in range(1024):
+                if page_no%5==0:
+                    arrow='아래' if direction>0 else '위'
+                    progress(f'시리얼 탐색 · {arrow}로 · {page_no+1}번째 화면')
+                distance=serial_hint(previous,wanted)*direction
+                count=min(stride,distance) if distance>0 else stride
+                if wanted in previous:count=1
+                for _ in range(count):
                     self.guard()
-                    table=self.list_for_search(handle)
-                    current=page_signature(table,self.reader)
-                    if any(v.strip().upper()==job.serial.strip().upper() for _,v,*_ in current):
-                        table,pair=read()
-                        if pair:return pair
-                    if current and current!=previous:break
-                else:break
+                    require(table.element_info.handle==handle and table.is_visible() and table.is_enabled(),
+                            'ERP 품번 목록이 변경되었습니다.')
+                    step_list(self.hwnd,table,direction,self.guard)
+                table,current,pair=after_move(previous)
+                if pair:return pair
+                if current in seen:break
+                if count>1 and not set(previous).intersection(current):
+                    # Unexpected acceleration. Recheck in single steps, even
+                    # if the jump happened during the second sweep.
+                    gap=True
+                if gap:stride=1
+                elif count==1:stride=page_stride(previous,current,direction)
+                seen.add(current)
                 moved=True
                 previous=current
-            else:raise ValueError('목록 탐색 한도 초과 · 해당 시리얼을 화면에 표시하세요.')
+            else:raise ValueError('목록 이동 한도 초과 · 조회 기간 및 필터를 확인하세요.')
         table,pair=read()
         if pair:return pair
         if not moved:
