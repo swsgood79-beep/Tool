@@ -53,7 +53,7 @@ def br_layout(actual,items):
     validate_rows(actual,items)
     return tuple(range(len(items)))
 
-def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_only=False,*,assigned=None,precheck=None,final_check=None,replacements=None,approved_cells=(),selected_rows=(),clear_rows=()):
+def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_only=False,*,assigned=None,precheck=None,final_check=None,replacements=None,approved_cells=(),selected_rows=(),clear_rows=(),legacy_notes=None):
     if hasattr(grid,"first_send"):del grid.first_send
     blocker=job.input_blocker()
     require(not blocker,blocker)
@@ -72,6 +72,12 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             require(precheck and final_check and not first_only and
                     set(replacements)<=({(i,'측정값1') for i in (2,4,7)} | set(approved_cells)),
                     '측정값 교체 범위를 확인하세요.')
+        legacy_notes=legacy_notes or {}
+        for i,before in legacy_notes.items():
+            require(not first_only and precheck and final_check and i in (2,4,7)
+                    and (i,'비고') in approved_cells and replacements.get((i,'비고'))==before
+                    and before!=notes[i] and notes[i]==sample_values.visible_note(i,before),
+                    '비고 정리 대상이 바뀌었습니다.')
         if results is None:results=['']*len(items)
         require(len(results)==len(items),"측정값 계획을 다시 확인하세요.")
         # Send the confirmed selection without changing the source draft.
@@ -80,9 +86,9 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             sample_values.validate(product_for(job),assigned)
             results=list(results)
             for i,number in assigned.items():
-                require(not results[i] and not notes[i],f"{i+1}행의 입력 계획이 중복됩니다.")
+                require(not results[i] and (not notes[i] or i in legacy_notes),f"{i+1}행의 입력 계획이 중복됩니다.")
                 results[i]=number
-        # Only an explicit, confirmed drive blank authorizes deletion. An absent
+        # Apart from exact legacy notes, only drive blanks may delete. An absent
         # proposal, an unchecked item or the general overwrite option never does.
         clear_rows=set(clear_rows)
         if clear_rows:
@@ -140,8 +146,9 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
                 if first_only and col!="측정값1":continue
                 if not val:
                     if (i,col) not in replacements:continue
-                    require(i in (12,13) and col in ('기준치','측정값1') and (i,col) in approved_cells
-                            and val=='' and not std[i] and not results[i],'모터·감속기 빈칸 설정을 확인하세요.')
+                    require((col=='비고' and i in legacy_notes) or
+                            (i in (12,13) and col in ('기준치','측정값1') and (i,col) in approved_cells
+                            and val=='' and not std[i] and not results[i]),'모터·감속기 빈칸 설정을 확인하세요.')
                 existing=initial(col)
                 resume=bool(existing==val and hasattr(grid,"matching_edit") and grid.matching_edit(i,col,val))
                 if (i,col) in replacements:

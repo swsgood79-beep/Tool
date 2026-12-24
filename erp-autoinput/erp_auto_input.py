@@ -1,4 +1,4 @@
-"""독립형 ERP 검사성적서 입력 도우미 0.61"""
+"""독립형 ERP 검사성적서 입력 도우미 0.62"""
 import ctypes, ntpath, os, sys, time, threading, queue, subprocess
 from pathlib import Path
 import tkinter as tk
@@ -59,7 +59,7 @@ def saved_folder(options):
 class App:
     def __init__(self,root):
         self.root=root
-        root.title("검사성적서 입력 도우미   0.61")
+        root.title("검사성적서 입력 도우미   0.62")
         self.build=root.title().split(".")[-1]
         root.configure(bg=BG)
         root.geometry(f"{min(root.winfo_screenwidth()-40,1340)}x{min(root.winfo_screenheight()-85,860)}")
@@ -518,7 +518,7 @@ class App:
         self.mode.config(text="화면 감지 중")
         self.status.set("열린 ERP 창에서 품번을 찾고 있어요. 창을 전환하지 않아도 됩니다.")
         def worker():
-            info=["검사성적서 입력 도우미 0.61 · 화면 감지"]
+            info=["검사성적서 입력 도우미 0.62 · 화면 감지"]
             code=None
             try:
                 code=screen_reader.probe(info)
@@ -690,7 +690,7 @@ class App:
         rows=self.preview.get_children()
         for i,(value,_) in fresh.items():
             self.preview.set(rows[i],"3",value if self.live else "예시 "+value)
-        self.detail.config(text="보라색은 규칙 범위에서 뽑은 값입니다. 직접 입력한 값은 유지됩니다." if self.live else "샘플은 ERP에 전송되지 않습니다.")
+        self.detail.config(text="보라색은 미실측 값입니다. 직접 입력한 값은 유지됩니다." if self.live else "샘플은 ERP에 전송되지 않습니다.")
         self.status.set("미리보기 갱신  ·  "+"    ".join(
             f"{name} {fresh[i][0]}" for i,name in ((2,"소음"),(4,"반복정밀도"),(7,"LM 평행도")) if i in fresh))
 
@@ -851,7 +851,7 @@ class App:
                 number,span=self.examples[i]
                 if self.live:
                     value=number
-                    hint="규칙 선정 · "+span
+                    hint="미실측 · "+span
                 else:
                     value="예시 "+number
                     hint="샘플 · "+span
@@ -865,13 +865,13 @@ class App:
         self.count.config(text=f"{len(d.names)}개 항목")
         self.detail.config(text="측정값 후보는 직접 확인한 항목만 입력합니다. 행을 누르면 전체 내용이 보입니다.")
         if prod["계열"]=="AR":
-            self.detail.config(text="보라색은 규칙 범위에서 뽑은 값입니다.")
+            self.detail.config(text="보라색은 미실측 값입니다.")
         if geared:
             refs=sum(not d.result[i] for i in d.references)
             ready=sum(bool(value) for value in d.result)
             pending=len(d.names)-ready-refs-len(d.blank_rows)
-            self.speed.config(text=f"Max Speed   {speed}   ·   {d.hints[3]}     |     후보 {ready+refs}건    규칙 선정 {refs}건    확인 필요 {pending}건")
-            self.detail.config(text=f"보라색은 규칙 범위에서 뽑은 값입니다. 상단 ‘{prod['계열']} 실측 입력’에 기록한 값이 우선합니다.")
+            self.speed.config(text=f"Max Speed   {speed}   ·   {d.hints[3]}     |     후보 {ready+refs}건    미실측 {refs}건    확인 필요 {pending}건")
+            self.detail.config(text=f"보라색은 미실측 값입니다. 상단 ‘{prod['계열']} 실측 입력’에 기록한 값이 우선합니다.")
         if not self.live and self.examples:
             self.detail.config(text="‘측정값 다시 뽑기’로 보라색 예시를 바꿀 수 있습니다. ERP에는 전송되지 않습니다.")
             self.speed.config(text=f"Max Speed   {speed}   ·   {d.hints[3]}     |     샘플 미리보기")
@@ -1073,7 +1073,7 @@ class App:
             except Exception as ex: msg=f"화면 연동 중지({type(ex).__name__}) · ERP에서 입력 상태를 확인하세요."
             finally:
                 if key==7 or first_only or not success:
-                    diag=["도우미 0.61 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
+                    diag=["도우미 0.62 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
                     diag.extend(getattr(grid,"info",[]))
                     if grid is not None:diag.extend(vars(grid).get("trace",[]))
                     diag.append(msg)

@@ -3,6 +3,7 @@ from dataclasses import replace
 import tkinter as tk
 from tkinter import ttk,messagebox
 import br_rules,inspection,order_batch as batch
+from sample_values import visible_note
 
 UNCHANGED='현재 설정 유지'
 NONE='사급품 없음'
@@ -229,13 +230,14 @@ class Item(Popup):
             self.label(grid,title,10,True,anchor='w').grid(row=0,column=k,padx=6,pady=4,sticky='w')
         ttk.Style(w).map('Saved.TEntry',fieldbackground=[('readonly','#d8e4f1')],foreground=[('readonly','#405978')])
         self.fields=[]
-        self.initial=(p.std[row],p.result[row],p.notes[row])
+        self.initial=(p.std[row],p.result[row],visible_note(row,p.notes[row]))
         self.locked=set()
         self.conflicts=() if old.complete() else batch.conflicts(d,row,prior,proposed)
         for k,title in enumerate(('기준치','측정값','비고')):
             suggested=proposed[k]
             if k==1 and row in p.assigned:suggested=p.result[row]+' (선정)'
-            for col,text in enumerate((title,prior[k] or '—',suggested or '—')):
+            saved=visible_note(row,prior[k]) if k==2 else prior[k]
+            for col,text in enumerate((title,saved or '—',suggested or '—')):
                 self.label(grid,text,10,col==0,'#96460e' if k in self.conflicts else '#162e4b',
                            width=8 if col==0 else 17,wraplength=132,justify='left',anchor='w').grid(row=k+1,column=col,padx=6,pady=5,sticky='w')
             field=ttk.Entry(grid,width=21)
@@ -304,7 +306,7 @@ class Item(Popup):
             initial,_=batch.correction_plan(d,old,actual if v.replace_readings else {},
                         selected=v.redrawn.get(i,{}) if v.replace_readings else {},drives=v.drive_changes.get(i,()))
         else:initial,_=batch.prepare(d,old,actual,v.examples[i],replace_readings=v.replace_readings)
-        base=(initial.std[r],initial.result[r],initial.notes[r])
+        base=(initial.std[r],initial.result[r],visible_note(r,initial.notes[r]))
         changes={k:f.get().strip() for k,f in enumerate(self.fields)
                  if k not in self.locked and f.get().strip()!=base[k]}
         staged={}

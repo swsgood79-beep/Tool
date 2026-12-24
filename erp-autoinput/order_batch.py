@@ -2,6 +2,8 @@
 from collections import Counter
 from dataclasses import dataclass, replace
 import time
+import os,json,hashlib
+from pathlib import Path
 import bridge, br_rules, engine, sample_values
 from bridge import require
 
@@ -165,9 +167,73 @@ def revision_changes(d,old):
                  for col,(before,after) in enumerate(zip(old.values[k],(d.std[r],d.result[r],d.notes[r])))
                  if before!=after)
 
-def revision_issues(p):
+def old_labels(plan,old):
+    # Only the three readings ever received the legacy suffix.
+    if not old.values:return {}
+    return {r:before for r in READINGS for before in [old.values[r][2]]
+            if before!=sample_values.visible_note(r,before)
+            and plan.notes[r]==sample_values.visible_note(r,before)
+            and (r,FIELDS[2]) in plan.overwrite}
+
+def clean_notes(plan,old):
+    if not old.values:return plan
+    p=replace(plan,notes=plan.notes.copy(),overwrite=plan.overwrite.copy())
+    for r in READINGS:
+        prior=old.values[r][2]
+        if p.notes[r]!=prior:continue
+        remaining=sample_values.visible_note(r,prior)
+        if remaining!=prior:
+            p.notes[r]=remaining
+            p.overwrite.add((r,FIELDS[2]))
+    if old.complete():p.corrections=revision_changes(p,old)
+    return p
+
+def note_file(job):
+    folder=Path(os.environ.get("LOCALAPPDATA",os.environ.get("TMPDIR",".")))/"ERP_AutoInput"/"note-history"
+    key=hashlib.sha256((job.unit+'|'+job.order).encode()).hexdigest()
+    return folder/(key+'.jsonl')
+
+def remember(j,p,old):
+    labels=old_labels(p,old)
+    if not labels and not p.assigned:return
+    rows=[]
+    for r in sorted(set(labels)|set(p.assigned)):
+        original=old.values[r] if old.values else ('','','')
+        rows.append(dict(row=r,field=p.names[r],previous=original,reading=p.result[r],
+                    unmeasured=r in p.assigned or original[1]==p.result[r]))
+    data=dict(time=time.time(),order=j.order,serial=j.serial,product=j.product,key=j.key,rows=rows)
+    path=note_file(j)
+    try:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        with path.open('a',encoding='utf-8') as f:
+            f.write(json.dumps(data,ensure_ascii=False)+'\n')
+            f.flush()
+            os.fsync(f.fileno())
+    except OSError as exc:
+        raise ValueError("이전 비고와 미실측 이력을 보관할 수 없어 ERP 입력 전 중지했습니다.") from exc
+
+def prior_unmeasured(jobs):
+    # Compare both the production identity and value. Never infer a measurement.
+    out=set()
+    if not jobs:return out
+    ids={(j.order,j.serial,j.product,j.key):i for i,j in enumerate(jobs)}
+    try:
+        with note_file(jobs[0]).open(encoding='utf-8') as f:
+            for line in f:
+                item=json.loads(line)
+                i=ids.get(tuple(item[k] for k in ('order','serial','product','key')))
+                if i is not None:
+                    for row in item['rows']:
+                        if row['unmeasured']:out.add((i,row['row'],row['reading']))
+    except FileNotFoundError:pass
+    except (OSError,ValueError,KeyError,TypeError) as exc:
+        raise ValueError('이 PC의 이전 미실측 이력을 읽지 못했습니다.') from exc
+    return out
+
+def revision_issues(p,labels=()):
     errors=[]
     for r,k,_,value in p.corrections:
+        if k==2 and r in labels:continue
         if not value and not (r in p.blank_rows and r in (12,13) and k<2 and not p.std[r] and not p.result[r]):
             errors.append(f'{r+1}행 입력값 확인')
         if r in READINGS and k in (0,1) and p.result[r]!='N/A':
@@ -221,14 +287,14 @@ def correction_plan(d,old,entered,*,selected=None,edits=None,drives=()):
     p.overwrite={(r,FIELDS[k]) for r,k,_,_ in p.corrections}
     return p,issues+revision_issues(p)
 
-def check_correction(d,old):
+def check_correction(d,old,labels=()):
     require(old.complete() and d.corrections and not d.replace_readings and
             d.corrections==revision_changes(d,old) and
             d.overwrite=={(r,FIELDS[col]) for r,col,_,_ in d.corrections} and
-            not revision_issues(d),'완료 축 수정 범위나 값이 변경됐습니다. 다시 확인하세요.')
+            not revision_issues(d,labels),'완료 축 수정 범위나 값이 변경됐습니다. 다시 확인하세요.')
     for r in d.assigned:
         require((r,FIELDS[1]) in d.overwrite and d.result[r]==d.assigned[r]
-                and (r,FIELDS[2]) not in d.overwrite and d.notes[r]==old.values[r][2],
+                and (r in labels or ((r,FIELDS[2]) not in d.overwrite and d.notes[r]==old.values[r][2])),
                 '선정값과 기존 비고를 확인하세요.')
 
 def snapshot(grid,d):
@@ -255,7 +321,7 @@ def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
                 continue
             if prior:require(value==prior,f'{i+1}행 기존 {FIELDS[col]} 변경 감지')
             if not final and replacements is not None and key in d.overwrite:
-                require(expected or (i in (12,13) and i in d.blank_rows and col<2),'빈칸 지정 범위를 확인하세요.')
+                require(expected or (col==2 and i in old_labels(d,old)) or (i in (12,13) and i in d.blank_rows and col<2),'빈칸 지정 범위를 확인하세요.')
                 if value and value!=expected:replacements[key]=value
                 continue
             if (not final and replacements is not None and d.replace_readings and col==1
@@ -273,7 +339,7 @@ def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
                             for field,v,w in zip(FIELDS,row,want)))
     return tuple(target)
 
-def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,on_saved=None):
+def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,on_saved=None,review_notes=False):
     """Run in a single COM apartment. Never retry a potentially dispatched save."""
     def guard():
         require(not stop(),"중지 요청 · ERP에서 마지막 축을 확인하세요.")
@@ -281,9 +347,11 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,o
     for reason in unique([j for j,_,_ in tasks]):require(not reason,reason)
     if not probe:
         for job,d,old in tasks:
+            labels=old_labels(d,old)
+            if labels:require(review_notes and approved,'비고 변경 확인이 필요합니다.')
             if d.corrections:
                 require(approved,'완료 축 수정 확인이 필요합니다.')
-                check_correction(d,old)
+                check_correction(d,old,labels)
             if not d.assigned:continue
             require(approved,"선정값 사용 확인이 필요합니다.")
             sample_values.validate(engine.product_for(job),d.assigned)
@@ -304,6 +372,8 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,o
             ui.action()
             report(job,"화면 확인 완료")
             return
+        labels=old_labels(d,old)
+        if review_notes:remember(job,d,old)
         target=None
         replacements={}
         if d.replace_readings:require(approved,'기존 측정값 교체 확인이 필요합니다.')
@@ -366,7 +436,8 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,o
             for row,col,_,value in d.corrections:
                 if col==1 and row in d.assigned:continue
                 (standards,results,notes)[col][row]=value
-        bridge.write_cells(grid,job,d.names,standards,notes,stop,results=results,
+        for r in labels:notes[r]=d.notes[r]
+        bridge.write_cells(grid,job,d.names,standards,notes,stop,results=results,legacy_notes=labels,
                            assigned=d.assigned,precheck=precheck,final_check=final_check,replacements=replacements,approved_cells=d.overwrite if approved else ())
         guard()
         require(action is not None,"저장 버튼을 확인하지 못했습니다.")

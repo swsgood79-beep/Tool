@@ -56,6 +56,16 @@ def draw(ranges,previous=None,rng=random,*,different_each=False,stored=None):
 ORIGIN = "미실측·난수"
 
 
+# Versions 0.55–0.58 appended this exact token, optionally after a memo.
+LEGACY_NOTE = "규칙 선정(미실측)"
+
+def visible_note(row, text):
+    if row not in (2,4,7):return text
+    suffix=" · "+LEGACY_NOTE
+    while text.endswith(suffix):
+        text=text[:-len(suffix)]
+    return "" if text==LEGACY_NOTE else text
+
 def validate(product, selected):
     limits=bands(product)
     for i,value in selected.items():

@@ -41,7 +41,8 @@ def changes_for(d,r,prior):
     out=[]
     for title,before,after in zip(batch.FIELDS,prior,(d.std[r],d.result[r],d.notes[r])):
         if (r,title) in d.overwrite and before and before!=after:
-            out.append(f'{title} {before} → {after or "빈칸"}')
+            if title=='비고':before=sample_values.visible_note(r,before)
+            if before!=after:out.append(f'{title} {before or "빈칸"} → {after or "빈칸"}')
     return out
 
 class Dialog:
@@ -70,6 +71,7 @@ class Dialog:
         # Only stale records awaiting a reload are unavailable.
         self.finished=set()
         self.completed=set()
+        self.unmeasured=set()
         self.redrawn={}
         self.drive_changes={}
         self.current=None
@@ -150,7 +152,7 @@ class Dialog:
         opt=ttk.Checkbutton(info,text='기존 소음·반복정밀도·LM 평행도 교체',style='Review.TCheckbutton',variable=self.replace_var,command=self.toggle_replacement)
         opt.pack(side='left',padx=(0,14))
         self.buttons.append(opt)
-        self.details_note=label(info,'보라색은 규칙 선정값입니다. 실측값이 있으면 입력하거나 붙여넣으세요.',9,fg='#6631a3')
+        self.details_note=label(info,'보라색은 미실측 값입니다. 실측값이 있으면 입력하거나 붙여넣으세요.',9,fg='#6631a3')
         self.details_note.pack(anchor='w')
         self.details=table(panel(4),['No','검사 항목','기준치','측정값','비고','근거 / 확인 사항'],[44,220,97,104,105,228],10,[0])
         style=ttk.Style(w)
@@ -347,6 +349,7 @@ class Dialog:
 
     def loaded(self,data):
         try:
+            self.unmeasured=batch.prior_unmeasured(self.jobs)
             self.stamp=self.rules.stat().st_mtime_ns
             rules=self.rule_data=engine.load_rules(self.rules)
             defaults=self.app.order_drive.get((True,self.order.strip().upper()),{})
@@ -556,7 +559,7 @@ class Dialog:
             hint=p.hints[r]
             if r in p.assigned:
                 tag='sample'
-                hint='규칙 선정 · '+self.examples[i][r][1]
+                hint='미실측 · '+self.examples[i][r][1]
             elif r in batch.READINGS and value and value!='N/A':
                 hint='ERP 기존 값' if tag=='done' else '실측 입력'
             prior=old.values[k] if old.values else ('','','')
@@ -584,14 +587,19 @@ class Dialog:
                     hint='빈칸 지정 · 기존 기준치와 측정값 삭제'
                 elif old.complete() and r in p.assigned:
                     tag='sample'
-                    hint=f'규칙 선정(미실측) · {prior[1]} → {value}'
+                    hint=f'미실측 · {prior[1]} → {value}'
                 elif before_after:
                     tag='fill'
                     hint='교체 · '+', '.join(before_after)
                 elif r in p.unresolved:
                     tag='review'
                     hint=p.hints[r]
-            self.details.insert('','end',iid=str(r),values=(r+1,p.names[r],p.std[r],'빈칸' if r in p.blank_rows else value or '확인 필요',p.notes[r],hint),tags=(tag,))
+            note=sample_values.visible_note(r,p.notes[r])
+            if r not in p.assigned and prior[1]==value and (note!=p.notes[r] or
+                    (i,r,value) in self.unmeasured):
+                tag='sample' if tag=='done' else tag
+                hint='미실측 · '+hint
+            self.details.insert('','end',iid=str(r),values=(r+1,p.names[r],p.std[r],'빈칸' if r in p.blank_rows else value or '확인 필요',note,hint),tags=(tag,))
 
     def capture(self,i):
         values=self.actual.get(i,{}).copy()
@@ -705,6 +713,7 @@ class Dialog:
             if i not in self.plans:continue
             plan,issues=self.draft(i)
             if issues and not probe:continue
+            if not probe:plan=batch.clean_notes(plan,self.plans[i][1])
             if not probe and self.plans[i][1].complete() and not plan.corrections:
                 unchanged+=1
                 continue
@@ -750,13 +759,19 @@ class Dialog:
         revisions=[(j,d) for j,d,old in tasks if d.corrections]
         if revisions:
             changes=[f'{j.serial}  {d.names[r]} {batch.FIELDS[col]}  {before or "빈칸"} → {after or "빈칸"}'
-                     for j,d in revisions for r,col,before,after in d.corrections]
-            selection+=f'작성 완료 축 {len(revisions)}개 수정 · {len(changes)}칸 변경\n'+'\n'.join(changes[:5])+'\n'
+                     for j,d in revisions for r,col,raw,after in d.corrections
+                     for before in [sample_values.visible_note(r,raw) if col==2 else raw] if before!=after]
+            selection+=f'작성 완료 축 {len(revisions)}개 수정 · {sum(len(d.corrections) for _,d in revisions)}칸 변경\n'+'\n'.join(changes[:5])+'\n'
             if len(changes)>5:selection+='나머지 변경은 각 축 상세에서 확인하세요.\n'
             if len(revisions)==len(tasks):mode='변경한 칸만 저장합니다.'
             if any(d.assigned for _,d in revisions):
                 selection='주의 · 완료 축의 기존 측정값을 새 선정값(미실측)으로 교체합니다.\n'+selection
-                selection+='완료 축의 선정값(미실측)은 도우미에서만 구분하며 ERP 비고를 변경하지 않습니다.\n'
+                selection+='완료 축의 선정값은 미실측입니다. ERP 비고에 새 문구를 넣지 않습니다.\n'
+        labels=sum(len(batch.old_labels(d,old)) for _,d,old in tasks)
+        if labels:
+            selection+=f'기존 자동 문구 {labels}칸을 ERP 비고에서 제거합니다. 다른 메모는 유지합니다. 이전 비고와 미실측 구분은 이 PC에 따로 보관합니다.\n'
+            if not count and all(len(d.corrections)==len(batch.old_labels(d,old)) and d.corrections for _,d,old in tasks):
+                mode='측정값을 바꾸지 않고 비고만 정리합니다.'
         substitutes=sum(1 for _,d,old in tasks if d.alternative_speed)
         if substitutes:
             selection+=f'Max Speed 대체 계산 {substitutes}축 · 리드와 스트로크에 따른 계산값입니다.\n도면과 검사 결과에 맞는지 확인하세요.\n\n'
@@ -822,7 +837,7 @@ class Dialog:
                 session.begin_read(tasks[0][0].serial)
                 ui=CertificateUI(stopped,prepared)
                 if prepared:prepared.clear()
-                batch.run(tasks,ui,read,stopped,report,probe,approved=approved,begin_read=session.begin_read,
+                batch.run(tasks,ui,read,stopped,report,probe,approved=approved,begin_read=session.begin_read,review_notes=not probe,
                           on_saved=lambda j,proof:self.app.post('db',(self.saved,j,proof)))
             mark('이동')
             message='화면 확인 종료 · 입력·저장 없이 확인했습니다.' if probe else f'처리 완료 {len(tasks)}개 · 보류 {len(self.picked & self.held)}개'
@@ -853,7 +868,14 @@ class Dialog:
 
     def saved(self,job,proof):
         i=self.job_index[id(job)]
-        d,_=self.plans[i]
+        d,previous=self.plans[i]
+        if hasattr(self,'unmeasured'):
+            proposal,_=self.draft(i)
+            for r in batch.READINGS:
+                value=proof.values[r][1]
+                if r in proposal.assigned or (previous.values and value==previous.values[r][1]
+                        and previous.values[r][2]!=sample_values.visible_note(r,previous.values[r][2])):
+                    self.unmeasured.add((i,r,value))
         self.plans[i]=d,proof
         self.edits.pop(i,None)
         self.redrawn.pop(i,None)
