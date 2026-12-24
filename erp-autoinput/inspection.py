@@ -199,6 +199,7 @@ class Draft:
     # Display-only values are never eligible for ERP entry.
     references:dict=field(default_factory=dict)
     pending:dict=field(default_factory=dict)
+    corrections:tuple=()  # (logical row, saved value, manually entered reading)
     replace_readings:bool=False
     overwrite:set=field(default_factory=set)  # logical row and ERP field title
     blank_rows:set=field(default_factory=set)

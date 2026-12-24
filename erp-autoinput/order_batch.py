@@ -157,6 +157,50 @@ def prepare(d,old,actual,examples=None,edits=None,*,replace_readings=False):
             except ValueError:errors.append(READINGS[i]+' 기준·실측 확인')
     return plan,errors
 
+def correction_rows(d,old):
+    if not old.complete():return set()
+    return {r for r in READINGS if d.result[r]!='N/A' and numeric_reading(r,old.values[r][1])}
+
+def correction_plan(d,old,entered):
+    """A completed certificate starts from the exact stored cells, including empty ones."""
+    require(old.complete(),'완료된 성적서를 다시 조회하세요.')
+    p=replace(d,std=['']*len(d.names),result=['']*len(d.names),notes=['']*len(d.names),
+              hints=['ERP 기존 값']*len(d.names),replace_readings=False,assigned={},overwrite=set(),
+              blank_rows=set(),unresolved=set(),corrections=())
+    for k,r in enumerate(included(d,old)):
+        p.std[r],p.result[r],p.notes[r]=old.values[k]
+    allowed=correction_rows(d,old)
+    changes=[]
+    issues=[]
+    for r,text in sorted(entered.items()):
+        if r not in allowed:
+            issues.append('수정 대상이 아닌 항목입니다.')
+            continue
+        try:
+            value=br_rules.reading(text,READINGS[r],r!=2)
+            require(value,READINGS[r]+' 실측값을 입력하세요.')
+            if value==br_rules.reading(p.result[r],READINGS[r],r!=2):continue
+            limit=p.std[r].removeprefix('±')
+            if limit and float(value.removeprefix('±'))>float(limit):
+                issues.append(READINGS[r]+' 기준 초과')
+            if p.notes[r]==sample_values.ORIGIN:issues.append(READINGS[r]+' 이전 선정값 비고 확인')
+        except ValueError:
+            issues.append(READINGS[r]+' 기준·실측 확인')
+            continue
+        changes.append((r,p.result[r],value))
+        p.result[r]=value
+        p.overwrite.add((r,FIELDS[1]))
+    p.corrections=tuple(changes)
+    return p,issues
+
+def check_correction(d,old):
+    require(old.complete() and d.corrections and not d.assigned and not d.replace_readings
+            and not d.blank_rows,'완료 축은 직접 수정한 실측값만 저장할 수 있습니다.')
+    expected,errors=correction_plan(d,old,{r:v for r,_,v in d.corrections})
+    require(not errors and expected.corrections==d.corrections and expected.overwrite==d.overwrite and
+            (expected.std,expected.result,expected.notes)==(d.std,d.result,d.notes),
+            '완료 축 수정 범위나 값이 변경됐습니다. 다시 확인하세요.')
+
 def snapshot(grid,d):
     return tuple(tuple(grid.read(i,col).strip() for col in FIELDS)
                  for i in range(len(d.names)) if not grid.row_map or grid.row_map[i] is not None)
@@ -171,6 +215,9 @@ def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
         i=k+int(len(cells)<len(d.names) and k>=10)
         want=(d.std[i],d.result[i],d.notes[i])
         previous=old.values[k] if old.values else ('','','')
+        if d.corrections:
+            require(tuple(row)==(want if final else previous),
+                    f'{i+1}행 완료 축 화면과 저장값이 다릅니다. 다시 확인하세요.')
         for col,(value,expected,prior) in enumerate(zip(row,want,previous)):
             key=(i,FIELDS[col])
             if final and (key in d.overwrite or replacements and key in replacements):
@@ -204,6 +251,9 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
     for reason in unique([j for j,_,_ in tasks]):require(not reason,reason)
     if not probe:
         for job,d,old in tasks:
+            if d.corrections:
+                require(approved,'완료 축 수정 확인이 필요합니다.')
+                check_correction(d,old)
             if not d.assigned:continue
             require(approved,"선정값 사용 확인이 필요합니다.")
             sample_values.validate(engine.parse_product(job.product),d.assigned)
@@ -212,7 +262,7 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
         guard()
         report(job,"저장 내역 대조")
         current=read(job,d)
-        if current.complete():
+        if current.complete() and not d.corrections:
             report(job,"기존 작성 완료")
             continue
         require(current==old,"검토 이후 저장값이 변경됐습니다. 다시 조회하세요.")
@@ -277,7 +327,14 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
             require(validate_screen(grid,d,old,True,cells=cells,replacements=replacements)==target,"입력 중 표가 변경되어 중지했습니다.")
             guard()
             require(read(job,d)==old,"입력 중 ERP 저장값이 변경됐습니다. 저장하지 않았습니다.")
-        bridge.write_cells(grid,job,d.names,d.std,notes,stop,results=results,
+        standards=d.std
+        if d.corrections:
+            # Never re-enter unchanged editor contents or fill unrelated empty cells.
+            standards=['']*len(d.names)
+            notes=['']*len(d.names)
+            results=['']*len(d.names)
+            for row,_,value in d.corrections:results[row]=value
+        bridge.write_cells(grid,job,d.names,standards,notes,stop,results=results,
                            assigned=d.assigned,precheck=precheck,final_check=final_check,replacements=replacements,approved_cells=d.overwrite if approved else ())
         guard()
         require(action is not None,"저장 버튼을 확인하지 못했습니다.")
