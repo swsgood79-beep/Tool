@@ -29,3 +29,25 @@ static class Operators {
         }catch{return new string[0];}
     }
 }
+
+static class PopPace {
+    internal static int Load(string root){
+        try{
+            var path=Path.Combine(root,"check-delay-ms.txt");
+            int ms;
+            if(File.Exists(path)&&new FileInfo(path).Length<=32&&int.TryParse(File.ReadAllText(path),out ms)&&ms>=0&&ms<=2000)return ms;
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+        return 0;
+    }
+    internal static bool Store(string root,int ms){
+        if(ms<0||ms>2000)return false;
+        try{
+            Directory.CreateDirectory(root);
+            var path=Path.Combine(root,"check-delay-ms.txt");
+            File.WriteAllText(path+".new",ms.ToString());
+            if(File.Exists(path))File.Replace(path+".new",path,null);else File.Move(path+".new",path);
+            return true;
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+        return false;
+    }
+}

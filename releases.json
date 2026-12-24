@@ -10,12 +10,12 @@
   },
   {
     "name": "pop-assistant",
-    "version": "0.13",
-    "commit": "6060ae776d1179e73a0ce1b5dcf046da520afd4e",
-    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/6060ae776d1179e73a0ce1b5dcf046da520afd4e/PopAssistant-0.13-Windows.zip",
-    "zip_sha256": "8490a2a469823854ddc675d69cf5779d7f616ed3eb61aaa1049c55a81d0a4fa4",
+    "version": "0.14",
+    "commit": "2b6769ae61dc4f6dd82fb925973cd2dbc0ad5af3",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/2b6769ae61dc4f6dd82fb925973cd2dbc0ad5af3/PopAssistant-0.14-Windows.zip",
+    "zip_sha256": "8f4c9aa165be2ba89994de33879917dc237522295e42e257bd7d49575b4ec682",
     "exe": "PopAssistant.exe",
-    "exe_sha256": "8640021e9967901bf56c4b1d753dcaa22008d79988c2b1a09d8fe7b38767ac3d"
+    "exe_sha256": "91c3eb7c8ea15688d5e7278e13af41863ab3df292983a1f2f050d3fc82667207"
   },
   {
     "name": "order-inspection",

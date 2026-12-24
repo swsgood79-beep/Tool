@@ -9,10 +9,15 @@ using System.Collections.Generic;
 
 
 
-[assembly:System.Reflection.AssemblyVersion("0.13.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.14.0.0")]
 sealed partial class App:Form {
     readonly Color navy=Color.FromArgb(18,46,74),teal=Color.FromArgb(0,111,104),blue=Color.FromArgb(27,92,169);
-    DataGridView grid=new DataGridView();
+    sealed class AxisGrid:DataGridView {public AxisGrid(){DoubleBuffered=true;}}
+    DataGridView grid=new AxisGrid();
+    readonly NumericUpDown pause=new NumericUpDown{Minimum=0,Maximum=2000,Increment=50,TextAlign=HorizontalAlignment.Right};
+    readonly HashSet<int> checkedRows=new HashSet<int>();
+    readonly HashSet<string> loadedJobs=new HashSet<string>();
+    int serialCount;
     ComboBox qc=new ComboBox(),prod=new ComboBox(),combo=new ComboBox();
 
     const string Same="조립 담당과 동일";
@@ -54,7 +59,11 @@ sealed partial class App:Form {
         updating=true;
         try{axes.Add(x);ShowAxis(x);}finally{updating=false;}
         if(axes.Count==1)ListReady(seconds);
-        if(axes.Count%10==0)Counts();
+        else{
+            loadedJobs.Add(x.Job);
+            if(Rules.Serial(x.Serial))serialCount++;
+            if(axes.Count%10==0)DisplayCounts();
+        }
         if(axes.Count>1)status.Text="축과 공정 상태 조회 중 · "+axes.Count+"축 확인 · 등록을 누르면 나머지 조회를 중지합니다.";
     }
     void RegisterSelection(){
@@ -130,14 +139,22 @@ sealed partial class App:Form {
         Choices(qc,Operators.List("Q"));
         Choices(prod,Operators.List("A"));
         Choices(combo,new[]{Same}.Concat(Operators.List("A")).ToArray());combo.SelectedIndex=0;
-        Field(qc,"수입검사 · 출하검사",18,308);Field(prod,"기구부조립 · 포장",340,308);
-        Field(combo,"축조합조립 (기본값은 조립 담당)",662,340);
+        Field(qc,"수입검사 · 출하검사",18,221);Field(prod,"기구부조립 · 포장",251,221);
+        Field(combo,"축조합조립 (기본은 조립 담당)",484,265);
+        Field(pause,"체크 간격 (ms)",763,112);
+        pause.Value=PopPace.Load(Operators.Root);
+        var instant=Btn("최고속 · 0",886,141,116,teal,()=>pause.Value=0);
+        instant.Height=33;
+        pause.ValueChanged+=(s,e)=>{
+            if(!PopPace.Store(Operators.Root,(int)pause.Value))
+                status.Text="체크 간격을 이 PC에 저장하지 못했습니다. 현재 실행에는 적용됩니다.";
+        };
         updateInfo=L("v"+UpdateFeed.Display(UpdateFeed.Current),578,0,260,56);
         updateInfo.ForeColor=Color.White;updateInfo.BackColor=navy;updateInfo.TextAlign=ContentAlignment.MiddleRight;
         updateInfo.Padding=new Padding(0,0,12,0);updateInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         updateButton=Btn("업데이트 확인",838,0,182,teal,()=>CheckUpdate(true));updateButton.Height=56;updateButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;
         Shown+=(s,e)=>CheckUpdate(false);
-        L("담당자를 선택하거나 직접 입력하세요. POP 사원창을 읽으면 이름/사번 항목도 추가됩니다.   ·   포장 후 박스 라벨 출력은 자동 취소합니다.",18,178,985,30);
+        L("담당자 선택 또는 직접 입력   ·   박스 라벨 출력 자동 취소      |      체크 간격  0 = POP 확인 즉시  /  100 = 0.1초 추가 대기",18,178,985,30);
         grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=false;
         grid.MultiSelect=false;grid.SelectionMode=DataGridViewSelectionMode.FullRowSelect;grid.BackgroundColor=Color.White;
         grid.GridColor=Color.FromArgb(216,226,235);grid.BorderStyle=BorderStyle.FixedSingle;
@@ -151,7 +168,11 @@ sealed partial class App:Form {
         for(int i=0;i<6;i++){grid.Columns[i].Width=widths[i];grid.Columns[i].SortMode=DataGridViewColumnSortMode.NotSortable;}
         grid.Columns[3].AutoSizeMode=DataGridViewAutoSizeColumnMode.Fill;grid.Columns[3].MinimumWidth=150;
         grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(grid.IsCurrentCellDirty)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};
-        grid.CellValueChanged+=(s,e)=>{if(!updating&&e.ColumnIndex==0&&e.RowIndex>=0)Counts();};
+        grid.CellValueChanged+=(s,e)=>{if(!updating&&e.ColumnIndex==0&&e.RowIndex>=0){
+            if(object.Equals(grid.Rows[e.RowIndex].Cells[0].Value,true))checkedRows.Add(e.RowIndex);
+            else checkedRows.Remove(e.RowIndex);
+            DisplayCounts();
+        }};
         Put(grid,18,214,984,290);grid.Anchor=AnchorStyles.Left|AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Right;
         count=L("",18,510,980,32);count.ForeColor=teal;AnchorBottom(count);
         status=L("기존 매크로를 끄고 POP에서 수주 한 건을 검색하세요. 수주 전체 불러오기를 누르면 축별 공정 상태도 표시됩니다.",18,542,984,62);
@@ -169,7 +190,14 @@ sealed partial class App:Form {
     }
     void Cancel(string reason){if(busy){registerNext=false;Interlocked.CompareExchange(ref stopReason,reason,null);token.Cancel();status.Text="정지 요청됨 · 진행 중인 POP 응답을 기다리는 중입니다.";}}
     List<int> Chosen(){return Enumerable.Range(0,axes.Count).Where(i=>grid.Rows[i].Cells[0].Value is bool b&&b).ToList();}
-    void Counts(){count.Text="생산지시 "+axes.Select(x=>x.Job).Distinct().Count()+"건    ·    불러온 축 "+axes.Count+"개    ·    선택 "+Chosen().Count+"개    ·    시리얼 표시 "+axes.Count(x=>Rules.Serial(x.Serial))+"개";}
+    // Counters are display-only. Always read the actual checkboxes again before registration.
+    void DisplayCounts(){count.Text="생산지시 "+loadedJobs.Count+"건    ·    불러온 축 "+axes.Count+"개    ·    선택 "+checkedRows.Count+"개    ·    시리얼 표시 "+serialCount+"개";}
+    void Counts(){
+        loadedJobs.Clear();checkedRows.Clear();serialCount=0;
+        foreach(var a in axes){loadedJobs.Add(a.Job);if(Rules.Serial(a.Serial))serialCount++;}
+        checkedRows.UnionWith(Chosen());
+        DisplayCounts();
+    }
     void ShowAxis(Axis x){
         var idx=grid.Rows.Add(false,x.Order,x.Id,x.Part,x.Serial,x.Preview);
         var cell=grid.Rows[idx].Cells[5];
@@ -207,12 +235,15 @@ sealed partial class App:Form {
         status.Text=value?"미완료 "+selected+"축 선택 · 포장 완료 "+packed+"축 제외 · 확인 필요 "+review+"축 제외":"선택을 해제했습니다.";
     }
     void FinishRow(int i,State state){
+        if(!Rules.Serial(axes[i].Serial)&&Rules.Serial(state.Serial))serialCount++;
+        checkedRows.Remove(i);
         axes[i].Observe(state);
         grid.Rows[i].Cells[4].Value=state.Serial;
         grid.Rows[i].Cells[0].Value=false;
     }
     void InterruptRow(int i){
         ReviewRow(i);
+        checkedRows.Remove(i);
         axes[i].Interrupted=true;
         grid.Rows[i].Cells[0].Value=false;
         var cell=grid.Rows[i].Cells[5];
@@ -271,11 +302,12 @@ sealed partial class App:Form {
         ProgressPanel panel=null;System.Windows.Forms.Timer ticker=null;
         try{
             Crew crew=null;
+            int delay=(int)pause.Value;
 
             if(mode==ActionMode.Register)Rules.Need(selected.Count>0,"목록에서 대상 축을 체크하세요.");
             if(mode==ActionMode.Register){
                 crew=new Crew(qc.Text,prod.Text,CombineName);
-                string prompt="수주 "+axes[selected[0]].Order+"  ·  선택 "+selected.Count+"축\n검사   "+qc.Text+"\n조립·포장   "+prod.Text+"\n축조합조립   "+(string.IsNullOrWhiteSpace(CombineName)?prod.Text:CombineName)+
+                string prompt="체크 간격 "+(delay==0?"POP 확인 즉시":delay+" ms 추가 대기")+"\n수주 "+axes[selected[0]].Order+"  ·  선택 "+selected.Count+"축\n검사   "+qc.Text+"\n조립·포장   "+prod.Text+"\n축조합조립   "+(string.IsNullOrWhiteSpace(CombineName)?prod.Text:CombineName)+
                 "\n\n실제로 검사·조립·포장을 마친 축만 등록하세요.\nPOP의 체크칸을 찾아 마우스로 직접 클릭합니다. 실행 중에는 마우스를 움직이지 마세요.\nPOP가 작업자와 시각을 기록하고 시리얼을 발급합니다.\n출하검사 종료 체크 시 POP가 완료수량을 반영합니다. 도우미는 수량을 직접 수정하지 않습니다.\n박스 라벨 출력은 취소합니다. Esc를 눌러도 이미 전송한 요청은 남습니다.\n\n작업과 담당자를 확인했고 실제 등록을 시작하시겠습니까?";
                 if(MessageBox.Show(this,prompt,"실제 POP 등록 확인",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 Save(selected);
@@ -305,7 +337,7 @@ sealed partial class App:Form {
                 ticker.Start();
             }
             await Task.Run(()=>{
-                var pop=new Pop(check,log);Volatile.Write(ref active,pop);pop.Found=names=>Ui(()=>AddPeople(names));
+                var pop=new Pop(check,log);pop.PauseMs=delay;Volatile.Write(ref active,pop);pop.Found=names=>Ui(()=>AddPeople(names));
                 pop.Prepare(helper,mode==ActionMode.Register,h=>Ui(()=>{
                     var fg=Win.GetForegroundWindow();
                     if(!ct.IsCancellationRequested&&(fg==helper||(indicator!=IntPtr.Zero&&fg==indicator)))
@@ -349,7 +381,16 @@ sealed partial class App:Form {
                 foreach(int i in selected){
                     check();cur=i;
                     Axis a=axes[i];
-                    Action<string> show=t=>Ui(()=>{var cell=grid.Rows[i].Cells[5];cell.Value=t;cell.ToolTipText=t;cell.Style.ForeColor=cell.Style.SelectionForeColor=navy;if(!grid.Rows[i].Displayed)grid.FirstDisplayedScrollingRowIndex=i;status.Text=a.Id+"    "+t+"    ("+(completed+deferred+1)+" / "+selected.Count+")";});
+                    int step=completed+deferred+1;
+                    // Keep rendering off the critical click path. FinishRow still runs synchronously.
+                    Action<string> show=t=>BeginInvoke((Action)(()=>{
+                        if(ct.IsCancellationRequested||!busy||position!=step)return;
+                        var row=grid.Rows[i];var cell=row.Cells[5];
+                        cell.Value=t;cell.ToolTipText=t;
+                        if(cell.Style.ForeColor!=navy)cell.Style.ForeColor=cell.Style.SelectionForeColor=navy;
+                        if(!row.Displayed)grid.FirstDisplayedScrollingRowIndex=i;
+                        status.Text=a.Id+"    "+t+"    ("+step+" / "+selected.Count+")";
+                    }));
                     Volatile.Write(ref position,completed+deferred+1);
                     show("현재 축 확인 중");pop.Go(a);
                     State s;
@@ -363,7 +404,7 @@ sealed partial class App:Form {
                     Ui(()=>{
                         updating=true;
                         try{FinishRow(i,s);}finally{updating=false;}
-                        if((completed+deferred+1)%10==0)Counts();
+                        if((completed+deferred+1)%10==0)DisplayCounts();
                     });
                     completed++;cur=-1;
                 }

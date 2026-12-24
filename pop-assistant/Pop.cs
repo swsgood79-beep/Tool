@@ -100,7 +100,11 @@ class Pop:Win,IPanel {
     Grid Table(int k,bool selectionOnly=false){
         var h=ctl["gridControl"+k];
         Need(GetAncestor(h,2)==main&&PID(h)==pid,"POP가 다시 시작되었습니다. 다시 불러오세요.");
-        return new Grid(h,k,!registration,selectionOnly);
+        var grid=new Grid(h,k,!registration,selectionOnly);
+        if(selectionOnly){
+            if(grid.DirectSelection)directReads++;else scanReads++;
+        }
+        return grid;
     }
     public string Diagnostic(IntPtr owner){
         helper=owner;
@@ -363,6 +367,32 @@ class Pop:Win,IPanel {
     }
     // The ordinal is only a hint. Resolve the live ID before navigating,
     // and require fresh full-axis verification before any process click.
+    // Hint only for adjacent rows on the same job. Never use cached quantities,
+    // workers, serials or process flags in a registration decision.
+    Grid previousPage;
+    int previousIndex;
+    bool AdvanceOnPage(Axis x){
+        var page=previousPage;
+        previousPage=null;
+        if(page==null||lastLocated==null||lastLocated.Order!=x.Order||lastLocated.Job!=x.Job||
+           x.AxisIndex!=lastLocated.AxisIndex+1||previousIndex<0||previousIndex+1>=page.Rows.Count)return false;
+        try{
+            var current=page.Rows[previousIndex];
+            var next=page.Rows[previousIndex+1];
+            if(!current.Selected||!current.PointsTo(2,lastLocated.Id)||!next.PointsTo(2,x.Id))return false;
+            RequireRegistration();
+            Need(page.H==ctl["gridControl2"]&&GetAncestor(page.H,2)==main&&PID(page.H)==pid&&IsWindowEnabled(page.H),"축 목록 갱신 중");
+            // Selection only; never send a positional click through a reused handle.
+            page.SelectForRead(next);
+            if(!next.Selected||!next.PointsTo(2,x.Id)||current.Selected)return false;
+            previousPage=page;
+            previousIndex++;
+            pageMoves++;
+            return true;
+        }catch(COMException){}catch(InvalidComObjectException){}catch(Problem){}
+        return false;
+    }
+    int pageMoves;
     Axis lastLocated;
     long moveMs;
     bool Locate(int k,Axis x,Grid initial=null){
@@ -373,7 +403,10 @@ class Pop:Win,IPanel {
             var g=initial??Table(k);
             var selected=g.Selected();
             string current=Id(selected,k);
-            if(current==target)return true;
+            if(current==target){
+                if(k==2){previousPage=g;previousIndex=g.Rows.IndexOf(selected);}
+                return true;
+            }
             int next=g.Rows.IndexOf(selected)+1;
             var row=ordinal>=0&&ordinal<g.Rows.Count?g.Rows[ordinal]:null;
             if(row==null||!row.PointsTo(k,target)){
@@ -392,7 +425,10 @@ class Pop:Win,IPanel {
             }
             if(row==null||Id(row,k)!=target)return false;
             Navigate(g,row);
-            if(row.Selected&&row.PointsTo(k,target))return true;
+            if(row.Selected&&row.PointsTo(k,target)){
+                if(k==2){previousPage=g;previousIndex=g.Rows.IndexOf(row);}
+                return true;
+            }
             Wait(8);
             var live=Id(Table(k).Selected(),k);
             if(live==current){Wait(35);live=Id(Table(k).Selected(),k);}
@@ -410,6 +446,10 @@ class Pop:Win,IPanel {
             var moving=Stopwatch.StartNew();
             // Reuse the order check for navigation. For successive axes on
             // the same job, the detail ID proves whether navigation is needed.
+            Stage="축 이동";
+            if(AdvanceOnPage(x)){
+                lastLocated=x;moveMs+=moving.ElapsedMilliseconds;return;
+            }
             bool same=lastLocated!=null&&lastLocated.Job==x.Job&&lastLocated.Order==x.Order;
             Grid detail=null;
             if(same){
@@ -478,9 +518,12 @@ class Pop:Win,IPanel {
     public string LastProcess="";
     Grid lastAim;
     string aimAxis="";
+    long readMs;
+    int snapshots;
     State Snapshot(Axis x,out Grid g){
         // The first preview sample can use the immediately preceding verified selection.
         // Always resolve the second sample and all registration reads directly from POP.
+        var watchRead=Stopwatch.StartNew();
         var prior=firstRead;firstRead=null;
         var a=!registration&&prior!=null&&prior.Key==x.Key?prior:Match(x);
         if(registration)a.Qty.Validate();
@@ -488,7 +531,10 @@ class Pop:Win,IPanel {
         if(registration){lastAim=g;aimAxis=x.Key;}
         var rows=g.Rows.Select(r=>r.V).ToList();
         LastProcess=DescribeProcess(rows);
-        return new State(rows,a.Serial){Qty=a.Qty};
+        var state=new State(rows,a.Serial){Qty=a.Qty};
+        readMs+=watchRead.ElapsedMilliseconds;
+        snapshots++;
+        return state;
     }
     public State Read(Axis x,bool confirmPacking=false){
         Stage="공정표 판독";
@@ -536,10 +582,13 @@ class Pop:Win,IPanel {
         var hits=items.Cast<AutomationElement>().Where(b=>Clean(b.Current.Name)=="검색"&&b.Current.IsEnabled&&!b.Current.IsOffscreen).ToList();
         return hits.Count==1?hits[0]:null;
     }
+    int directReads,scanReads;
     public long ReloadMs,SlowestMs;
     public int Searches{get;private set;}
     public string SlowestStep="";
-    public string Timing{get{return "지시·축 이동 합계 "+moveMs+"ms · 전체 재검색 "+Searches+"회 · 합계 "+ReloadMs+"ms · 가장 오래 걸린 체크 "+(SlowestStep==""?"없음":SlowestStep+" "+SlowestMs+"ms");}}
+    public string Timing{get{return "지시·축 이동 합계 "+moveMs+"ms · 전체 재검색 "+Searches+"회 · 합계 "+ReloadMs+"ms · 가장 오래 걸린 체크 "+(SlowestStep==""?"없음":SlowestStep+" "+SlowestMs+"ms")+
+        "\r\n체크 "+requestsSent+"회 · 추가 간격 "+PauseMs+"ms (대기 합계 "+pauseTotal+"ms) · 사원 선택 "+employeeMs+"ms"+
+        "\r\n공정 판독 "+snapshots+"회 / "+readMs+"ms · 선택 행 직접 확인 "+directReads+"회 / 목록 판독 "+scanReads+"회 · 인접 축 이동 "+pageMoves+"회";}}
     public State Reload(Axis x){
         var watch=Stopwatch.StartNew();
         Stage="이상 감지 · POP 재조회";RequireRegistration();
@@ -576,6 +625,17 @@ class Pop:Win,IPanel {
         Need(registration,"조회 중에는 사원을 선택하지 않습니다.");Stage="사원 선택";
         var h=Retry(()=>{
             Need(PID(popup)==pid&&GetForegroundWindow()==popup&&!IsWindowEnabled(main),"사원창 확인 필요");
+            // A single filtered query is usually cheaper than asking Windows
+            // for the automation ID of every control on each worker popup.
+            try{
+                var matches=AutomationElement.FromHandle(popup).FindAll(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.AutomationIdProperty,"gridControl1"));
+                if(matches.Count==1){
+                    var handle=new IntPtr(matches[0].Current.NativeWindowHandle);
+                    if(handle!=IntPtr.Zero&&PID(handle)==pid&&GetAncestor(handle,2)==popup&&IsWindowVisible(handle))
+                        return handle;
+                }
+            }catch(ElementNotAvailableException){}catch(InvalidOperationException){}catch(COMException){}catch(NotSupportedException){}catch(ArgumentException){}
             var controls=Controls(popup);
             Need(controls.ContainsKey("gridControl1"),"사원 표가 없습니다.");
             return controls["gridControl1"];
@@ -611,6 +671,8 @@ class Pop:Win,IPanel {
         },5,true);
         Stop();Need(GetForegroundWindow()==popup&&GetDlgItem(popup,2)==button&&PostMessage(button,245,IntPtr.Zero,IntPtr.Zero),"박스 출력 취소 요청 실패");
     }
+    public int PauseMs;
+    long pauseTotal,employeeMs;
     public string RequestNote="이번 등록에서 공정 체크 요청을 보내지 않았습니다.";
     int requestsSent;
     public string ActionTrace="";
@@ -620,6 +682,13 @@ class Pop:Win,IPanel {
     }
     public void RecordVerification(string text){Trace(text);}
     public State Act(Axis x,State s,Person p){
+        Need(PauseMs>=0&&PauseMs<=2000,"체크 간격 설정을 확인하세요.");
+        if(requestsSent>0&&PauseMs>0){
+            Stage="체크 간격 대기 · "+PauseMs+"ms";
+            var paused=Stopwatch.StartNew();
+            Wait(PauseMs);
+            pauseTotal+=paused.ElapsedMilliseconds;
+        }
         var watch=Stopwatch.StartNew();
         try{return CheckOnce(x,s,p);}
         finally{
@@ -683,7 +752,7 @@ class Pop:Win,IPanel {
                 Need(PID(popup)==pid,"다른 창으로 전환되었습니다.");
                 if(watch.ElapsedMilliseconds<450&&Title(popup)=="")continue;
                 if(start&&Title(popup).Contains("PG01F1100")){
-                    if(!emp){Employee(popup,p);emp=true;poll=0;Trace("사원 선택 요청");Stage=s.Next+" · 작업자 반영 대기";}
+                    if(!emp){var workerTimer=Stopwatch.StartNew();Employee(popup,p);employeeMs+=workerTimer.ElapsedMilliseconds;emp=true;poll=0;Trace("사원 선택 요청");Stage=s.Next+" · 작업자 반영 대기";}
                 }else if(!start&&s.Next=="포장 종료"&&Class(popup)=="#32770"){
                     if(!box){CancelBox(popup);box=true;poll=0;}
                 }else throw new Problem("예상하지 못한 POP 알림입니다. 창을 직접 확인하세요.");

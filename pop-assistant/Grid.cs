@@ -184,7 +184,8 @@ class Row:Rules {
 }
 class Grid:Win {
     public readonly List<Row> Rows=new List<Row>();
-    public readonly List<string> Headers=new List<string>();
+    readonly List<Cell> headerCells=new List<Cell>();
+    public bool DirectSelection {get;private set;}
     public IntPtr H;
     readonly int kind;
     Row chosen;
@@ -192,18 +193,25 @@ class Grid:Win {
     public Grid(IntPtr h,int listKind=0,bool preview=false,bool selectionOnly=false){
         H=h;kind=listKind;browse=preview;
         var root=Cell.Root(h);
-        // MSAA can return a single selected row directly. Other providers
-        // return a cell, a child number, no result, or a multiple selection.
+        // Accept one live selection from this grid, including a child ID or a
+        // selected cell whose row also confirms selection. Ambiguity falls back.
         // Only accept an explicit selected row with the validated POP layout.
         if(selectionOnly&&(kind==1||kind==2)){
             try{
-                var item=root.a.accSelection as IAccessible;
+                var selection=root.a.accSelection;
+                if(selection is int&&((int)selection)>0)selection=root.a.get_accChild(selection);
+                var item=selection as IAccessible;
                 if(item!=null){
                     var node=new Cell{a=item};
-                    if(node.Role==28&&(node.Flags&2)!=0){
+                    int role=node.Role;
+                    if(role==29&&(node.Flags&2)!=0){
+                        var parent=item.accParent as IAccessible;
+                        if(parent!=null){node=new Cell{a=parent};role=node.Role;}
+                    }
+                    if(role==28&&(node.Flags&2)!=0){
                         var row=new Row{Node=node,Kind=kind,Browse=false};
                         if(row.C.Count==(kind==1?14:7)){
-                            Rows.Add(row);chosen=row;return;
+                            Rows.Add(row);chosen=row;DirectSelection=true;return;
                         }
                     }
                 }
@@ -220,7 +228,7 @@ class Grid:Win {
             if(kind==1||kind==2||row.C.Count>0)Rows.Add(row);
             return;
         }
-        if(role==25){Headers.Add(Clean(c.Name).ToUpperInvariant());return;}
+        if(role==25){headerCells.Add(c);return;}
         foreach(var ch in c.Children())Walk(ch,depth+1);
     }
     public Row Selected(){
@@ -233,7 +241,8 @@ class Grid:Win {
     }
     public int Column(string title,int fallback){
         string key=Clean(title).ToUpperInvariant();
-        if(Rows.Count>0&&Headers.Count==Rows[0].V.Length&&Headers.Contains(key))return Headers.IndexOf(key);
+        if(Rows.Count>0&&headerCells.Count==Rows[0].V.Length)
+            for(int i=0;i<headerCells.Count;i++)if(Clean(headerCells[i].Name).ToUpperInvariant()==key)return i;
         return fallback;
     }
     public void SelectForRead(Row row){
@@ -257,7 +266,7 @@ class Grid:Win {
         try{cell.a.accSelect(3,cell.id);}catch{throw new Problem("대상 행으로 이동하지 못했습니다. POP 표를 스크롤해 주세요.");}
     }
     public string Describe(int k){
-        var summary="행 "+Rows.Count+" / 열 "+(Rows.Count==0?0:Rows[0].V.Length)+" / 제목 "+Headers.Count+" / 선택 "+Rows.Count(r=>r.Selected);
+        var summary="행 "+Rows.Count+" / 열 "+(Rows.Count==0?0:Rows[0].V.Length)+" / 제목 "+headerCells.Count+" / 선택 "+Rows.Count(r=>r.Selected);
         if(k==3)return summary+" / "+DescribeProcess(Rows.Select(r=>r.V).ToList());
         return summary;
     }
