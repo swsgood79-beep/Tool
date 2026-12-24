@@ -62,3 +62,6 @@
  body.playing.autoTurn #stroke input{width:62px}
  body.playing.autoTurn .aux{gap:3px}
 }
+
+#linkState,.leftNotice{background:#3e2630;color:#ffe6b3;border:1px solid #ffb869;border-radius:10px;font-size:clamp(13px,2.2vw,18px);font-weight:700;padding:10px 16px;text-align:center}
+#linkState{position:absolute;z-index:8;left:50%;top:16%;width:max-content;max-width:88%;transform:translateX(-50%);pointer-events:none}

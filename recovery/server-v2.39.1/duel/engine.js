@@ -172,7 +172,7 @@ function engine(){
    result(s,next)
   }
   s.last={before,shots,i,q,at:now,duration,wind:s.wind,delay}
-  s.pending=null;s.start=now+duration+870;s.end=s.start+45000;s.side=next;s.wind=wind();s.turn++
+  s.pending=null;s.start=now+duration+520;s.end=s.start+45000;s.side=next;s.wind=wind();s.turn++
  }
  function expire(s,now){
   if(s.winner>=0)return false

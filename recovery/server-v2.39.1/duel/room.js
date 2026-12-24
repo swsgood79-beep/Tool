@@ -22,7 +22,7 @@ function match(raw,key,now,invite){
   }
   return {ranks:[...ranks.values()].sort((a,b)=>b.win-a.win||a.loss-b.loss).slice(0,20)}
  }
- let code=q.code,room,rev=0,dirty=false,action=q.action
+ let presence,code=q.code,room,rev=0,dirty=false,action=q.action
  const create=action==='create'
  if(create){
   assert(Number.isInteger(q.unit??0)&&E.units[q.unit??0]);assert(E.maps[q.map]&&Number.isInteger(q.map))
@@ -38,7 +38,13 @@ function match(raw,key,now,invite){
   assert(typeof code==='string'&&/^[A-Z2-9]{6}$/.test(code),'방 코드 6자리를 확인하세요.')
   const row=rooms.get(code)
   assert(row&&row.expires>now,'방이 종료됐거나 코드를 찾을 수 없어요.')
-  if(q.action==='read'&&q.rev===row.rev&&now<row.due)return {now,rev:row.rev}
+  presence=row.presence
+  if(q.action==='read'&&q.rev===row.rev&&now<row.due){
+   const seat=presence.ids.indexOf(key)
+   if(seat>=0)presence.seen[seat]=now
+   const away=seat>=0&&presence.seen.length===2&&now-presence.seen[1-seat]>=10000
+   return {now,rev:row.rev,next:Math.ceil(row.due),away}
+  }
   room=JSON.parse(row.data);rev=row.rev
  }
  let me=room.ids.indexOf(key),g=room.game
@@ -64,10 +70,24 @@ function match(raw,key,now,invite){
     room.game=g=E.create(room.map,room.names,now,g.round+1,room.types)
    }
   }else if(action==='quit'){
-   assert(g.winner<0&&g.round===q.round);g.winner=1-me;g.reason='기권';g.end=now
-  }else E.act(g,me,q,now)
+   assert(g.winner<0&&g.round===q.round);g.winner=1-me;g.reason='기권';g.start=g.end=now;g.pending=null
+  }else {
+   if(q.steps!==undefined){
+    assert(['move','fire'].includes(action)&&Array.isArray(q.steps)&&q.steps.length<=16)
+    for(const dir of q.steps){
+     assert(dir===1||dir===-1)
+     E.act(g,me,{action:'move',dir,round:q.round,turn:q.turn},now)
+    }
+   }
+   E.act(g,me,q,now)
+  }
   dirty=true
  }
+ // Only live players can refresh their own presence. Spectators cannot.
+ if(!presence)presence={ids:room.ids.slice(),seen:[now]}
+ if(presence.seen.length<room.ids.length)presence={ids:room.ids.slice(),seen:[now,now]}
+ if(me>=0)presence.seen[me]=now
+ const away=me>=0&&presence.seen.length===2&&now-presence.seen[1-me]>=10000
  let record=false
  if(g&&g.winner>=0&&!g.recorded){
   record=true
@@ -82,7 +102,7 @@ function match(raw,key,now,invite){
    scores=next
   }
   rev++
-  rooms.set(code,{data:JSON.stringify(room),rev,host:room.ids[0],started:!!g,expires:now+3600000,
+  rooms.set(code,{presence,data:JSON.stringify(room),rev,host:room.ids[0],started:!!g,expires:now+3600000,
     due:g&&g.winner<0?(g.pending?.until??g.end):Infinity})
  }
  if(q.rev===rev&&!dirty&&action==='read')return {now,rev}
@@ -91,7 +111,7 @@ function match(raw,key,now,invite){
   view.history=[0,0]
   for(const m of scores)if(ids.includes(m.a)&&ids.includes(m.b))view.history[ids.indexOf(m.winner===0?m.a:m.b)]++
  }
- return {...view,me,code,rev,now}
+ return {...view,me,code,rev,now,away}
 }
 function dispatch(raw,key,now,invite){
  try{return JSON.stringify(match(raw,key,now,invite))}

@@ -6,7 +6,7 @@ const [base,path]=process.argv.slice(2);
  try{
  const open=async(width,nick)=>{
   const p=await browser.newPage({viewport:{width,height:820},hasTouch:true,isMobile:true});
-  p.setDefaultTimeout(25000);
+  p.setDefaultTimeout(60000);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,90),m.location().url.split(':')[0].slice(0,12),p.url().endsWith('duel')?'game':'home')});
   await p.goto(base+path+'?entry=skip');
@@ -25,13 +25,35 @@ const [base,path]=process.argv.slice(2);
  const code=await a.textContent('#roomCode');assert.match(code,/^[A-Z2-9]{6}$/);
  await b.fill('#code',code);await b.click('#join');
  await Promise.all([a,b].map(p=>p.locator('#battle').waitFor()));
- await a.locator('#fire:enabled').tap();
+ // Hold the first movement response while further controls are used.
+ await a.locator('#fire:enabled').waitFor();
+ await a.route('**/worker-duel',async route=>{
+  if(route.request().postDataJSON().action==='move')await new Promise(resolve=>setTimeout(resolve,250));
+  await route.continue()
+ });
+ const x=await a.evaluate(()=>{move(1);return current().x});
+ assert.equal(x,240);
+ await a.waitForFunction(()=>movingNet);
+ assert.equal(await a.evaluate(()=>{for(let i=0;i<4;i++)move(1);return current().x}),320);
+ await a.evaluate(()=>shoot());
+ console.log('PASS immediate local movement, five moves then fire');
  for(const p of [a,b])await p.waitForFunction(()=>game.turn===2);
  assert.deepEqual(await a.evaluate(()=>game),await b.evaluate(()=>game));
+ assert.equal(await b.evaluate(()=>game.last.before.players[0].x),320);
+ // Simulate lost contact without forfeiting, then reconnect and explicitly leave.
+ await b.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});clearTimeout(timer)});
+ await a.locator('#linkState').waitFor();
+ assert.match(await a.textContent('#linkState'),/통신이 끊/);
+ await b.evaluate(()=>{delete document.hidden;scheduleRead()});
+ await a.locator('#linkState').waitFor({state:'hidden'});
+ assert.equal(await a.evaluate(()=>game.winner),-1);
+ console.log('PASS absent player warning and recovery');
  console.log('PASS coworker match, mobile 320/390, same shot on both clients');
  await b.click('#back');await b.click('#quit');
  await a.locator('#done').waitFor();
  assert.equal(await a.textContent('#dTitle'),'하늘 승리');
+ assert.match(await a.textContent('.leftNotice'),/상대방이 대전에서 나가/);
+ console.log('PASS opponent exit notice');
  await a.click('#done');await a.click('#rank');
  await a.waitForFunction(()=>document.querySelector('#rankRows')?.textContent.includes('1승'));
  await a.click('#closeDialog');await a.click('#backWork');

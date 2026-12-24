@@ -89,7 +89,7 @@ a.download{display:block;text-decoration:none;color:var(--mint);margin-top:20px;
 <section id="waiting" hidden class="panel"><h2>상대를 기다리는 중</h2><h1 id="roomCode"></h1><button id="copy">방 코드 복사</button><p>동료에게 이 코드를 알려 주세요. 같은 알파 작업자 화면에서 로봇 포격전을 열고 닉네임과 코드를 입력한 뒤 참가하면 시작됩니다.</p><button id="cancel">기체 선택으로</button></section>
 <section id="battle" hidden>
 <div class="hud"><div id="hp0"></div><div class="center"><div id="clock"></div><small id="wind"></small></div><div id="hp1"></div></div>
-<div id="stage"><canvas id="world" width="1920" height="960"></canvas><div class="overlay"><span id="location"></span><span id="phase"></span></div></div>
+<div id="stage"><div role="alert" id="linkState" hidden></div><canvas id="world" width="1920" height="960"></canvas><div class="overlay"><span id="location"></span><span id="phase"></span></div></div>
 <div id="controls" class="panel">
 <div class="control"><small>이동 <b id="fuel"></b></small><div class="tank"><i id="reserve"></i></div><div class="row"><button id="left" aria-label="왼쪽 이동">◀</button><button id="flip" aria-label="방향 전환">⇄</button><button id="right" aria-label="오른쪽 이동">▶</button></div></div>
 <div class="control"><small id="gunName"></small><div class="row" id="weapons"><button>1</button><button>2</button><button>SS</button></div></div>

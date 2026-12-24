@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"net/http/httptest"
 	"os"
@@ -117,5 +118,96 @@ func TestDuelWeapons274(t *testing.T) {
 				t.Fatal("shot not resolved", unit, gun)
 			}
 		}
+	}
+}
+
+func TestDuelPresence275(t *testing.T) {
+	var d duelStore
+	if err := d.init("demo", t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	ask := func(user string, ms int64, action string, rev int) map[string]any {
+		q := map[string]any{"action": action, "code": "ABCDEF", "map": 0, "unit": 0, "name": user, "rev": rev, "turn": 1, "round": 1, "dir": 1}
+		if action == "move" {
+			q["steps"] = []int{1, 1, 1, 1}
+		}
+		data, _ := json.Marshal(q)
+		s, err := d.dispatch(string(data), user, ms, "ABCDEF")
+		var v map[string]any
+		if err != nil || json.Unmarshal([]byte(s), &v) != nil || v["error"] != nil || strings.Contains(s, "\"ids\"") {
+			t.Fatalf("reply %s %.120s", action, s)
+		}
+		return v
+	}
+	ask("A", 0, "create", 0)
+	ask("B", 100, "join", 0)
+	v := ask("A", 1500, "move", 2)
+	if v["game"].(map[string]any)["players"].([]any)[0].(map[string]any)["x"] != float64(320) {
+		t.Fatal("queued steps")
+	}
+	ask("S", 9900, "read", 3)
+	if ask("A", 10099, "read", 3)["away"] != false || ask("A", 10100, "read", 3)["away"] != true {
+		t.Fatal("grace period")
+	}
+	ask("B", 10500, "read", 3)
+	if ask("A", 11000, "read", 3)["away"] != false {
+		t.Fatal("no reconnect")
+	}
+	ask("B", 12000, "quit", 3)
+	g := ask("A", 12050, "read", 3)["game"].(map[string]any)
+	if g["reason"] != "기권" || g["winner"] != float64(0) {
+		t.Fatal("quit")
+	}
+}
+
+// Simultaneous players and spectators must not block an input while waiting.
+func TestDuelWake275(t *testing.T) {
+	var d duelStore
+	dir := t.TempDir()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ask := func(id, body string) string {
+		v, err := d.exchange(ctx, dir, "demo", id, body)
+		if err != nil {
+			return "cancelled"
+		}
+		return v
+	}
+	var v struct{ Code string }
+	if json.Unmarshal([]byte(ask("host", `{"action":"create","name":"host","unit":3,"map":2}`)), &v) != nil || len(v.Code) != 6 {
+		t.Fatal("create")
+	}
+	room := `"code":"` + v.Code + `"`
+	const listen = 2
+	done := make(chan string, listen)
+	for _, id := range []string{"host", "viewer"} {
+		go func() { done <- ask(id, `{"action":"read","rev":1,"wait":true,`+room+"}") }()
+	}
+	for limit := time.Now().Add(time.Second); ; {
+		d.mu.Lock()
+		ready := d.wake[v.Code] != nil && d.wake[v.Code].refs == listen
+		d.mu.Unlock()
+		if ready {
+			break
+		}
+		if time.Now().After(limit) {
+			t.Fatal("listeners did not register")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	ask("guest", `{"action":"join","name":"guest","unit":2,`+room+"}")
+	for i := 0; i < listen; i++ {
+		select {
+		case msg := <-done:
+			if !strings.Contains(msg, `"rev":2`) {
+				t.Fatalf("stale room %.75s", msg)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("room update did not wake the viewer")
+		}
+	}
+	cancel()
+	if ask("host", `{"action":"read","rev":2,"wait":true,`+room+"}") != "cancelled" || len(d.wake) != 0 {
+		t.Fatal("disconnected request held")
 	}
 }

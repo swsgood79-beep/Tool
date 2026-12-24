@@ -25,7 +25,7 @@ let type=0,mode=0,game=null,room=null,delta=0,rev=0,busy=false,fetching=false,se
 let aim={},charge=0,motion=null,frameKey='',aiAt=0,choices=[],lastEmote=0
 const offline=globalThis.location?.protocol==='file:'
 
-const now=()=>Date.now()+delta, txt=(id,v)=>$(id).textContent=v
+const now=()=>Date.now()+delta, txt=(id,v)=>{const el=$(id);if(el.textContent!==String(v))el.textContent=v}
 function toast(str){txt('toast',str);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2600)}
 function modal(title,str){txt('dTitle',title);$('dBody').innerHTML=str;$('dialog').showModal()}
 $('closeDialog').onclick=()=>$('dialog').close()
@@ -258,10 +258,11 @@ function scenery(map){
  for(let x=0;x<960;x+=80){box(c,x,330,43,5,light);box(c,x+2,349,17,130,near)}
  return a
 }
+let deck=null,deckKey=""
 function terrain(c,s,time){
  const m=game.map,light=palettes[m][5],rim=['#588da2','#cd633b','#ab4d36','#56779a','#907182'][m]
  const panel=['#294259','#4f3b4a','#603c45','#2f4766','#3e384c'][m]
- function border(delta){
+ function border(c,delta){
   c.beginPath()
   s.land.forEach((y,i)=>c.lineTo(4*i,y+delta))
  }
@@ -271,7 +272,17 @@ function terrain(c,s,time){
   box(c,0,813,W,32,'#ff952c')
   for(let j=0;j<65;j++)oval(c,j*71%W,810-((time/11+j*51)%145),3,6,'#ffcd53aa')
  }
- c.save();border(0);c.lineTo(W,H+3);c.lineTo(0,H+3);c.closePath();c.clip()
+ // Only terrain damage changes the deck. Keep lava and status fields animated.
+ const key=m+'|'+s.land.join(',')+'|'+s.blocks.map(b=>b.x+':'+b.y).join(',')
+ if(deckKey!==key){
+  if(!deck){deck=document.createElement('canvas');deck.width=1920;deck.height=960}
+  const pen=deck.getContext('2d')
+  pen.setTransform(1920/W,0,0,960/H,0,0);pen.clearRect(0,0,W,H)
+  paint(pen);deckKey=key
+ }
+ c.drawImage(deck,0,0,W,H)
+ function paint(c){
+ c.save();border(c,0);c.lineTo(W,H+3);c.lineTo(0,H+3);c.closePath();c.clip()
  box(c,0,0,W,H,'#0e1929')
  for(let j=0;j<40;j++){
   let x=j*42,y=ground(s,x+21)
@@ -306,9 +317,9 @@ function terrain(c,s,time){
   }
  }
  for(let [dy,color,w] of [[15,'#0a1623',31],[9,rim,17],[9,'#273748',11],[0,light,6]]){
-  border(dy);c.lineWidth=w;c.strokeStyle=color;c.stroke()
+  border(c,dy);c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
- c.setLineDash([14,13]);border(9);c.strokeStyle='#ffc24f';c.lineWidth=7;c.stroke();c.restore()
+ c.setLineDash([14,13]);border(c,9);c.strokeStyle='#ffc24f';c.lineWidth=7;c.stroke();c.restore()
  for(let o of s.blocks){
   let {x,y}=o
   if(m===0||m===1)line(c,x+26,0,x+26,y,'#12293989',2)
@@ -316,6 +327,7 @@ function terrain(c,s,time){
   line(c,x+2,y+2,x+50,y+2,light,4)
   for(let i=0;i<4;i++)line(c,x+7+11*i,y+18,x+14+11*i,y+8,'#142438',5)
   box(c,x+3,y+21,46,3,'#ffd260')
+ }
  }
  for(let f of s.fields){
   let [n,col]=E.zones[f.k],y=ground(s,f.x)
@@ -386,11 +398,16 @@ function projectile(c,z,time,col,w){
  if(!z.out)burst(c,z.x,z.y,z.apex?27:w.r,z.kind==='vacuum'?col:z.kind==='heavy'?'#ff8a27':col,(time-z.until)/600,z.kind==='vacuum')
 }
 function drawWorld(time){
- const s=game,c=$('world').getContext('2d'),l=s.last,anim=l&&time<s.start,pend=s.pending
+ const s=launching?.copy||game,c=$('world').getContext('2d'),l=s.last,pend=s.pending
+ if(launching){
+  const impact=pend?pend.until:l.at+Math.min(...l.shots.map(z=>z.until))
+  time=Math.min(time,launching.at+160,impact-1)
+ }
+ const anim=l&&time<s.start
  const displayed=anim?l.before:s,side=anim?l.i:s.side,p=displayed.players[side],u=U[p.type],q=anim?l.q:pend?pend.q:aim
  const ms=anim?time-l.at:pend?time-pend.at:0,ended=anim&&ms>=l.duration,a=ended?clamp((ms-l.duration)/390,0,1):0
  const shots=anim?l.shots:pend?[{...pend.z,kind:"elbow",from:0,until:pend.until-pend.at}]:[]
- if(shots.length)mix.shot(anim?l.at:pend.at,ms,shots,q.gun===2)
+ if(shots.length&&!launching)mix.shot(anim?l.at:pend.at,ms,shots,q.gun===2)
  if(!sky)sky=scenery(s.map)
  c.save();camera(c,time,anim,shots,ms,p,p.type===3&&q.gun===2)
  let shake=0
@@ -522,7 +539,12 @@ function show(page){
  for(let k of ['lobby','waiting','battle'])$(k).hidden=k!==page
  document.body.classList.toggle('playing',page==='battle')
 }
+let timer=0,misses=0,steps=[],queuedFire=null,movingNet=false,launching=null,moveTimer=0
+function dropPrediction(){
+ clearTimeout(moveTimer);steps=[];queuedFire=launching=null;movingNet=false
+}
 function home(){
+ clearTimeout(timer);dropPrediction();misses=0;$('linkState').hidden=true
  mix.end();drag=null;stopRepeat()
  releaseLandscape();session++;game=room=motion=null;aiAt=charge=delta=rev=0;busy=fetching=ending=false
  $('dialog').close();show('lobby');modeSet(mode)
@@ -531,6 +553,7 @@ $('camera').onclick=()=>{cameraAuto=!cameraAuto;txt('camera',cameraAuto?'자동 
 function explainMap(){txt('brief',E.briefs[+$('map').value])}
 $('map').onchange=explainMap;explainMap()
 function enter(g){
+ dropPrediction();$('linkState').hidden=true
  mix.start()
  game=g;sky=null;cam={x:0,y:0,z:1};frameKey='';ending=false;charge=0;choices=[{},{}];motion=null;aiAt=0
  $('dialog').close();show('battle');ready()
@@ -547,34 +570,70 @@ $('cancel').onclick=home
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);toast('방 코드를 복사했습니다.')}catch{toast(room.code)}}
 async function api(data){
  const r=await fetch('/worker-duel',{method:'POST',headers:{'Content-Type':'application/json','X-Alpha-Board':location.pathname.split('/')[2]},body:JSON.stringify(data),signal:AbortSignal.timeout?.(9000)})
- let v=await r.json();if(!r.ok||v.error)throw Error(v.error||'접속을 확인하세요.');return v
+ let v=await r.json();if(!r.ok||v.error)throw Error(v.error||'접속을 확인하세요.');v.elapsed=Number(r.headers.get('X-Duel-Elapsed'))||0;return v
+}
+function scheduleRead(delay=0){
+ clearTimeout(timer)
+ if(room&&!document.hidden&&!fetching&&!busy&&!movingNet&&!steps.length)
+  timer=setTimeout(()=>online('read',{},true),delay)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleRead()})
+function connection(v){
+ const status=$('linkState')
+ const offline=!!v?.away&&room?.me>=0&&game?.winner<0
+ if(!status.hidden&&!offline&&!misses&&game?.winner<0)toast('대전 연결이 복구되었습니다.')
+ status.hidden=!offline&&!misses
+ if(!status.hidden)status.textContent=misses?'서버에 다시 연결하는 중입니다.':'상대방과 통신이 끊겼습니다. 재접속을 기다리고 있습니다.'
 }
 async function online(action,obj={},poll=false){
- if((busy&&!poll)||(poll&&fetching))return
+ if((busy&&!poll)||(poll&&(fetching||busy||movingNet||steps.length||document.hidden)))return
+ if(!poll&&action==='emote'&&(movingNet||steps.length||queuedFire))return toast('이동 후 보내 주세요.')
  if(!room&&!poll&&action!=='create')landscape()
- const gen=session,at=Date.now()
- if(poll)fetching=true;else busy=true
+ const gen=session,at=Date.now(),march=action==='move'
+ if(poll)fetching=true
+ else if(march)movingNet=true
+ else busy=true
  try{
-  let v=await api({action,code:room?.code,rev,round:game?.round,turn:game?.turn,...obj})
-  if(gen!==session||v.rev<rev)return
-  delta=v.now-Math.round((at+Date.now())/2)
-  if(!v.code)return
-  rev=v.rev;room={...room,...v};store.save('room',room.code);store.save('nick',$('nick').value)
+  const v=await api({action,code:room?.code,rev,round:game?.round,turn:game?.turn,...obj,wait:poll})
+  if(gen!==session||v.rev<rev||(poll&&(busy||movingNet||steps.length||queuedFire)))return
+  misses=0
+  // Long-poll time belongs to the server, not the network round trip.
+  const offset=v.now-Math.round((at+Date.now()+v.elapsed)/2)
+  delta=!room||Math.abs(offset-delta)>500?offset:Math.round(delta*.8+offset*.2)
+  if(!v.code){connection(v);return}
+  rev=v.rev;room={...room,...v}
+  if(!poll||!game){store.save('room',room.code);store.save('nick',$('nick').value)}
   if(!v.game){txt('roomCode',v.code);show('waiting');return}
   if(!game||v.game.round!==game.round)enter(v.game)
-  else{
+  else if(!(march&&steps.length&&v.game.turn===game.turn&&v.game.winner<0)){
    if(game.turn===v.game.turn)for(let j of [0,1])if(game.players[j].x!==v.game.players[j].x)motion={i:j,x:game.players[j].x,until:now()+200}
    game=v.game;ready()
   }
+  connection(v)
   for(let j=0;j<2;j++){
    let em=v.emotes[j]
    if(em&&em.at>lastEmote&&now()-em.at<3200){toast(v.names[j]+' · '+emotes[em.emoji]);lastEmote=em.at}
   }
   if(action==='again'&&game.winner>=0)txt('rematch','상대 동의 대기 중')
- }catch(e){if(session===gen&&(!poll||!room)){if(!room)releaseLandscape();toast(e.message)}}
- finally{if(session===gen){if(poll)fetching=false;else busy=false}}
+ }catch(e){
+  if(session!==gen)return
+  if(!poll){
+   if(!room)releaseLandscape()
+   if(march||action==='fire'){dropPrediction();game=room.game;motion=null;rev=0}
+   toast(e.message)
+  }else if(++misses>=2)connection(null)
+ }finally{
+  if(session===gen){
+   if(poll)fetching=false
+   else if(march)movingNet=false
+   else busy=false
+   if(action==='fire')launching=null
+   if(game?.winner>=0)dropPrediction()
+   if(!busy&&!movingNet&&(steps.length||queuedFire))flushMoves()
+   else scheduleRead(misses?Math.min(4000,misses*600):12)
+  }
+ }
 }
-setInterval(()=>{if(room&&!busy&&!document.hidden)online('read',{},true)},450)
 const emotes=['멋진 한 발!','파이팅!','아깝다!','좋은 승부!']
 $('emote').onclick=()=>{
  modal('응원 보내기',emotes.map((v,j)=>'<button id="em'+j+'">'+v+'</button>').join(' '))
@@ -595,19 +654,34 @@ function endGame(){
  ending=true;charge=0
  if(!mode)record(game.winner)
  let i=game.winner,v=game.players[i]
- modal(v.name+' 승리','<h3>'+U[v.type].id+' · '+game.reason+'</h3><p>남은 체력 '+v.hp+' HP'+(room?'　이번 방 '+room.wins.join(' : ')+'　누적 '+(room.history||room.wins).join(' : '):'')+'</p><div class="row">'+(room?.me===-1?'':'<button class="primary" id="rematch">재대결</button>')+'<button id="done">기체 선택으로</button></div>')
+ const left=room&&game.reason==='기권'
+ if(left)$('dialog').close()
+ modal(v.name+' 승리',(left?'<p role="alert" class="leftNotice">'+(room.me===i?'상대방이 대전에서 나가 통신이 끊겼습니다.':game.players[1-i].name+' 님이 대전에서 나갔습니다.')+'</p>':'')+'<h3>'+U[v.type].id+' · '+game.reason+'</h3><p>남은 체력 '+v.hp+' HP'+(room?'　이번 방 '+room.wins.join(' : ')+'　누적 '+(room.history||room.wins).join(' : '):'')+'</p><div class="row">'+(room?.me===-1?'':'<button class="primary" id="rematch">재대결</button>')+'<button id="done">기체 선택으로</button></div>')
  $('done').onclick=home
+ if(left&&$('rematch'))$('rematch').hidden=true
  if(room?.me!==-1)$('rematch').onclick=()=>room?online('again'):start(game.round+1)
 }
 $('back').onclick=()=>{
  if(game.winner>=0){ending=false;return endGame()}
  if(room?.me===-1)return home()
  modal('대전을 종료할까요?','<p>진행 중인 대전은 기권 처리됩니다.</p><button id="quit">기권하고 나가기</button>')
- $('quit').onclick=async()=>{if(room){await online('quit');if(!game||game.winner<0)return}else if(!mode)record(1);home()}
+ $('quit').onclick=async()=>{
+  if(room){
+   const gen=session
+   $('quit').disabled=true
+   clearTimeout(moveTimer);steps=[];queuedFire=null
+   while(gen===session&&(busy||movingNet))await new Promise(resolve=>setTimeout(resolve,40))
+   if(gen!==session||game.winner>=0)return
+   await online('quit')
+   if(gen!==session||!game)return
+   if(game.winner<0){$('quit').disabled=false;return}
+  }else if(!mode)record(1)
+  home()
+ }
 }
 const current=()=>game.players[game.side]
 function mine(){return mode===0?game.side===0:mode===1||room?.me===game.side}
-function canPlay(){return game&&game.winner<0&&!game.pending&&mine()&&!busy&&now()>=game.start&&now()<game.end}
+function canPlay(){return !queuedFire&&game&&game.winner<0&&!game.pending&&mine()&&!busy&&now()>=game.start&&now()<game.end}
 function canDive(){return game&&game.winner<0&&game.pending&&mine()&&!busy&&now()<game.pending.until}
 function ready(){
  const k=game.round+'/'+game.turn
@@ -623,10 +697,49 @@ function normalize(){
  let [lo,hi]=E.angles(game,current(),aim.dir)
  aim.angle=clamp(aim.angle,lo,hi)
 }
+// Predict our own movement only. The room still checks every step, the
+// turn number and the shot, and is the only source of HP, score and wins.
+function predictMove(a){
+ if(steps.length>=16)return
+ const next={...game,players:game.players.map(p=>({...p}))}
+ try{E.act(next,game.side,{...a,turn:game.turn,round:game.round},now())}
+ catch(e){toast(e.message);return}
+ const i=game.side,x=current().x
+ const start=motion?.i===i?x+(motion.x-x)*clamp((motion.until-now())/200,0,1):x
+ motion={i,x:start,until:now()+200}
+ steps.push(a.dir)
+ if(next.winner<0){game=next;normalize()}
+ else return flushMoves()
+ if(steps.length===1)moveTimer=setTimeout(flushMoves,30)
+}
+function flushMoves(){
+ if(!room||movingNet||busy||(!steps.length&&!queuedFire))return
+ clearTimeout(moveTimer)
+ const batch=steps;steps=[]
+ if(queuedFire){
+  const shot=queuedFire;queuedFire=null
+  return online('fire',{...shot,steps:batch})
+ }
+ const dir=batch.pop()
+ return online('move',{dir,steps:batch})
+}
 function action(a){
  const i=game.side,p=current(),x=p.x
  if(a.action==='fire')choices[i]={...aim}
- if(room)return online(a.action,a)
+ if(room){
+  if(a.action==='move')return predictMove(a)
+  if(a.action==='fire'){
+   queuedFire=a
+   // Show the initial trajectory while waiting, never a predicted hit.
+   const copy=JSON.parse(JSON.stringify(game)),at=now()
+   try{
+    E.act(copy,i,{...a,turn:game.turn,round:game.round},at)
+    launching={copy,at}
+   }catch{launching=null}
+   return flushMoves()
+  }
+  return online(a.action,a)
+ }
  try{
   E.act(game,i,{...a,turn:game.turn,round:game.round},now())
   if(a.action==='move'){motion={x,i,until:now()+200};normalize()}

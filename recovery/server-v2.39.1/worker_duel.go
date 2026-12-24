@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	"embed"
 	"encoding/base64"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -38,6 +40,7 @@ var duelPage = sync.OnceValue(func() string {
 // The arena never holds the project lock while resolving trajectories or writing scores.
 type duelStore struct {
 	mu       sync.Mutex
+	wake     map[string]*duelSignal
 	board    string
 	dispatch func(string, string, int64, string) (string, error)
 }
@@ -88,6 +91,75 @@ func (d *duelStore) call(dir, board, owner, raw string) (string, error) {
 	return d.dispatch(raw, hashToken("duel:"+board+":"+owner), time.Now().UnixMilli(), string(code))
 }
 
+type duelSignal struct {
+	ready chan struct{}
+	refs  int
+}
+
+// Subscribe before checking the revision so that a simultaneous shot cannot
+// slip between the check and the wait. Never hold the JS or ERP lock waiting.
+func (d *duelStore) exchange(ctx context.Context, dir, board, owner, raw string) (string, error) {
+	var q struct {
+		Action, Code string
+		Wait         bool
+		Rev          int
+	}
+	if json.Unmarshal([]byte(raw), &q) != nil || len(q.Code) != 6 {
+		return d.call(dir, board, owner, raw)
+	}
+	if q.Action != "read" || !q.Wait || q.Rev <= 0 {
+		result, err := d.call(dir, board, owner, raw)
+		if q.Action != "read" && q.Action != "watch" && q.Action != "rank" && err == nil && !strings.HasPrefix(result, `{"error":`) {
+			d.mu.Lock()
+			if ch := d.wake[q.Code]; ch != nil {
+				close(ch.ready)
+				delete(d.wake, q.Code)
+			}
+			d.mu.Unlock()
+		}
+		return result, err
+	}
+	d.mu.Lock()
+	if d.wake == nil {
+		d.wake = make(map[string]*duelSignal)
+	}
+	if d.wake[q.Code] == nil {
+		d.wake[q.Code] = &duelSignal{ready: make(chan struct{})}
+	}
+	ch := d.wake[q.Code]
+	ch.refs++
+	d.mu.Unlock()
+	defer func() {
+		d.mu.Lock()
+		ch.refs--
+		if ch.refs == 0 && d.wake[q.Code] == ch {
+			delete(d.wake, q.Code)
+		}
+		d.mu.Unlock()
+	}()
+	result, err := d.call(dir, board, owner, raw)
+	var ack struct {
+		Rev  int
+		Next int64
+	}
+	if err != nil || len(result) > 256 || json.Unmarshal([]byte(result), &ack) != nil || ack.Rev != q.Rev {
+		return result, err
+	}
+	delay := 1800 * time.Millisecond
+	if ack.Next > 0 {
+		delay = min(delay, time.Until(time.UnixMilli(ack.Next)))
+	}
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case <-ch.ready:
+	case <-timer.C:
+	}
+	return d.call(dir, board, owner, raw)
+}
+
 func (a *App) duelHTTP(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	if a.machiningGate(w, r) || a.purchasingGate(w, r) {
@@ -121,7 +193,9 @@ func (a *App) duelHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "올바르지 않은 요청입니다.", 400)
 		return
 	}
-	result, err := a.duel.call(a.dir, board, owner, string(data))
+	started := time.Now()
+	result, err := a.duel.exchange(r.Context(), a.dir, board, owner, string(data))
+	w.Header().Set("X-Duel-Elapsed", strconv.FormatInt(time.Since(started).Milliseconds(), 10))
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err != nil {
 		w.WriteHeader(500)
