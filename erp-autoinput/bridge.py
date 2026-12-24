@@ -79,7 +79,9 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             sample_values.validate(parse_product(job.product),assigned)
             results=list(results)
             for i,number in assigned.items():
-                require(not results[i] and not notes[i],f"{i+1}행의 입력 계획이 중복됩니다.")
+                labelled=((i,"비고") in approved_cells and notes[i].endswith(sample_values.SELECTION_NOTE)
+                          and precheck and final_check)
+                require(not results[i] and (not notes[i] or labelled),f"{i+1}행의 입력 계획이 중복됩니다.")
                 results[i]=number
         if any(results) and hasattr(grid,"cols"):
             require(grid.cols.count("측정값1")==1,"측정값1 열을 찾지 못해 입력을 중단합니다.")

@@ -77,10 +77,10 @@ def review(d,old,i,changes,keep=False,*,allow_existing=False):
     """Authorise only this proposal and this exact persisted row."""
     source=row_source(d,old,i)
     prior,proposed=source[2:]
-    require(not set(conflicts(d,i,prior,proposed)).difference(changes) or keep,'도우미 값과 다른 ERP 값을 확인하고 기존 값 유지를 선택하세요.')
+    require(old.complete() or not set(conflicts(d,i,prior,proposed)).difference(changes) or keep,'도우미 값과 다른 ERP 값을 확인하고 기존 값 유지를 선택하세요.')
     values=[None]*3
     for k,text in changes.items():
-        require(k in (0,1,2) and (not prior[k] or allow_existing and not old.complete()),'이미 저장된 ERP 값은 수정할 수 없습니다.')
+        require(k in (0,1,2) and (not prior[k] or allow_existing),'이미 저장된 ERP 값은 수정할 수 없습니다.')
         require(isinstance(text,str) and len(text)<=120 and all(c.isprintable() for c in text),
                 '한 줄에 120자 이내로 입력하세요.')
         text=text.strip()
@@ -89,7 +89,7 @@ def review(d,old,i,changes,keep=False,*,allow_existing=False):
         if i in READINGS and k==1:
             raise ValueError('실측값은 실측 입력란에 반영하세요.')
         values[k]=text
-    if i==3 and not prior[0] and not proposed[0] and values[0] is None and values[1]:
+    if not old.complete() and i==3 and not prior[0] and not proposed[0] and values[0] is None and values[1]:
         values[0]=values[1]
     return Review(source,tuple(values),bool(keep))
 
@@ -158,48 +158,81 @@ def prepare(d,old,actual,examples=None,edits=None,*,replace_readings=False):
     return plan,errors
 
 def correction_rows(d,old):
-    if not old.complete():return set()
-    return {r for r in READINGS if d.result[r]!='N/A' and numeric_reading(r,old.values[r][1])}
+    return {r for r in READINGS if d.result[r]!='N/A' and old.values[r][1]!='N/A'}
 
-def correction_plan(d,old,entered):
-    """A completed certificate starts from the exact stored cells, including empty ones."""
+def revision_changes(d,old):
+    return tuple((r,col,before,after) for k,r in enumerate(included(d,old))
+                 for col,(before,after) in enumerate(zip(old.values[k],(d.std[r],d.result[r],d.notes[r])))
+                 if before!=after)
+
+def revision_issues(p):
+    errors=[]
+    for r,k,_,value in p.corrections:
+        if not value and not (r in p.blank_rows and r in (12,13) and k<2 and not p.std[r] and not p.result[r]):
+            errors.append(f'{r+1}행 입력값 확인')
+        if r in READINGS and k in (0,1) and p.result[r]!='N/A':
+            try:
+                number=br_rules.reading(p.result[r],READINGS[r],r!=2)
+                limit=p.std[r].removeprefix('±')
+                if limit and float(number.removeprefix('±'))>float(limit):
+                    errors.append(READINGS[r]+' 기준 초과')
+            except ValueError:errors.append(READINGS[r]+' 기준·실측 확인')
+    return errors
+
+def correction_plan(d,old,entered,*,selected=None,edits=None,drives=()):
+    """Start with the saved snapshot. Only user actions create a delta."""
     require(old.complete(),'완료된 성적서를 다시 조회하세요.')
     p=replace(d,std=['']*len(d.names),result=['']*len(d.names),notes=['']*len(d.names),
               hints=['ERP 기존 값']*len(d.names),replace_readings=False,assigned={},overwrite=set(),
               blank_rows=set(),unresolved=set(),corrections=())
+    issues=[]
     for k,r in enumerate(included(d,old)):
         p.std[r],p.result[r],p.notes[r]=old.values[k]
+        if r in drives and r in (12,13):
+            if r in d.unresolved:issues.append(d.hints[r])
+            elif r in d.blank_rows or (r,FIELDS[0]) in d.overwrite:
+                p.std[r],p.result[r]=d.std[r],d.result[r]
+                if r in d.blank_rows:p.blank_rows.add(r)
+        edit=(edits or {}).get(r)
+        if edit:
+            if edit.source!=row_source(d,old,r):
+                issues.append(f'{r+1}행 변경됨 · 다시 확인')
+                continue
+            for column,val in zip((p.std,p.result,p.notes),edit.changes):
+                if val is not None:column[r]=val
     allowed=correction_rows(d,old)
-    changes=[]
-    issues=[]
-    for r,text in sorted(entered.items()):
+    for r,text in {**(selected or {}),**entered}.items():
         if r not in allowed:
-            issues.append('수정 대상이 아닌 항목입니다.')
+            issues.append('해당 없는 항목입니다.')
             continue
         try:
             value=br_rules.reading(text,READINGS[r],r!=2)
             require(value,READINGS[r]+' 실측값을 입력하세요.')
-            if value==br_rules.reading(p.result[r],READINGS[r],r!=2):continue
-            limit=p.std[r].removeprefix('±')
-            if limit and float(value.removeprefix('±'))>float(limit):
-                issues.append(READINGS[r]+' 기준 초과')
-            if p.notes[r]==sample_values.ORIGIN:issues.append(READINGS[r]+' 이전 선정값 비고 확인')
+            before=p.result[r]
+            if numeric_reading(r,before) and value==br_rules.reading(before,READINGS[r],r!=2):continue
         except ValueError:
-            issues.append(READINGS[r]+' 기준·실측 확인')
+            issues.append(READINGS[r]+' 실측값 확인')
             continue
-        changes.append((r,p.result[r],value))
         p.result[r]=value
-        p.overwrite.add((r,FIELDS[1]))
-    p.corrections=tuple(changes)
-    return p,issues
+        if r not in entered:
+            p.assigned[r]=value
+            p.notes[r]=sample_values.selection_note(p.notes[r])
+            if len(p.notes[r])>120:issues.append(READINGS[r]+' 비고 길이 확인')
+        elif p.notes[r].endswith(sample_values.SELECTION_NOTE):
+            p.notes[r]=p.notes[r].removesuffix(sample_values.SELECTION_NOTE)+'실측 입력'
+        elif p.notes[r]==sample_values.ORIGIN:issues.append(READINGS[r]+' 이전 선정값 비고 확인')
+    p.corrections=revision_changes(p,old)
+    p.overwrite={(r,FIELDS[k]) for r,k,_,_ in p.corrections}
+    return p,issues+revision_issues(p)
 
 def check_correction(d,old):
-    require(old.complete() and d.corrections and not d.assigned and not d.replace_readings
-            and not d.blank_rows,'완료 축은 직접 수정한 실측값만 저장할 수 있습니다.')
-    expected,errors=correction_plan(d,old,{r:v for r,_,v in d.corrections})
-    require(not errors and expected.corrections==d.corrections and expected.overwrite==d.overwrite and
-            (expected.std,expected.result,expected.notes)==(d.std,d.result,d.notes),
-            '완료 축 수정 범위나 값이 변경됐습니다. 다시 확인하세요.')
+    require(old.complete() and d.corrections and not d.replace_readings and
+            d.corrections==revision_changes(d,old) and
+            d.overwrite=={(r,FIELDS[col]) for r,col,_,_ in d.corrections} and
+            not revision_issues(d),'완료 축 수정 범위나 값이 변경됐습니다. 다시 확인하세요.')
+    for r in d.assigned:
+        require((r,FIELDS[1]) in d.overwrite and d.notes[r].endswith(sample_values.SELECTION_NOTE),
+                '선정값과 실측값 표시를 확인하세요.')
 
 def snapshot(grid,d):
     return tuple(tuple(grid.read(i,col).strip() for col in FIELDS)
@@ -243,7 +276,7 @@ def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
                             for field,v,w in zip(FIELDS,row,want)))
     return tuple(target)
 
-def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
+def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,on_saved=None):
     """Run in a single COM apartment. Never retry a potentially dispatched save."""
     def guard():
         require(not stop(),"중지 요청 · ERP에서 마지막 축을 확인하세요.")
@@ -333,7 +366,9 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
             standards=['']*len(d.names)
             notes=['']*len(d.names)
             results=['']*len(d.names)
-            for row,_,value in d.corrections:results[row]=value
+            for row,col,_,value in d.corrections:
+                if col==1 and row in d.assigned:continue
+                (standards,results,notes)[col][row]=value
         bridge.write_cells(grid,job,d.names,standards,notes,stop,results=results,
                            assigned=d.assigned,precheck=precheck,final_check=final_check,replacements=replacements,approved_cells=d.overwrite if approved else ())
         guard()
@@ -349,4 +384,5 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
                 break
             guard()
         else:raise ValueError("저장 결과 불일치 · 다시 저장하지 않고 중지했습니다.")
+        if on_saved:on_saved(job,proof)
         report(job,"저장 확인 완료")

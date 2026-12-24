@@ -77,7 +77,7 @@ def confirm_drives(view,updates,parent):
     if updates.get('motor_blank'):m='빈칸 (기존 값 삭제)'
     if updates.get('reducer_blank'):r='빈칸 (기존 값 삭제)'
     return messagebox.askyesno('수주 전체 적용',
-        f'{view.order} 수주의 미완료 축에 설정을 적용할까요?\n\n모터    {m}\n감속기    {r}\n\n저장하면 선택한 기준치와 측정값을 교체합니다. 완료된 축은 유지합니다.',
+        f'{view.order} 수주의 전체 축에 설정을 적용할까요?\n\n모터    {m}\n감속기    {r}\n\n저장하면 선택한 기준치와 측정값을 교체합니다. 작성 완료된 축도 포함합니다.',
         parent=parent,default='no')
 
 def change_drives(view,updates,all_jobs):
@@ -104,7 +104,9 @@ def change_drives(view,updates,all_jobs):
     view.app.batch_choices.update(changed)
     for idx in new_plans:
         for row,key in ((12,'motor'),(13,'reducer')):
-            if key in updates:getattr(view,'edits',{}).get(idx,{}).pop(row,None)
+            if key in updates:
+                getattr(view,'edits',{}).get(idx,{}).pop(row,None)
+                if hasattr(view,'drive_changes'):view.drive_changes.setdefault(idx,set()).add(row)
     view.plans.update(new_plans)
     return len(new_plans)
 
@@ -190,7 +192,7 @@ class Drives(Popup):
             self.error.config(text=str(ex))
             return
         for i in v.display_rows() if whole else (self.i,):v.refresh(i)
-        self.finish(f'모터·감속기 설정 반영 · 미완료 검사표 {n}개 · 아직 ERP에 저장하지 않았습니다.')
+        self.finish(f'모터·감속기 설정 반영 · 검사표 {n}개 · 아직 ERP에 저장하지 않았습니다.')
 
 class Item(Popup):
     def __init__(self,view,row):
@@ -212,7 +214,7 @@ class Item(Popup):
         self.fields=[]
         self.initial=(p.std[row],p.result[row],p.notes[row])
         self.locked=set()
-        self.conflicts=batch.conflicts(d,row,prior,proposed)
+        self.conflicts=() if old.complete() else batch.conflicts(d,row,prior,proposed)
         for k,title in enumerate(('기준치','측정값','비고')):
             suggested=proposed[k]
             if k==1 and row in p.assigned:suggested=p.result[row]+' (선정)'
@@ -222,7 +224,7 @@ class Item(Popup):
             field=ttk.Entry(grid,width=21)
             field.insert(0,self.initial[k])
             reading=k==1 and row in batch.READINGS
-            if (reading and row not in view.editable(i)) or (row in d.blank_rows and k<2):
+            if (reading and row not in view.editable(i)) or (row in p.blank_rows and k<2):
                 field.configure(state='readonly',style='Saved.TEntry')
                 self.locked.add(k)
             field.grid(row=k+1,column=3,padx=6,pady=5,ipady=3,sticky='ew')
@@ -251,7 +253,7 @@ class Item(Popup):
                     variable=self.share,style='Review.TCheckbutton').pack(anchor='w',pady=(8,0))
                 self.label(w,'체크하지 않은 축도 포함합니다. 공통으로 확인된 속도만 적용하세요. 비고는 복사하지 않습니다.',
                            9,fg='#49627d',wraplength=585,justify='left').pack(anchor='w')
-            if excluded:self.label(w,f'기존 입력·완료·확인 필요 등 {excluded}개 축은 일괄 적용에서 제외합니다.',9,fg='#884500').pack(anchor='w')
+            if excluded:self.label(w,f'기존 입력·확인 필요 등 {excluded}개 축은 일괄 적용에서 제외합니다.',9,fg='#884500').pack(anchor='w')
         if not self.peers:
             self.label(w,'수정한 내용은 이 시리얼의 입력안에 반영되며 일괄 저장 시 적용됩니다.',9,fg='#49627d').pack(anchor='w',pady=(6,0))
         apply_button=self.btn(self.footer,'동일 품번 반영' if self.peers else '현재 항목 반영',self.apply,True)
@@ -281,7 +283,10 @@ class Item(Popup):
         if batch.row_source(d,old,r)!=self.source:
             return self.error.config(text='저장값 또는 설정이 변경됐습니다. 항목을 다시 여세요.')
         edits=v.edits.get(i,{}).copy()
-        initial,_=batch.prepare(d,old,actual,v.examples[i],replace_readings=v.replace_readings)
+        if old.complete():
+            initial,_=batch.correction_plan(d,old,actual if v.replace_readings else {},
+                        selected=v.redrawn.get(i,{}) if v.replace_readings else {},drives=v.drive_changes.get(i,()))
+        else:initial,_=batch.prepare(d,old,actual,v.examples[i],replace_readings=v.replace_readings)
         base=(initial.std[r],initial.result[r],initial.notes[r])
         changes={k:f.get().strip() for k,f in enumerate(self.fields)
                  if k not in self.locked and f.get().strip()!=base[k]}

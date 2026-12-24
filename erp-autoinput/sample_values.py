@@ -29,13 +29,16 @@ def bands(p):
     return ranges
 
 
-def draw(ranges,previous=None,rng=random,*,different_each=False):
+def draw(ranges,previous=None,rng=random,*,different_each=False,stored=None):
     """Weight integers near the model's nominal point. Avoid identical sets."""
     result={}
     for i,((low,high),target,sign,unit) in ranges.items():
         values=range(low,high+1)
         if different_each and previous and i in previous and low<high:
             values=[n for n in values if f"{sign}{n}"!=previous[i][0]]
+            # Repeated redraws should still produce a change from the saved report.
+            if stored and i in stored and len(values)>1:
+                values=[n for n in values if f"{sign}{n}"!=stored[i]]
         width=max(.5,(high-low)/4)
         weights=[1/(1+((n-target)/width)**2) for n in values]
         val=rng.choices(values,weights=weights,k=1)[0]
@@ -51,6 +54,11 @@ def draw(ranges,previous=None,rng=random,*,different_each=False):
 
 # Recognize the note used by 0.24 on existing ERP records.
 ORIGIN = "미실측·난수"
+SELECTION_NOTE = "규칙 선정(미실측)"
+
+def selection_note(text):
+    if text.endswith(SELECTION_NOTE):return text
+    return (text+" · " if text else "")+SELECTION_NOTE
 
 
 def validate(product, selected):

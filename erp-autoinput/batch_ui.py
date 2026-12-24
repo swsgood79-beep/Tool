@@ -46,7 +46,6 @@ def changes_for(d,r,prior):
 
 class Dialog:
     replace_readings=False
-    allow_completed=False
     def __init__(self,app,rules,btn,label,table):
         self.app=app
         self.jobs=list(app.jobs)
@@ -68,8 +67,11 @@ class Dialog:
         self.held=set()
         self.sort_column=None
         self.descending=False
+        # Only stale records awaiting a reload are unavailable.
         self.finished=set()
-        self.corrections={}
+        self.completed=set()
+        self.redrawn={}
+        self.drive_changes={}
         self.current=None
         self.buttons=[]
         self.actual=app.batch_actual
@@ -137,14 +139,10 @@ class Dialog:
         info=bar('top')
         self.replace_readings=True
         self.replace_var=tk.BooleanVar(master=w,value=True)
-        opt=ttk.Checkbutton(info,text='미완료 축 소음·반복·평행도 교체',variable=self.replace_var,command=self.toggle_replacement)
+        opt=ttk.Checkbutton(info,text='기존 소음·반복정밀도·LM 평행도 교체',variable=self.replace_var,command=self.toggle_replacement)
         opt.pack(side='left',padx=(0,14))
         self.buttons.append(opt)
-        self.completed_var=tk.BooleanVar(master=w,value=False)
-        self.completed_box=ttk.Checkbutton(info,text='작성 완료 축 수정 허용',variable=self.completed_var,command=self.toggle_completed)
-        self.completed_box.pack(side='left',padx=(0,12))
-        self.buttons.append(self.completed_box)
-        self.details_note=label(info,'보라색은 규칙 선정값입니다. 완료 축은 실측값만 수정됩니다.',9,fg='#6631a3')
+        self.details_note=label(info,'보라색은 규칙 선정값입니다. 실측값이 있으면 입력하거나 붙여넣으세요.',9,fg='#6631a3')
         self.details_note.pack(anchor='w')
         self.details=table(w,['No','검사 항목','기준치','측정값','비고','근거 / 확인 사항'],[44,220,97,104,105,228],10,[0])
         self.details.bind('<Double-Button-1>',self.double)
@@ -159,7 +157,7 @@ class Dialog:
         i=self.current
         if self.app.busy or i is None:return False
         if not drive and (i not in self.plans or i in self.finished):
-            self.status.config(text=self.blocked.get(i,'이미 작성이 완료된 축입니다.'))
+            self.status.config(text=self.blocked.get(i,'ERP 저장값이 바뀌었습니다. 저장값 다시 조회를 누르세요.'))
             return False
         if self.dirty(i):
             try:self.capture(i)
@@ -205,18 +203,12 @@ class Dialog:
         except ValueError as ex:return self.status.config(text=str(ex))
         for i in self.display_rows():self.refresh(i)
         self.show()
-        self.status.config(text=f'모터·감속기 설정 · 미완료 검사표 {n}개 반영 · ERP 저장 전')
+        self.status.config(text=f'모터·감속기 설정 · 검사표 {n}개 반영 · ERP 저장 전')
 
     def drives(self):
         if self.editing_allowed(True):return batch_editor.Drives(self)
 
     def edit_row(self,r):
-        if self.correcting(self.current):
-            if r in self.editable(self.current):
-                self.entries[r].focus_set()
-                self.entries[r].selection_range(0,'end')
-            else:self.status.config(text='완료 축은 소음·반복정밀도·LM 평행도 실측값만 수정할 수 있습니다.')
-            return
         if self.editing_allowed() and self.details.exists(str(r)):
             self.details.selection_set(str(r))
             self.details.see(str(r))
@@ -298,10 +290,9 @@ class Dialog:
         self.held.clear()
         self.plans.clear()
         self.finished.clear()
-        self.allow_completed=False
-        self.completed_var.set(False)
-        self.corrections.clear()
-        self.confirmed={}
+        self.completed.clear()
+        self.redrawn.clear()
+        self.drive_changes.clear()
         self.blocked.clear()
         def fetch():
             try:
@@ -325,7 +316,10 @@ class Dialog:
                     if i not in self.examples:
                         self.examples[i]=sample_values.draw(sample_values.bands(engine.parse_product(job.product)))
                     self.plans[i]=d,old
-                    if old.complete():self.finished.add(i)
+                    if old.complete():
+                        self.completed.add(i)
+                        self.actual.pop(i,None)
+                        self.edits.pop(i,None)
                 except ValueError as ex:self.blocked[i]=str(ex)
                 self.list.insert('','end',iid=str(i))
                 self.refresh(i)
@@ -339,33 +333,6 @@ class Dialog:
             self.list.see(str(start))
             self.end('ERP ‘검사성적서등록및조회’에서 같은 수주를 검색하고 품번과 SERIAL_NO 목록을 열어 두세요.')
         except Exception as ex:self.end('검토 목록 생성 실패 · '+str(ex))
-
-    def can_correct(self,i):
-        return (self.allow_completed and i in self.finished and i in self.plans
-                and i not in self.confirmed and self.plans[i][1].complete())
-
-    def correcting(self,i):
-        return self.can_correct(i) and i in self.picked
-
-    def toggle_completed(self):
-        if self.app.busy or (self.current in self.plans and self.dirty(self.current) and not self.correcting(self.current)):
-            self.completed_var.set(self.allow_completed)
-            self.status.config(text='수정한 실측값을 먼저 반영하거나 취소하세요.')
-            return
-        if not self.completed_var.get() and (self.corrections or (self.correcting(self.current) and self.dirty(self.current))):
-            if not messagebox.askyesno('완료 축 잠금','저장하지 않은 완료 축 수정안을 취소하고 잠글까요?',parent=self.w,default='no'):
-                self.completed_var.set(True)
-                return
-        self.allow_completed=self.completed_var.get()
-        if not self.allow_completed:
-            self.picked.difference_update(self.finished)
-            self.corrections.clear()
-        for i in self.finished:self.refresh(i)
-        self.show()
-        text=('완료 축을 직접 체크하고 실제 측정값을 입력하세요.' if self.allow_completed
-              else '완료 축 잠금 · 저장하지 않은 완료 축 수정안은 해제됩니다.')
-        self.status.config(text=text)
-        self.details_note.config(text=text)
 
     def toggle_replacement(self):
         if self.app.busy or (self.current in self.plans and self.dirty(self.current)):
@@ -381,9 +348,10 @@ class Dialog:
 
     def draft(self,i):
         d,old=self.plans[i]
-        if i in self.finished and i in getattr(self,"confirmed",{}):return self.confirmed[i],[]
         if old.complete():
-            return batch.correction_plan(d,old,self.corrections.get(i,{}) if self.correcting(i) else {})
+            return batch.correction_plan(d,old,self.actual.get(i,{}) if self.replace_readings else {},
+                    selected=self.redrawn.get(i,{}) if self.replace_readings else {},
+                    edits=self.edits.get(i),drives=self.drive_changes.get(i,()))
         return batch.prepare(d,old,self.actual.get(i,{}),self.examples[i],self.edits.get(i),replace_readings=self.replace_readings and i not in self.finished)
 
     def dirty(self,i):
@@ -394,15 +362,13 @@ class Dialog:
         def feedback(message,details=''):
             self.details_note.config(text=message,fg='#6631a3')
             self.status.config(text=message+(' · '+details if details else ''))
-        if self.picked and self.picked<=self.finished:
-            return feedback('완료 축은 다시 뽑기 제외 · 실제 측정값을 입력하세요.')
         if not self.picked:
             return feedback('왼쪽 선택 칸에서 다시 뽑을 축을 체크하세요.')
         # Keep pending measurements local to their serial. A bad edit must
         # not discard the text or stop other checked serials from updating.
         invalid=''
         captured=False
-        if self.current in self.picked and self.current not in self.finished and self.dirty(self.current):
+        if self.current in self.picked and self.dirty(self.current):
             try:self.capture(self.current)
             except ValueError as ex:invalid=str(ex)
             else:captured=True
@@ -417,16 +383,30 @@ class Dialog:
                 continue
             plan,_=self.draft(i)
             bands=sample_values.bands(engine.parse_product(self.jobs[i].product))
-            protected+=len(bands.keys()-plan.assigned.keys())
-            if not plan.assigned:continue
-            ranges={r:bands[r] for r in plan.assigned}
-            previous={r:self.examples[i][r] for r in ranges}
-            fresh=sample_values.draw(ranges,previous,different_each=True)
-            count=sum(fresh[r][0]!=plan.assigned[r] for r in fresh)
+            d,old=self.plans[i]
+            stored=None
+            if old.complete():
+                eligible=self.editable(i) & bands.keys()
+                keys=[r for r in bands if r in eligible and not self.actual.get(i,{}).get(r)]
+                def normalized(r,value):
+                    if not batch.numeric_reading(r,value):return value
+                    return bands[r][2]+format(float(value.strip().removeprefix('±')),'g')
+                previous={r:(normalized(r,plan.result[r]),'') for r in keys}
+                stored={r:normalized(r,old.values[r][1]) for r in keys}
+            else:
+                keys=list(plan.assigned)
+                previous={r:self.examples[i][r] for r in keys}
+            protected+=len(bands)-len(keys)
+            if not keys:continue
+            ranges={r:bands[r] for r in keys}
+            fresh=sample_values.draw(ranges,previous,different_each=True,stored=stored)
+            count=sum(fresh[r][0]!=plan.result[r] for r in fresh)
             if not count:continue
             changed+=count
+            if old.complete():self.redrawn[i]={r:pair[0] for r,pair in fresh.items()}
             updates[i]={**self.examples[i],**fresh}
-        self.examples.update(updates)
+        for i,draw in updates.items():
+            if not self.plans[i][1].complete():self.examples[i]=draw
         for i in updates:self.refresh(i)
         if captured and self.current not in updates:self.refresh(self.current)
         if captured or self.current in updates:self.show()
@@ -445,9 +425,9 @@ class Dialog:
         feedback(summary,' · '.join(reason))
 
     def editable(self,i):
-        if self.correcting(i):return batch.correction_rows(*self.plans[i])
         if i not in self.plans or i in self.finished:return set()
         d,old=self.plans[i]
+        if old.complete():return batch.correction_rows(d,old) if self.replace_readings else set()
         return {r for r in batch.READINGS if d.result[r]!='N/A' and
                 (not old.values or not old.values[r][1] or
                  self.replace_readings)}
@@ -462,16 +442,13 @@ class Dialog:
             values=[plan.result[r] for r in batch.READINGS]+[plan.result[3] or '확인 필요']
             if i in self.finished:
                 tag='done'
-                default='기존 작성 완료 · 잠금' if self.plans[i][1].complete() else '저장 확인 완료'
-                if self.can_correct(i):
-                    default='작성 완료 · 직접 체크'
-                    if self.correcting(i):
-                        tag='fill'
-                        default=f'완료 축 · {len(plan.corrections)}칸 수정' if plan.corrections else '완료 축 · 실측값 입력'
-                        if errors:
-                            default=', '.join(errors)
-                            self.held.add(i)
-                elif i in self.confirmed:default='저장 확인 완료'
+                default='저장값 다시 조회 필요'
+            elif plan.corrections and not errors:
+                default=f'수정 {len(plan.corrections)}칸'+(f' · 선정 {len(plan.assigned)}개' if plan.assigned else '')
+                tag='fill'
+            elif self.plans[i][1].complete() and not errors:
+                tag='done'
+                default='작성 완료 · 수정 가능'
             elif errors:
                 default=', '.join(errors)
                 self.held.add(i)
@@ -484,15 +461,15 @@ class Dialog:
         if i in self.held:
             default=('보류 · ' if i in self.picked else '확인 필요 · ')+default
             if i in self.picked:tag='held'
-        mark='☑' if i in self.picked else '잠금' if i in self.finished and not self.can_correct(i) else '□'
+        mark='☑' if i in self.picked else '□'
         self.list.item(str(i),values=(mark,j.serial,j.product,*values,status or default),tags=(tag,))
         held=len(self.picked & self.held)
-        self.count.config(text=f'전체 {len(self.jobs)}  ·  선택 {len(self.picked)}  ·  보류 {held}  ·  완료 {len(self.finished)}')
+        self.count.config(text=f'전체 {len(self.jobs)}  ·  선택 {len(self.picked)}  ·  보류 {held}  ·  완료 {len(self.completed)}')
 
     def show(self,*_):
         sel=self.list.selection()
         if self.app.busy or not sel:return
-        if self.current!=int(sel[0]) and self.correcting(self.current) and self.dirty(self.current):
+        if self.current!=int(sel[0]) and self.current in self.plans and self.dirty(self.current):
             try:self.capture(self.current)
             except ValueError as ex:
                 pending={k:self.entries[k].get() for k in self.editable(self.current)}
@@ -517,10 +494,7 @@ class Dialog:
             self.status.config(text=self.blocked[i])
             return
         p,errors=self.draft(i)
-        if self.correcting(i):
-            self.details_note.config(text='완료 축 · 직접 입력한 실측값만 저장합니다.')
-        else:self.details_note.config(text='보라색은 규칙 선정값입니다. 완료 축은 실측값만 수정됩니다.')
-        if errors and (i not in self.finished or self.correcting(i)):
+        if errors and i not in self.finished:
             self.status.config(text='확인 필요 · '+', '.join(errors))
         d,old=self.plans[i]
         self.baseline={r:p.result[r] for r in self.editable(i)}
@@ -540,20 +514,15 @@ class Dialog:
             proposed=(d.std[r],d.result[r],d.notes[r])
             edit=self.edits.get(i,{}).get(r)
             changed=edit and edit.source!=batch.row_source(d,old,r)
-            conflict=batch.conflicts(p,r,prior,proposed)
-            if old.complete():
-                hint='ERP 기존 값'
-                if (r,batch.FIELDS[1]) in p.overwrite:
-                    tag='fill'
-                    hint=f'실측 수정 · {prior[1]} → {value}'
-            elif changed or (conflict and not (edit and edit.keep)):
+            conflict=() if old.complete() else batch.conflicts(p,r,prior,proposed)
+            if changed or (conflict and not (edit and edit.keep)):
                 tag='review'
                 hint=p.hints[r]
             elif edit and edit.keep:
                 hint='ERP 기존 값 유지 · 확인 완료'
             elif r in batch.READINGS and value and value!='N/A' and r not in p.assigned:
                 try:
-                    if p.std[r] and float(value.removeprefix('±'))>float(p.std[r].removeprefix('±')):
+                    if p.std[r] and float(value.strip().removeprefix('±'))>float(p.std[r].removeprefix('±')):
                         tag='review'
                         hint='기준 초과 · 실측 확인'
                 except ValueError:tag='review'
@@ -564,6 +533,9 @@ class Dialog:
                 if r in p.blank_rows:
                     tag='clear'
                     hint='빈칸 지정 · 기존 기준치와 측정값 삭제'
+                elif old.complete() and r in p.assigned:
+                    tag='sample'
+                    hint=f'규칙 선정(미실측) · {prior[1]} → {value}'
                 elif before_after:
                     tag='fill'
                     hint='교체 · '+', '.join(before_after)
@@ -573,18 +545,20 @@ class Dialog:
             self.details.insert('','end',iid=str(r),values=(r+1,p.names[r],p.std[r],'빈칸' if r in p.blank_rows else value or '확인 필요',p.notes[r],hint),tags=(tag,))
 
     def capture(self,i):
-        store=self.corrections if self.correcting(i) else self.actual
-        values=store.get(i,{}).copy()
+        values=self.actual.get(i,{}).copy()
         for k in self.editable(i):
             text=self.entries[k].get().strip()
             if text==self.baseline[k]:continue
-            if self.correcting(i) and not text:raise ValueError('완료 축의 실측값은 비울 수 없습니다.')
+            if not text and self.plans[i][1].complete():
+                values.pop(k,None)
+                self.redrawn.get(i,{}).pop(k,None)
+                continue
             values[k]=br_rules.reading(text,batch.READINGS[k],k!=2)
-        store[i]=values
+        self.actual[i]=values
 
     def apply(self):
         i=self.current
-        if self.app.busy or i not in self.plans or (i in self.finished and not self.correcting(i)):return
+        if self.app.busy or i not in self.plans or i in self.finished:return
         try:self.capture(i)
         except ValueError as ex:return self.status.config(text=str(ex))
         self.refresh(i)
@@ -594,21 +568,20 @@ class Dialog:
         self.status.config(text='검사값 반영 · '+self.jobs[i].serial)
         rows=self.display_rows()
         for k in rows[rows.index(i)+1:]:
-            if k in self.plans and (self.correcting(k) if self.correcting(i) else k not in self.finished):
+            if k in self.plans and k not in self.finished:
                 self.list.focus(str(k))
                 self.list.selection_set(str(k))
                 self.list.see(str(k))
                 break
 
     def paste(self):
-        ids={self.jobs[i].serial.upper():i for i in self.plans if i not in self.finished or self.correcting(i)}
+        ids={self.jobs[i].serial.upper():i for i in self.plans if i not in self.finished}
         try:
             changes=pasted(self.w.clipboard_get(),{s:self.editable(i) for s,i in ids.items()})
         except (tk.TclError,ValueError) as ex:return self.status.config(text='붙여넣기 실패 · '+str(ex))
         for serial,vals in changes.items():
             i=ids[serial]
-            store=self.corrections if self.correcting(i) else self.actual
-            store.setdefault(i,{}).update(vals)
+            self.actual.setdefault(i,{}).update(vals)
             self.refresh(i)
         self.show()
         self.status.config(text=f'{len(changes)}개 축에 반영했습니다. 아래 표에서 값을 확인하세요.')
@@ -634,43 +607,34 @@ class Dialog:
     def toggle(self,i):
         if self.app.busy or i is None:return
         if i in self.finished:
-            if not self.can_correct(i):
-                msg='저장값 다시 조회 후 수정할 수 있습니다.' if i in self.confirmed else '작성 완료 축 수정 허용을 먼저 체크하세요.'
-                return self.status.config(text=msg)
-            if self.correcting(i):
-                self.corrections.pop(i,None)
+            return self.status.config(text='ERP 저장값이 바뀌었습니다. 저장값 다시 조회를 누르세요.')
         self.picked.symmetric_difference_update({i})
         self.refresh(i)
-        if i in self.finished and self.current==i:self.show()
         msg=self.list.item(str(i),'values')[-1] if i in self.picked else '선택 해제'
         self.status.config(text=self.jobs[i].serial+' · '+msg)
 
     def all(self,ready_only=True):
         if self.app.busy:return
-        self.picked=(set(self.display_rows())-self.finished) | (self.picked & self.finished)
-        if ready_only:self.picked.difference_update(self.held-self.finished)
+        self.picked=set(self.display_rows())-self.finished
+        if ready_only:self.picked.difference_update(self.held)
         for i in self.display_rows():self.refresh(i)
         self.status.config(text=f'{len(self.picked)}개 선택 · 저장 가능 {len(self.picked-self.held)}개 · 확인 필요 {len(self.picked & self.held)}개')
 
     def clear(self):
         if self.app.busy:return
         self.picked.clear()
-        self.corrections.clear()
         for i in self.display_rows():self.refresh(i)
-        if self.current in self.finished:self.show()
         self.status.config(text='선택을 해제했습니다.')
 
     def start(self,probe):
         if self.app.busy:return
         indices=[self.current] if probe else [i for i in self.display_rows() if i in self.picked]
-        if not indices or any(i is None or (i in self.finished and not self.correcting(i)) for i in indices):
-            return self.status.config(text='입력할 축을 체크하세요. 완료 축은 수정 허용 후 직접 체크하세요.')
+        if not indices or any(i is None or i in self.finished for i in indices):
+            return self.status.config(text='입력할 축을 체크하세요.')
         if probe and self.current not in self.plans:
             return self.status.config(text=self.blocked[self.current])
         if not probe and self.current in indices and self.current in self.plans:
             if self.dirty(self.current):
-                if not self.correcting(self.current):
-                    return self.status.config(text='수정한 실측값이 있습니다. 먼저 반영 후 다음 축을 누르세요.')
                 try:self.capture(self.current)
                 except ValueError as ex:return self.status.config(text=str(ex))
                 self.refresh(self.current)
@@ -682,10 +646,10 @@ class Dialog:
             if i not in self.plans:continue
             plan,issues=self.draft(i)
             if issues and not probe:continue
-            if self.correcting(i) and not probe and not plan.corrections:continue
+            if not probe and self.plans[i][1].complete() and not plan.corrections:continue
             tasks.append((self.jobs[i],plan,self.plans[i][1]))
-        if not tasks and set(indices)<=self.finished:
-            return self.status.config(text='저장할 완료 축 수정값이 없습니다. 실측값과 기준 초과 여부를 확인하세요.')
+        if not tasks and set(indices)<=self.completed:
+            return self.status.config(text='저장할 변경이 없습니다. 값을 수정하거나 선택 축 다시 뽑기를 누르세요. 보류 항목은 상태 열을 확인하세요.')
         if not tasks:
             return self.status.config(text=f'선택 {len(indices)}개 모두 보류 · 상태 열에서 누락된 값이나 검사 항목을 확인하세요. ERP에 입력하지 않았습니다.')
         count=sum(len(d.assigned) for j,d,old in tasks)
@@ -695,6 +659,7 @@ class Dialog:
         if self.replace_readings and not probe:
             changes=[]
             for j,d,old in tasks:
+                if old.complete():continue
                 for r,name in batch.READINGS.items():
                     before=old.values[r][1] if old.values else ''
                     if before and before!=d.result[r]:
@@ -705,11 +670,12 @@ class Dialog:
                 selection+=f'ERP 저장값 교체 {len(changes)}칸\n'+'\n'.join(changes[:5])+'\n'
                 if len(changes)>5:selection+=f'외 {len(changes)-5}칸 · 각 축 상세에서 확인하세요.\n'
                 selection+='\n'
-        if any(d.overwrite for _,d,_ in tasks):
+        if any(d.overwrite for _,d,old in tasks if not old.complete()):
             if not self.replace_readings:mode='직접 지정한 칸만 교체하고 그 외에는 빈칸만 채웁니다.'
             changes=[]
             blanks=[]
             for j,d,old in tasks:
+                if old.complete():continue
                 for k,r in enumerate(batch.included(d,old)):
                     if r in d.blank_rows:blanks.append(f'{j.serial} {d.names[r]}')
                     if old.values:
@@ -720,6 +686,14 @@ class Dialog:
             if changes:
                 selection+=f'직접 지정한 기존 값 교체 {len(changes)}칸\n'+'\n'.join(changes[:4])+'\n'
                 if len(changes)>4:selection+='전체 변경 사항은 각 축 상세에서 확인하세요.\n'
+        revisions=[(j,d) for j,d,old in tasks if d.corrections]
+        if revisions:
+            changes=[f'{j.serial}  {d.names[r]} {batch.FIELDS[col]}  {before or "빈칸"} → {after or "빈칸"}'
+                     for j,d in revisions for r,col,before,after in d.corrections]
+            selection+=f'기존 성적서 {len(revisions)}개 축 · {len(changes)}칸 변경\n'+'\n'.join(changes[:5])+'\n'
+            if len(changes)>5:selection+='나머지 변경은 각 축 상세에서 확인하세요.\n'
+            if len(revisions)==len(tasks):mode='변경한 칸만 저장합니다.'
+            if any(d.assigned for _,d in revisions):selection+='완료 축의 선정값은 비고에 규칙 선정(미실측)으로 표시됩니다.\n'
         substitutes=sum(1 for _,d,old in tasks if d.alternative_speed)
         if substitutes:
             selection+=f'Max Speed 대체 계산 {substitutes}축 · 리드와 스트로크에 따른 계산값입니다.\n도면과 검사 결과에 맞는지 확인하세요.\n\n'
@@ -729,25 +703,13 @@ class Dialog:
         queued=False
         try:
             if not probe:
-                revised=[(j,d) for j,d,old in tasks if d.corrections]
-                if revised:
-                    lines=[f'{j.serial}  {batch.READINGS[r]}  {before} → {after}' for j,d in revised for r,before,after in d.corrections]
-                    for offset in range(0,len(lines),10):
-                        if not messagebox.askyesno('작성 완료 축 수정 확인',
-                            f'완료된 성적서 {len(revised)}개 축의 실측값 {len(lines)}칸을 수정합니다.\n'
-                            +'\n'.join(lines[offset:offset+10])+'\n\n실제 측정한 값과 일치합니까?',
-                            parent=self.w,default='no'):
-                            return self.status.config(text='수정을 취소했습니다. ERP에 입력하지 않았습니다.')
-                    if len(revised)==len(tasks):
-                        selection=f'완료된 성적서 {len(revised)}개 축 · 실측값 {len(lines)}칸 수정\n'
-                        mode='확인한 실측값만 교체합니다. 나머지 칸은 유지합니다.'
                 if os.name=='nt' and self.app.erp_tasks is not None:
                     warm=lookup.CertificateSession(self.order,self.folder,self.compat,lambda:False)
                     self.app.erp_tasks.put(warm.warm)
                     self.app.erp_tasks.put(lambda:prepare_navigation(prepared,cancel))
                 if not messagebox.askyesno('ERP 수주 일괄 저장',
                     f'{self.order}  ·  선택 {len(indices)}개 중 {len(tasks)}개를 표시 순서로 저장합니다. 보류 {len(indices)-len(tasks)}개는 제외합니다.\n\n'
-                    +selection+('선정값 사용 범위와 실제 검사 결과(OK, Check 포함)를 확인하셨나요?\n' if count else '')
+                    +selection+'선정값 사용 범위와 실제 검사 결과(OK, Check 포함)를 확인하셨나요?\n'
                     +mode+'\n시리얼마다 ERP 저장을 한 번 실행합니다.\n'
                     'ERP에 저장하지 않은 수정 사항이 있으면 취소하세요.',
                     parent=self.w,default='no'):
@@ -797,7 +759,8 @@ class Dialog:
                 session.begin_read(tasks[0][0].serial)
                 ui=CertificateUI(stopped,prepared)
                 if prepared:prepared.clear()
-                batch.run(tasks,ui,read,stopped,report,probe,approved=approved,begin_read=session.begin_read)
+                batch.run(tasks,ui,read,stopped,report,probe,approved=approved,begin_read=session.begin_read,
+                          on_saved=lambda j,proof:self.app.post('db',(self.saved,j,proof)))
             mark('이동')
             message='화면 확인 종료 · 입력·저장 없이 확인했습니다.' if probe else f'처리 완료 {len(tasks)}개 · 보류 {len(self.picked & self.held)}개'
             try:
@@ -825,13 +788,22 @@ class Dialog:
             if prepared:prepared.clear()
         self.app.post('db',(self.end,message))
 
+    def saved(self,job,proof):
+        i=self.job_index[id(job)]
+        d,_=self.plans[i]
+        self.plans[i]=d,proof
+        self.edits.pop(i,None)
+        self.redrawn.pop(i,None)
+        self.drive_changes.pop(i,None)
+        if proof.complete():
+            self.completed.add(i)
+            self.actual.pop(i,None)
+        else:self.completed.discard(i)
+
     def update(self,j,msg):
         i=self.job_index[id(j)]
         if msg in ('저장 확인 완료','기존 작성 완료'):
-            if msg=='저장 확인 완료':
-                self.confirmed[i]=self.draft(i)[0]
-            self.finished.add(i)
-            self.corrections.pop(i,None)
+            if msg=='기존 작성 완료':self.finished.add(i)
             self.picked.discard(i)
             self.refresh(i,msg)
         else:self.list.set(str(i),'7',msg)

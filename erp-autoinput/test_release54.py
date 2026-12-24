@@ -1,4 +1,4 @@
-"""Completed certificates are corrected from a snapshot and explicit readings only."""
+"""Direct corrections start from a saved snapshot and change only the specified fields."""
 import unittest
 from dataclasses import replace
 import order_batch as b
@@ -40,7 +40,7 @@ class Correction(unittest.TestCase):
         p,issues=b.correction_plan(d,self.old,{2:'67.5',4:'8',7:'6'})
         self.assertFalse(issues)
         self.assertFalse(p.assigned or p.blank_rows or p.replace_readings)
-        self.assertEqual(p.corrections,((2,'68','67.5'),(4,'±7','±8')))
+        self.assertEqual(p.corrections,((2,1,'68','67.5'),(4,1,'±7','±8')))
         self.execute(p)
         self.assertEqual(self.writes,[(2,'측정값1','67.5'),(4,'측정값1','±8')])
         self.assertEqual(self.ui.saved,[self.job.serial])
