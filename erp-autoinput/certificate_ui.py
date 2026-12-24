@@ -541,7 +541,9 @@ class CertificateUI:
 
     def guard(self):
         require(not self.stop(),"사용자가 중지했습니다.")
-        require(self.grid.same_foreground(),"ERP 창이 변경됐습니다. 팝업과 저장 상태를 확인하세요.")
+        if not self.grid.same_foreground():
+            issue=getattr(self.grid,'window_issue','') or '팝업과 저장 상태를 확인하세요.'
+            raise ValueError("ERP 창이 변경됐습니다. "+issue)
 
     def active(self,name):
         # The form title and actual grids identify the page even without TabItems.

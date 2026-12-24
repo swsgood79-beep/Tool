@@ -1,5 +1,6 @@
 """PrimeXAR / PrimeERP 화면만 대상으로 셀을 확인하며 입력한다. 저장 명령은 보내지 않는다."""
 import os
+import copy
 import re
 import time
 import ctypes
@@ -432,7 +433,7 @@ class PrimeGrid:
         self.table,self.cols=table,cols
     def verify_target(self,job,items,i,col,after=False):
         if not self.fast_batch:return self.verify(job,items)
-        require(self.same_foreground(),"ERP 창이 바뀌었습니다.")
+        self.check_cell_window(job,items,i,col)
         physical=self.row_map[i] if self.row_map is not None else i
         try:
             if not after and self.structure:
@@ -523,12 +524,65 @@ class PrimeGrid:
     def matching_edit(self,i,col,val):
         return self.separate and active_editor.matching_edit(self.cell(i,col),self.hwnd,val)
     def same_foreground(self):
-        # Full scans verify the executable. Each cell check verifies
-        # foreground HWND, thread and PID against the discovered window.
+        # No retries here: navigation and Save always require immediate ownership.
+        self.window_issue=''
         if not hasattr(self,'owner'):return foreground()==self.hwnd
         import win32gui,win32process
-        return (win32gui.GetForegroundWindow()==self.hwnd and
-                win32process.GetWindowThreadProcessId(self.hwnd)==self.owner)
+        hwnd=win32gui.GetForegroundWindow()
+        if not hwnd:
+            self.window_issue='활성 창 미확인'
+            return False
+        try:
+            owner=win32process.GetWindowThreadProcessId(hwnd)
+            if hwnd==self.hwnd:
+                if owner!=self.owner:self.window_issue='ERP 실행 정보 변경'
+                elif not win32gui.IsWindowEnabled(hwnd):self.window_issue='ERP 입력 불가 · 팝업 확인'
+                elif win32gui.IsIconic(hwnd):self.window_issue='ERP 최소화'
+                else:return True
+            elif owner[1]==self.owner[1]:self.window_issue='ERP의 다른 창 또는 팝업'
+            elif owner[1]==os.getpid():self.window_issue='도우미 창 활성화'
+            else:self.window_issue='다른 프로그램 활성화'
+        except Exception:
+            self.window_issue='활성 창 정보 확인 실패'
+        return False
+
+    def check_cell_window(self,job,items,i,col,stop=None):
+        if self.same_foreground():return
+        # Windows may report NULL while switching focus. Only wait on NULL,
+        # never activate another window or replay a click, SetValue or Save.
+        if getattr(self,'window_issue','')=='활성 창 미확인':
+            stable=0
+            for delay in (.012,.016,.024,.032,.04,.05,.05,.05,.05):
+                time.sleep(delay)
+                if stop:require(not stop(),'사용자가 중지했습니다.')
+                if not self.same_foreground():
+                    if self.window_issue!='활성 창 미확인':break
+                    stable=0
+                    continue
+                stable+=1
+                if stable<2:continue
+                # Keep the in-flight editor's references. A separate live scan
+                # must identify the same serial, rows and UIA cell before use.
+                probe=copy.copy(self)
+                probe.prepared=False
+                probe.verify(job,items)
+                require(probe.row_map==self.row_map and probe.item_names==self.item_names,
+                        '창 복귀 후 검사표가 변경됐습니다.')
+                def identity(obj):
+                    info=obj.element_info
+                    raw=getattr(info,'element',None)
+                    rid=raw.GetRuntimeId() if raw is not None else getattr(info,'runtime_id',None)
+                    require(rid is not None and len(rid),'창 복귀 후 입력 칸을 확인하지 못했습니다.')
+                    return tuple(rid)
+                require(identity(self.cell(i,col))==identity(probe.cell(i,col)),
+                        '창 복귀 후 대상 칸이 변경됐습니다.')
+                if stop:require(not stop(),'사용자가 중지했습니다.')
+                if not self.same_foreground():break
+                self.info.append('활성 창 복귀 · 시리얼 및 대상 칸 재확인')
+                return
+        reason=getattr(self,'window_issue','') or '원래 창 복귀 미확인'
+        raise ValueError('ERP 창이 바뀌었습니다. '+reason)
+
     def following_blank(self):
         if not self.fast_batch or not getattr(self,'next_cell',None):return None
         row,col=self.next_cell
@@ -544,7 +598,7 @@ class PrimeGrid:
     def set_checked(self,i,col,val,job,items,stop,resume=False,*,original=""):
         def guard():
             require(not stop(),"사용자가 중지했습니다.")
-            require(self.same_foreground(),"ERP 창이 바뀌었습니다.")
+            self.check_cell_window(job,items,i,col,stop)
             require(not (ctypes.windll.user32.GetAsyncKeyState(0x1b)&0x8001),"Esc로 중지")
         physical=self.row_map[i] if self.row_map is not None else i
         label=f"{physical+1}행 {items[i]} · {col}"
@@ -583,7 +637,11 @@ class PrimeGrid:
             if original:raise ValueError("교체 결과를 확인하지 못했습니다. 다시 보내지 않았습니다.")
             raise ValueError("입력 후에도 빈칸입니다. 같은 값을 다시 보내지 않았습니다.")
         except ValueError as ex:
-            raise ValueError(f"{label} · {ex}") from ex
+            step=''
+            if 'ERP 창이 바뀌었습니다' in str(ex):
+                sent=any(x in self.trace for x in ('편집 상자 입력 1회','셀 직접 입력 1회'))
+                step='입력 후 확인 중 · ' if sent else '입력 전 · '
+            raise ValueError(f"{label} · {step}{ex}") from ex
         except Exception as ex:
             raise ValueError(f"{label} · 편집 확인 중지({type(ex).__name__}). 현재 칸을 확인하세요.") from ex
 
