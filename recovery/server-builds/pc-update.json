@@ -1,8 +1,8 @@
 {
-  "version": "1.4.275",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.275.zip",
-  "sha256": "8ed74a3f0544fb5150ce288b8db79a13f718f7438f82a612f8f65b2c47c267cf",
-  "exe_sha256": "de8b75eb742b327b4fe7b0206531e73b62fbd814a9748de28d69fd98c89db238",
-  "bytes": 43707318,
-  "notes": "로봇 포격전 연속 이동과 발사 반응, 지형 표시 속도를 개선했습니다. 상대방이 나가거나 통신이 끊기면 대전 화면에서 알려 드립니다."
+  "version": "1.4.276",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.276.zip",
+  "sha256": "203cf6551794b8646e6bf2506f0e10ae8062fb2b155524cbc5e1f780cc826560",
+  "exe_sha256": "c1f5593576bfbb7d587cee8f788e8680b0699b2a8334dbeb24ec2842785940d3",
+  "bytes": 43708454,
+  "notes": "로봇 위에 남은 체력이 표시됩니다. 파워 막대를 눌러 기준선을 찍고 발사 버튼을 길게 눌렀다가 놓으세요. 배경음악 기본 음량을 높였습니다."
 }
