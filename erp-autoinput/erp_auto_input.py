@@ -1,4 +1,4 @@
-"""독립형 ERP 검사성적서 입력 도우미 0.56"""
+"""독립형 ERP 검사성적서 입력 도우미 0.57"""
 import ctypes, ntpath, os, sys, time, threading, queue, subprocess
 from pathlib import Path
 import tkinter as tk
@@ -59,7 +59,7 @@ def saved_folder(options):
 class App:
     def __init__(self,root):
         self.root=root
-        root.title("검사성적서 입력 도우미   0.56")
+        root.title("검사성적서 입력 도우미   0.57")
         self.build=root.title().split(".")[-1]
         root.configure(bg=BG)
         root.geometry(f"{min(root.winfo_screenwidth()-40,1340)}x{min(root.winfo_screenheight()-85,860)}")
@@ -176,12 +176,14 @@ class App:
         gear.master.grid(row=1,column=0,sticky="ew")
         self.mits=btn(motor,"미쯔비시",lambda:self.choose(motor="미쯔비시"))
         self.none=btn(motor,"사급품 없음",lambda:self.choose(motor="사급품 없음"))
+        self.motor_blank=btn(motor,"빈칸",lambda:self.choose(motor_blank=True))
         self.red=btn(gear,"사급품 없음",lambda:self.choose(reducer=True))
+        self.reducer_blank=btn(gear,"빈칸",lambda:self.choose(reducer_blank=True))
         actions=tk.Frame(tools,bg=WHITE)
         actions.grid(row=2,column=0,sticky='ew',pady=(6,0))
         self.exc=btn(actions,"센서 B / LM",self.exceptions)
         self.order_drive_button=btn(actions,"수주 전체 적용",self.apply_order_drive)
-        for button in (self.mits,self.none,self.red,self.exc,btn(actions,"초기화",self.select),self.order_drive_button):
+        for button in (self.mits,self.none,self.motor_blank,self.red,self.reducer_blank,self.exc,btn(actions,"초기화",self.select),self.order_drive_button):
             button.configure(padx=5,pady=3,font=(FONT,9,"bold"))
             button.pack(side="left",fill="x",expand=True,padx=2)
         self.notice=label(left,"",9,True,"#854800",bg="#fff4d9",anchor="w",justify="left",wraplength=310,padx=8,pady=8)
@@ -204,6 +206,7 @@ class App:
         self.preview=table(right,["No","검사 항목","기준치","측정값 후보","비고","근거 / 확인 사항"],[34,201,123,103,86,162],17,{0})
         self.preview.tag_configure("reference",background="#fff6dd",foreground="#805000")
         self.preview.tag_configure("sample",background="#f0ebff",foreground="#55338b")
+        self.preview.tag_configure("clear",background="#fff1e6",foreground="#943600")
         self.preview.tag_configure("pending",background="#f4f6fa",foreground=MUTED)
         self.preview.bind("<<TreeviewSelect>>",self.detail_info)
         if not RULES.exists(): e.write_sample_rules(RULES)
@@ -515,7 +518,7 @@ class App:
         self.mode.config(text="화면 감지 중")
         self.status.set("열린 ERP 창에서 품번을 찾고 있어요. 창을 전환하지 않아도 됩니다.")
         def worker():
-            info=["검사성적서 입력 도우미 0.56 · 화면 감지"]
+            info=["검사성적서 입력 도우미 0.57 · 화면 감지"]
             code=None
             try:
                 code=screen_reader.probe(info)
@@ -593,7 +596,11 @@ class App:
         key,val=next(iter(kwargs.items()))
         if getattr(self.choice,key)==val:val=getattr(inspection.Choices(),key)
         changes={key:val}
-        if key in ('motor','reducer') and val:
+        if key in ('motor_blank','reducer_blank') and val:
+            drive=key.removesuffix('_blank')
+            changes[drive]=getattr(inspection.Choices(),drive)
+            changes[drive+'_model']=''
+        elif key in ('motor','reducer') and val:
             changes[key+'_model']=''
             changes[key+'_blank']=False
         self.choice=replace(self.choice,**changes)
@@ -620,8 +627,8 @@ class App:
         settings=self.order_drive_settings()
         motor=settings["motor_model"] or settings["motor"] or "미설정"
         reducer=settings["reducer_model"] or ("사급품 없음" if settings["reducer"] else "미설정")
-        if settings["motor_blank"]:motor="빈칸"
-        if settings["reducer_blank"]:reducer="빈칸"
+        if settings["motor_blank"]:motor="빈칸 (기존 기준치·측정값 삭제)"
+        if settings["reducer_blank"]:reducer="빈칸 (기존 기준치·측정값 삭제)"
         self.armed=None
         if not messagebox.askyesno("수주 전체 적용",
                 f"{key[1]} 수주의 로봇 {len(self.jobs)}건에 현재 설정을 적용할까요?\n\n"
@@ -648,9 +655,13 @@ class App:
     def reset_buttons(self):
         p=e.parse_product(self.job.product) if self.job else None
         ar=p and p["계열"]=="AR" and self.plan
-        for button,active in ((self.mits,self.choice.motor=="미쯔비시"),(self.none,self.choice.motor=="사급품 없음"),(self.red,self.choice.reducer)):
-            enabled=ar or (br_rules.supported(p) and self.plan)
-            batch_editor.paint_option(button,"감속기" if button is self.red else "모터",enabled and active,enabled)
+        enabled=bool(ar or (br_rules.supported(p) and self.plan))
+        for button,title,active in ((self.mits,"모터",self.choice.motor=="미쯔비시"),
+                                    (self.none,"모터",self.choice.motor=="사급품 없음"),
+                                    (self.motor_blank,"모터",self.choice.motor_blank),
+                                    (self.red,"감속기",self.choice.reducer),
+                                    (self.reducer_blank,"감속기",self.choice.reducer_blank)):
+            batch_editor.paint_option(button,title,enabled and active,enabled)
         self.order_drive_button.config(state="normal" if self.can_apply_order_drive() else "disabled")
         geared=br_rules.supported(p) and self.plan
         self.reference_button.config(text=f"{p['계열']} 실측 입력" if geared else "속도표")
@@ -845,6 +856,9 @@ class App:
                     value="예시 "+number
                     hint="샘플 · "+span
                 tag="sample"
+            if i in d.blank_rows:
+                tag="clear"
+                hint="빈칸 지정 · 기존 값 삭제"
             self.preview.insert("","end",values=(i+1,name,d.std[i],value,note,hint),tags=(tag,))
         speed=(d.std[3]+" mm/s") if d.std[3] else "보류"
         self.speed.config(text=f"Max Speed    {speed}    ·    {d.hints[3] or '속도표 확인'}" if prod['계열']=='AR' else "기타 계열  ·  규칙.csv 기준")
@@ -855,7 +869,7 @@ class App:
         if geared:
             refs=sum(not d.result[i] for i in d.references)
             ready=sum(bool(value) for value in d.result)
-            pending=len(d.names)-ready-refs
+            pending=len(d.names)-ready-refs-len(d.blank_rows)
             self.speed.config(text=f"Max Speed   {speed}   ·   {d.hints[3]}     |     후보 {ready+refs}건    규칙 선정 {refs}건    확인 필요 {pending}건")
             self.detail.config(text=f"보라색은 규칙 범위에서 뽑은 값입니다. 상단 ‘{prod['계열']} 실측 입력’에 기록한 값이 우선합니다.")
         if not self.live and self.examples:
@@ -902,7 +916,11 @@ class App:
         label(w,"ERP의 ‘검사성적서 등록 및 조회’에서 해당 제품의 입력 표를 열어 두세요.",10,False,MUTED).pack(anchor="w")
         notice=("선정값 포함 시 교체는 기본 해제됩니다. 교체하면 기존 실측값도 바뀝니다."
                 if assigned else "기존 값을 유지하려면 아래 교체 옵션을 해제하세요.")
+        if d.blank_rows and not assigned:notice="기존 값을 유지하려면 ‘빈칸’ 항목과 교체 옵션을 모두 해제하세요."
         label(w,notice,10,False,MUTED).pack(anchor="w",pady=(2,8))
+        if d.blank_rows:
+            label(w,"‘빈칸’에 체크하면 교체 옵션과 관계없이 기준치와 측정값을 지웁니다. 비고는 유지됩니다.",
+                  9,True,"#943600",bg="#fff1e6",padx=6,pady=4).pack(fill="x",pady=(0,4))
         vals={}
         approved=tk.BooleanVar(value=False)
         strip=tk.Frame(w,bg="#eaf3ff",padx=8,pady=4)
@@ -913,10 +931,13 @@ class App:
             approved.set(False)
             total=sum(v.get() for v in vals.values())
             n=sum(vals[i].get() for i in assigned)
-            counts.config(text=f"선택 {total}개 (선정 {n}개)  ·  기준치 {sum(map(bool,d.std))}개  ·  비고 {sum(map(bool,d.notes))}개")
+            clear=sum(vals[i].get() for i in d.blank_rows)
+            counts.config(text=f"선택 {total}개 (선정 {n}개)  ·  빈칸 지정 {clear}개" if d.blank_rows else
+                          f"선택 {total}개 (선정 {n}개)  ·  기준치 {sum(map(bool,d.std))}개  ·  비고 {sum(map(bool,d.notes))}개")
         overwrite=tk.BooleanVar(value=not bool(assigned))
         ttk.Checkbutton(w,style='Review.TCheckbutton',variable=overwrite,command=selection_changed,
-            text='체크한 항목의 기존 측정값·기준치·비고 교체 (선정값 포함, 비어 있는 제안은 제외)').pack(anchor='w')
+            text='일반 항목의 기존 측정값·기준치·비고 교체 (선정값 포함)' if d.blank_rows else
+                 '체크한 항목의 기존 측정값·기준치·비고 교체 (선정값 포함, 비어 있는 제안은 제외)').pack(anchor='w')
         def toggle_all():
             checked=not all(v.get() for v in vals.values())
             for v in vals.values():v.set(checked)
@@ -927,11 +948,12 @@ class App:
         # Two short columns keep the confirmation controls visible on small displays.
         grid=tk.Frame(w,bg=WHITE)
         grid.pack(fill="x",pady=(6,4))
-        rows=[i for i,v in enumerate(offered) if v]
+        rows=[i for i,v in enumerate(offered) if v or i in d.blank_rows]
         half=(len(rows)+1)//2
         for pos,i in enumerate(rows):
             vals[i]=tk.BooleanVar(value=True)
-            check=ttk.Checkbutton(grid,style='Review.TCheckbutton',text=f"{i+1:2}. {d.names[i]}   →   {offered[i]}"+("  [선정]" if i in assigned else ""),variable=vals[i],command=selection_changed)
+            display="빈칸 (기존 값 삭제)" if i in d.blank_rows else offered[i]
+            check=ttk.Checkbutton(grid,style='Review.TCheckbutton',text=f"{i+1:2}. {d.names[i]}   →   {display}"+("  [선정]" if i in assigned else ""),variable=vals[i],command=selection_changed)
             check.grid(row=pos%half,column=pos//half,sticky="w",padx=(0,12),pady=2)
         selection_changed()
         ttk.Checkbutton(w,style="Review.TCheckbutton",text=("품번·시리얼과 입력값을 확인했고, 선정값은 사내 기준상 기재 가능한 항목입니다." if assigned else "품번·시리얼과 입력값을 확인했습니다."),variable=approved).pack(anchor="w",pady=9)
@@ -942,11 +964,14 @@ class App:
                 self.status.set("내용이 바뀌었습니다. 다시 준비하세요.")
                 return
             if not approved.get():return
-            confirmed={i:offered[i] for i,v in vals.items() if v.get() and i not in assigned}
+            checked={i for i,v in vals.items() if v.get()}
+            clear=() if first_only else tuple(sorted(checked & d.blank_rows))
+            filled=checked-d.blank_rows
+            confirmed={i:offered[i] for i in filled if i not in assigned}
             included={i:x for i,x in assigned.items() if vals[i].get() and not first_only}
             selected=self.plan.proposal(confirmed)
             self.armed=(j,self.plan,self.stamp,time.monotonic()+60,selected,first_only,token,included,
-                        tuple(i for i,v in vals.items() if v.get()) if overwrite.get() and not first_only else ())
+                        tuple(sorted(filled)) if overwrite.get() and not first_only else (),clear)
             w.destroy()
             if automatic:
                 self.handle(8,automatic=True,clicked=clicked)
@@ -1031,7 +1056,7 @@ class App:
                         if n==total:times["end"]=time.monotonic()
                         self.post("progress",(n,total))
                     n,k=bridge.write_cells(grid,j,plan.names,plan.std,plan.notes,stopped,results=ready[4],first_only=first_only,
-                        progress=progress,assigned=ready[7],selected_rows=ready[8])
+                        progress=progress,assigned=ready[7],selected_rows=ready[8],clear_rows=ready[9])
                     finished=time.monotonic()
                     elapsed=finished-clicked
                     first=getattr(grid,"first_send",None)
@@ -1048,7 +1073,7 @@ class App:
             except Exception as ex: msg=f"화면 연동 중지({type(ex).__name__}) · ERP에서 입력 상태를 확인하세요."
             finally:
                 if key==7 or first_only or not success:
-                    diag=["도우미 0.56 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
+                    diag=["도우미 0.57 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
                     diag.extend(getattr(grid,"info",[]))
                     if grid is not None:diag.extend(vars(grid).get("trace",[]))
                     diag.append(msg)

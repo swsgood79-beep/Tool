@@ -52,7 +52,7 @@ def br_layout(actual,items):
     validate_rows(actual,items)
     return tuple(range(len(items)))
 
-def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_only=False,*,assigned=None,precheck=None,final_check=None,replacements=None,approved_cells=(),selected_rows=()):
+def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_only=False,*,assigned=None,precheck=None,final_check=None,replacements=None,approved_cells=(),selected_rows=(),clear_rows=()):
     if hasattr(grid,"first_send"):del grid.first_send
     blocker=job.input_blocker()
     require(not blocker,blocker)
@@ -83,7 +83,16 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
                           and precheck and final_check)
                 require(not results[i] and (not notes[i] or labelled),f"{i+1}행의 입력 계획이 중복됩니다.")
                 results[i]=number
-        if any(results) and hasattr(grid,"cols"):
+        # Only an explicit, confirmed drive blank authorizes deletion. An absent
+        # proposal, an unchecked item or the general overwrite option never does.
+        clear_rows=set(clear_rows)
+        if clear_rows:
+            require(not first_only and not precheck and not final_check and not replacements
+                    and not approved_cells and clear_rows<={12,13}
+                    and all(type(i) is int and std[i]==results[i]==notes[i]=='' for i in clear_rows),
+                    '모터·감속기 빈칸 지정 항목을 다시 확인하세요.')
+            approved_cells={(i,col) for i in clear_rows for col in ('기준치','측정값1')}
+        if (any(results) or clear_rows) and hasattr(grid,"cols"):
             require(grid.cols.count("측정값1")==1,"측정값1 열을 찾지 못해 입력을 중단합니다.")
         # Single-entry replacements require the operator's confirmed checked rows.
         selected_rows=set(selected_rows)
@@ -110,6 +119,12 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             def initial(col):
                 if col not in row_values:row_values[col]=grid.read(i,col).strip()
                 return row_values[col]
+            if i in clear_rows:
+                for field in ('기준치','측정값1'):
+                    if initial(field):replacements[i,field]=initial(field)
+            elif clear_rows and not results[i]:
+                # Clearing a drive alone must not fill other unchecked standards.
+                continue
             if i in selected_rows:
                 for field,val in (('기준치',std[i]),('비고',notes[i]),('측정값1',results[i])):
                     if val and initial(field) and not compatible(i,field,val,initial(field)):
@@ -171,9 +186,12 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             # The batch checks every value, including existing cells, before
             # committing. Individual entry retains the normal final readback.
             final_check()
-        elif count and (selected_rows or getattr(grid,'fast_batch',False)):
+        elif clear_rows or (count and (selected_rows or getattr(grid,'fast_batch',False))):
             require(not stop(),"사용자가 중지했습니다.")
             grid.verify(job,items)
+            for i in clear_rows:
+                require(not grid.read(i,'기준치').strip() and not grid.read(i,'측정값1').strip(),
+                        f'{i+1}행 빈칸 처리 결과를 확인하세요.')
             for i,col,val,_ in pending:
                 require(not stop(),"사용자가 중지했습니다.")
                 require(grid.read(i,col).strip()==val,f"최종 확인 중 {i+1}행 {col} 값이 달라졌습니다.")
