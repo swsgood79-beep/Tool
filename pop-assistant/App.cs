@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 
 
-[assembly:System.Reflection.AssemblyVersion("0.16.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.17.0.0")]
 sealed partial class App:Form {
     readonly Color navy=Color.FromArgb(18,46,74),teal=Color.FromArgb(0,111,104),blue=Color.FromArgb(27,92,169);
     sealed class AxisGrid:DataGridView {public AxisGrid(){DoubleBuffered=true;}}
@@ -46,6 +46,7 @@ sealed partial class App:Form {
     Label title=new Label(),status=new Label(),count=new Label();
     Button stop,restoreButton,allButton,clearButton,registerButton;
     bool previewing,registerNext;
+    readonly CheckBox inspectAll=new CheckBox{Text="모든 축 공정 미리 조회",AutoSize=true};
     void EnableSelection(bool yes){
         grid.Enabled=qc.Enabled=prod.Enabled=combo.Enabled=yes;
         restoreButton.Enabled=allButton.Enabled=clearButton.Enabled=registerButton.Enabled=yes;
@@ -53,7 +54,7 @@ sealed partial class App:Form {
     void ListReady(double seconds){
         previewing=true;EnableSelection(true);restoreButton.Enabled=false;
         allButton.Text="표시된 축 선택";Counts();
-        status.Text="축과 공정 상태 조회 중 · 첫 축 "+seconds.ToString("0.0")+"초 · 지금 보이는 축부터 선택할 수 있습니다.";
+        status.Text="수주 목록 조회 중 · 첫 축 "+seconds.ToString("0.0")+"초 · 지금 보이는 축부터 선택할 수 있습니다.";
     }
     void AppendAxis(Axis x,double seconds){
         updating=true;
@@ -64,7 +65,7 @@ sealed partial class App:Form {
             if(Rules.Serial(x.Serial))serialCount++;
             if(axes.Count%10==0)DisplayCounts();
         }
-        if(axes.Count>1)status.Text="축과 공정 상태 조회 중 · "+axes.Count+"축 확인 · 등록을 누르면 나머지 조회를 중지합니다.";
+        if(axes.Count>1)status.Text="수주 목록 조회 중 · "+axes.Count+"축 확인 · 등록을 누르면 나머지 조회를 중지합니다.";
     }
     void RegisterSelection(){
         if(!busy){Start(ActionMode.Register);return;}
@@ -154,7 +155,8 @@ sealed partial class App:Form {
         updateInfo.Padding=new Padding(0,0,12,0);updateInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         updateButton=Btn("업데이트 확인",838,0,182,teal,()=>CheckUpdate(true));updateButton.Height=56;updateButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;
         Shown+=(s,e)=>CheckUpdate(false);
-        L("담당자 선택 또는 직접 입력   ·   박스 라벨 출력 자동 취소      |      체크 간격  0 = POP 확인 즉시  /  100 = 0.1초 추가 대기",18,178,985,30);
+        Put(inspectAll,18,182,205,28);toggle.Add(inspectAll);
+        L("기본은 빠른 조회 · 박스 라벨 출력 자동 취소      |      체크 간격  0 = POP 확인 즉시  /  100 = 0.1초 추가",233,178,770,30);
         grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=false;
         grid.MultiSelect=false;grid.SelectionMode=DataGridViewSelectionMode.FullRowSelect;grid.BackgroundColor=Color.White;
         grid.GridColor=Color.FromArgb(216,226,235);grid.BorderStyle=BorderStyle.FixedSingle;
@@ -232,7 +234,7 @@ sealed partial class App:Form {
         }finally{updating=false;}
         Counts();
         int review=axes.Count-selected-packed;
-        status.Text=value?"미완료 "+selected+"축 선택 · 포장 완료 "+packed+"축 제외 · 확인 필요 "+review+"축 제외":"선택을 해제했습니다.";
+        status.Text=value?"등록 대상 "+selected+"축 선택 · 포장 완료 "+packed+"축 제외 · 확인 필요 "+review+"축 제외":"선택을 해제했습니다.";
     }
     void FinishRow(int i,State state){
         if(!Rules.Serial(axes[i].Serial)&&Rules.Serial(state.Serial))serialCount++;
@@ -259,7 +261,7 @@ sealed partial class App:Form {
     }
     void ReviewRow(int i){
         axes[i].Interrupted=false;
-        axes[i].NeedsReview=true;
+        axes[i].PendingPreview=false;axes[i].NeedsReview=true;
         axes[i].Packed=null;
         var cell=grid.Rows[i].Cells[5];
         cell.Style.ForeColor=cell.Style.SelectionForeColor=Color.FromArgb(170,56,20);
@@ -302,12 +304,12 @@ sealed partial class App:Form {
         ProgressPanel panel=null;System.Windows.Forms.Timer ticker=null;
         try{
             Crew crew=null;
-            int delay=(int)pause.Value;
+            int delay=(int)pause.Value;bool fullPreview=inspectAll.Checked;
 
             if(mode==ActionMode.Register)Rules.Need(selected.Count>0,"목록에서 대상 축을 체크하세요.");
             if(mode==ActionMode.Register){
                 crew=new Crew(qc.Text,prod.Text,CombineName);
-                string prompt="체크 간격 "+(delay==0?"POP 확인 즉시":delay+" ms 추가 대기")+"\n수주 "+axes[selected[0]].Order+"  ·  선택 "+selected.Count+"축\n검사   "+qc.Text+"\n조립·포장   "+prod.Text+"\n축조합조립   "+(string.IsNullOrWhiteSpace(CombineName)?prod.Text:CombineName)+
+                string prompt=(selected.Any(i=>axes[i].PendingPreview)?"일괄 조회한 축은 등록 직전에 상태를 확인하고 포장 완료 축은 건너뜁니다.\n":"")+"체크 간격 "+(delay==0?"POP 확인 즉시":delay+" ms 추가 대기")+"\n수주 "+axes[selected[0]].Order+"  ·  선택 "+selected.Count+"축\n검사   "+qc.Text+"\n조립·포장   "+prod.Text+"\n축조합조립   "+(string.IsNullOrWhiteSpace(CombineName)?prod.Text:CombineName)+
                 "\n\n실제로 검사·조립·포장을 마친 축만 등록하세요.\nPOP의 체크칸을 찾아 마우스로 직접 클릭합니다. 실행 중에는 마우스를 움직이지 마세요.\nPOP가 작업자와 시각을 기록하고 시리얼을 발급합니다.\n출하검사 종료 체크 시 POP가 완료수량을 반영합니다. 도우미는 수량을 직접 수정하지 않습니다.\n박스 라벨 출력은 취소합니다. Esc를 눌러도 이미 전송한 요청은 남습니다.\n\n작업과 담당자를 확인했고 실제 등록을 시작하시겠습니까?";
                 if(MessageBox.Show(this,prompt,"실제 POP 등록 확인",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                 Save(selected);
@@ -364,16 +366,17 @@ sealed partial class App:Form {
                 if(mode==ActionMode.LoadOrder){
                     var items=pop.LoadOrder(x=>Ui(()=>{
                         if(!ct.IsCancellationRequested)AppendAxis(x,processing.Elapsed.TotalSeconds);
-                    }));
+                    }),!fullPreview);
                     check();
-                    int review=items.Count(x=>x.NeedsReview);
+                    int review=items.Count(x=>x.NeedsReview),pendingPreview=items.Count(x=>x.PendingPreview);
                     issue=pop.LoadTiming+"\r\n"+pop.PreviewIssue;
                     Ui(()=>{
                         if(ct.IsCancellationRequested)return;
                         allButton.Text="전체 선택";Counts();
                         status.Text="수주 조회 완료 · "+items.Count+"축 · "+processing.Elapsed.TotalSeconds.ToString("0.0")+"초"+
                             (review>0?" · 확인 필요 "+review+"축 (진단 복사)":"")+
-                            "\n‘전체 선택’은 미완료 축만 체크합니다. 포장 완료와 확인 필요 항목은 제외됩니다.";
+                            (pendingPreview>0?"\n일괄 조회 "+pendingPreview+"축 · 등록할 때 공정을 확인합니다. 포장 완료와 확인 필요 항목은 제외합니다.":
+                            "\n‘전체 선택’은 미완료 축만 체크합니다. 포장 완료와 확인 필요 항목은 제외됩니다.");
                     });
                     return;
                 }

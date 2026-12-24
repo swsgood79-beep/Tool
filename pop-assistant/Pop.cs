@@ -99,18 +99,65 @@ class Pop:Win,IPanel {
     void Wait(int ms){for(int i=0;i<ms;i+=40){Stop();Thread.Sleep(Math.Min(40,ms-i));}Stop();}
     readonly Grid.Layout[] layouts=new Grid.Layout[4];
     int compactLists,compactProcesses;
-    void ResetLayout(){Array.Clear(layouts,0,layouts.Length);}
+    Grid observedMaster,observedDetail;
+    int liveResults,liveMisses;
+    long liveElapsed;
+    void ResetLayout(){Array.Clear(layouts,0,layouts.Length);observedMaster=observedDetail=lastAim=null;aimAxis="";}
     Grid Table(int k,bool selectionOnly=false){
         var h=ctl["gridControl"+k];
         Need(GetAncestor(h,2)==main&&PID(h)==pid,"POP가 다시 시작되었습니다. 다시 불러오세요.");
         bool reuse=registration&&(selectionOnly||k==3);
         var grid=new Grid(h,k,!registration,selectionOnly,reuse?layouts[k]:null);
         if(reuse)layouts[k]=grid.Shape;
+        if(registration&&selectionOnly){
+            if(k==1)observedMaster=grid;
+            if(k==2)observedDetail=grid;
+        }
         if(grid.Compact&&k==3)compactProcesses++;
         if(selectionOnly){
             if(grid.DirectSelection)directReads++;else if(grid.Compact)compactLists++;else scanReads++;
         }
         return grid;
+    }
+    // Only observe the response to an already sent click using the live MSAA
+    // cells located immediately before that click. Never authorize an input
+    // from this path. The next click and final confirmation require fresh grids.
+    State ReadResponse(Axis x,State prior,Person worker,out Grid g){
+        if(lastAim!=null&&aimAxis==x.Key&&observedMaster!=null&&observedDetail!=null){
+            var timer=Stopwatch.StartNew();
+            try{
+                Ready();
+                var grids=new[]{observedMaster,observedDetail,lastAim};
+                for(int i=0;i<grids.Length;i++){
+                    var h=grids[i].H;
+                    Need(h==ctl["gridControl"+(i+1)]&&GetAncestor(h,2)==main&&PID(h)==pid&&IsWindowEnabled(h),"표 변경");
+                }
+                // Selected() identifies the former row; Selected and Live()
+                // on that row query the provider again, including quantities.
+                var mr=observedMaster.Selected();
+                var dr=observedDetail.Selected();
+                Need(mr.Selected&&dr.Selected,"선택 행 변경");
+                var actual=Index.Detail(dr.Live(),Index.Master(mr.Live()));
+                Need(actual.Key==x.Key,"축 변경");
+                long lookup=timer.ElapsedMilliseconds;
+                Stop();
+                var values=lastAim.Rows.Select(r=>r.Live()).ToList();
+                var next=new State(values,actual.Serial){Qty=actual.Qty};
+                prior.CheckDelta(next);
+                prior.CheckAdvance(next,worker);
+                Ready();
+                LastProcess=DescribeProcess(values);
+                long elapsed=timer.ElapsedMilliseconds;
+                listTime+=lookup;processTime+=elapsed-lookup;
+                readMs+=elapsed;snapshots++;liveResults++;
+                g=lastAim;
+                return next;
+            }catch(Exception e)when(e is Problem||e is QuantityIssue||e is COMException||
+                e is InvalidComObjectException||e is ArgumentException||e is NotSupportedException){
+                liveMisses++;
+            }finally{liveElapsed+=timer.ElapsedMilliseconds;}
+        }
+        return Snapshot(x,out g);
     }
     public string Diagnostic(IntPtr owner){
         helper=owner;
@@ -200,7 +247,7 @@ class Pop:Win,IPanel {
         Need(Id(live.Selected(),k)==target,"다음 행의 번호가 일치하지 않습니다. 다시 조회하세요.");
         return live.Selected();
     }
-    void ScanRows(int k,string job,int expected,Action<string[]> visit){
+    void ScanRows(int k,string job,int expected,Action<string[]> visit,Func<Grid,bool> batch=null){
         Need(!registration,"조회 모드에서만 목록을 불러옵니다.");
         Stage=k==1?"지시 목록 조회":"축 목록 조회";
         Grid g=Stable(k);
@@ -211,6 +258,12 @@ class Pop:Win,IPanel {
             Need(g.Rows.All(r=>Id(r,k).StartsWith(job+"-",StringComparison.Ordinal)),"지시 이동 후 축 목록이 바뀌지 않았습니다.");
         }
         bool complete=k==2&&expected==g.Rows.Count;
+        if(complete&&batch!=null&&g.Rows.Any(r=>string.IsNullOrEmpty(r.V[4]))){
+            if(batch(g))return;
+            // An optional batch may have navigated before falling back.
+            g=Stable(k);
+            Need(g.Rows.Count==expected&&g.Rows.All(r=>Id(r,k).StartsWith(job+"-",StringComparison.Ordinal)),"축 목록 변경");
+        }
         if(g.Rows.Count>1&&(!complete||g.Selected()!=g.Rows[0])){
             for(int i=0;;i++){
                 Need(i<400,"첫 행 확인 실패");
@@ -340,14 +393,41 @@ class Pop:Win,IPanel {
         Need(current.Key==m.Key,"수주·생산지시 또는 품번이 변경되었습니다. 다시 불러오세요.");
     }
     public string LoadTiming="";
-    public List<Axis> LoadOrder(Action<Axis> append=null){
+    // A complete detail page already contains the part, serial and axis ID.
+    // Only open process sheets here for axes that might already be packed.
+    // An uninspected axis has no inferred process flags and must pass Read().
+    List<Axis> BatchPreview(Grid page,Axis m){
+        if(m.Qty.Planned!=page.Rows.Count||m.Qty.Finished<0||m.Qty.Finished>m.Qty.Planned)return null;
+        var group=page.Rows.Select(r=>Index.Detail(r.V,m)).ToList();
+        Need(group.Select(x=>x.Id).Distinct().Count()==group.Count,"중복 축이 있습니다.");
+        if(group.Any(x=>!string.IsNullOrEmpty(x.Serial)&&!Rules.Serial(x.Serial))||
+           group.Count(x=>Rules.Serial(x.Serial))<m.Qty.Finished)return null;
+        if(group.All(x=>Rules.Serial(x.Serial)))return null;
+        VerifyPreviewJob(m);
+        for(int i=0;i<group.Count;i++){
+            Stop();
+            var x=group[i];
+            if(string.IsNullOrEmpty(x.Serial)){
+                x.PendingPreview=true;
+                x.Preview="일괄 조회 · 등록 시 공정 확인";
+                continue;
+            }
+            // Existing serials can include both partially processed and packed axes.
+            activeAxis=page.Rows[i];
+            if(!HintMove(2,x.Id)||!activeAxis.Selected||!activeAxis.PointsTo(2,x.Id))return null;
+            PreviewAxis(m,x);
+        }
+        VerifyPreviewJob(m);
+        return group;
+    }
+    public List<Axis> LoadOrder(Action<Axis> append=null,bool quick=false){
         Need(!registration,"조회 모드에서만 목록을 불러옵니다.");
         var watch=Stopwatch.StartNew();
         long first=0;
         var result=new List<Axis>();
         var ids=new HashSet<string>();
         var jobs=new HashSet<string>();
-        string order=null;
+        string order=null;int batches=0;
         PreviewIssue="";
         ScanRows(1,null,0,master=>{
             var m=Index.Master(master);
@@ -355,20 +435,30 @@ class Pop:Win,IPanel {
             Need(order==m.Order,"POP에서 먼저 수주 한 건만 검색해 주세요.");
             Need(jobs.Add(m.Job),"생산지시 중복");
             int before=result.Count;
-            ScanRows(2,m.Job,m.Qty.Planned,detail=>{
-                var x=Index.Detail(detail,m);
+            Action<Axis> add=x=>{
                 x.JobIndex=jobs.Count-1;x.AxisIndex=result.Count-before;
                 Need(ids.Add(x.Id),"중복 축이 있습니다.");
-                PreviewAxis(m,x);
                 Stop();
                 result.Add(x);
                 if(result.Count==1)first=watch.ElapsedMilliseconds;
                 if(append!=null)append(x);
-            });
+            };
+            Func<Grid,bool> batch=page=>{
+                var group=BatchPreview(page,m);
+                if(group==null)return false;
+                batches++;
+                foreach(var x in group)add(x);
+                return true;
+            };
+            ScanRows(2,m.Job,m.Qty.Planned,detail=>{
+                var x=Index.Detail(detail,m);
+                PreviewAxis(m,x);
+                add(x);
+            },quick?batch:null);
             Need(result.Count>before&&(m.Qty.Planned<=0||result.Count-before==m.Qty.Planned),"지시수량과 조회된 축 수가 다릅니다. POP 목록을 확인하세요.");
         });
         Stop();
-        LoadTiming="순차 조회 "+jobs.Count+"건 / "+result.Count+"축 · 첫 축 "+first+"ms · 전체 "+watch.ElapsedMilliseconds+"ms";
+        LoadTiming=(quick?"빠른 조회 ":"상세 조회 ")+jobs.Count+"건 / "+result.Count+"축 · 일괄 "+batches+"건 / "+result.Count(x=>x.PendingPreview)+"축 · 첫 축 "+first+"ms · 전체 "+watch.ElapsedMilliseconds+"ms";
         return result;
     }
     // The ordinal is only a hint. Resolve the live ID before navigating,
@@ -603,7 +693,8 @@ class Pop:Win,IPanel {
         " · 사원 선택 "+Mean(employeeMs,chosen)+" · 선택→반영 확인 "+Mean(appliedMs,applied)+" · 종료 반영 "+Mean(endMs,ended)+
         "\r\n사원 처리 합계 · 표 찾기 "+lookupMs+"ms · 명단 확인 "+rosterMs+"ms · 선택 확인 "+confirmMs+
         "ms · 선택 행 직접 확인 "+directEmployees+"회 / 선택 표시 확인 "+compactEmployees+"회 / 명단 재조회 "+fullEmployees+"회"+
-        "\r\n목록 판독 "+listTime+"ms · 공정표 판독 "+processTime+"ms · 목록 선택 표시 확인 "+compactLists+"회 · 공정표 간소화 "+compactProcesses+"회";}}
+        "\r\n목록 판독 "+listTime+"ms · 공정표 판독 "+processTime+"ms · 목록 선택 표시 확인 "+compactLists+"회 · 공정표 간소화 "+compactProcesses+"회"+
+        "\r\n체크 응답 · 현재 셀 확인 "+liveResults+"회 / 전체 판독 전환 "+liveMisses+"회 · 현재 셀 조회 합계 "+liveElapsed+"ms";}}
     public State Reload(Axis x){
         ResetLayout();
         var watch=Stopwatch.StartNew();
@@ -802,7 +893,7 @@ class Pop:Win,IPanel {
         Stage=s.Next+(start?" · 사원창 대기":" · POP 응답 대기");
         var watch=Stopwatch.StartNew();bool emp=false,box=false;
         string note="반응을 확인하지 못했습니다.";
-        int poll=0;long choiceAt=0;
+        int poll=0;long choiceAt=0;bool checkLive=true;
         while(watch.ElapsedMilliseconds<18000){
             // Respond promptly to a ready popup. Back off for a slow POP without
             // sending any additional mouse or keyboard input.
@@ -843,7 +934,11 @@ class Pop:Win,IPanel {
                 if(watch.ElapsedMilliseconds<350||poll%12!=0)continue;
             }
             State next;
-            try{next=Snapshot(x,out g);}
+            try{
+                bool probe=checkLive&&(emp||!start);
+                checkLive=false;
+                next=probe?ReadResponse(x,s,p,out g):Snapshot(x,out g);
+            }
             catch(StatusIssue ex){
                 // A check and its serial may become visible on separate paints.
                 if(watch.ElapsedMilliseconds>=2500)throw;

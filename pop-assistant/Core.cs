@@ -97,17 +97,22 @@ class Axis {
     public string Order,Job,Id,Part,Serial;
     public string Preview="";
     public int JobIndex=-1,AxisIndex=-1;
-    public bool NeedsReview=false,Interrupted=false;
+    public bool NeedsReview=false,Interrupted=false,PendingPreview=false;
     public bool? Packed;
     public State Verified;
     public void Remember(State current){
-        if(Verified==null)return;
+        if(Verified==null){
+            // A batch row has no preview sample. Keep the first verified
+            // registration state as its baseline for Esc and resume.
+            if(PendingPreview)Verified=current;
+            return;
+        }
         Verified.RequireConsistent(current);
         Verified=current;
     }
-    public bool Selectable{get{return Packed==false&&!NeedsReview&&!Interrupted;}}
+    public bool Selectable{get{return (Packed==false||PendingPreview&&!Packed.HasValue)&&!NeedsReview&&!Interrupted;}}
     public void Observe(State state){
-        Interrupted=false;
+        Interrupted=false;PendingPreview=false;
         Verified=state;
         Packed=state.Done;
         NeedsReview=false;
