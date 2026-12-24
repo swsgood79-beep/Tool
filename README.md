@@ -1,9 +1,13 @@
-# POP 공정 등록 도우미 0.13
+# POP 공정 등록 도우미 0.14
 
-[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.13-Windows.zip)
+[Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/pop-assistant/PopAssistant-0.14-Windows.zip)
 
 압축을 푼 후 PopAssistant.exe를 실행하세요. Windows와 .NET Framework 4.8이 필요합니다.
 
+- 메인 화면의 체크 간격(ms)은 POP 반영 확인 후 다음 체크 전에 추가로 기다리는 시간입니다. 0~2000을 입력할 수 있습니다.
+- 기본값은 0입니다. 100은 0.1초, 500은 0.5초를 더 기다립니다. 최고속 · 0 버튼으로 즉시 기본값을 복원합니다.
+- 등록 전에 설정하세요. 이 PC의 Windows 사용자별로 저장합니다. 등록 중에도 Esc로 중지할 수 있습니다.
+- 연속된 축 이동과 선택 행 조회를 개선했습니다. 진단 복사에서 축 이동과 공정 판독, 사원 선택, 추가 대기 시간을 확인할 수 있습니다.
 - 등록 도중 Esc로 멈춘 뒤 같은 목록에서 전체 선택을 누르면 멈춘 축만 다시 확인합니다. 미완료면 자동 선택합니다. POP에 열린 사원창이나 알림이 있으면 먼저 처리하세요.
 - 전체 선택은 포장 종료까지 확인된 축과 확인 필요 항목을 제외합니다. 시리얼이 발급된 미완료 축은 포함합니다.
 - 다음 지시와 축으로 이동할 때 읽는 행을 줄이고 체크 대기를 단축했습니다.
