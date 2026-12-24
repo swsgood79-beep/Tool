@@ -1,0 +1,64 @@
+#controls{align-items:stretch;grid-template-columns:minmax(140px,1fr) minmax(150px,1.1fr) minmax(270px,2.25fr) minmax(102px,.75fr);padding:10px;gap:12px;background:linear-gradient(#1a3047,#0a192b);box-shadow:inset 0 1px #ffffff1c}
+#controls .control{justify-content:space-between;gap:4px}
+#controls .control small{font-weight:700;color:#cfe0f0;line-height:1.25}
+#controls .control .row button{padding:4px 3px;height:40px;gap:4px;font-size:16px}
+#controls #weapons button{font-size:14px}
+#weapons svg{width:20px;height:20px}
+#weapons .on{box-shadow:inset 0 -3px var(--mint)}
+#gunName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;font-size:13px}
+#fuel{color:#76ffce;font-variant-numeric:tabular-nums}
+.tank{height:12px;background:#050f1b;border-radius:4px;position:relative;overflow:hidden;box-shadow:0 0 0 1px #39536a}
+.tank:after,.rail:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#07142590 calc(10% - 2px) 10%);pointer-events:none}
+#reserve{display:block;height:100%;background:linear-gradient(#a9ffce,#20dba4);transition:width .14s}
+#reserve.low{background:#ff9553}
+.aimPad{display:grid;gap:5px}
+.gauge{--tone:#75e2ff;display:grid;grid-template-columns:58px 36px 1fr 36px;gap:7px;align-items:center;min-width:0}
+.gauge:last-child{--tone:#ffce54}
+.gauge label{font-size:11px;color:#ccdeeb;line-height:1.1;text-align:center;font-weight:bold}
+.gauge b{display:block;color:var(--tone);font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gauge button{font-size:22px;line-height:1;padding:0;height:36px;touch-action:none}
+.rail{background:#091727;position:relative;height:16px;border-radius:5px;box-shadow:0 0 0 1px #57718e;min-width:0;isolation:isolate}
+.rail i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1f88d2,#81f6ff);clip-path:inset(0 calc(100% - var(--pct,0%)) 0 0)}
+.gauge:last-child i{background:linear-gradient(90deg,#19daac 0%,#ffe44e 55%,#ff9843 78%,#ff5361)}
+.rail input{position:absolute;inset:50% auto auto -9px;transform:translateY(-50%);min-width:0;width:calc(100% + 18px);height:34px;appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;margin:0;z-index:2;touch-action:none;padding:0}
+.rail input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:28px;border:2px solid #10253c;border-radius:5px;background:white;box-shadow:0 1px 5px #040812}
+.rail input::-moz-range-thumb{width:14px;height:24px;border:2px solid #10253c;border-radius:5px;background:white}
+.rail:before{content:"";position:absolute;left:var(--last,-10000px);top:-5px;width:3px;background:#ffec9e;height:26px;box-shadow:0 0 0 1px #000;z-index:1}
+#controls #fire{border-radius:11px;box-shadow:inset 0 -4px #139f8d;gap:2px;font-size:22px}
+#fire small{white-space:nowrap;font-size:11px}
+.volume{display:grid;grid-template-columns:68px 1fr 44px 60px;align-items:center;gap:8px;margin:14px 0}
+.volume input{width:100%;accent-color:var(--mint)}
+.volume button{padding:7px}
+#world{cursor:crosshair}
+#controls .gauge button:active{background:#066872}
+@media(max-width:775px){#controls{grid-template-columns:1fr 1fr;gap:9px}.aimPad{grid-column:1/3}#controls #fire{grid-column:1/3;min-height:44px;flex-direction:row;gap:9px}}
+@media (orientation:landscape) and (max-height:570px),(pointer:coarse){
+ body.playing.autoTurn #battle{grid-template-columns:minmax(0,1fr) clamp(194px,28vmax,265px)}
+ body.playing.autoTurn #controls{padding:7px 8px;gap:8px;align-self:stretch;align-content:center}
+ body.playing.autoTurn #controls .control{gap:4px}
+ body.playing.autoTurn #controls .control .row button{height:34px;min-height:30px}
+ body.playing.autoTurn .aimPad,body.playing.autoTurn #controls #fire{grid-column:auto}
+ body.playing.autoTurn #controls #fire{height:40px;min-height:36px;font-size:18px}
+ body.playing.autoTurn .gauge{grid-template-columns:44px 31px 1fr 31px;gap:5px}
+ body.playing.autoTurn .gauge b{font-size:16px}
+ body.playing.autoTurn .gauge button{height:34px}
+ body.playing.autoTurn .aux{flex-wrap:nowrap}
+ body.playing.autoTurn .aux button{white-space:nowrap;padding:5px}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #battle{grid-template-columns:minmax(0,1fr) clamp(194px,28vmax,265px)}
+ #controls{grid-template-columns:1fr;gap:5px;padding:6px}
+ .aimPad,#controls #fire{grid-column:auto}
+ .gauge{grid-template-columns:44px 30px 1fr 30px;gap:5px}
+ .gauge b{font-size:16px}
+ .aux #hint{display:none}
+}
+@media(max-height:375px) and (orientation:landscape),(pointer:coarse) and (max-width:375px){
+ body.playing.autoTurn #controls{gap:4px;padding:4px 6px}
+ body.playing.autoTurn #controls .control{gap:2px}
+ body.playing.autoTurn #controls .control .row button,body.playing.autoTurn .gauge button{height:28px;min-height:28px}
+ body.playing.autoTurn #controls #fire{height:32px;min-height:30px}
+ body.playing.autoTurn .tank{height:8px}
+ body.playing.autoTurn #stroke input{width:62px}
+ body.playing.autoTurn .aux{gap:3px}
+}

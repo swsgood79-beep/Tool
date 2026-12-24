@@ -13,7 +13,7 @@ const [base,path]=process.argv.slice(2);
    const spin=p.locator("#spin");
    const banner=p.getByRole('button',{name:'빠칭코 잭팟머신 하러가기',exact:true});
    await banner.waitFor();
-   const panels=p.locator('.worker-top + .jackpot-banner + #worker-announcements');
+   const panels=p.locator('.worker-top + .jackpot-banner + .duel-banner + #worker-announcements');
    await panels.waitFor();
    const m=await p.locator('.market-context').boundingBox(),b=await banner.boundingBox(),n=await panels.boundingBox();
    assert(b.y>=m.y+m.height-1 && b.y+b.height<=n.y+1 && b.height>=64 && Math.abs(b.width-m.width)<2);

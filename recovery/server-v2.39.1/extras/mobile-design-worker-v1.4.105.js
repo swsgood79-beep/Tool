@@ -47,7 +47,8 @@
    }catch(_){alert('게임을 열 수 없습니다. 연결을 확인하고 화면을 새로고침하세요.')}
    finally{button.removeAttribute('aria-busy')}
   }
-  menuGroup('휴식 시간',[{text:'알파 잭팟',fn:playJackpot,icon:'arcade'}]);
+  const duel=()=>location.assign('/work/'+worker.split('/')[2]+'/duel');
+  menuGroup('휴식 시간',[{text:'알파 잭팟',fn:playJackpot,icon:'arcade'},{text:'로봇 포격전',fn:duel,icon:'arcade'}]);
   if(isWork){
    const banner=action('',playJackpot,'jackpot-banner');
    banner.setAttribute('aria-label','빠칭코 잭팟머신 하러가기');
@@ -59,6 +60,10 @@
    title.append(node('span','','잭팟머신'));
    banner.append(reels,title,node('span','jackpot-play','하러가기'));
    main.querySelector('.worker-top')?.after(banner);
+   const match=action('',duel,'duel-banner');
+   match.append(node('b','','1 VS 1'),node('strong','','로봇 포격전'),node('span','','온라인 대전  ›'));
+   banner.after(match);
+   classicBar.append(action('로봇 포격전',duel));
    classicBar.style.flexWrap='wrap';
    classicBar.append(action('알파 잭팟',playJackpot));
   }

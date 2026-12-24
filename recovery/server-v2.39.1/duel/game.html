@@ -1,0 +1,107 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GEAR DUEL · 알파 로봇 포격전</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;font:16px/1.45 Pretendard,"Malgun Gothic",Arial,sans-serif;color:#f1f6ff;background:radial-gradient(ellipse at 30% 30%,#152739,#070e19 72%);min-height:100dvh;--c:#54f2ff;--mint:#71f2d2;--line:#2a4055;--dim:#acc0d3}
+button,input,select{font:inherit;color:inherit;min-width:0}button,select,input:not([type=range]){border:1px solid #344a60;border-radius:9px;background:#17273a;padding:10px 14px;outline-offset:3px}
+button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;transition:background .15s,border .15s;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:hover:not(:disabled){border-color:var(--mint);background-color:#253f54}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.44;cursor:default}button.on{color:var(--mint);background:#17393e;border-color:#56bbae}button.primary{color:#03262c;background:var(--mint);border-color:transparent;font-weight:900}button.primary:hover:not(:disabled){background:#95ffe8}select{appearance:none;padding-right:34px;background:#162537 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23aec2d5' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}svg{flex:none;vertical-align:middle;width:20px;height:20px}small,.small{font-size:14px;color:var(--dim)}main,header{max-width:1220px;margin:auto;padding:0 3%}header,.row{display:flex;align-items:center;gap:10px}header{height:78px;gap:12px}header:before{content:'';position:absolute;top:77px;right:0;left:0;height:1px;background:#243647}.logo{font:1000 italic 26px/1 Arial,sans-serif;letter-spacing:-1.1px;white-space:nowrap;display:flex;align-items:center;gap:10px}.logo svg{height:34px;width:40px}.logo i{color:var(--mint)}.brand{font-size:12px;letter-spacing:2px;border-left:1px solid #41546b;padding-left:15px;color:#a6b6c8;font-weight:bold}.push{margin-left:auto}.topbtn{font-size:14px;border-color:transparent;background:transparent;color:#c9d8e9;padding:8px}.topbtn:last-child{border-color:var(--line)}
+#lobby{padding:24px 0 30px}.layout{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(396px,1fr);gap:20px}
+.scene,.panel,.card,#stage{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0e1a29}.scene{position:relative;min-height:320px;flex:1;background:#0e2535}.left{display:flex;flex-direction:column;gap:14px}.scene canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.scene .tag{position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:bold;color:#fff;letter-spacing:1px}.tag:before{content:"";background:var(--c);width:4px;height:15px;transform:skew(-14deg);box-shadow:7px 0 color-mix(in srgb,var(--c),transparent 42%);margin-right:6px}.scene .model{position:absolute;bottom:16px;left:20px;font:700 13px Arial;letter-spacing:1px;color:#cadae6;text-shadow:0 1px 5px #081420}.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{position:relative;flex-direction:column;gap:2px;padding:4px 2px 9px;background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--t) 12%,#101c2b),#101c2b);border-radius:11px;color:#d9e6f1;font:900 italic 18px Arial}.card canvas{width:100%;max-height:92px;object-fit:contain;pointer-events:none}.card[aria-pressed=true]{border:2px solid var(--t);color:var(--t);background:linear-gradient(160deg,color-mix(in srgb,var(--t) 22%,#101c2b),#112334);padding:3px 1px 8px}.card[aria-pressed=true]:after{content:'✓';position:absolute;top:0;right:0;background:var(--t);font:900 14px Arial;padding:2px 5px 4px 6px;border-radius:0 0 0 9px;color:#06202e}
+.panel{padding:22px 24px}.kicker{font-size:13px;letter-spacing:2px;font-weight:800;color:var(--c)}h1{font:1000 italic clamp(40px,4vw,58px)/1.1 Arial;letter-spacing:-2px}.role{font-weight:800;border-radius:6px;padding:5px 9px;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);font-size:15px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin:16px 0 20px}.stat{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;color:#bacbdf}.stat b{font:800 16px Arial;color:#fff}.meter{display:flex;gap:4px;transform:skew(-12deg)}.meter i{width:14px;height:9px;border-radius:1px;background:#2a4055}.meter i.lit{background:var(--c)}
+.border{border-top:1px solid var(--line);padding-top:14px}.link{color:var(--mint);border:0;background:transparent;padding:4px 0;font-size:14px}.loadout{display:grid;gap:14px;margin-top:13px}.weapon{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.symbol{display:grid;place-items:center;height:44px;color:var(--c);background:#192e41;border-radius:10px;border:1px solid #2b4659}.symbol svg{width:28px;height:28px}.weapon b{font-size:15px}.weapon strong{color:var(--c);margin-right:8px;font:900 italic 14px Arial}.weapon:last-child strong,.weapon:last-child .symbol,.gold{color:#ffcf67}.weapon small{display:block;line-height:1.42;margin-top:3px;word-break:keep-all}
+.setup{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px;padding:16px;background:#101f30}.tabs{display:flex;background:#091523;border-radius:10px;padding:4px;gap:4px}.tabs button{padding:11px 15px;border-color:transparent;background:transparent;font-size:15px;color:var(--dim)}.tabs .on{color:white;background:#253d55}.settings{display:flex;align-items:center;gap:12px;flex:1}.settings label{display:grid;font-size:13px;gap:4px;color:var(--dim);flex:1}.settings select,.settings input{color:white;font-size:15px;font-weight:700;width:100%}.settings button{min-height:46px;align-self:end}#start{height:58px;font-size:19px;width:180px;align-self:center}.wide{width:100%}.roomrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.roomrow input{width:135px;flex:1}.roomrow button{flex:1;white-space:nowrap}
+dialog{border:1px solid #45627d;border-radius:18px;background:#101e30;color:#f0f7ff;width:min(92vw,530px);padding:22px;max-height:90dvh}dialog::backdrop{background:#030911cb;backdrop-filter:blur(5px)}dialog p{margin:12px 0;color:#cfdfef;word-break:keep-all}dialog h3{margin-top:18px;color:var(--mint)}dialog li{margin:8px 0}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#f0f7ff;color:#09192a;box-shadow:0 4px 18px #0007;padding:12px 20px;border-radius:10px;z-index:8;font-weight:bold;width:max-content;max-width:95vw}
+#battle{padding:14px 0;max-width:min(100%,calc(195dvh - 626px));min-width:min(100%,740px);margin:auto}.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;padding:0 4px 12px}.hud>div{min-width:0}.hpname{display:flex;gap:8px;align-items:center;font-weight:800}.hpname b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.hpname span{font:900 italic 17px Arial;color:var(--c)}.hpname strong{margin-left:auto}.health{height:10px;background:#293948;border-radius:3px;overflow:hidden;margin-top:5px}.health i{display:block;height:100%;background:var(--c);transition:width .35s}.center{text-align:center}.hud .center{font-weight:bold;min-width:140px}.hud .center small{display:block}
+#stage{position:relative;line-height:0;border-radius:12px}#world{display:block;width:100%;touch-action:none}.overlay{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:6px;align-items:start;pointer-events:none}.overlay span{background:#061522db;border:1px solid #aecde74d;color:white;font-weight:800;line-height:1.4;font-size:14px;border-radius:7px;padding:6px 12px}
+#controls{margin-top:10px;padding:12px;display:grid;grid-template-columns:1fr 1.4fr 1.4fr .75fr;gap:14px}.control{display:flex;flex-direction:column;gap:8px;min-width:0}.control .row{gap:6px}.control button{padding:9px 6px;flex:1}.control small{display:flex;justify-content:space-between;align-items:center}#weapons button{font:900 italic 19px Arial}#weapons button:last-child{color:#ffce6d}.control input{flex:1;width:100%}input[type=range]{accent-color:var(--mint);margin:0;min-height:25px;cursor:pointer}#fire{height:100%;min-height:64px;flex-direction:column;font-size:20px;gap:0;touch-action:none}#fire small{color:#154442;font-size:13px}.aux{margin-top:9px;flex-wrap:wrap;font-size:14px;color:var(--dim)}.aux button{padding:6px 12px}.aux input{width:128px}#hint{color:#ddebf9;flex:1;min-width:160px}#waiting{margin:12vh auto;text-align:center;max-width:520px}#waiting h1{margin:22px 0;letter-spacing:6px;color:var(--mint)}#waiting p{margin:16px 0}
+@media(max-width:1120px){.layout{gap:14px;grid-template-columns:1.25fr 1fr}.setup{gap:12px}.setup .tabs{width:100%}.tabs button{flex:1}.panel{padding:16px}.scene canvas{object-fit:contain}.scene{background:linear-gradient(#081522,#163346 60%,#08131f)}.stats{gap:9px 16px}.meter i{width:11px}}
+@media(max-width:775px){header{height:57px;gap:4px}.brand,.topbtn span{display:none}header:before{top:56px}.logo{font-size:21px}.logo svg{width:33px}.layout{display:flex;flex-direction:column;gap:12px}.left{gap:8px}.scene{min-height:0;flex:auto;aspect-ratio:1.8}.scene canvas{object-fit:cover}.scene .model{font-size:11px;bottom:8px;left:12px}.scene .tag{font-size:12px;top:9px;left:12px}.card{font-size:15px}.picker{gap:6px}.card canvas{max-height:65px}.panel{padding:13px}#lobby{display:flex;flex-direction:column;gap:12px;padding:12px 0}.layout{display:contents}.left{order:0}.setup{order:1;margin:0;gap:9px}.details{order:2}.settings{flex-wrap:wrap;gap:8px}.settings label{min-width:84px}.settings{gap:6px}.tabs button{font-size:14px;padding:9px 4px}.tabs svg{display:none}.settings select{padding:9px 26px 9px 8px;font-size:14px}#start{width:100%;height:46px}.stats{gap:8px 17px}.meter{gap:3px}.meter i{width:10px}.hud{gap:8px}.hpname{font-size:13px;gap:2px;flex-wrap:wrap}.hpname b{width:100%}.hpname span{font-size:14px}.hud .center{font-size:14px;min-width:88px}.hud small{font-size:12px}.overlay{top:5px;left:5px;right:5px}.overlay span{padding:3px 6px;font-size:12px}#controls{grid-template-columns:1fr 1.2fr;gap:10px 12px}.control button{padding:7px 5px}.aux{gap:6px}.aux button{font-size:14px;padding:7px}.aux #hint{flex-basis:100%}#battle{padding-top:9px}.control small{font-size:13px}#fire{min-height:60px}}
+@media(orientation:landscape) and (max-height:570px){body.playing header{display:none}body.playing main{max-width:none;padding:0 1%}#battle{display:grid;grid-template-columns:1fr 192px;gap:6px;max-width:calc(200dvh + 80px);min-width:0;padding:4px 0}.hud{grid-column:1/3;padding:0}.hpname b{width:auto}.hud .center{display:flex;gap:10px;align-items:center}#controls{grid-template-columns:1fr;padding:6px;margin:0;gap:4px}.control{gap:1px}.control button{padding:4px}#fire{min-height:35px;font-size:16px}#fire small{display:none}.aux{grid-column:1/3;margin:0}.aux #hint{flex-basis:150px}.aux button{padding:4px}}
+a.download{display:block;text-decoration:none;color:var(--mint);margin-top:20px;text-align:center;border:1px solid var(--line);padding:12px;border-radius:8px}.card:hover{border-color:var(--t)}#gunName{line-height:1.25;word-break:keep-all}.control small{gap:4px}.control .row{flex:1;align-items:stretch}.control button{max-height:55px}#gear button{min-width:56px}#controls{align-items:center}.overlay span{line-height:1.35}.aux{min-height:40px}@media(max-width:775px){.control .row button{min-height:41px}.control:has(#power){gap:2px}.hud small{white-space:nowrap}.stats{gap:9px}.overlay span{font-size:11px}.overlay span:first-child{flex-shrink:0}.tabs{gap:0}.tabs button{white-space:nowrap}.setup{padding:10px}.health{height:7px}.aux #hint{font-size:13px}.control button{max-height:43px}}@media(max-height:570px) and (orientation:landscape){.control .row button{min-height:30px}.control{gap:1px}.aux{min-height:27px}.aux #hint{font-size:12px}.control small{font-size:12px}#controls{gap:2px}}#brief{margin-top:-6px;color:#afc6d9}.setup #map{min-width:0;text-overflow:ellipsis}#settings label:first-child{flex:1.8;min-width:0}#settings label{min-width:0}.settings{min-width:0}@media(max-width:775px){#settings label:first-child{flex-basis:100%}.settings label{flex-basis:40%}.layout{gap:8px}#brief{font-size:13px;margin-top:0}}@media(max-height:570px) and (orientation:landscape){.aux #hint{display:none}.aux button{font-size:12px}.aux{justify-content:flex-end}#stroke input{width:80px}}#rotate{display:none}
+@media (pointer:coarse) and (orientation:portrait){
+ body.playing.autoTurn{overflow:hidden}
+ body.playing.autoTurn header{display:none}
+ body.playing.autoTurn main{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;max-width:none;padding:0 6px;transform-origin:0 0;transform:rotate(90deg);overflow:auto}
+ body.autoTurn #battle{max-width:calc(200vw + 34px);min-width:0}
+ body.autoTurn #rotate{display:inline-flex}
+ body.playing.autoTurn dialog{transform:rotate(90deg);width:min(90dvh,480px);max-width:90dvh;max-height:90vw}
+ body.playing.autoTurn #toast{bottom:50%;transform:translate(-50%,50%) rotate(90deg)}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ body.playing header{display:none}
+ body.playing main{padding:0 max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));max-width:none}
+ body.playing.autoTurn #battle{max-width:calc(200dvh + 34px);min-width:0}
+}
+@media (orientation:landscape) and (max-height:570px), (pointer:coarse) {
+ body.playing.autoTurn #battle{display:grid;grid-template-columns:minmax(0,1fr) clamp(162px,24vmax,205px);padding:3px 0;gap:5px 8px;align-items:center}
+ body.playing.autoTurn .hud{grid-column:1/3;gap:7px;padding:0;min-height:29px}
+ body.playing.autoTurn .hpname{flex-wrap:nowrap;gap:4px;font-size:13px;line-height:1.25}
+ body.playing.autoTurn .hpname b{width:auto}
+ body.playing.autoTurn .hpname span{font-size:13px}
+ body.playing.autoTurn .hud .center{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px}
+ body.playing.autoTurn .hud .center small{font-size:12px}
+ body.playing.autoTurn .health{height:6px;margin-top:3px}
+ body.playing.autoTurn #controls{grid-template-columns:1fr;gap:5px;margin:0;padding:6px 7px;align-items:center}
+ body.playing.autoTurn .control{gap:1px}
+ body.playing.autoTurn .control small{font-size:12px}
+ body.playing.autoTurn .control button{min-height:31px;padding:3px 6px;font-size:15px}
+ body.playing.autoTurn .control input{min-height:21px}
+ body.playing.autoTurn #fire{min-height:37px;padding:5px;font-size:16px}
+ body.playing.autoTurn #fire small{display:none}
+ body.playing.autoTurn .aux{grid-column:1/3;justify-content:flex-end;gap:5px;margin:0;min-height:31px}
+ body.playing.autoTurn .aux button{font-size:12px;padding:5px 7px}
+ body.playing.autoTurn .aux #hint{display:none}
+ body.playing.autoTurn #gear,body.playing.autoTurn #stroke{margin-right:auto;font-size:13px;gap:5px}
+ body.playing.autoTurn #stroke input{width:92px}
+ body.playing.autoTurn .overlay{top:5px;left:5px;right:5px}
+ body.playing.autoTurn .overlay span{font-size:12px;padding:3px 6px}
+}
+@media (pointer:coarse) and (max-width:359px),(pointer:coarse) and (max-height:359px){
+ body.playing.autoTurn #controls{gap:2px;padding:3px}
+ body.playing.autoTurn .control button{min-height:25px}
+ body.playing.autoTurn .control input{min-height:18px}
+ body.playing.autoTurn #fire{min-height:29px}
+ body.playing.autoTurn .aux button{padding:4px}
+}
+/*CONSOLE*/</style></head><body>
+<header><div class="logo"><svg viewBox="0 0 42 36"><path fill="#71f2d2" d="M11 2h30l-5 8H16l-9 16h14l3-5H13l4-7h20L26 34H0V22Z"/><path fill="white" d="M34 27h8l-4 7h-8Z"/></svg><span>GEAR <i>DUEL</i></span></div><span class="brand">ALPHA ROBOTICS</span><button id="soundTop" class="topbtn push" aria-label="소리 설정" data-icon="sound"><span>소리</span></button><button id="guide" class="topbtn" aria-label="조작법" data-icon="help"><span>조작법</span></button><button id="rank" class="topbtn" aria-label="전적" data-icon="cup"><span>전적</span></button><button id="full" class="topbtn" aria-label="전체 화면" data-icon="full"></button></header>
+<main>
+<section id="lobby"><a href="WORK_HOME" id="backWork" style="display:inline-block;margin:0 0 14px;color:var(--mint);text-decoration:none">‹ 작업자 홈</a>
+<div class="layout">
+<div class="left">
+<div class="scene"><canvas id="hero" width="1320" height="800"></canvas><span class="tag">기체 선택</span><span class="model" id="fullName"></span></div>
+<div id="picker" class="picker"></div>
+</div>
+<div class="panel details">
+<div class="kicker">ALPHA ROBOTICS</div>
+<div class="row"><h1 id="model"></h1><span id="role" class="role push"></span></div>
+<div class="stats" id="stats"></div>
+<div class="row border"><b>무기 구성</b><button class="link push" id="passive">패시브 보기</button></div>
+<div class="loadout" id="loadout"></div>
+</div>
+</div>
+<div class="panel setup">
+<div class="tabs" id="modes"><button class="on" data-icon="cpu">컴퓨터 대전</button><button data-icon="people">교대 대전</button><button data-icon="globe">온라인</button></div>
+<div class="settings" id="settings"><label>전장<select id="map"></select></label><label id="rivalLabel"><span id="rivalTitle">상대 기체</span><select id="rival"></select></label><label id="levelLabel">난이도<select id="level"><option value="0">입문</option><option value="1" selected>일반</option><option value="2">고수</option></select></label><label hidden id="nickLabel">닉네임<input id="nick" maxlength="10" placeholder="이름 입력"></label><button id="start" class="primary" data-icon="play"><span id="go">대전 시작</span></button></div>
+<small class="wide" id="brief"></small><div class="roomrow wide" hidden id="joinRow"><input id="code" placeholder="방 코드 6자리" maxlength="6"><button id="join">참가</button><button id="watch">관전</button><button id="rejoin" hidden>재접속</button></div>
+</div>
+</section>
+<section id="waiting" hidden class="panel"><h2>상대를 기다리는 중</h2><h1 id="roomCode"></h1><button id="copy">방 코드 복사</button><p>동료에게 이 코드를 알려 주세요. 같은 알파 작업자 화면에서 로봇 포격전을 열고 닉네임과 코드를 입력한 뒤 참가하면 시작됩니다.</p><button id="cancel">기체 선택으로</button></section>
+<section id="battle" hidden>
+<div class="hud"><div id="hp0"></div><div class="center"><div id="clock"></div><small id="wind"></small></div><div id="hp1"></div></div>
+<div id="stage"><canvas id="world" width="1920" height="960"></canvas><div class="overlay"><span id="location"></span><span id="phase"></span></div></div>
+<div id="controls" class="panel">
+<div class="control"><small>이동 <b id="fuel"></b></small><div class="tank"><i id="reserve"></i></div><div class="row"><button id="left" aria-label="왼쪽 이동">◀</button><button id="flip" aria-label="방향 전환">⇄</button><button id="right" aria-label="오른쪽 이동">▶</button></div></div>
+<div class="control"><small id="gunName"></small><div class="row" id="weapons"><button>1</button><button>2</button><button>SS</button></div></div>
+<div class="aimPad"><div class="gauge"><label for="angle"><span id="angText">각도</span><b id="angVal"></b></label><button id="angleMinus" aria-label="angle 감소">−</button><div class="rail" id="angleBar"><i></i><input id="angle" type="range" ></div><button id="anglePlus" aria-label="angle 증가">+</button></div><div class="gauge"><label for="power">파워<b id="powerVal"></b></label><button id="powerMinus" aria-label="power 감소">−</button><div class="rail" id="powerBar"><i></i><input id="power" type="range" min="1" max="100"></div><button id="powerPlus" aria-label="power 증가">+</button></div></div>
+<button class="primary" id="fire"><span id="fireText">발사</span><small id="fireHelp">길게 눌러 충전</small></button>
+</div>
+<div class="row aux"><div class="row" id="stroke">포탑<input id="shift" aria-label="포탑 위치" type="range" min="-23" max="23" value="0"></div><div class="row" id="gear"><button id="speed">고속</button><button id="torque">토크</button></div><span id="hint"></span><button id="sound">소리</button><button id="rotate">세로</button><button id="camera">자동 추적</button><button id="info">기체 정보</button><button id="emote" hidden>응원</button><button id="back">나가기</button></div>
+</section>
+</main>
+<dialog id="dialog"><div class="row"><h2 id="dTitle"></h2><button class="push" id="closeDialog" aria-label="닫기">✕</button></div><div id="dBody"></div></dialog><div id="toast" hidden></div>
+<script nonce="DUEL_NONCE">
+/*ENGINE*/
+const atlasURL='data:image/webp;base64,SPRITES_BASE64'
+/*CLIENT*/
+</script></body></html>
