@@ -8,7 +8,7 @@ import cell_grid
 import active_editor
 import uia_batch
 import sample_values
-from engine import norm,parse_product,items_for,PRODUCT_RE
+from engine import norm,product_for,items_for,PRODUCT_RE
 
 def require(test,message):
     if not test:
@@ -56,8 +56,8 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
     if hasattr(grid,"first_send"):del grid.first_send
     blocker=job.input_blocker()
     require(not blocker,blocker)
-    require(parse_product(job.product) is not None,"형번 확인 필요")
-    require(len(items)==len(std)==len(notes) and items==items_for(parse_product(job.product)),
+    require(product_for(job) is not None,"형번 확인 필요")
+    require(len(items)==len(std)==len(notes) and items==items_for(product_for(job)),
             "입력 계획이 현재 제품과 일치하지 않습니다.")
     planning=precheck is not None and hasattr(grid,'begin_planning')
     if planning:grid.begin_planning()
@@ -76,7 +76,7 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
         # Send the confirmed selection without changing the source draft.
         assigned={} if first_only else dict(assigned or {})
         if assigned:
-            sample_values.validate(parse_product(job.product),assigned)
+            sample_values.validate(product_for(job),assigned)
             results=list(results)
             for i,number in assigned.items():
                 labelled=((i,"비고") in approved_cells and notes[i].endswith(sample_values.SELECTION_NOTE)
@@ -99,7 +99,7 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
         require(not selected_rows or (not first_only and not precheck and not replacements
                 and all(isinstance(r,int) and 0<=r<len(items) and results[r] for r in selected_rows)),
                 '선택한 교체 항목이 변경됐습니다.')
-        geared=parse_product(job.product)["계열"] in ("BR","MR")
+        geared=product_for(job)["계열"] in ("BR","MR")
         def compatible(row,field,expected,current=None):
             if current is None:current=grid.read(row,field).strip()
             if geared and row==4 and field=="기준치" and expected=="100" and current=="±100":
@@ -515,7 +515,7 @@ class PrimeGrid:
         self.item_names=actual
         recognized=sum(cell_grid.title(x) in cell_grid.ITEMS for x in actual)
         self.info.append(f"선택 표 항목명 값 인식 {recognized}/{n}행")
-        if parse_product(job.product)["계열"] in ("BR","MR"):
+        if product_for(job)["계열"] in ("BR","MR"):
             mapping=br_layout(actual,items)
             require(self.row_map is None or self.row_map==mapping,"검사 항목 구성이 변경되었습니다.")
             self.row_map=mapping

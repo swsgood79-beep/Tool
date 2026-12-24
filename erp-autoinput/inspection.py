@@ -247,7 +247,7 @@ def is_idle(product):
     return "IDLE" in product.get("제품명","").upper()
 
 def make(job,choice,rules):
-    p=e.parse_product(job.product)
+    p=e.product_for(job)
     if not p:raise ValueError("지원 전 품번 · 청구 원본을 확인하세요.")
     idle=is_idle(p)
     if idle:
@@ -273,7 +273,8 @@ def _make(job,choice,rules,p):
         d.std=prev[1]
         d.warnings=prev[4]+['해당 모델은 기존 규칙만 적용']
         return d
-    if not geared and (size not in SIZES or p["타입"][0] not in ('P','S')):
+    ar_type=p["타입"]
+    if not geared and (size not in SIZES or not (ar_type.startswith(('P','S')) or ar_type in ('2SN','2SN1'))):
         raise ValueError("AR 모델·타입 확인 필요 · 청구 원본만 표시합니다.")
     if not int(p['스트로크']):raise ValueError("스트로크가 0입니다.")
     if geared:

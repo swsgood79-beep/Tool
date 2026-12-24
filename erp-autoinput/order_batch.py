@@ -37,9 +37,9 @@ def record(job,records,items):
     require(all(a and b for a,b in codes) and len(set(codes))==len(rows)
             and len({a for a,b in codes})==1,"성적서 항목 연결 중복 또는 누락")
     names=[r['item'] for r in rows]
-    if len(names)!=len(items) and not (br_rules.supported(engine.parse_product(job.product)) and len(names)==len(items)-1):
+    if len(names)!=len(items) and not (br_rules.supported(engine.product_for(job)) and len(names)==len(items)-1):
         raise ValueError(f'검사 항목 수 불일치 · ERP {len(names)}행 / 도우미 {len(items)}행')
-    if br_rules.supported(engine.parse_product(job.product)):
+    if br_rules.supported(engine.product_for(job)):
         bridge.br_layout(names,items)
     else:bridge.validate_rows(names,items)
     return Record(tuple(names),tuple((r['standard'],r['measured'],r['note']) for r in rows),codes)
@@ -289,7 +289,7 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None,o
                 check_correction(d,old)
             if not d.assigned:continue
             require(approved,"선정값 사용 확인이 필요합니다.")
-            sample_values.validate(engine.parse_product(job.product),d.assigned)
+            sample_values.validate(engine.product_for(job),d.assigned)
             require(all(d.result[r]==v for r,v in d.assigned.items()),"검토한 선정값이 변경됐습니다.")
     for job,d,old in tasks:
         guard()

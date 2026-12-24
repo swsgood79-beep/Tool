@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const bundled = 57
+const bundled = 58
 const repository = "https://raw.githubusercontent.com/swsgood79-beep/Tool/erp-autoinput/"
 const releaseKey = "abd34aa28089312628989255b78e9d5af132442bf4761bf16317da5b1f4fb9b8"
 const manifestName = "erp-update.json"

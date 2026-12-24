@@ -13,11 +13,13 @@ RULE_COLS = COND_COLS + ["항목", "기준치", "측정값", "메모"]
 SERIES_ALIASES = {"AG": "AR", "BG": "BR", "ACR": "AR", "BCR": "BR", "CMR": "MR"}
 AG_BG_RULE_SIZES = {140: 120, 180: 160}
 MODEL_PREFIX = r"-[A-Z][A-Z0-9]*-"
+AR_MODEL_PREFIX = r"-(?:2SN1?|[A-Z][A-Z0-9]*)-"
 BR_MODEL_PREFIX = r"-(?:2SR1|[A-Z][A-Z0-9]*)-"
 SINGLE_STROKE = r"\d+(?:\(\d+\))?"
 AG_BG_DIMENSIONS = r"\d+/\d+/\d+"
 PRODUCT_RE = re.compile(
-    rf"(?:(?:ACR|ACM|CMR|AR|MR)\d{{2,4}}{MODEL_PREFIX}{SINGLE_STROKE}"
+    rf"(?:(?:ACR|ACM|CMR|MR)\d{{2,4}}{MODEL_PREFIX}{SINGLE_STROKE}"
+    rf"|AR\d{{2,4}}{AR_MODEL_PREFIX}{SINGLE_STROKE}"
     rf"|(?:BR|BCR)\d{{2,4}}{BR_MODEL_PREFIX}{SINGLE_STROKE}"
     rf"|(?:AG|BG)\d{{2,4}}{MODEL_PREFIX}(?:{AG_BG_DIMENSIONS}|{SINGLE_STROKE}))"
     r"(?:-(?:R\d+\.\d+|1\.5K[NB]|[A-Z0-9]+)){2,}(?:#[A-Z0-9]+)?"
@@ -107,6 +109,7 @@ def parse_product(name):
 def describe(prod):
     fam = prod["계열"]
     parts = [f"{fam} 계열", TYPE_NAMES[prod["방식"]]]
+    if prod.get("구동근거"):parts[1]+=" · "+prod["구동근거"]
     parts += [f"{k} {prod[k]}" for k in ("스트로크", "모터", "감속기", "버전") if prod[k]]
     return " · ".join(parts[:2])+"\n"+" · ".join(parts[2:])
 
@@ -253,8 +256,18 @@ def role(name):
     return {"sensor":"센서","sensora":"센서 A","sensorb":"센서 B","coupling":"커플링",
             "ballscrew":"볼스크류","slidetable":"슬라이드","timingbelt":"벨트"}.get(key,"")
 
-def plan(job,rules,where):
+def product_for(job):
+    """Use only the requisition rows joined to this order line and product."""
     prod=parse_product(job.product)
+    if prod and prod['계열']=='MR' and any(
+            role(part.name)=='벨트' and part.qty>0 for part in job.parts):
+        prod['방식']='P'
+        prod['구동근거']='청구 TIMING BELT'
+    return prod
+
+
+def plan(job,rules,where):
+    prod=product_for(job)
     if not prod:
         raise ValueError("지원 전 품번입니다. 우선 AR / ACR / ACM / AG / MR / CMR / BR / BCR / BG 형번만 분석합니다.")
     items=items_for(prod)

@@ -1,4 +1,4 @@
-"""독립형 ERP 검사성적서 입력 도우미 0.57"""
+"""독립형 ERP 검사성적서 입력 도우미 0.58"""
 import ctypes, ntpath, os, sys, time, threading, queue, subprocess
 from pathlib import Path
 import tkinter as tk
@@ -59,7 +59,7 @@ def saved_folder(options):
 class App:
     def __init__(self,root):
         self.root=root
-        root.title("검사성적서 입력 도우미   0.57")
+        root.title("검사성적서 입력 도우미   0.58")
         self.build=root.title().split(".")[-1]
         root.configure(bg=BG)
         root.geometry(f"{min(root.winfo_screenwidth()-40,1340)}x{min(root.winfo_screenheight()-85,860)}")
@@ -410,7 +410,7 @@ class App:
         keys=list(inspection.DATA)
         pick=ttk.Combobox(w,state="readonly",values=[f"AR{n:03}   /   {m} W   /   Ø{d}   /   리드 {l} mm" for n,m,d,l in keys])
         pick.pack(fill="x",ipady=5,pady=(0,6))
-        p=e.parse_product(self.job.product) if self.job else None
+        p=e.product_for(self.job) if self.job else None
         line=tk.Frame(w,bg=WHITE)
         line.pack(fill="x",pady=(1,4))
         label(line,"스트로크 (mm)",10,True).pack(side="left")
@@ -518,7 +518,7 @@ class App:
         self.mode.config(text="화면 감지 중")
         self.status.set("열린 ERP 창에서 품번을 찾고 있어요. 창을 전환하지 않아도 됩니다.")
         def worker():
-            info=["검사성적서 입력 도우미 0.57 · 화면 감지"]
+            info=["검사성적서 입력 도우미 0.58 · 화면 감지"]
             code=None
             try:
                 code=screen_reader.probe(info)
@@ -647,13 +647,13 @@ class App:
             codes=", ".join(p.code for p in inspection.rows_for(self.job,"센서 B"))
             ok=messagebox.askyesno("센서 확인",f"ERP에 SENSOR A 값이 보이지 않습니다.\nSENSOR B  {codes}\nB값만 적용할까요?",default="no",parent=self.root)
             self.choice=replace(self.choice,sensor_b=ok)
-        p=e.parse_product(self.job.product)
+        p=e.product_for(self.job)
         if p and p["크기"]==300 and p["계열"] in ("AR","BR"):
             result=messagebox.askyesnocancel("LM Guide 규격 확인",f"{p['시리즈']}의 LM Guide 볼트 규격을 확인하세요.\n예    M6 (101)\n아니요    M8 (246)\n취소    빈칸 유지",default="cancel",parent=self.root)
             self.choice=replace(self.choice,lm={True:"M6",False:"M8",None:""}[result])
         self.render()
     def reset_buttons(self):
-        p=e.parse_product(self.job.product) if self.job else None
+        p=e.product_for(self.job) if self.job else None
         ar=p and p["계열"]=="AR" and self.plan
         enabled=bool(ar or (br_rules.supported(p) and self.plan))
         for button,title,active in ((self.mits,"모터",self.choice.motor=="미쯔비시"),
@@ -674,7 +674,7 @@ class App:
         self.exc.config(text="LM 규격" if geared and not self.plan.needs_b else "센서 B / LM",state="normal" if (ar or geared) and (self.plan.needs_b or p["크기"]==300) else "disabled")
     def preview_ranges(self):
         if not self.job or not self.plan:return {}
-        ranges=sample_values.bands(e.parse_product(self.job.product))
+        ranges=sample_values.bands(e.product_for(self.job))
         return {i:spec for i,spec in ranges.items() if not self.plan.result[i]}
     def sample_preview(self):
         if self.busy or self.root.grab_current():return
@@ -697,7 +697,7 @@ class App:
     def ar_noise_dialog(self):
         if self.busy or not self.job or not self.plan:return
         job,plan=self.job,self.plan
-        p=e.parse_product(job.product)
+        p=e.product_for(job)
         if not p or p['계열']!='AR' or 2 not in plan.references:return
         w=self.popup("Sound Level · 소음 실측 입력")
         label(w,job.product,12,True).pack(anchor="w")
@@ -726,7 +726,7 @@ class App:
         w.bind("<Return>",lambda _:apply())
     def br_dialog(self):
         if self.busy or not self.job or not self.plan:return
-        prod=e.parse_product(self.job.product)
+        prod=e.product_for(self.job)
         if not br_rules.supported(prod):return
         w=self.popup(f"{prod['계열']} 실측 입력")
         label(w,self.job.product,12,True).pack(anchor="w")
@@ -807,7 +807,7 @@ class App:
         if not self.job:return
         j=self.job
         self.model.config(text=j.product)
-        prod=e.parse_product(j.product)
+        prod=e.product_for(j)
         self.desc.config(text=f"시리얼  {j.serial or '없음'}\n"+(e.describe(prod) if prod else "지원 전 형번"))
         self.raw.config(text=f"청구 원본 {len(j.raw)}행 보기",state="normal" if j.raw else "disabled")
         self.part_title.config(text=f"청구 부품  {len(j.parts)}행")
@@ -905,7 +905,7 @@ class App:
         j,d=self.job,self.plan
         # Freeze exactly the current displayed selections, without drawing again.
         assigned={i:self.examples[i][0] for i in self.preview_ranges()}
-        sample_values.validate(e.parse_product(j.product),assigned)
+        sample_values.validate(e.product_for(j),assigned)
         offered=[assigned.get(i,v) for i,v in enumerate(d.result)]
         token=object()
         if self.erp_tasks is not None:
@@ -1073,7 +1073,7 @@ class App:
             except Exception as ex: msg=f"화면 연동 중지({type(ex).__name__}) · ERP에서 입력 상태를 확인하세요."
             finally:
                 if key==7 or first_only or not success:
-                    diag=["도우미 0.57 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
+                    diag=["도우미 0.58 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
                     diag.extend(getattr(grid,"info",[]))
                     if grid is not None:diag.extend(vars(grid).get("trace",[]))
                     diag.append(msg)

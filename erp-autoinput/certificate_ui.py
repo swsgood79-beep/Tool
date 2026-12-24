@@ -313,6 +313,77 @@ def visible_page(win,reader=None):
     require(len(pages)<=1,'검사성적서 목록 또는 입력 표가 여러 개입니다. 대상 화면 하나만 열어 주세요.')
     return pages[0] if pages else None
 
+class MissingSerial(ValueError):
+    """Only an absent serial is retryable. Never scroll past ambiguous matches."""
+
+
+def in_list_view(table,cell):
+    if not cell.is_visible():return False
+    try:
+        r=cell.rectangle()
+        box=table.rectangle()
+    except AttributeError:return True
+    return min(r.bottom,box.bottom)-max(r.top,box.top)>=6
+
+
+def wheel_step(hwnd,table,direction,guard):
+    # A few DevExpress providers omit both ScrollPattern and ScrollItem.
+    # Deliver a wheel tick only to the verified grid. No focus/cursor movement.
+    import ctypes as ct
+    import ctypes.wintypes as wt
+    import win32gui as win,win32process
+    r=table.rectangle()
+    point=((r.left+r.right)//2,(r.top+r.bottom)//2)
+    grid=win.WindowFromPoint(point)
+    require(grid and grid==table.element_info.handle and win.IsChild(hwnd,grid)
+            and win.IsWindowEnabled(grid) and win.IsWindowVisible(grid)
+            and win32process.GetWindowThreadProcessId(grid)[1]==win32process.GetWindowThreadProcessId(hwnd)[1]
+            and certificate_tabs.metadata(grid)[0]=='gridcontrol1',
+            'ERP 목록이 가려졌습니다. 목록을 보이게 한 뒤 다시 확인하세요.')
+    send=ct.WinDLL('user32').SendMessageTimeoutW
+    send.argtypes=[wt.HWND,wt.UINT,wt.WPARAM,wt.LPARAM,wt.UINT,wt.UINT,ct.POINTER(ct.c_size_t)]
+    send.restype=wt.LPARAM
+    guard()
+    x,y=point
+    require(win.WindowFromPoint(point)==grid and
+            send(grid,0x020A,((-direction*120)&0xffff)<<16,(x&0xffff)|((y&0xffff)<<16),
+                 0x22,400,ct.byref(ct.c_size_t())),
+            '목록 스크롤 응답이 없습니다. 해당 행을 직접 표시하세요.')
+
+
+def step_list(hwnd,table,direction,guard):
+    try:
+        scroll=table.iface_scroll
+        enabled=scroll.CurrentVerticallyScrollable
+    except Exception:enabled=False
+    if enabled:
+        guard()
+        # UIA ScrollAmount_NoAmount / SmallIncrement or SmallDecrement.
+        try:scroll.Scroll(2,4 if direction>0 else 1)
+        except Exception:pass
+        else:return
+    try:wheel_step(hwnd,table,direction,guard)
+    except ValueError:raise
+    except Exception as exc:
+        raise ValueError('목록 자동 스크롤을 사용할 수 없습니다. 해당 시리얼을 화면에 표시하세요.') from exc
+
+
+def page_signature(table,reader):
+    # Recycled row numbers are not useful on their own. Compare visible
+    # SERIAL_NO values and their current positions, never saved click targets.
+    if reader is not None:
+        try:
+            parts=[(cell.window_text(),cell.iface_value.CurrentValue,cell.rectangle())
+                   for cell in reader.list_cells(table.element_info.element)
+                   if column(cell.window_text())[0]=='serialno']
+            bounds=table.rectangle()
+            live=tuple((n,v,r.top) for n,v,r in parts if v and r.bottom>bounds.top and r.top<bounds.bottom)
+            if live:return live
+        except Exception:pass
+    return tuple((el.window_text(),value(el)) for el in table.descendants()
+                 if column(el.window_text())[0]=='serialno' and in_list_view(table,el))
+
+
 def row_cells(tables,job,reader=None):
     if reader is not None:
         try:
@@ -340,17 +411,18 @@ def match_cells(tables,job,reader):
             if field!='serialno':continue
             if reader and not hasattr(el,'iface_value'):raise LookupError('No cached serial')
             current=el.iface_value.CurrentValue.strip().upper() if reader else value(el)
-            if current!=job.serial.upper():continue
+            if current!=job.serial.strip().upper():continue
             products=[other for key,k,other in cells if key in ('품번','로봇품번') and
                       ((row is not None and k==row) or (row is None and
                        el.rectangle().top==other.rectangle().top and el.rectangle().height()>0))]
             if reader and (not products or not hasattr(products[0],'iface_value')):
                 raise LookupError('No cached product')
-            require(len(products)==1 and value(products[0])==job.product.upper(),
+            require(len(products)==1 and value(products[0])==job.product.strip().upper(),
                     "시리얼 행에서 같은 품번을 확인하지 못했습니다.")
             matches.append((table,el,products[0]))
     if reader and not matches:raise LookupError("No cached match")
-    require(len(matches)==1,"목록에서 품번과 SERIAL_NO가 일치하는 행을 하나로 찾지 못했습니다. 조회 기간과 표시 열을 확인하세요.")
+    if not matches:raise MissingSerial("목록에서 SERIAL_NO 일치 0건 · 조회 기간과 표시 열을 확인하세요.")
+    require(len(matches)==1,f"품번과 SERIAL_NO가 같은 행이 {len(matches)}건입니다. ERP 중복 행을 확인하세요.")
     return matches[0]
 
 def find_row(tables,job):
@@ -606,20 +678,80 @@ class CertificateUI:
         try:return self._select_serial(job)
         finally:self.metrics['시리얼']+=time.perf_counter()-started
 
-    def _select_serial(self,job):
-        table,el,product=self.lookup_row(job)
-        if not el.is_visible():
-            try:scroll=el.iface_scroll_item.ScrollIntoView
-            except Exception:raise ValueError("시리얼 행으로 자동 이동할 수 없습니다. 해당 행이 보이도록 스크롤하세요.")
+    def list_for_search(self,handle=None):
+        self.guard()
+        tables=[t for t in visible_tables(self.win)
+                if norm(getattr(t.element_info,'automation_id','')) not in ('gridcontrol2','gridcontrol3')]
+        require(len(tables)==1 and norm(tables[0].element_info.automation_id)=='gridcontrol1'
+                and (handle is None or tables[0].element_info.handle==handle)
+                and tables[0].is_enabled() and current_page(self.win,tables[0],self.reader)==LIST,
+                'ERP 품번·SERIAL_NO 목록이 바뀌었거나 여러 개입니다. 목록 하나만 열어 주세요.')
+        return tables[0]
+
+    def search_pages(self,job):
+        # Only reached on a miss. Give a freshly opened tab a chance to settle.
+        table=self.list_for_search()
+        handle=table.element_info.handle
+        deadline=time.perf_counter()+24
+        def read():
             self.guard()
-            scroll()
-            def visible():
-                nonlocal table,el,product
-                table,el,product=self.lookup_row(job)
-                return el.is_visible()
-            self.until(visible,'목록 스크롤 실패')
-        if preview_matches(self.win,job):return
+            if isinstance(self.win,Navigation):self.win.index=RowIndex()
+            t=self.list_for_search(handle)
+            try:pair=row_cells([t],job,self.reader)
+            except MissingSerial:return t,None
+            if not in_list_view(t,pair[1]):return t,None
+            same_cells(pair[1],pair[2],job)
+            self.guard()
+            return t,pair
+        time.sleep(.06)
+        table,pair=read()
+        if pair:return pair
+        previous=page_signature(table,self.reader)
+        require(previous,'SERIAL_NO 값을 읽지 못했습니다. 목록의 표시 열과 조회 결과를 확인하세요.')
+        moved=False
+        for direction in (1,-1):
+            for _ in range(256):
+                require(time.perf_counter()<deadline,'목록 탐색 시간 초과 · 해당 시리얼을 화면에 표시하세요.')
+                self.guard()
+                table=self.list_for_search(handle)
+                step_list(self.hwnd,table,direction,self.guard)
+                for wait in (.028,.065,.12):
+                    time.sleep(wait)
+                    self.guard()
+                    table=self.list_for_search(handle)
+                    current=page_signature(table,self.reader)
+                    if any(v.strip().upper()==job.serial.strip().upper() for _,v,*_ in current):
+                        table,pair=read()
+                        if pair:return pair
+                    if current and current!=previous:break
+                else:break
+                moved=True
+                previous=current
+            else:raise ValueError('목록 탐색 한도 초과 · 해당 시리얼을 화면에 표시하세요.')
+        table,pair=read()
+        if pair:return pair
+        if not moved:
+            raise MissingSerial('SERIAL_NO 일치 0건 · 목록이 이동하지 않았습니다. 해당 행을 직접 표시하고 조회 조건을 확인하세요.')
+        raise MissingSerial('탐색한 목록에서 SERIAL_NO 일치 0건 · 수주, 조회 기간 및 필터를 확인하세요.')
+
+    def _select_serial(self,job):
+        try:table,el,product=self.lookup_row(job)
+        except MissingSerial:
+            table,el,product=self.search_pages(job)
+        if not in_list_view(table,el):
+            self.guard()
+            try:el.iface_scroll_item.ScrollIntoView()
+            except Exception:pass
+            for wait in (0,.045,.12):
+                if wait:time.sleep(wait)
+                self.guard()
+                try:table,el,product=self.lookup_row(job)
+                except MissingSerial:continue
+                if in_list_view(table,el):break
+            else:table,el,product=self.search_pages(job)
+        self.guard()
         same_cells(el,product,job)
+        if preview_matches(self.win,job):return
         self.guard()
         fast=isinstance(self.win,Navigation) and norm(table.element_info.automation_id)=='gridcontrol1'
         # Learn the successful method only, not the position, page or value.

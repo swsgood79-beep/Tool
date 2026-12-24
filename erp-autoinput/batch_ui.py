@@ -357,7 +357,7 @@ class Dialog:
                     d=inspection.make(job,c,rules)
                     old=batch.record(job,data,d.names)
                     if i not in self.examples:
-                        self.examples[i]=sample_values.draw(sample_values.bands(engine.parse_product(job.product)))
+                        self.examples[i]=sample_values.draw(sample_values.bands(engine.product_for(job)))
                     self.plans[i]=d,old
                     if old.complete():
                         self.completed.add(i)
@@ -425,7 +425,7 @@ class Dialog:
                 skipped+=1
                 continue
             plan,_=self.draft(i)
-            bands=sample_values.bands(engine.parse_product(self.jobs[i].product))
+            bands=sample_values.bands(engine.product_for(self.jobs[i]))
             d,old=self.plans[i]
             stored=None
             if old.complete():
