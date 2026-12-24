@@ -167,7 +167,7 @@ def speed(prod,code,*,table_watts=None):
         return '',label+f" · 허용 범위 확인 (최대 {DATA[key][0]} mm)"
     return '',label+f" · {stroke} mm 속도 근거 확인"
 
-DRIVE_FIELDS=("motor","reducer","motor_model","reducer_model")
+DRIVE_FIELDS=("motor","reducer","motor_model","reducer_model","motor_blank","reducer_blank")
 
 @dataclass(frozen=True)
 class Choices:
@@ -183,6 +183,8 @@ class Choices:
     motor_model:str=''
     reducer_model:str=''
     sensor_model:str=''
+    motor_blank:bool=False
+    reducer_blank:bool=False
 
 @dataclass
 class Draft:
@@ -198,6 +200,9 @@ class Draft:
     references:dict=field(default_factory=dict)
     pending:dict=field(default_factory=dict)
     replace_readings:bool=False
+    overwrite:set=field(default_factory=set)  # logical row and ERP field title
+    blank_rows:set=field(default_factory=set)
+    unresolved:set=field(default_factory=set)
     assigned:dict=field(default_factory=dict)  # Reviewed rule selections, separate from actual readings.
 
     @property
@@ -380,6 +385,23 @@ def _make(job,choice,rules,p):
         a[13]=br_rules.model(choice.reducer_model)
         b[13]='OK'
         h[13]='실물 확인'
+    for row,clear,chosen in ((12,choice.motor_blank,choice.motor or choice.motor_model),
+                             (13,choice.reducer_blank,choice.reducer or choice.reducer_model)):
+        if clear:
+            a[row]=b[row]=''
+            h[row]='빈칸 지정 · 기존 기준치와 측정값 삭제'
+            d.pending.pop(row,None)
+            d.blank_rows.add(row)
+        elif not chosen:continue
+        elif not (a[row] and b[row]):
+            d.unresolved.add(row)
+            continue
+        d.overwrite.update((row,key) for key in ('기준치','측정값1'))
+    for row,chosen,keys in ((3,choice.drawing_speed or choice.br_rpm,('기준치','측정값1')),
+                            (6,choice.lm,('기준치','측정값1')),
+                            (8,(d.needs_b and choice.sensor_b) or (not kind or kind=='실물 확인') and choice.sensor_model,('측정값1','비고'))):
+        if chosen and b[row]:
+            d.overwrite.update((row,key) for key in keys if key!='기준치' or a[row])
     if pulley:
         a[14]=b[14]='110' if (p['계열']=='BR' and size in (230,300)) or (p['계열']=='MR' and size==110) else '70'
         if geared:h[14]=p['시리즈']+' P형 기준표'

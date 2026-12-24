@@ -37,6 +37,13 @@ def pasted(text,allowed):
     if not any(changes.values()):raise ValueError('붙여넣을 실측값이 없습니다.')
     return changes
 
+def changes_for(d,r,prior):
+    out=[]
+    for title,before,after in zip(batch.FIELDS,prior,(d.std[r],d.result[r],d.notes[r])):
+        if (r,title) in d.overwrite and before and before!=after:
+            out.append(f'{title} {before} → {after or "빈칸"}')
+    return out
+
 class Dialog:
     replace_readings=False
     def __init__(self,app,rules,btn,label,table):
@@ -96,11 +103,15 @@ class Dialog:
         label(tools,'모터',10,True).pack(side='left',padx=(2,8))
         self.mits=button(tools,'미쯔비시',lambda:self.choose_drive('motor',batch_editor.MITS))
         self.none=button(tools,'사급품 없음',lambda:self.choose_drive('motor',batch_editor.NONE))
+        self.motor_blank=button(tools,'빈칸',lambda:self.choose_drive('motor',batch_editor.BLANK))
         label(tools,'감속기',10,True).pack(side='left',padx=(10,8))
         self.red=button(tools,'사급품 없음',lambda:self.choose_drive('reducer',True))
+        self.reducer_blank=button(tools,'빈칸',lambda:self.choose_drive('reducer',batch_editor.BLANK))
         self.reset_drive=button(tools,'초기화',lambda:self.choose_drive(None,None))
         self.use_order=button(tools,'수주 전체 적용',self.apply_drives,True)
         button(tools,'모델 직접 설정',self.drives)
+        for child in tools.winfo_children():
+            if isinstance(child,tk.Button):child.config(padx=6)
         button(controls,'Max Speed 입력',lambda:self.edit_row(3))
         button(controls,'확인 항목 수정',self.edit_problem)
         self.list=table(w,['선택','시리얼','로봇품번','소음','반복','평행도','Max Speed','상태'],[56,125,215,60,60,64,100,213],6,[0,3,4,5,6])
@@ -132,6 +143,7 @@ class Dialog:
         self.details=table(w,['No','검사 항목','기준치','측정값','비고','근거 / 확인 사항'],[44,220,97,104,105,228],10,[0])
         self.details.bind('<Double-Button-1>',self.double)
         self.details.bind('<Return>',lambda _:self.edit_row(int(self.details.focus())) if self.details.focus() else None)
+        self.details.tag_configure('clear',background='#fff1e6',foreground='#9d3900')
         self.details.tag_configure('review',background='#ffe8c4',foreground='#843500')
         self.details.tag_configure('sample',background='#f2ebff',foreground='#61249d')
         self.details.tag_configure('missing',background='#fff0cd',foreground='#974a00')
@@ -155,7 +167,8 @@ class Dialog:
     def paint_drives(self):
         c=batch_editor.drive_choice(self,self.current)
         editable=self.current in self.plans and self.current not in self.finished and not self.app.busy
-        for b,on in ((self.mits,c.motor==batch_editor.MITS),(self.none,c.motor==batch_editor.NONE),(self.red,c.reducer)):
+        for b,on in ((self.mits,c.motor==batch_editor.MITS),(self.none,c.motor==batch_editor.NONE),(self.red,c.reducer),
+                     (self.motor_blank,c.motor_blank),(self.reducer_blank,c.reducer_blank)):
             b.config(bg='#135fc5' if on else '#e5eef9',fg='white' if on else '#162e4b',
                      state='normal' if editable else 'disabled')
         self.reset_drive.config(state='normal' if editable else 'disabled')
@@ -168,8 +181,9 @@ class Dialog:
             default=inspection.Choices(**self.app.order_drive.get((True,self.order.strip().upper()),{}))
             updates={k:getattr(default,k) for k in inspection.DRIVE_FIELDS}
         else:
-            if getattr(c,key)==value:value=getattr(inspection.Choices(),key)
-            updates={key:value,key+'_model':''}
+            clear=value==batch_editor.BLANK and not getattr(c,key+'_blank')
+            if value==batch_editor.BLANK or getattr(c,key)==value:value=getattr(inspection.Choices(),key)
+            updates={key:value,key+'_model':'',key+'_blank':clear}
         try:batch_editor.change_drives(self,updates,False)
         except ValueError as ex:return self.status.config(text=str(ex))
         self.refresh(self.current)
@@ -320,8 +334,8 @@ class Dialog:
         for i in self.display_rows():
             if i not in self.finished:self.refresh(i)
         self.show()
-        self.status.config(text='소음·반복정밀도·LM 평행도만 교체합니다. 저장 전 변경값을 확인하세요.'
-                           if self.replace_readings else '기존 값을 유지하고 빈칸만 입력합니다.')
+        self.status.config(text='소음·반복정밀도·LM 평행도도 교체합니다. 저장 전 변경값을 확인하세요.'
+                           if self.replace_readings else '기존 소음·반복정밀도·LM 평행도 측정값을 유지합니다.')
 
     def draft(self,i):
         d,old=self.plans[i]
@@ -359,7 +373,7 @@ class Dialog:
         d,old=self.plans[i]
         return {r for r in batch.READINGS if d.result[r]!='N/A' and
                 (not old.values or not old.values[r][1] or
-                 (self.replace_readings and batch.numeric_reading(r,old.values[r][1])))}
+                 self.replace_readings)}
 
     def refresh(self,i,status=None):
         j=self.jobs[i]
@@ -424,7 +438,7 @@ class Dialog:
             proposed=(d.std[r],d.result[r],d.notes[r])
             edit=self.edits.get(i,{}).get(r)
             changed=edit and edit.source!=batch.row_source(d,old,r)
-            conflict=batch.differences(r,prior,proposed)
+            conflict=batch.conflicts(p,r,prior,proposed)
             if changed or (conflict and not (edit and edit.keep)):
                 tag='review'
                 hint=p.hints[r]
@@ -438,7 +452,18 @@ class Dialog:
                 except ValueError:tag='review'
             if i not in self.finished and p.replace_readings and r in batch.READINGS and prior[1] and prior[1]!=value:
                 hint=f'ERP {prior[1]} → {value} · '+('선정값' if r in p.assigned else '실측 입력')
-            self.details.insert('','end',iid=str(r),values=(r+1,p.names[r],p.std[r],value or '확인 필요',p.notes[r],hint),tags=(tag,))
+            if not changed and not conflict and i not in self.finished:
+                before_after=changes_for(p,r,prior)
+                if r in p.blank_rows:
+                    tag='clear'
+                    hint='빈칸 지정 · 기존 기준치와 측정값 삭제'
+                elif before_after:
+                    tag='fill'
+                    hint='교체 · '+', '.join(before_after)
+                elif r in p.unresolved:
+                    tag='review'
+                    hint=p.hints[r]
+            self.details.insert('','end',iid=str(r),values=(r+1,p.names[r],p.std[r],'빈칸' if r in p.blank_rows else value or '확인 필요',p.notes[r],hint),tags=(tag,))
 
     def capture(self,i):
         values=self.actual.get(i,{}).copy()
@@ -550,11 +575,26 @@ class Dialog:
                     if before and before!=d.result[r]:
                         changes.append(f'{j.serial}  {name}  {before} → {d.result[r]}'+(' (선정값)' if r in d.assigned else ''))
             mode=('보라색 선정값도 기존 실측값을 바꿀 수 있습니다.\n' if count else '')+('기존 소음·반복정밀도·LM 평행도는 도우미의 숫자값으로 교체합니다.\n'
-                  '화면에만 있는 값도 포함합니다. 나머지 항목은 빈칸만 입력합니다.')
+                  '화면에만 있는 값도 포함합니다. 그 외에는 직접 지정한 칸만 교체합니다.')
             if changes:
                 selection+=f'ERP 저장값 교체 {len(changes)}칸\n'+'\n'.join(changes[:5])+'\n'
                 if len(changes)>5:selection+=f'외 {len(changes)-5}칸 · 각 축 상세에서 확인하세요.\n'
                 selection+='\n'
+        if any(d.overwrite for _,d,_ in tasks):
+            if not self.replace_readings:mode='직접 지정한 칸만 교체하고 그 외에는 빈칸만 채웁니다.'
+            changes=[]
+            blanks=[]
+            for j,d,old in tasks:
+                for k,r in enumerate(batch.included(d,old)):
+                    if r in d.blank_rows:blanks.append(f'{j.serial} {d.names[r]}')
+                    if old.values:
+                        changes.extend(f'{j.serial} {d.names[r]} {text}' for text in changes_for(d,r,old.values[k]))
+            selection='직접 선택·수정한 칸은 화면에만 있는 값도 교체합니다.\n'+selection
+            if blanks:
+                selection=f'빈칸 지정 {len(blanks)}개 항목 · 기존 기준치와 측정값을 지웁니다.\n'+', '.join(blanks[:3])+(' 외' if len(blanks)>3 else '')+'\n'+selection
+            if changes:
+                selection+=f'직접 지정한 기존 값 교체 {len(changes)}칸\n'+'\n'.join(changes[:4])+'\n'
+                if len(changes)>4:selection+='전체 변경 사항은 각 축 상세에서 확인하세요.\n'
         substitutes=sum(1 for _,d,old in tasks if d.alternative_speed)
         if substitutes:
             selection+=f'Max Speed 대체 계산 {substitutes}축 · 리드와 스트로크에 따른 계산값입니다.\n도면과 검사 결과에 맞는지 확인하세요.\n\n'

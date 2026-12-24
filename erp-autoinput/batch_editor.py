@@ -8,16 +8,17 @@ UNCHANGED='현재 설정 유지'
 NONE='사급품 없음'
 MITS='미쯔비시'
 MODEL='모델 직접 입력'
+BLANK='빈칸'
 
 def settings(motor,model,reducer,gear):
     out={}
     if motor!=UNCHANGED:
-        if motor not in (MODEL,MITS,NONE):raise ValueError('모터 설정을 선택하세요.')
-        out.update(motor='' if motor==MODEL else motor,
+        if motor not in (MODEL,MITS,NONE,BLANK):raise ValueError('모터 설정을 선택하세요.')
+        out.update(motor='' if motor in (MODEL,BLANK) else motor,motor_blank=motor==BLANK,
                    motor_model=br_rules.model(model) if motor==MODEL else '')
     if reducer!=UNCHANGED:
-        if reducer not in (MODEL,NONE):raise ValueError('감속기 설정을 선택하세요.')
-        out.update(reducer=reducer==NONE,
+        if reducer not in (MODEL,NONE,BLANK):raise ValueError('감속기 설정을 선택하세요.')
+        out.update(reducer=reducer==NONE,reducer_blank=reducer==BLANK,
                    reducer_model=br_rules.model(gear) if reducer==MODEL else '')
     if not out:raise ValueError('변경할 모터나 감속기를 선택하세요.')
     return out
@@ -66,15 +67,17 @@ def drive_choice(view,i):
 
 def drive_settings(c):
     fields={}
-    if c.motor or c.motor_model:fields.update(motor=c.motor,motor_model=c.motor_model)
-    if c.reducer or c.reducer_model:fields.update(reducer=c.reducer,reducer_model=c.reducer_model)
+    if c.motor or c.motor_model or c.motor_blank:fields.update(motor=c.motor,motor_model=c.motor_model,motor_blank=c.motor_blank)
+    if c.reducer or c.reducer_model or c.reducer_blank:fields.update(reducer=c.reducer,reducer_model=c.reducer_model,reducer_blank=c.reducer_blank)
     return fields
 
 def confirm_drives(view,updates,parent):
     m=updates.get('motor_model') or updates.get('motor',UNCHANGED)
     r=updates.get('reducer_model') or (NONE if updates.get('reducer') else UNCHANGED)
+    if updates.get('motor_blank'):m='빈칸 (기존 값 삭제)'
+    if updates.get('reducer_blank'):r='빈칸 (기존 값 삭제)'
     return messagebox.askyesno('수주 전체 적용',
-        f'{view.order} 수주의 미완료 축에 설정을 적용할까요?\n\n모터    {m}\n감속기    {r}\n\n기존 ERP 저장값과 완료된 축은 유지합니다.',
+        f'{view.order} 수주의 미완료 축에 설정을 적용할까요?\n\n모터    {m}\n감속기    {r}\n\n저장하면 선택한 기준치와 측정값을 교체합니다. 완료된 축은 유지합니다.',
         parent=parent,default='no')
 
 def change_drives(view,updates,all_jobs):
@@ -99,6 +102,9 @@ def change_drives(view,updates,all_jobs):
         changed[i]=c
     if all_jobs:view.app.order_drive[key]={**defaults,**updates}
     view.app.batch_choices.update(changed)
+    for idx in new_plans:
+        for row,key in ((12,'motor'),(13,'reducer')):
+            if key in updates:getattr(view,'edits',{}).get(idx,{}).pop(row,None)
     view.plans.update(new_plans)
     return len(new_plans)
 
@@ -152,10 +158,12 @@ class Drives(Popup):
         c=drive_choice(view,self.i)
         motor=c.motor_model or c.motor or '미설정'
         reducer=c.reducer_model or (NONE if c.reducer else '미설정')
+        if c.motor_blank:motor=BLANK
+        if c.reducer_blank:reducer=BLANK
         self.label(w,f'현재 축    모터  {motor}     감속기  {reducer}',10).pack(anchor='w',pady=(0,8))
         self.fields=[]
         ttk.Style(w).configure('Drive.TRadiobutton',background='white')
-        for title,items in [('모터',(UNCHANGED,MITS,NONE,MODEL)),('감속기',(UNCHANGED,NONE,MODEL))]:
+        for title,items in [('모터',(UNCHANGED,MITS,NONE,BLANK,MODEL)),('감속기',(UNCHANGED,NONE,BLANK,MODEL))]:
             line=tk.Frame(w,bg='white')
             line.pack(fill='x',pady=4)
             self.label(line,title,10,True,width=8,anchor='w').pack(side='left')
@@ -166,7 +174,7 @@ class Drives(Popup):
             field.pack(side='right',ipady=3,padx=(8,0))
             picked.trace_add('write',lambda *_,c=picked,f=field:f.configure(state='normal' if c.get()==MODEL else 'disabled'))
             self.fields.extend([picked,field])
-        self.label(w,'미쯔비시를 선택하면 각 품번의 모터 코드로 모델을 찾습니다.\n직접 입력한 모델은 적용 대상에 동일하게 사용합니다. ERP 저장값은 유지됩니다.',9,fg='#49627d',justify='left').pack(anchor='w',pady=8)
+        self.label(w,'미쯔비시를 선택하면 각 품번의 모터 코드로 모델을 찾습니다.\n저장 시 선택한 기준치와 측정값을 교체합니다. 빈칸을 선택하면 두 값을 지웁니다.',9,fg='#49627d',justify='left').pack(anchor='w',pady=8)
         self.btn(self.footer,'수주 전체 적용',lambda:self.apply(True),True).pack(side='left')
         if self.i in view.plans and self.i not in view.finished:
             self.btn(self.footer,'현재 축만 적용',lambda:self.apply(False)).pack(side='left',padx=6)
@@ -204,7 +212,7 @@ class Item(Popup):
         self.fields=[]
         self.initial=(p.std[row],p.result[row],p.notes[row])
         self.locked=set()
-        self.conflicts=batch.differences(row,prior,proposed)
+        self.conflicts=batch.conflicts(d,row,prior,proposed)
         for k,title in enumerate(('기준치','측정값','비고')):
             suggested=proposed[k]
             if k==1 and row in p.assigned:suggested=p.result[row]+' (선정)'
@@ -214,18 +222,24 @@ class Item(Popup):
             field=ttk.Entry(grid,width=21)
             field.insert(0,self.initial[k])
             reading=k==1 and row in batch.READINGS
-            if (prior[k] and not reading) or (reading and row not in view.editable(i)):
+            if (reading and row not in view.editable(i)) or (row in d.blank_rows and k<2):
                 field.configure(state='readonly',style='Saved.TEntry')
                 self.locked.add(k)
             field.grid(row=k+1,column=3,padx=6,pady=5,ipady=3,sticky='ew')
             self.fields.append(field)
+            if k not in self.locked and proposed[k] and proposed[k]!=self.initial[k]:
+                def use_suggestion(entry=field,value=proposed[k]):
+                    entry.delete(0,'end')
+                    entry.insert(0,value)
+                self.btn(grid,'제안 적용',use_suggestion).grid(row=k+1,column=4,padx=3)
+        self.label(w,'직접 바꾼 칸은 저장할 때 ERP 기존 값을 교체합니다.',9,fg='#944210').pack(anchor='w',pady=(6,0))
         if row==3:
             self.label(w,'확인한 속도를 mm/s 단위로 입력하세요. 기준치가 비어 있으면 입력한 측정값을 기준치에도 반영합니다.',9,fg='#49627d',wraplength=585,justify='left').pack(anchor='w',pady=(9,2))
         previous=view.edits.get(i,{}).get(row)
         self.keep=tk.BooleanVar(master=w,value=bool(previous and previous.source==self.source and previous.keep))
         self.keep.trace_add('write',lambda *_:self.error.config(text=''))
         if self.conflicts:
-            ttk.Checkbutton(w,text='ERP 기존 값 유지 · 위 차이와 입력할 측정값을 확인했습니다.',variable=self.keep,
+            ttk.Checkbutton(w,text='수정하지 않은 기준치·비고는 ERP 기존 값 유지',variable=self.keep,
                             style='Review.TCheckbutton').pack(anchor='w',pady=(10,2))
         self.peers=[]
         self.share=tk.BooleanVar(master=w,value=False)
@@ -285,7 +299,7 @@ class Item(Popup):
             if r in batch.READINGS and 1 in changes:
                 actual[r]=br_rules.reading(changes.pop(1),batch.READINGS[r],r!=2)
                 if not actual[r]:raise ValueError('실측값을 입력하거나 수정을 취소하세요.')
-            edit=batch.review(d,old,r,changes,self.keep.get())
+            edit=batch.review(d,old,r,changes,self.keep.get(),allow_existing=True)
             if r==3 and not self.fields[1].get().strip():raise ValueError('Max Speed 측정값을 입력하세요.')
             if staged and not edit.keep and 2 not in changes:
                 edit=replace(edit,shared=True)

@@ -37,9 +37,11 @@ def build(app):
                    GOTOOLCHAIN='local', CGO_ENABLED='0')
         subprocess.run(['go','build','-trimpath','-buildvcs=false','-ldflags=-s -w -H=windowsgui',
                         '-o',str(exe),'launcher_windows.go','updater.go'],env=env,cwd=folder,check=True)
-        with zipfile.ZipFile(folder / 'ERP_AutoInput_0.51.pyz','w',zipfile.ZIP_DEFLATED) as z:
+        archive = folder / f"ERP_AutoInput_{app['version']}.pyz"
+        with zipfile.ZipFile(archive,'w') as z:
             for n in (folder / 'pyz-files.txt').read_text().splitlines():
-                z.write(folder / n,n)
+                z.writestr(zipfile.ZipInfo(n),(folder / n).read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+        verify(archive,app['pyz_sha256'])
     else:
         exe = folder / app['exe']
         subprocess.run(['pwsh','-NoProfile','-File','Build.ps1'],cwd=folder,check=True)

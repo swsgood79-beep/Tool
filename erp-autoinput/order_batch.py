@@ -65,23 +65,26 @@ def differences(i,prior,proposed):
     return tuple(k for k in (0,2) if prior[k] and proposed[k] and prior[k]!=proposed[k]
                  and not (i==4 and k==0 and prior[k]=='±100' and proposed[k]=='100'))
 
+def conflicts(d,i,prior,proposed):
+    return tuple(k for k in differences(i,prior,proposed) if (i,FIELDS[k]) not in d.overwrite)
+
 def speed(text):
     v=br_rules.reading(text,'Max Speed')
     require(v and float(v)>0,'Max Speed는 0보다 큰 숫자로 입력하세요. 단위는 mm/s입니다.')
     return v
 
-def review(d,old,i,changes,keep=False):
+def review(d,old,i,changes,keep=False,*,allow_existing=False):
     """Authorise only this proposal and this exact persisted row."""
     source=row_source(d,old,i)
     prior,proposed=source[2:]
-    require(not differences(i,prior,proposed) or keep,'도우미 값과 다른 ERP 값을 확인하고 기존 값 유지를 선택하세요.')
+    require(not set(conflicts(d,i,prior,proposed)).difference(changes) or keep,'도우미 값과 다른 ERP 값을 확인하고 기존 값 유지를 선택하세요.')
     values=[None]*3
     for k,text in changes.items():
-        require(k in (0,1,2) and not prior[k],'이미 저장된 ERP 값은 수정할 수 없습니다.')
+        require(k in (0,1,2) and (not prior[k] or allow_existing and not old.complete()),'이미 저장된 ERP 값은 수정할 수 없습니다.')
         require(isinstance(text,str) and len(text)<=120 and all(c.isprintable() for c in text),
                 '한 줄에 120자 이내로 입력하세요.')
         text=text.strip()
-        require(text or k==2,'기준치 또는 측정값을 입력하세요.')
+        require(text or (k==2 and not prior[k]),'기준치 또는 측정값을 입력하세요.')
         if i==3 and k in (0,1):text=speed(text)
         if i in READINGS and k==1:
             raise ValueError('실측값은 실측 입력란에 반영하세요.')
@@ -96,9 +99,10 @@ def numeric_reading(i,value):
     except ValueError:return False
 
 def prepare(d,old,actual,examples=None,edits=None,*,replace_readings=False):
-    """Only numeric results of three reviewed readings may replace existing data."""
+    """Preserve persisted cells unless the operator selected this particular replacement."""
     replace_readings=replace_readings and not old.complete()
-    plan=replace(d,assigned={},replace_readings=replace_readings,std=d.std.copy(),result=d.result.copy(),notes=d.notes.copy(),hints=d.hints.copy())
+    done=old.complete()
+    plan=replace(d,overwrite=set() if done else d.overwrite.copy(),blank_rows=set() if done else d.blank_rows.copy(),assigned={},replace_readings=replace_readings,std=d.std.copy(),result=d.result.copy(),notes=d.notes.copy(),hints=d.hints.copy())
     errors=[]
     edits=edits or {}
     for k,i in enumerate(included(d,old)):
@@ -109,18 +113,25 @@ def prepare(d,old,actual,examples=None,edits=None,*,replace_readings=False):
             errors.append(f'{i+1}행 변경됨 · 다시 확인')
             plan.hints[i]='저장값 또는 설정 변경 · 더블클릭 후 다시 확인'
             edit=None
-        conflict=differences(i,prior,(d.std[i],d.result[i],d.notes[i]))
-        change=replace_readings and numeric_reading(i,res) and d.result[i]!='N/A'
+        if done:edit=None
+        if i in d.unresolved and not done:errors.append(d.hints[i])
+        if edit:
+            for col,val in enumerate(edit.changes):
+                if val and not edit.shared:plan.overwrite.add((i,FIELDS[col]))
+        conflict=conflicts(plan,i,prior,(d.std[i],d.result[i],d.notes[i]))
+        manual=bool(replace_readings and i in READINGS and actual.get(i) and d.result[i]!='N/A' and res and not numeric_reading(i,res))
+        change=replace_readings and (numeric_reading(i,res) or manual) and d.result[i]!='N/A'
         if i in READINGS and d.result[i]!='N/A' and (not res or change):
             try:plan.result[i]=br_rules.reading(actual.get(i,d.result[i]),READINGS[i],i!=2)
             except ValueError as exc:errors.append(str(exc))
             else:
+                if manual and numeric_reading(i,plan.result[i]):plan.overwrite.add((i,FIELDS[1]))
                 if not plan.result[i] and examples and i in examples:
                     plan.assigned[i]=examples[i][0]
                     plan.result[i]=plan.assigned[i]
         if edit:
             for field,(array,val) in enumerate(zip((plan.std,plan.result,plan.notes),edit.changes)):
-                if val is not None and not prior[field]:array[i]=val
+                if val is not None and (not prior[field] or (i,FIELDS[field]) in plan.overwrite):array[i]=val
             if any(v is not None for v in edit.changes):plan.hints[i]='직접 입력'+(' · mm/s' if i==3 else '')
             if edit.shared:plan.hints[i]='동일 품번 적용 · mm/s'
         if conflict:
@@ -128,12 +139,13 @@ def prepare(d,old,actual,examples=None,edits=None,*,replace_readings=False):
             else:
                 errors.append(f'{i+1}행 기존 기준치·비고 확인')
                 plan.hints[i]='ERP 값 다름 · 더블클릭 후 확인'
-        for array,value in zip((plan.std,plan.result,plan.notes),prior):
+        for col,(array,value) in enumerate(zip((plan.std,plan.result,plan.notes),prior)):
+            if (i,FIELDS[col]) in plan.overwrite:continue
             if value and not (array is plan.result and change and numeric_reading(i,plan.result[i])):
                 array[i]=value
-        if not plan.result[i]:
+        if not plan.result[i] and i not in plan.blank_rows:
             errors.append(READINGS.get(i) or d.hints[i] or d.names[i])
-        if i==3 and res and plan.alternative_speed:
+        if i==3 and res and plan.alternative_speed and (i,FIELDS[1]) not in plan.overwrite:
             plan.hints[i]='ERP 기존 측정값' if std else 'ERP 기존 측정값 · 기준치 '+plan.hints[i]
         if note==sample_values.ORIGIN:
             errors.append(f'{i+1}행 이전 선정값 확인 필요')
@@ -161,10 +173,14 @@ def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
         previous=old.values[k] if old.values else ('','','')
         for col,(value,expected,prior) in enumerate(zip(row,want,previous)):
             key=(i,FIELDS[col])
-            if final and replacements and key in replacements:
+            if final and (key in d.overwrite or replacements and key in replacements):
                 require(value==expected,f'{i+1}행 {FIELDS[col]} 교체 결과 불일치')
                 continue
             if prior:require(value==prior,f'{i+1}행 기존 {FIELDS[col]} 변경 감지')
+            if not final and replacements is not None and key in d.overwrite:
+                require(expected or (i in (12,13) and i in d.blank_rows and col<2),'빈칸 지정 범위를 확인하세요.')
+                if value and value!=expected:replacements[key]=value
+                continue
             if (not final and replacements is not None and d.replace_readings and col==1
                     and value!=expected and numeric_reading(i,value) and numeric_reading(i,expected)):
                 replacements[key]=value
@@ -175,7 +191,7 @@ def validate_screen(grid,d,old,final=False,*,cells=None,replacements=None):
             if value and not prior and col in (1,2) and not expected:
                 raise ValueError(f'{i+1}행 검토하지 않은 {FIELDS[col]} 확인')
             if final and expected:require(bool(value),f'{i+1}행 {FIELDS[col]} 미입력')
-        require(want[1],f'{i+1}행 측정값 확인 필요')
+        require(want[1] or (i in (12,13) and i in d.blank_rows and not want[0]),f'{i+1}행 측정값 확인 필요')
         target.append(tuple(w if replacements and (i,field) in replacements else v or w
                             for field,v,w in zip(FIELDS,row,want)))
     return tuple(target)
@@ -219,6 +235,7 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
             cells=snapshot(grid,d)
             target=validate_screen(grid,d,old,cells=cells,replacements=replacements)
             if replacements:
+                require(approved,'기존 값 교체 확인이 필요합니다.')
                 # A tab switch may expose the previous serial's values briefly.
                 # Re-identify the target and rebuild the plan from live cells.
                 if hasattr(grid,'end_planning'):grid.end_planning()
@@ -261,7 +278,7 @@ def run(tasks,ui,read,stop,report,probe=False,*,approved=False,begin_read=None):
             guard()
             require(read(job,d)==old,"입력 중 ERP 저장값이 변경됐습니다. 저장하지 않았습니다.")
         bridge.write_cells(grid,job,d.names,d.std,notes,stop,results=results,
-                           assigned=d.assigned,precheck=precheck,final_check=final_check,replacements=replacements)
+                           assigned=d.assigned,precheck=precheck,final_check=final_check,replacements=replacements,approved_cells=d.overwrite if approved else ())
         guard()
         require(action is not None,"저장 버튼을 확인하지 못했습니다.")
         report(job,"저장 요청 · 결과 확인 중")

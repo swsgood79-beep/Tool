@@ -52,7 +52,7 @@ def br_layout(actual,items):
     validate_rows(actual,items)
     return tuple(range(len(items)))
 
-def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_only=False,*,assigned=None,precheck=None,final_check=None,replacements=None):
+def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_only=False,*,assigned=None,precheck=None,final_check=None,replacements=None,approved_cells=(),selected_rows=()):
     if hasattr(grid,"first_send"):del grid.first_send
     blocker=job.input_blocker()
     require(not blocker,blocker)
@@ -69,7 +69,7 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
         replacements=dict(replacements or {})
         if replacements:
             require(precheck and final_check and not first_only and
-                    set(replacements)<={(i,'측정값1') for i in (2,4,7)},
+                    set(replacements)<=({(i,'측정값1') for i in (2,4,7)} | set(approved_cells)),
                     '측정값 교체 범위를 확인하세요.')
         if results is None:results=['']*len(items)
         require(len(results)==len(items),"측정값 계획을 다시 확인하세요.")
@@ -83,6 +83,11 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
                 results[i]=number
         if any(results) and hasattr(grid,"cols"):
             require(grid.cols.count("측정값1")==1,"측정값1 열을 찾지 못해 입력을 중단합니다.")
+        # Single-entry replacements require the operator's confirmed checked rows.
+        selected_rows=set(selected_rows)
+        require(not selected_rows or (not first_only and not precheck and not replacements
+                and all(isinstance(r,int) and 0<=r<len(items) and results[r] for r in selected_rows)),
+                '선택한 교체 항목이 변경됐습니다.')
         geared=parse_product(job.product)["계열"] in ("BR","MR")
         def compatible(row,field,expected,current=None):
             if current is None:current=grid.read(row,field).strip()
@@ -103,6 +108,10 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             def initial(col):
                 if col not in row_values:row_values[col]=grid.read(i,col).strip()
                 return row_values[col]
+            if i in selected_rows:
+                for field,val in (('기준치',std[i]),('비고',notes[i]),('측정값1',results[i])):
+                    if val and initial(field) and not compatible(i,field,val,initial(field)):
+                        replacements[i,field]=initial(field)
             if i in (2,4,7) and results[i] and i not in assigned and not initial("측정값1"):
                 require(initial("비고")!=sample_values.ORIGIN,
                         f"{i+1}행에 이전 선정값 비고가 남아 있습니다. 실측값 입력 전 비고를 확인하세요.")
@@ -110,14 +119,18 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
                 for field,expected in (("기준치",std[i]),("비고",notes[i])):
                     if not expected:continue
                     existing=initial(field)
-                    require(not existing or compatible(i,field,expected,existing),f"{i+1}행 {field}가 준비한 값과 다릅니다. ERP를 확인하세요.")
+                    require(not existing or (i,field) in replacements or compatible(i,field,expected,existing),f"{i+1}행 {field}가 준비한 값과 다릅니다. ERP를 확인하세요.")
             for col,val in [('기준치',std[i]),('비고',notes[i]),('측정값1',results[i])]:
-                if not val or (first_only and col!="측정값1"):continue
+                if first_only and col!="측정값1":continue
+                if not val:
+                    if (i,col) not in replacements:continue
+                    require(i in (12,13) and col in ('기준치','측정값1') and (i,col) in approved_cells
+                            and val=='' and not std[i] and not results[i],'모터·감속기 빈칸 설정을 확인하세요.')
                 existing=initial(col)
                 resume=bool(existing==val and hasattr(grid,"matching_edit") and grid.matching_edit(i,col,val))
                 if (i,col) in replacements:
                     require(existing and existing==replacements[i,col] and existing!=val,
-                            '교체할 측정값이 변경됐습니다.')
+                            '교체할 칸의 값이 변경됐습니다.')
                 elif existing and not resume:
                     skipped+=1
                     continue
@@ -156,7 +169,7 @@ def write_cells(grid,job,items,std,notes,stop,results=None,progress=None,first_o
             # The batch checks every value, including existing cells, before
             # committing. Individual entry retains the normal final readback.
             final_check()
-        elif count and getattr(grid,'fast_batch',False):
+        elif count and (selected_rows or getattr(grid,'fast_batch',False)):
             require(not stop(),"사용자가 중지했습니다.")
             grid.verify(job,items)
             for i,col,val,_ in pending:
