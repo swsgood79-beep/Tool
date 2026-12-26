@@ -1,8 +1,8 @@
 {
-  "version": "1.4.276",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.276.zip",
-  "sha256": "203cf6551794b8646e6bf2506f0e10ae8062fb2b155524cbc5e1f780cc826560",
-  "exe_sha256": "c1f5593576bfbb7d587cee8f788e8680b0699b2a8334dbeb24ec2842785940d3",
-  "bytes": 43708454,
-  "notes": "로봇 위에 남은 체력이 표시됩니다. 파워 막대를 눌러 기준선을 찍고 발사 버튼을 길게 눌렀다가 놓으세요. 배경음악 기본 음량을 높였습니다."
+  "version": "1.4.277",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.277.zip",
+  "sha256": "a42379bb13fe66645443a067cb57b69bf085399804dc3674e5e8a30b58908a42",
+  "exe_sha256": "ef27baa2abd12c5819e7ff188164a34bb0658d1fe1268a66b988760a86de38d0",
+  "bytes": 43711282,
+  "notes": "로봇 포격전에서 기체별 이동량을 2.5배로 늘리고 전장 5곳의 폭을 1.5배로 넓혔습니다. 미니맵과 전체 보기로 상대 위치를 확인하세요."
 }
