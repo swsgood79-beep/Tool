@@ -72,7 +72,7 @@ function detail(t){
 }
 $('passive').onclick=()=>detail(type)
 $('info').onclick=()=>detail(game.players[game.side].type)
-$('guide').onclick=()=>modal('조작법','<h3>이동과 조준</h3><p>◀ ▶ 또는 A / D로 이동합니다. ⇄ 또는 F로 방향을 바꾸고 ↑ ↓로 각도를 조절합니다. W / S로 파워를 조절합니다. 전장을 위로 끌면 각도가 올라가고 발사 방향으로 끌면 파워가 올라갑니다. ± 버튼은 한 칸씩 조절하며 길게 누를 수도 있습니다. 기체 위 막대는 남은 체력이고, 이동 버튼 위 막대는 남은 이동량입니다.</p><p>금색 눈금은 직전 발사 설정입니다. 점선과 원은 예상 경로와 첫 충돌 지점입니다. 산탄은 분열 지점을 표시하고 연발탄은 대표 경로를 보여줍니다. 연막 안에서는 더 짧아집니다.</p><h3>발사와 SS</h3><p>1, 2, 3으로 무기를 고르세요. 파워를 정한 뒤 발사 버튼이나 스페이스를 짧게 누르세요. 파워 막대를 누르거나 끌면 분홍색 기준선이 생깁니다. 같은 위치를 다시 누르면 지워집니다. 파워 막대나 발사 버튼, 스페이스를 길게 누르면 파워가 1%부터 약 5초간 차오릅니다. 원하는 눈금에 맞춰 손을 떼세요. 100%에서는 그대로 유지됩니다. SS는 사용 뒤 자기 차례 세 번을 쉬면 다시 쓸 수 있습니다.</p><h3>승리 조건</h3><p>상대를 낙사시키거나 체력을 모두 깎으면 승리합니다. 한 턴은 45초입니다. 누적 딜레이가 짧은 기체는 최대 두 번까지 연속으로 공격합니다. 장판은 턴 시작 시 피해를 주거나 조준과 이동을 방해합니다.</p><p>기체별 특수 조작은 패시브 또는 기체 정보에서 확인하세요. 도움말을 보는 동안에도 시간은 흐릅니다.</p>')
+$('guide').onclick=()=>modal('조작법','<h3>이동과 조준</h3><p>◀ ▶ 또는 A / D로 이동합니다. ⇄ 또는 F로 방향을 바꾸고 ↑ ↓로 각도를 조절합니다. W / S로 파워를 조절합니다. 전장을 위로 끌면 각도가 올라가고 발사 방향으로 끌면 파워가 올라갑니다. ± 버튼은 한 칸씩 조절하며 길게 누를 수도 있습니다. 기체 위 막대는 남은 체력이고, 이동 버튼 위 막대는 남은 이동량입니다. 상단 미니맵에서 양쪽 위치와 노란색 예상 탄착점을 확인하세요. 전체 보기로 전장 전체를 볼 수 있습니다.</p><p>금색 눈금은 직전 발사 설정입니다. 점선과 원은 예상 경로와 첫 충돌 지점입니다. 산탄은 분열 지점을 표시하고 연발탄은 대표 경로를 보여줍니다. 연막 안에서는 더 짧아집니다.</p><h3>발사와 SS</h3><p>1, 2, 3으로 무기를 고르세요. 파워를 정한 뒤 발사 버튼이나 스페이스를 짧게 누르세요. 파워 막대를 누르거나 끌면 분홍색 기준선이 생깁니다. 같은 위치를 다시 누르면 지워집니다. 파워 막대나 발사 버튼, 스페이스를 길게 누르면 파워가 1%부터 약 5초간 차오릅니다. 원하는 눈금에 맞춰 손을 떼세요. 100%에서는 그대로 유지됩니다. SS는 사용 뒤 자기 차례 세 번을 쉬면 다시 쓸 수 있습니다.</p><h3>승리 조건</h3><p>상대를 낙사시키거나 체력을 모두 깎으면 승리합니다. 한 턴은 45초입니다. 누적 딜레이가 짧은 기체는 최대 두 번까지 연속으로 공격합니다. 장판은 턴 시작 시 피해를 주거나 조준과 이동을 방해합니다.</p><p>기체별 특수 조작은 패시브 또는 기체 정보에서 확인하세요. 도움말을 보는 동안에도 시간은 흐릅니다.</p>')
 const box=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
 function line(c,x,y,X,Y,color,w=1){c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
 function oval(c,x,y,w,h,color,stroke=0){
@@ -268,9 +268,9 @@ function terrain(c,s,time){
  }
  // Gaps remain open. The illuminated lower edge is the elimination plane.
  if(m===2){
-  for(let k=0;k<42;k++)glow(c,k*42,825+12*Math.sin(k+time/410),116,'#ff571a',.89)
-  box(c,0,813,W,32,'#ff952c')
-  for(let j=0;j<65;j++)oval(c,j*71%W,810-((time/11+j*51)%145),3,6,'#ffcd53aa')
+  for(let k=0;k<W/42+2;k++)glow(c,k*42,H-15+12*Math.sin(k+time/410),116,'#ff571a',.89)
+  box(c,0,H-27,W,32,'#ff952c')
+  for(let j=0;j<65;j++)oval(c,j*71%W,H-30-((time/11+j*51)%145),3,6,'#ffcd53aa')
  }
  // Only terrain damage changes the deck. Keep lava and status fields animated.
  const key=m+'|'+s.land.join(',')+'|'+s.blocks.map(b=>b.x+':'+b.y).join(',')
@@ -284,7 +284,7 @@ function terrain(c,s,time){
  function paint(c){
  c.save();border(c,0);c.lineTo(W,H+3);c.lineTo(0,H+3);c.closePath();c.clip()
  box(c,0,0,W,H,'#0e1929')
- for(let j=0;j<40;j++){
+ for(let j=0;j<W/42;j++){
   let x=j*42,y=ground(s,x+21)
   box(c,x,y+4,40,420,panel)
   box(c,x+3,y+28,33,293,'#132336')
@@ -293,8 +293,8 @@ function terrain(c,s,time){
   if(j%4===1)box(c,x+8,y+28,22,4,light)
  }
  if(m===1){
-  for(let j=0;j<6;j++)for(let k=0;k<11;k++){
-   let x=k*164-(j%2)*62,y=346+j*89
+  for(let j=0;j<7;j++)for(let k=0;k<W/164+1;k++){
+   let x=k*164-(j%2)*62,y=H-560+j*89
    let color=['#416680','#964331','#9d6637','#28445c'][(j*8+k*7)%4]
    box(c,x,y,161,85,color)
    for(let a=0;a<13;a++)box(c,x+9+a*12,y+6,6,74,'#10192455')
@@ -309,8 +309,8 @@ function terrain(c,s,time){
   }
  }
  if(m===3){
-  for(let j=0;j<15;j++)for(let k=0;k<10;k++){
-   let x=j*117,y=424+k*45
+  for(let j=0;j<W/117;j++)for(let k=0;k<12;k++){
+   let x=j*117,y=H-510+k*45
    box(c,x,y,112,42,'#162c4b');box(c,x+6,y+3,99,33,'#285678')
    box(c,x+8,y+4,96,7,(j+k*4)%7?'#367298':'#95ebff')
    box(c,x+54,y,6,42,'#14253b')
@@ -347,6 +347,7 @@ function cog(c,x,y,r,angle,main,rim){
  for(let k=0;k<6;k++){c.rotate(tau/6);box(c,-.05*r,0,.1*r,r*.66,rim)}
  c.restore()
 }
+const followZoom=W/1680
 let cam={x:0,y:0,z:1},cameraAuto=true,camTime=0
 function camera(c,time,anim,shots,ms,p,beam){
  let z=1,cx=W/2,cy=H/2
@@ -355,11 +356,14 @@ function camera(c,time,anim,shots,ms,p,beam){
   if(live.length){
    let a=live[Math.floor(live.length/2)],k=clamp(Math.floor((ms-a.from)*.06),0,a.path.length-1)
    ;[cx,cy]=a.path[k]
-   z=p.type===3&&a.kind==='elbow'?1:1.32
+   z=p.type===3&&a.kind==='elbow'?1:followZoom*1.32
    if(z===1)cx=W/2
   }else if(anim&&shots.length&&ms>=shots.at(-1).until){
-   let a=shots.at(-1);cx=a.x;cy=a.y-90;z=1.42
-
+   let a=shots.at(-1);cx=a.x;cy=a.y-90;z=followZoom*1.42
+  }else if(!anim){
+   z=followZoom
+   cx=p.x+clamp(W/2-p.x,-W*.13,W*.13)
+   cy=H-H/(2*z)
   }
  }
  const f=1-Math.exp(-Math.min(100,Math.abs(time-camTime))/92)
@@ -397,6 +401,28 @@ function projectile(c,z,time,col,w){
  }
  if(!z.out)burst(c,z.x,z.y,z.apex?27:w.r,z.kind==='vacuum'?col:z.kind==='heavy'?'#ff8a27':col,(time-z.until)/600,z.kind==='vacuum')
 }
+// A screen-space strip covers the full arena even when following a shot.
+function radar(c,s,side,landing){
+ const w=576,h=79,x=960-w/2,y=24,sx=n=>x+n*w/W
+ c.save()
+ box(c,x-6,y-6,w+12,h+12,'#071625da')
+ const sy=n=>y+h-clamp((H-n)/660,0,1)*h
+ c.beginPath();c.moveTo(x,y+h)
+ for(let j=0;j<s.land.length;j+=2)c.lineTo(sx(j*4),sy(s.land[j]))
+ c.lineTo(x+w,y+h);c.closePath();c.fillStyle='#476580';c.fill()
+ for(const b of s.blocks)box(c,sx(b.x),sy(b.y),52*w/W,4,'#89a6bd')
+ c.strokeStyle='#c9f6ffd9';c.lineWidth=3;c.strokeRect(sx(cam.x),y,w/cam.z,h)
+ for(const [j,p] of s.players.entries()){
+  const px=sx(p.x),py=sy(ground(s,p.x))-9
+  oval(c,px,py,11,11,'#071625');oval(c,px,py,8,8,j?'#ff9c47':'#63f5ff')
+  if(j===side)label(c,'▼',px,py-12,'#fff',18)
+ }
+ if(landing!=null){
+  const px=sx(landing)
+  line(c,px,y+2,px,y+h-2,'#ffdc59',4)
+ }
+ c.restore()
+}
 function drawWorld(time){
  const s=launching?.copy||game,c=$('world').getContext('2d'),l=s.last,pend=s.pending
  if(launching){
@@ -415,9 +441,10 @@ function drawWorld(time){
  c.translate(shake*Math.sin(ms),shake*Math.cos(ms*.38))
  for(let j=0;j<45;j++){
   let x=((j*277+time*(anim?l.wind:s.wind)*.011)%W+W)%W
-  line(c,x,67+j*73%405,x+12,67+j*73%405,'#ffffff60',1.4)
+  line(c,x,cam.y+67+j*73%405,x+12,cam.y+67+j*73%405,'#ffffff60',1.4)
  }
  terrain(c,ended?s:displayed,time)
+ let landing=null
  const beam=p.type===3&&q.gun===2
  if(beam){
   const x=q.target,y=ground(displayed,x)
@@ -432,6 +459,7 @@ function drawWorld(time){
   const smoke=E.status(s,p).includes('smoke')
   let limit=smoke?15:z.path.length
   if(!smoke&&!z.out){
+   landing=z.x
    const r=23+3*Math.sin(time/135)
    oval(c,z.x,z.y,r,r,'#071d31',7);oval(c,z.x,z.y,r,r,'#ffea87',4)
    for(let d of [-1,1]){
@@ -496,6 +524,7 @@ function drawWorld(time){
  })
  for(let z of shots)projectile(c,z,ms,u.color,u.guns[q.gun])
  c.restore()
+ if(cameraAuto&&!beam&&cam.z>1.04)radar(c,ended?s:displayed,side,landing)
 }
 const touch=()=>!!globalThis.matchMedia?.('(pointer:coarse)').matches
 const rotated=()=>touch()&&document.body.classList.contains('autoTurn')&&matchMedia('(orientation:portrait)').matches
@@ -550,7 +579,7 @@ function home(){
  releaseLandscape();session++;game=room=motion=null;aiAt=charge=delta=rev=0;busy=fetching=ending=false
  $('dialog').close();show('lobby');modeSet(mode)
 }
-$('camera').onclick=()=>{cameraAuto=!cameraAuto;txt('camera',cameraAuto?'자동 추적':'전체 보기')}
+$('camera').onclick=()=>{cameraAuto=!cameraAuto;txt('camera',cameraAuto?'전체 보기':'자동 추적')}
 function explainMap(){txt('brief',E.briefs[+$('map').value])}
 $('map').onchange=explainMap;explainMap()
 function enter(g){
@@ -701,7 +730,7 @@ function normalize(){
 // Predict our own movement only. The room still checks every step, the
 // turn number and the shot, and is the only source of HP, score and wins.
 function predictMove(a){
- if(steps.length>=16)return
+ if(steps.length>=E.maxMoves)return
  const next={...game,players:game.players.map(p=>({...p}))}
  try{E.act(next,game.side,{...a,turn:game.turn,round:game.round},now())}
  catch(e){toast(e.message);return}

@@ -73,7 +73,7 @@ function match(raw,key,now,invite){
    assert(g.winner<0&&g.round===q.round);g.winner=1-me;g.reason='기권';g.start=g.end=now;g.pending=null
   }else {
    if(q.steps!==undefined){
-    assert(['move','fire'].includes(action)&&Array.isArray(q.steps)&&q.steps.length<=16)
+    assert(['move','fire'].includes(action)&&Array.isArray(q.steps)&&q.steps.length<=E.maxMoves)
     for(const dir of q.steps){
      assert(dir===1||dir===-1)
      E.act(g,me,{action:'move',dir,round:q.round,turn:q.turn},now)

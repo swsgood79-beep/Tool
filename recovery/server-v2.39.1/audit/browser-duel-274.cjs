@@ -60,15 +60,20 @@ const [base,path]=process.argv.slice(2);
   if(route.request().postDataJSON().action==='move')await new Promise(resolve=>setTimeout(resolve,250));
   await route.continue()
  });
+ assert.deepEqual(await a.evaluate(()=>[W,H,current().x,game.players[1].x,E.budget(game,current())]),[2520,1260,220,2300,360]);
+ await a.click('#camera');
+ await a.waitForFunction(()=>!cameraAuto&&cam.z===1);
+ await a.click('#camera');
+ await a.waitForFunction(()=>cameraAuto&&cam.z>1.45);
  const x=await a.evaluate(()=>{move(1);return current().x});
  assert.equal(x,240);
  await a.waitForFunction(()=>movingNet);
- assert.equal(await a.evaluate(()=>{for(let i=0;i<4;i++)move(1);return current().x}),320);
+ assert.equal(await a.evaluate(()=>{for(let i=0;i<17;i++)move(1);return current().x}),580);
  await a.evaluate(()=>shoot());
- console.log('PASS immediate local movement, five moves then fire');
+ console.log('PASS immediate local movement, 18 moves then fire');
  for(const p of [a,b])await p.waitForFunction(()=>game.turn===2);
  assert.deepEqual(await a.evaluate(()=>game),await b.evaluate(()=>game));
- assert.equal(await b.evaluate(()=>game.last.before.players[0].x),320);
+ assert.equal(await b.evaluate(()=>game.last.before.players[0].x),580);
  // Simulate lost contact without forfeiting, then reconnect and explicitly leave.
  await b.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});clearTimeout(timer)});
  await a.locator('#linkState').waitFor();
