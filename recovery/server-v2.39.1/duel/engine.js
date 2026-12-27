@@ -165,11 +165,17 @@ function engine(){
    }
    if(kind==='guided'){p.x-=q.dir*48;settle(s,p)}
   }
-  p.cd=g===2?3:Math.max(0,p.cd-1)
-  if(t===1)p.brake=true
   const delay=u.delay+(t===2?((torque?0:-9)+(g===0?-6:0)):0)+(g===2?27:0)
+  s.last={before,shots,i,q,at:now,duration,wind:s.wind,delay}
+  finishTurn(s,now+duration+520,delay,g===2,false)
+ }
+ function finishTurn(s,start,delay,superShot,pass){
+  const i=s.side,p=s.players[i]
+  p.cd=superShot?3:Math.max(0,p.cd-1)
+  if(p.type===1)p.brake=true
   p.clock+=delay
-  let next=p.clock<s.players[1-i].clock&&s.chain<2?i:1-i
+  // A timeout always hands control to the other player, even with a speed advantage.
+  const next=!pass&&p.clock<s.players[1-i].clock&&s.chain<2?i:1-i
   s.chain=next===i?s.chain+1:1
   const a=s.players[next];a.spent=0;a.brake=false
   result(s,i)
@@ -177,8 +183,7 @@ function engine(){
    for(let k of status(s,a))a.hp=Math.max(0,a.hp-zones[k][2]*(a.type===3&&['acid','shock'].includes(k)?.5:1))
    result(s,next)
   }
-  s.last={before,shots,i,q,at:now,duration,wind:s.wind,delay}
-  s.pending=null;s.start=now+duration+520;s.end=s.start+45000;s.side=next;s.wind=wind();s.turn++
+  s.pending=null;s.start=start;s.end=start+45000;s.side=next;s.wind=wind();s.turn++
  }
  function expire(s,now){
   if(s.winner>=0)return false
@@ -187,7 +192,10 @@ function engine(){
    resolve(s,s.pending.q,s.pending.at);return true
   }
   if(now<s.end)return false
-  s.winner=1-s.side;s.reason='시간 초과';return true
+  const p=s.players[s.side]
+  s.last=null
+  finishTurn(s,now,units[p.type].delay,false,true)
+  return true
  }
  function act(s,i,input,now){
   check(s.winner<0&&s.side===i&&s.turn===input.turn&&s.round===input.round&&now>=s.start&&now<s.end,'현재 차례를 확인하세요.')
