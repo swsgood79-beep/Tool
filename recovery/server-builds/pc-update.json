@@ -1,8 +1,8 @@
 {
-  "version": "1.4.278",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.278.zip",
-  "sha256": "a9e04642907f42fa36645d031220f6c611114d632661616cc1d08f5e1d98531d",
-  "exe_sha256": "4581552b6af8ad3feb40e4e1fbb2a44cd1ec8532a8ff8b9a4ce735b4b1f2f75a",
-  "bytes": 43723263,
-  "notes": "로봇 포격전의 기체 선택 화면을 개편했습니다. 전투 중 전장 드래그, 확대·축소, 미니맵 이동과 내 위치 복귀를 지원합니다. 온라인 기체 위에 닉네임을 표시하고, 남은 시간을 키웠습니다. 내 차례 마지막 10초에 배경음악 음량을 유지하며 카운트 소리를 냅니다."
+  "version": "1.4.279",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.279.zip",
+  "sha256": "a6f524f225a803007e6638d45e36e6431892379ed880eec67a36c78ec489adae",
+  "exe_sha256": "2caf2c9dd3825433931ede5727aa1af4100eacc39142e4e81f03bf5d270b9e48",
+  "bytes": 43722287,
+  "notes": "로봇 포격전에서 시간 초과 시 대전이 계속되고 상대방에게 새로 45초가 주어집니다."
 }
