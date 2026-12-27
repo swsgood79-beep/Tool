@@ -1,0 +1,63 @@
+name: Verify Gear Duel 1.4.279
+on:
+  push:
+    branches: [duel-check-1.4.279]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/duel-check-1.4.279' && github.repository == 'swsgood79-beep/Tool'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            recovery/server-v2.39.1
+            .github
+      - name: Test turn changes and render the actual lobby
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = "d82af32cea58621a1521cc084e2d0b29b3bb9fa6"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd recovery/server-v2.39.1
+          node audit/duel-pass-279.cjs
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.55.0
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          echo "NODE_PATH=$NODE_PATH" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-nanum
+          if ! test -x /usr/bin/chromium; then sudo ln -s "$(command -v google-chrome)" /usr/bin/chromium; fi
+          mkdir -p "$RUNNER_TEMP/shots"
+          node audit/duel-camera-278.cjs "$RUNNER_TEMP/shots"
+          cp "$RUNNER_TEMP"/shots/picker{390,1280}.jpg audit/
+          git add -f audit/picker{390,1280}.jpg
+          tree=$(git write-tree)
+          preview=$(git commit-tree "$tree" -p HEAD -m 'Capture robot selection on desktop and mobile')
+          git push origin "$preview:refs/heads/duel-preview-1.4.279"
+          git reset -q HEAD -- audit/picker390.jpg audit/picker1280.jpg
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: recovery/server-v2.39.1/go.mod
+          cache: false
+      - name: Verify server and build candidate
+        run: |
+          set -eu
+          cd recovery/server-v2.39.1
+          DUEL_BROWSER=1 go test -count=1 -timeout 15m ./...
+          go test -race -count=1 -run '^TestDuel' .
+          go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags='-s -w -H=windowsgui' -o "$RUNNER_TEMP/recovered.exe" .
+          git show HEAD^:recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.278.zip > "$RUNNER_TEMP/pc.zip"
+          git show HEAD^:recovery/server-builds/AlphaWorkComplete-Recovered-source-PC-v1.4.278-App-v1.0.12.zip > "$RUNNER_TEMP/src.zip"
+          git show HEAD:.github/pack279.py > "$RUNNER_TEMP/pack.py"
+          git switch --detach HEAD^
+          python3 "$RUNNER_TEMP/pack.py"
+          git add -f --sparse ../server-builds/*1.4.279* ../server-builds/pc-update.json audit/build-manifest-v1.4.279.json SHA256SUMS
+          git diff --cached --stat
+          test "$(git diff --cached --name-only | wc -l)" = 8
+          git commit -m 'Build Windows and verified source for PC 1.4.279'
+          git push origin HEAD:refs/heads/duel-candidate-1.4.279
