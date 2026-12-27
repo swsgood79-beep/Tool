@@ -36,14 +36,21 @@ function weapons(t){
 function select(t){
  type=t;const u=U[t]
  document.body.style.setProperty('--c',u.color)
- txt('model',u.id);txt('role',u.role);txt('fullName',u.full)
+ txt('model',u.id);txt('role',u.role)
  Array.from($('picker').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===t))
- let entries=[['체력',u.hp+' HP'],['이동력',u.move],['공격력',u.attack],['지형 파괴력',u.terrain],['발사 각도',u.angle.join('° – ')+'°'],['턴 속도',u.tempo]]
- $('stats').innerHTML=entries.map(([label,v])=>'<div class="stat">'+label+(typeof v==='string'?'<b>'+v+'</b>':'<span class="meter" aria-label="5점 중 '+v+'">'+Array.from({length:5},(_,i)=>'<i class="'+(i<v?'lit':'')+'"></i>').join('')+'</span>')+'</div>').join('')
- $('loadout').innerHTML=weapons(t);backdrop=null
+ const entries=[
+  ['체력',u.hp+' HP',u.hp/Math.max(...U.map(r=>r.hp))],
+  ['이동력',u.move+' / 5',u.move/5],['공격력',u.attack+' / 5',u.attack/5],
+  ['지형 파괴',u.terrain+' / 5',u.terrain/5],
+  ['발사 각도',u.angle.join('°–')+'°',(u.angle[1]-u.angle[0])/90,u.angle[0]/90],
+  ['턴 속도',u.tempo,Math.min(...U.map(r=>r.delay))/u.delay]
+ ]
+ $('stats').innerHTML=entries.map(([name,value,ratio,offset=0])=>
+  '<div class="specLine"><span>'+name+'</span><i><u style="left:'+offset*100+'%;width:'+ratio*100+'%"></u></i><b>'+value+'</b></div>').join('')
+ backdrop=null
 }
 function detail(t){
- modal(U[t].id+' · '+U[t].role,'<h3>고유 패시브</h3><ul>'+U[t].skills.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="loadout border">'+weapons(t)+'</div>'+(game?'':'<h3>내 기체 이미지</h3><p class="small">같은 구도의 원본 그림을 지정하면 이 브라우저에만 적용됩니다. 흰 배경은 외곽부터 제거됩니다.</p><input type="file" class="wide" accept="image/png,image/jpeg,image/webp" id="skin"><button id="resetSkin">기본 그림 복원</button>'))
+ modal(U[t].id+' · '+U[t].role,'<p>'+U[t].full+'</p><h3>고유 패시브</h3><ul>'+U[t].skills.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="loadout border">'+weapons(t)+'</div>'+(game?'':'<h3>내 기체 이미지</h3><p class="small">같은 구도의 원본 그림을 지정하면 이 브라우저에만 적용됩니다. 흰 배경은 외곽부터 제거됩니다.</p><input type="file" class="wide" accept="image/png,image/jpeg,image/webp" id="skin"><button id="resetSkin">기본 그림 복원</button>'))
  if(!game){
   $('skin').onchange=async e=>{
    let file=e.target.files[0];if(!file)return
@@ -72,7 +79,7 @@ function detail(t){
 }
 $('passive').onclick=()=>detail(type)
 $('info').onclick=()=>detail(game.players[game.side].type)
-$('guide').onclick=()=>modal('조작법','<h3>이동과 조준</h3><p>◀ ▶ 또는 A / D로 이동합니다. ⇄ 또는 F로 방향을 바꾸고 ↑ ↓로 각도를 조절합니다. W / S로 파워를 조절합니다. 전장을 위로 끌면 각도가 올라가고 발사 방향으로 끌면 파워가 올라갑니다. ± 버튼은 한 칸씩 조절하며 길게 누를 수도 있습니다. 기체 위 막대는 남은 체력이고, 이동 버튼 위 막대는 남은 이동량입니다. 상단 미니맵에서 양쪽 위치와 노란색 예상 탄착점을 확인하세요. 전체 보기로 전장 전체를 볼 수 있습니다.</p><p>금색 눈금은 직전 발사 설정입니다. 점선과 원은 예상 경로와 첫 충돌 지점입니다. 산탄은 분열 지점을 표시하고 연발탄은 대표 경로를 보여줍니다. 연막 안에서는 더 짧아집니다.</p><h3>발사와 SS</h3><p>1, 2, 3으로 무기를 고르세요. 파워를 정한 뒤 발사 버튼이나 스페이스를 짧게 누르세요. 파워 막대를 누르거나 끌면 분홍색 기준선이 생깁니다. 같은 위치를 다시 누르면 지워집니다. 파워 막대나 발사 버튼, 스페이스를 길게 누르면 파워가 1%부터 약 5초간 차오릅니다. 원하는 눈금에 맞춰 손을 떼세요. 100%에서는 그대로 유지됩니다. SS는 사용 뒤 자기 차례 세 번을 쉬면 다시 쓸 수 있습니다.</p><h3>승리 조건</h3><p>상대를 낙사시키거나 체력을 모두 깎으면 승리합니다. 한 턴은 45초입니다. 누적 딜레이가 짧은 기체는 최대 두 번까지 연속으로 공격합니다. 장판은 턴 시작 시 피해를 주거나 조준과 이동을 방해합니다.</p><p>기체별 특수 조작은 패시브 또는 기체 정보에서 확인하세요. 도움말을 보는 동안에도 시간은 흐릅니다.</p>')
+$('guide').onclick=()=>modal('조작법','<h3>이동과 조준</h3><p>◀ ▶ 또는 A / D로 이동합니다. ⇄ 또는 F로 방향을 바꾸고 ↑ ↓로 각도를 조절합니다. W / S로 파워를 조절합니다. 각도와 파워는 조작판에서 조절하세요. ± 버튼은 한 칸씩 조절하며 길게 누를 수도 있습니다. 기체 위 막대는 남은 체력이고, 이동 버튼 위 막대는 남은 이동량입니다. </p><h3>화면 이동</h3><p>전장을 한 손가락이나 마우스로 끌어 둘러보세요. 두 손가락을 벌리거나 모으면 확대·축소됩니다. PC에서는 마우스 휠을 쓰세요. 상단 미니맵을 누르면 해당 위치로 이동합니다. 노란 선은 예상 탄착점입니다. ‘내 위치’는 내 기체로, ‘전체 보기’는 전장 전체로 돌아갑니다. 발사하면 포탄을 따라간 뒤 내 기체로 돌아옵니다. MR-S의 급강하는 발사 버튼이나 스페이스로, SS 위치 지정은 전장을 짧게 눌러 조절하세요.</p><p>금색 눈금은 직전 발사 설정입니다. 점선과 원은 예상 경로와 첫 충돌 지점입니다. 산탄은 분열 지점을 표시하고 연발탄은 대표 경로를 보여줍니다. 연막 안에서는 더 짧아집니다.</p><h3>발사와 SS</h3><p>1, 2, 3으로 무기를 고르세요. 파워를 정한 뒤 발사 버튼이나 스페이스를 짧게 누르세요. 파워 막대를 누르거나 끌면 분홍색 기준선이 생깁니다. 같은 위치를 다시 누르면 지워집니다. 파워 막대나 발사 버튼, 스페이스를 길게 누르면 파워가 1%부터 약 5초간 차오릅니다. 원하는 눈금에 맞춰 손을 떼세요. 100%에서는 그대로 유지됩니다. SS는 사용 뒤 자기 차례 세 번을 쉬면 다시 쓸 수 있습니다.</p><h3>승리 조건</h3><p>상대를 낙사시키거나 체력을 모두 깎으면 승리합니다. 한 턴은 45초입니다. 내 차례에 10초가 남으면 매초 경고음이 울리고 마지막 3초에는 두 번씩 울립니다. 소리 설정의 효과음으로 음량을 조절하세요. 누적 딜레이가 짧은 기체는 최대 두 번까지 연속으로 공격합니다. 장판은 턴 시작 시 피해를 주거나 조준과 이동을 방해합니다.</p><p>기체별 특수 조작은 패시브 또는 기체 정보에서 확인하세요. 도움말을 보는 동안에도 시간은 흐릅니다.</p>')
 const box=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
 function line(c,x,y,X,Y,color,w=1){c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
 function oval(c,x,y,w,h,color,stroke=0){
@@ -84,7 +91,7 @@ function glow(c,x,y,r,color,strength=1){
  c.save();c.globalAlpha*=strength;box(c,x-r,y-r,r*2,r*2,g);c.restore()
 }
 function grad(c,h,...colors){let g=c.createLinearGradient(0,0,0,h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
-function label(c,str,x,y,col,size=16,align='center'){c.font='bold '+size+'px Arial, sans-serif';c.fillStyle=col;c.textAlign=align;c.fillText(str,x,y)}
+function label(c,str,x,y,col,size=16,align='center',maxWidth=4096){c.font='bold '+size+'px Arial, sans-serif';c.fillStyle=col;c.textAlign=align;c.fillText(str,x,y,maxWidth)}
 function imagePart(c,t){
  if(skins[t]?.naturalWidth)c.drawImage(skins[t],0,0,330,220)
  else if(art.naturalWidth)c.drawImage(art,t%2*768,Math.floor(t/2)*512,768,512,0,0,330,220)
@@ -190,13 +197,17 @@ function hero(time){
 }
 U.forEach((u,i)=>{
  const b=document.createElement('button');b.className='card';b.style.setProperty('--t',u.color)
- b.innerHTML='<canvas width="330" height="220"></canvas>'+u.id;b.onclick=()=>select(i);$('picker').append(b)
+ b.innerHTML='<canvas width="330" height="220"></canvas><b>'+u.id+'</b>';b.onclick=()=>{select(i);mix.play('click')};$('picker').append(b)
  $('rival').add(new Option(u.id,i))
  let url=store.read('skin'+i,null);if(url)setSkin(i,url)
 })
 art.onload=()=>U.forEach((u,i)=>thumb(i));art.src=atlasURL
 E.maps.forEach((n,i)=>$('map').add(new Option(n,i)))
 $('rival').value=1;select(0)
+$('shuffle').onclick=()=>{
+ const next=(type+1+Math.floor(Math.random()*(U.length-1)))%U.length
+ select(next);mix.play('click')
+}
 // Layers of the arena are independent from the collision heightfield.
 const palettes=[
  ['#205487','#75c8da','#ffdb9d','#477e91','#285269','#72ffdf'],
@@ -348,31 +359,58 @@ function cog(c,x,y,r,angle,main,rim){
  c.restore()
 }
 const followZoom=W/1680
-let cam={x:0,y:0,z:1},cameraAuto=true,camTime=0
+const radarRect={x:672,y:24,w:576,h:79}
+let cam={x:0,y:0,z:1},camTime=0,viewMode='follow',trackedShot='',radarVisible=false
+const contacts=new Map()
+let gesture=null
+function clearGesture(){
+ contacts.clear();gesture=null
+ $('world').classList.remove('panning')
+}
+function view(mode){
+ viewMode=mode
+ txt('camera',mode==='full'?'자동 추적':'전체 보기')
+}
+function homePlayer(){
+ const me=mode===0?0:mode===2&&room?.me>=0?room.me:game.side
+ return game.players[me]
+}
+function setView(x,y,z){
+ cam={x:clamp(x,0,W-W/z),y:clamp(y,0,H-H/z),z}
+}
+function locate(){
+ clearGesture()
+ const p=homePlayer()
+ view('follow')
+ setView(p.x-W/(2*followZoom),H-H/followZoom,followZoom)
+}
 function camera(c,time,anim,shots,ms,p,beam){
- let z=1,cx=W/2,cy=H/2
- if(cameraAuto&&!beam){
-  let live=shots.filter(v=>ms>=v.from&&ms<=v.until)
-  if(live.length){
-   let a=live[Math.floor(live.length/2)],k=clamp(Math.floor((ms-a.from)*.06),0,a.path.length-1)
-   ;[cx,cy]=a.path[k]
-   z=p.type===3&&a.kind==='elbow'?1:followZoom*1.32
-   if(z===1)cx=W/2
-  }else if(anim&&shots.length&&ms>=shots.at(-1).until){
-   let a=shots.at(-1);cx=a.x;cy=a.y-90;z=followZoom*1.42
-  }else if(!anim){
-   z=followZoom
-   cx=p.x+clamp(W/2-p.x,-W*.13,W*.13)
-   cy=H-H/(2*z)
-  }
- }
  const f=1-Math.exp(-Math.min(100,Math.abs(time-camTime))/92)
- camTime=time;cam.z+=(z-cam.z)*f
- const w=W/cam.z,h=H/cam.z
- cam.x+=(clamp(cx-w/2,0,W-w)-cam.x)*f;cam.x=clamp(cam.x,0,W-w)
- cam.y+=(Math.min(cy-h/2,H-h)-cam.y)*f;cam.y=Math.min(H-h,cam.y)
- if(!cameraAuto||beam){cam={x:0,y:0,z:1}}
- c.scale(1920/w,1920/w);c.translate(-cam.x,-cam.y)
+ camTime=time
+ if(viewMode==='full')setView(0,0,1)
+ else if(viewMode==='follow'){
+  let z=followZoom,cx=p.x,cy=H-H/(2*z)
+  const live=shots.filter(v=>ms>=v.from&&ms<=v.until)
+  if(beam&&anim){
+   z=1;cx=W/2;cy=H/2
+  }else if(live.length){
+   const a=live[Math.floor(live.length/2)],k=clamp(Math.floor((ms-a.from)*.06),0,a.path.length-1)
+   ;[cx,cy]=a.path[k]
+   z=followZoom*1.32
+  }else if(anim&&shots.length&&ms>=Math.max(...shots.map(a=>a.until))){
+   const a=shots.reduce((a,b)=>a.until>b.until?a:b)
+   cx=a.x;cy=a.y-90;z=followZoom*1.42
+  }else if(!anim){
+   cx=homePlayer().x
+  }
+  cam.z+=(z-cam.z)*f
+  const w=W/cam.z,h=H/cam.z
+  cam.x=clamp(cam.x+(clamp(cx-w/2,0,W-w)-cam.x)*f,0,W-w)
+  // High-angle shells may pass above the map. Only automatic tracking follows them there.
+  cam.y=Math.min(H-h,cam.y+(Math.min(cy-h/2,H-h)-cam.y)*f)
+ }
+ const scale=1920*cam.z/W
+ c.scale(scale,scale);c.translate(-cam.x,-cam.y)
  if(cam.y<0)box(c,0,cam.y-5,W,10-cam.y,palettes[game.map][0])
  c.drawImage(sky,0,0,W,H)
 }
@@ -403,7 +441,7 @@ function projectile(c,z,time,col,w){
 }
 // A screen-space strip covers the full arena even when following a shot.
 function radar(c,s,side,landing){
- const w=576,h=79,x=960-w/2,y=24,sx=n=>x+n*w/W
+ const {w,h,x,y}=radarRect,sx=n=>x+n*w/W
  c.save()
  box(c,x-6,y-6,w+12,h+12,'#071625da')
  const sy=n=>y+h-clamp((H-n)/660,0,1)*h
@@ -435,6 +473,10 @@ function drawWorld(time){
  const shots=anim?l.shots:pend?[{...pend.z,kind:"elbow",from:0,until:pend.until-pend.at}]:[]
  if(shots.length&&!launching)mix.shot(anim?l.at:pend.at,ms,shots,q.gun===2)
  if(!sky)sky=scenery(s.map)
+ // Pending elbow, predicted and confirmed shots share the firing turn.
+ const shot=shots.length?side+'/' +(pend?s.turn:s.turn-1):''
+ if(shot&&shot!==trackedShot){clearGesture();view('follow')}
+ trackedShot=shot
  c.save();camera(c,time,anim,shots,ms,p,p.type===3&&q.gun===2)
  let shake=0
  for(const z of shots)if(!z.out&&ms>=z.until&&ms<z.until+235)shake=(1-(ms-z.until)/235)*(q.gun===2?7:3)
@@ -496,11 +538,13 @@ function drawWorld(time){
    glow(c,x-face*56,y-46,47,col,.75);robot(c,t,x-face*56,y,153,face,time,recoil,0,0,tilt,true)
   }
   if(!ended){
-   box(c,x-68,y-136,136,32,'#071625eb')
-   label(c,(j?'P2  ':'P1  ')+U[t].id,x,y-112,active?'#fff':col,21)
+   const onlineName=mode===2&&v.name
+   const hw=onlineName?88:68,bx=clamp(x,hw,W-hw)
+   box(c,bx-hw,y-136,hw*2,32,'#071625eb')
+   label(c,onlineName||(j?'P2  ':'P1  ')+U[t].id,bx,y-112,active?'#fff':col,onlineName?24:21,'center',hw*2-8)
    const health=clamp(v.hp/U[t].hp,0,1)
-   box(c,x-68,y-104,136,13,'#051322')
-   box(c,x-65,y-102,130*health,9,health<=.25?'#ff5263':health<=.5?'#ffc04b':'#5bffb0')
+   box(c,bx-hw,y-104,hw*2,13,'#051322')
+   box(c,bx-hw+3,y-102,(hw*2-6)*health,9,health<=.25?'#ff5263':health<=.5?'#ffc04b':'#5bffb0')
    if(active){
     let y1=y-147+3*Math.sin(time/180);label(c,'▼',x,y1,col,26)
     if(!anim&&!pend){
@@ -524,7 +568,8 @@ function drawWorld(time){
  })
  for(let z of shots)projectile(c,z,ms,u.color,u.guns[q.gun])
  c.restore()
- if(cameraAuto&&!beam&&cam.z>1.04)radar(c,ended?s:displayed,side,landing)
+ radarVisible=cam.z>1.04
+ if(radarVisible)radar(c,ended?s:displayed,side,landing)
 }
 const touch=()=>!!globalThis.matchMedia?.('(pointer:coarse)').matches
 const rotated=()=>touch()&&document.body.classList.contains('autoTurn')&&matchMedia('(orientation:portrait)').matches
@@ -575,17 +620,18 @@ function dropPrediction(){
 }
 function home(){
  clearTimeout(timer);dropPrediction();misses=0;$('linkState').hidden=true
- mix.end();drag=null;stopRepeat()
+ mix.end();clearGesture();stopRepeat()
  releaseLandscape();session++;game=room=motion=null;aiAt=charge=delta=rev=0;busy=fetching=ending=false
  $('dialog').close();show('lobby');modeSet(mode)
 }
-$('camera').onclick=()=>{cameraAuto=!cameraAuto;txt('camera',cameraAuto?'전체 보기':'자동 추적')}
+$('camera').onclick=()=>{clearGesture();view(viewMode==='full'?'follow':'full')}
+$('locate').onclick=locate
 function explainMap(){txt('brief',E.briefs[+$('map').value])}
 $('map').onchange=explainMap;explainMap()
 function enter(g){
  dropPrediction();$('linkState').hidden=true
  mix.start()
- game=g;sky=null;cam={x:0,y:0,z:1};frameKey='';ending=false;charge=0;choices=[{},{}];marks=[null,null];motion=null;aiAt=0
+ game=g;sky=null;trackedShot='';radarVisible=false;locate();frameKey='';ending=false;charge=0;choices=[{},{}];marks=[null,null];motion=null;aiAt=0
  $('dialog').close();show('battle');ready()
 }
 function start(round=1){
@@ -716,7 +762,7 @@ function canDive(){return game&&game.winner<0&&game.pending&&mine()&&!busy&&now(
 function ready(){
  const k=game.round+'/'+game.turn
  if(frameKey===k)return
- frameKey=k;charge=0;drag=pinDrag=null;stopRepeat()
+ frameKey=k;charge=0;clearGesture();pinDrag=null;stopRepeat()
  let p=current(),target=clamp(game.players[1-game.side].x,52,W-52)
  aim={dir:Math.sign(target-p.x)||1,angle:38,power:[44,66,58,66][p.type],gun:0,shift:p.shift,...choices[game.side],target}
  if(p.cd&&aim.gun===2)aim.gun=0
@@ -804,7 +850,7 @@ function release(id){
  charge=0;source=null;shoot()
 }
 function move(dir){if(canPlay()&&!charge){mix.play('step',.24);action({action:'move',dir})}}
-function choose(g){if(canPlay()&&!charge&&(!current().cd||g!==2)){aim.gun=g;mix.play('click')}}
+function choose(g){if(canPlay()&&!charge&&(!current().cd||g!==2)){aim.gun=g;if(targeting()){clearGesture();view('full')}mix.play('click')}}
 $('left').onclick=()=>move(-1);$('right').onclick=()=>move(1)
 $('flip').onclick=()=>{if(canPlay()){aim.dir*=-1;normalize()}}
 Array.from($('weapons').children).forEach((b,j)=>b.onclick=()=>choose(j))
@@ -890,7 +936,7 @@ pinInput.onkeydown=e=>{
  markPower(next[e.key]===null?null:clamp(next[e.key],1,100))
 }
 $('shift').oninput=e=>{if(canPlay())aim.shift=+e.target.value}
-let drag=null,repeatTimer
+let repeatTimer
 function stopRepeat(){clearTimeout(repeatTimer)}
 function adjust(k,d){
  if(!canPlay()||charge)return
@@ -915,30 +961,79 @@ function boardPoint(e){
  const r=$('world').getBoundingClientRect()
  return rotated()?[(e.clientY-r.top)/r.height,(r.left+r.width-e.clientX)/r.width]:[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]
 }
-function dragAim(e){
- if(!drag||drag.id!==e.pointerId||!canPlay()||charge)return
- const [x,y]=boardPoint(e)
- if(targeting())aim.target=clamp(Math.round(x*W),52,W-52)
- else{
-  aim.angle=drag.angle+Math.round((drag.y-y)*95+1e-8);normalize()
-  aim.power=clamp(drag.power+Math.round((x-drag.x)*aim.dir*140+1e-8),1,100)
+// Coordinates are fractions of the unrotated game canvas. Camera state is local only.
+const world=$('world')
+function jumpRadar(x){
+ const focus=W*clamp((x*world.width-radarRect.x)/radarRect.w,0,1)
+ const z=Math.max(followZoom,cam.z)
+ view('manual')
+ setView(focus-W/(2*z),Math.min(H,ground(game,focus))-H*.65/z,z)
+}
+function rebase(tap=false){
+ const [a,b]=contacts.values()
+ if(!a){clearGesture();return}
+ const x=b?(a[0]+b[0])/2:a[0],y=b?(a[1]+b[1])/2:a[1]
+ gesture={tap,x,y,origin:{...cam},span:b?Math.max(.001,Math.hypot(a[0]-b[0],(a[1]-b[1])/2)):0}
+}
+function zoomAt(origin,ax,ay,x,y,z){
+ z=clamp(z,1,3.5)
+ view('manual')
+ setView(origin.x+W*(ax/origin.z-x/z),origin.y+H*(ay/origin.z-y/z),z)
+}
+world.onpointerdown=e=>{
+ if(!game||e.button!==0||contacts.size>=2)return
+ e.preventDefault()
+ const pos=boardPoint(e)
+ contacts.set(e.pointerId,pos)
+ world.setPointerCapture(e.pointerId)
+ rebase(contacts.size===1)
+ const {x,y,w,h}=radarRect
+ if(contacts.size===1&&radarVisible&&pos[0]*world.width>=x-8&&pos[0]*world.width<=x+w+8&&pos[1]*world.height<=y+h+24){
+  gesture.radar=true;gesture.tap=false;jumpRadar(pos[0])
  }
 }
-$('world').onpointerdown=e=>{
- if(canDive())return press()
- if(!canPlay()||charge)return
- const [x,y]=boardPoint(e)
- drag={id:e.pointerId,x,y,angle:aim.angle,power:aim.power}
- $('world').setPointerCapture?.(e.pointerId);dragAim(e)
+function pan(e){
+ if(!contacts.has(e.pointerId)||!gesture)return
+ contacts.set(e.pointerId,boardPoint(e))
+ const [a,b]=contacts.values(),{origin,x,y,span}=gesture
+ if(b){
+  const distance=Math.hypot(a[0]-b[0],(a[1]-b[1])/2)
+  zoomAt(origin,x,y,(a[0]+b[0])/2,(a[1]+b[1])/2,origin.z*distance/span)
+ }else if(gesture.radar)jumpRadar(a[0])
+ else{
+  if(Math.hypot((a[0]-x)*world.clientWidth,(a[1]-y)*world.clientHeight)<(gesture.tap?5:.01))return
+  gesture.tap=false;world.classList.add('panning')
+  zoomAt(origin,x,y,a[0],a[1],origin.z<=1.01?followZoom:origin.z)
+ }
 }
-$('world').onpointermove=dragAim
-$('world').onpointerup=$('world').onpointercancel=$('world').onlostpointercapture=()=>drag=null
+world.onpointermove=pan
+world.onpointerup=e=>{
+ if(!contacts.has(e.pointerId))return
+ pan(e)
+ if(gesture.tap&&canPlay()&&!charge&&targeting()){
+  const [x]=contacts.get(e.pointerId)
+  aim.target=clamp(Math.round(cam.x+x*W/cam.z),52,W-52)
+ }
+ contacts.delete(e.pointerId)
+ rebase()
+}
+world.onlostpointercapture=world.onpointercancel=e=>{
+ if(contacts.has(e.pointerId))clearGesture()
+}
+world.addEventListener('wheel',e=>{
+ if(!game||contacts.size)return
+ e.preventDefault()
+ const [x,y]=boardPoint(e)
+ zoomAt(cam,x,y,x,y,cam.z*Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-200,200)*.002))
+},{passive:false})
+world.oncontextmenu=e=>e.preventDefault()
+window.addEventListener('resize',clearGesture)
 $('fire').onpointerdown=e=>{if(e.button===0&&!charge){e.preventDefault();$('fire').setPointerCapture(e.pointerId);press(e.pointerId)}}
 $('fire').onpointerup=e=>release(e.pointerId)
 $('fire').onlostpointercapture=$('fire').onpointercancel=e=>{if(source===e.pointerId)cancelCharge()}
 $('fire').oncontextmenu=e=>e.preventDefault()
 $('fire').onclick=e=>{if(!e.detail&&!charge){press('tap');release('tap')}}
-function interruptInput(){cancelCharge();drag=pinDrag=null;stopRepeat()}
+function interruptInput(){cancelCharge();clearGesture();pinDrag=null;stopRepeat()}
 window.addEventListener('blur',interruptInput)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptInput()})
 window.addEventListener('keydown',e=>{
@@ -974,7 +1069,17 @@ function hud(time){
  })
  let w=anim?l.wind:s.wind
  txt('wind','바람 '+(w>0?'→ ':w<0?'← ':'')+Math.abs(w)+' m/s')
- txt('clock',anim?'포격 중':s.winner>=0?'종료':s.pending?'비행 중':s.turn+'턴 · '+Math.max(0,Math.ceil((s.end-time)/1000))+'초')
+ const flight=anim||s.pending||launching||queuedFire
+ const counting=!flight&&s.winner<0&&time>=s.start
+ const seconds=Math.max(0,Math.ceil((s.end-time)/1000))
+ const warning=counting&&seconds<=10
+ txt('turnNumber',(anim?s.turn-1:s.turn)+'턴')
+ txt('seconds',counting?seconds:flight?'포격 중':s.winner>=0?'종료':'준비')
+ $('clockUnit').hidden=!counting
+ $('clock').classList.toggle('status',!counting)
+ $('clock').classList.toggle('urgent',warning)
+ $('clock').classList.toggle('final',warning&&seconds<=3)
+ mix.countdown(s.round+'/'+s.turn,warning&&mine()?seconds:0)
  txt('location',E.maps[s.map]+(room?' · '+room.code:''))
  txt('phase',anim?u.guns[l.q.gun].n:s.winner>=0?s.reason:time<s.start?'대전 준비':p.name+(mine()?' 차례':' 조준 중'))
  for(let id of ['angle','left','right','flip','shift','speed','torque'])$(id).disabled=!enabled
@@ -1019,7 +1124,7 @@ function hud(time){
  txt('fireText',dive?'급강하':filling?'놓으면 발사':beam?'폭격':'발사')
  txt('fireHelp',dive?'지금 누르세요':filling?q.power+'%':beam?'지점 선택 후 발사':'길게 눌러 충전')
  let fields=E.status(s,current()).map(k=>E.zones[k][0])
- txt('hint',dive?'스페이스나 전장을 눌러 수직 낙하하세요.':anim?p.name+' · '+u.guns[l.q.gun].n:room?.me===-1?'관전 중':(fields.length?fields.join(' · ')+' 적용 중　':'')+gun.desc)
+ txt('hint',dive?'스페이스나 급강하 버튼을 누르세요.':anim?p.name+' · '+u.guns[l.q.gun].n:room?.me===-1?'관전 중':(fields.length?fields.join(' · ')+' 적용 중　':'')+gun.desc)
  txt('back',s.winner>=0?'결과 보기':'나가기')
 }
 let lastFrame=0,lastHud=0

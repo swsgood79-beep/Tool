@@ -10,6 +10,12 @@ const [base,path]=process.argv.slice(2);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,90),m.location().url.split(':')[0].slice(0,12),p.url().endsWith('duel')?'game':'home')});
   await p.addInitScript(()=>{
+   const draw=CanvasRenderingContext2D.prototype.fillText;
+   window.tags=new Set();
+   CanvasRenderingContext2D.prototype.fillText=function(s,...args){
+    if(this.canvas.id==='world')window.tags.add(s);
+    return draw.call(this,s,...args)
+   };
    const start=AudioBufferSourceNode.prototype.start;
    AudioBufferSourceNode.prototype.start=function(...args){
     const result=start.apply(this,args);
@@ -36,6 +42,8 @@ const [base,path]=process.argv.slice(2);
  // Hold the first movement response while further controls are used.
  await a.locator('#fire:enabled').waitFor();
  await a.waitForFunction(()=>window.duelMusic?.context.state==='running'&&window.duelMusic.context.currentTime>0);
+ for(const p of [a,b])await p.waitForFunction(()=>tags.has('하늘')&&tags.has('바다'));
+ console.log('PASS online nameplates');
  const bar=await a.locator('#powerBar').boundingBox();
  const init=await a.evaluate(()=>aim.power);
  await a.touchscreen.tap(bar.x+bar.width*.68,bar.y+bar.height/2);
@@ -62,9 +70,15 @@ const [base,path]=process.argv.slice(2);
  });
  assert.deepEqual(await a.evaluate(()=>[W,H,current().x,game.players[1].x,E.budget(game,current())]),[2520,1260,220,2300,360]);
  await a.click('#camera');
- await a.waitForFunction(()=>!cameraAuto&&cam.z===1);
+ await a.waitForFunction(()=>viewMode==='full'&&cam.z===1);
  await a.click('#camera');
- await a.waitForFunction(()=>cameraAuto&&cam.z>1.45);
+ await a.waitForFunction(()=>viewMode==='follow'&&cam.z>1.45);
+ const rect=await a.locator('#world').boundingBox();
+ await a.touchscreen.tap(rect.x+.62*rect.width,rect.y+.065*rect.height);
+ await a.waitForFunction(()=>viewMode==='manual'&&cam.x>700);
+ assert.equal(await a.evaluate(()=>aim.power),init);
+ await a.click('#locate');
+ await a.waitForFunction(()=>viewMode==='follow'&&cam.x<10);
  const x=await a.evaluate(()=>{move(1);return current().x});
  assert.equal(x,240);
  await a.waitForFunction(()=>movingNet);
@@ -74,6 +88,8 @@ const [base,path]=process.argv.slice(2);
  for(const p of [a,b])await p.waitForFunction(()=>game.turn===2);
  assert.deepEqual(await a.evaluate(()=>game),await b.evaluate(()=>game));
  assert.equal(await b.evaluate(()=>game.last.before.players[0].x),580);
+ await a.waitForFunction(()=>!trackedShot&&viewMode==='follow'&&cam.x<10&&now()>game.start);
+ console.log('PASS local camera and shot return');
  // Simulate lost contact without forfeiting, then reconnect and explicitly leave.
  await b.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});clearTimeout(timer)});
  await a.locator('#linkState').waitFor();

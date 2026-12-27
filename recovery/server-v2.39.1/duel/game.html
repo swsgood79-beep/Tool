@@ -66,19 +66,17 @@ a.download{display:block;text-decoration:none;color:var(--mint);margin-top:20px;
 /*CONSOLE*/</style></head><body>
 <header><div class="logo"><svg viewBox="0 0 42 36"><path fill="#71f2d2" d="M11 2h30l-5 8H16l-9 16h14l3-5H13l4-7h20L26 34H0V22Z"/><path fill="white" d="M34 27h8l-4 7h-8Z"/></svg><span>GEAR <i>DUEL</i></span></div><span class="brand">ALPHA ROBOTICS</span><button id="soundTop" class="topbtn push" aria-label="소리 설정" data-icon="sound"><span>소리</span></button><button id="guide" class="topbtn" aria-label="조작법" data-icon="help"><span>조작법</span></button><button id="rank" class="topbtn" aria-label="전적" data-icon="cup"><span>전적</span></button><button id="full" class="topbtn" aria-label="전체 화면" data-icon="full"></button></header>
 <main>
-<section id="lobby"><a href="WORK_HOME" id="backWork" style="display:inline-block;margin:0 0 14px;color:var(--mint);text-decoration:none">‹ 작업자 홈</a>
-<div class="layout">
-<div class="left">
-<div class="scene"><canvas id="hero" width="1320" height="800"></canvas><span class="tag">기체 선택</span><span class="model" id="fullName"></span></div>
-<div id="picker" class="picker"></div>
+<section id="lobby">
+<div class="selectHead"><a href="WORK_HOME" id="backWork">‹ 작업자 홈</a>
+<h2 aria-label="로봇 선택">ROBOT <em>SELECT</em></h2></div>
+<div class="roster">
+<div id="picker" class="picker" role="group" aria-label="기체 선택"></div>
+<button id="shuffle" aria-label="무작위 기체 선택"><strong>?</strong><b>랜덤</b></button>
 </div>
-<div class="panel details">
-<div class="kicker">ALPHA ROBOTICS</div>
-<div class="row"><h1 id="model"></h1><span id="role" class="role push"></span></div>
-<div class="stats" id="stats"></div>
-<div class="row border"><b>무기 구성</b><button class="link push" id="passive">패시브 보기</button></div>
-<div class="loadout" id="loadout"></div>
-</div>
+<div class="spec">
+<div class="scene"><canvas id="hero" width="1320" height="800"></canvas></div>
+<div class="identity"><h1 id="model"></h1><span id="role" class="role"></span><button id="passive">무기 · 패시브 ›</button></div>
+<div id="stats" aria-live="polite"></div>
 </div>
 <div class="panel setup">
 <div class="tabs" id="modes"><button class="on" data-icon="cpu">컴퓨터 대전</button><button data-icon="people">교대 대전</button><button data-icon="globe">온라인</button></div>
@@ -88,8 +86,8 @@ a.download{display:block;text-decoration:none;color:var(--mint);margin-top:20px;
 </section>
 <section id="waiting" hidden class="panel"><h2>상대를 기다리는 중</h2><h1 id="roomCode"></h1><button id="copy">방 코드 복사</button><p>동료에게 이 코드를 알려 주세요. 같은 알파 작업자 화면에서 로봇 포격전을 열고 닉네임과 코드를 입력한 뒤 참가하면 시작됩니다.</p><button id="cancel">기체 선택으로</button></section>
 <section id="battle" hidden>
-<div class="hud"><div id="hp0"></div><div class="center"><div id="clock"></div><small id="wind"></small></div><div id="hp1"></div></div>
-<div id="stage"><div role="alert" id="linkState" hidden></div><canvas id="world" width="1920" height="960"></canvas><div class="overlay"><span id="location"></span><span id="phase"></span></div></div>
+<div class="hud"><div id="hp0"></div><div class="center"><div id="clock" role="timer"><b id="seconds"></b><span id="clockUnit">초</span></div><div class="turnData"><span id="turnNumber"></span><small id="wind"></small></div></div><div id="hp1"></div></div>
+<div id="stage"><div role="alert" id="linkState" hidden></div><canvas id="world" width="1920" height="960"></canvas><button id="locate" aria-label="내 위치" title="내 기체로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>내 위치</button><div class="overlay"><span id="location"></span><span id="phase"></span></div></div>
 <div id="controls" class="panel">
 <div class="control"><small>이동 <b id="fuel"></b></small><div class="tank"><i id="reserve"></i></div><div class="row"><button id="left" aria-label="왼쪽 이동">◀</button><button id="flip" aria-label="방향 전환">⇄</button><button id="right" aria-label="오른쪽 이동">▶</button></div></div>
 <div class="control"><small id="gunName"></small><div class="row" id="weapons"><button>1</button><button>2</button><button>SS</button></div></div>
