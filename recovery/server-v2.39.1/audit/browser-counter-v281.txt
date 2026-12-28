@@ -1,0 +1,16 @@
+=== RUN   TestPartsCounterBrowser
+media  net::ERR_FILE_NOT_FOUND
+media  net::ERR_FILE_NOT_FOUND
+PASS 390 worker 3D
+media  net::ERR_FILE_NOT_FOUND
+PASS 1140 admin 3D
+media  net::ERR_FILE_NOT_FOUND
+PASS 360 admin 3D
+media  net::ERR_FILE_NOT_FOUND
+media  net::ERR_FILE_NOT_FOUND
+PASS 320 worker fallback
+--- PASS: TestPartsCounterBrowser (79.09s)
+=== RUN   TestPartsCounter
+--- PASS: TestPartsCounter (0.01s)
+PASS
+ok  	wanryotalk-reconstructed-server	79.412s
