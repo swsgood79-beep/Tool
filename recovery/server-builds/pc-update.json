@@ -1,8 +1,8 @@
 {
-  "version": "1.4.280",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.280.zip",
-  "sha256": "a2a7652aaadc1e40f28c36b7b079267ed1c1509d57c1dad017a627abcc0d1ae0",
-  "exe_sha256": "909ca92fccef98435ad4e066847e5fa762d546dbe3e855bde8a5292fca50c143",
-  "bytes": 43904250,
-  "notes": "전체 → 작업 도구에 부품함 수량 계산기를 추가했습니다. 부품 치수와 담긴 높이로 수량을 추정하고 직접 센 표본으로 보정할 수 있습니다. 입력값은 저장하지 않습니다."
+  "version": "1.4.281",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.281.zip",
+  "sha256": "50d92911b151f2a67166f78c6cc750c9acee9ed4936cfa917c43b7221c722ddb",
+  "exe_sha256": "7f785a90269748c65498733426018c04e08e332ef4890da5f6344c48f8ac5882",
+  "bytes": 43911742,
+  "notes": "부품함 수량 계산기에 모양별 치수 그림을 추가했습니다. 그림의 치수명을 누르면 해당 입력칸으로 이동하고 측정 위치가 강조됩니다."
 }
