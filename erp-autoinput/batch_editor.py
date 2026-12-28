@@ -114,7 +114,7 @@ def change_drives(view,updates,all_jobs):
         c=view.app.batch_choices.get(i,inspection.Choices(**defaults))
         c=replace(c,**updates)
         if i in view.plans:
-            d=inspection.make(view.jobs[i],c,view.rule_data)
+            d=inspection.make(view.jobs[i],c,view.rule_data,auto_sensor_b=True)
             prev,old=view.plans[i]
             if prev.names!=d.names:raise ValueError('검사 항목 구성이 변경됐습니다. 다시 조회하세요.')
             new_plans[i]=(d,old)

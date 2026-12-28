@@ -246,13 +246,13 @@ IDLE_ROWS = (2, 4, 5)  # Sound Level, 반복정밀도, Homing
 def is_idle(product):
     return "IDLE" in product.get("제품명","").upper()
 
-def make(job,choice,rules):
+def make(job,choice,rules,*,auto_sensor_b=False):
     p=e.product_for(job)
     if not p:raise ValueError("지원 전 품번 · 청구 원본을 확인하세요.")
     idle=is_idle(p)
     if idle:
         choice=replace(choice,noise="",accuracy="")
-    draft=_make(job,choice,rules,p)
+    draft=_make(job,choice,rules,p,auto_sensor_b=auto_sensor_b)
     if idle:
         for index in IDLE_ROWS:
             draft.result[index]="N/A"
@@ -261,7 +261,7 @@ def make(job,choice,rules):
             draft.pending.pop(index,None)
     return draft
 
-def _make(job,choice,rules,p):
+def _make(job,choice,rules,p,*,auto_sensor_b=False):
     names=e.items_for(p)
     blank=lambda:['']*len(names)
     d=Draft(names,blank(),blank(),blank(),blank(),[])
@@ -335,7 +335,10 @@ def _make(job,choice,rules,p):
     kind=sensor_source(job)
     d.needs_b=kind=='센서 B'
     sensor=''
-    if d.needs_b and not choice.sensor_b:
+    # Batch approval authorizes the source only. Only an explicit choice
+    # grants overwrite permission for a previously recorded sensor.
+    waiting_b=d.needs_b and not (choice.sensor_b or auto_sensor_b)
+    if waiting_b:
         h[8]="B만 존재 · 승인 대기"
         w.append(h[8])
     elif kind:
@@ -350,6 +353,7 @@ def _make(job,choice,rules,p):
         n[8]='PM-Y65D' if sensor=='PM-Y65-D' else sensor
         b[8]='내장표준' if sensor.startswith('RS') else '외장포토'
         h[8]='청구 · SENSOR' if kind=='센서' else kind
+        if d.needs_b and auto_sensor_b:h[8]='센서 B · 자동 승인'
     slides=rows_for(job,'슬라이드')
     if slides and all(valid(part) for part in slides):
         b[9]='표준' if all(re.search(r'-V[123]$',txt(part.code)) for part in slides) else '비표준'
@@ -360,7 +364,7 @@ def _make(job,choice,rules,p):
     b[10]='N/A'
     b[11]='기준표'
     if geared:
-        d.pending.update({6:'규격 선택',8:'B 승인 대기' if d.needs_b and not choice.sensor_b else '센서 확인',9:'품번 확인',
+        d.pending.update({6:'규격 선택',8:'B 승인 대기' if waiting_b else '센서 확인',9:'품번 확인',
                           12:'모터 확인',13:'감속기 확인',14:'커플링 확인',15:'토크 확인',16:'벨트 확인'})
         h[12]=p['모터'] or '모터 코드 없음'
         h[13]=p['감속기'] or '감속기 코드 없음'

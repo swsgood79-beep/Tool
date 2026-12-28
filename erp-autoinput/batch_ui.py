@@ -357,7 +357,7 @@ class Dialog:
                 try:
                     if reason or job.order!=self.order:raise ValueError(reason or '다른 수주')
                     c=self.app.batch_choices.get(i,inspection.Choices(**defaults))
-                    d=inspection.make(job,c,rules)
+                    d=inspection.make(job,c,rules,auto_sensor_b=True)
                     old=batch.record(job,data,d.names)
                     if i not in self.examples:
                         self.examples[i]=sample_values.draw(sample_values.bands(engine.product_for(job)))
