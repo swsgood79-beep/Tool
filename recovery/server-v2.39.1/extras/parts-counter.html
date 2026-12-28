@@ -1,0 +1,61 @@
+{{define "parts-counter.html"}}<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>부품함 수량 계산기 · 알파</title>
+<link rel="stylesheet" href="/parts-counter-v280.css">
+<script defer src="/parts-counter-v280.js"></script>
+<script defer src="/three-r128.min.js"></script>
+<script defer src="/orbit-r128.js"></script>
+</head><body>
+<header><nav><a href="{{.Back}}">‹ 전체 메뉴</a><h1>부품함 수량 계산기</h1><button id="reset">초기화</button></nav></header>
+<main>
+<section class="result">
+<div aria-live="polite"><small>예상 수량</small><div class="total"><strong id="count">—</strong> 개</div><div id="error" role="alert"></div></div>
+<div id="stats"><p>담긴 부피 <b id="litres">—</b></p><p>평평하게 가득 채우면 <b id="full">—</b></p></div>
+</section>
+<div class="left">
+<a class="bin-link" href="#boxSection"><span id="currentBin"></span><b>통 치수 변경 ›</b></a>
+<section>
+<div class="bar"><h2>부품 모양과 치수</h2><div class="switch" id="units"><button data-unit="mm">mm</button><button data-unit="cm">cm</button></div></div>
+<div class="row shapes" id="shapes">
+<button data-index="0"><svg viewBox="0 0 44 32"><path d="M6 10v12a16 7 0 0 0 32 0V10"/><ellipse cx="22" cy="10" rx="16" ry="7"/><ellipse cx="22" cy="10" rx="8" ry="3.4"/></svg>원통·링</button>
+<button data-index="1"><svg viewBox="0 0 44 32"><path d="M4 10l22-7 14 6v14l-22 7-14-6zM4 10l14 6 22-7M18 16v14"/></svg>사각</button>
+<button data-index="2"><svg viewBox="0 0 44 32"><path d="M5 18l9-8 11 12-10 8zM5 18l-1-7 10-8 11 12v7M14 3v7M19 9l14-8 7 7-15 10M26 6l7 6m-11-4 7 6"/></svg>볼트</button>
+<button data-index="3"><svg viewBox="0 0 44 32"><path d="M5 10l8-7h18l8 7-8 8H13zM5 10v11l8 8h18l8-8V10M13 18v11m18-11v11"/><ellipse cx="22" cy="10" rx="8" ry="4"/></svg>너트</button>
+</div>
+<div class="fields" id="dims"></div>
+<div class="bar hint"><span id="tip"></span><label>색상 <input type="color" id="color"></label></div>
+</section>
+<section>
+<div class="bar"><h2>부품이 쌓인 높이</h2><label><input id="fill" type="number" inputmode="decimal" step="any" aria-label="쌓인 높이"> <span class="unit">mm</span></label></div>
+<input id="height" type="range" min="0" aria-label="쌓인 높이 조절">
+<div class="bar scale"><span>바닥</span><span id="limit"></span></div>
+<div class="row" id="profile"><button data-dist="flat">평평함</button><button data-dist="mound">가운데 볼록</button><button data-dist="tilt">한쪽 쏠림</button></div>
+<p class="hint" id="guide"></p>
+<div class="bar"><h2>충전율</h2><b id="percent"></b></div>
+<input id="packing" type="range" min="25" max="80" aria-label="충전율">
+<div class="row" id="rates"><button data-pct="50">느슨하게 50%</button><button data-pct="60">보통 60%</button><button data-pct="68">촘촘히 68%</button></div>
+<p class="hint">부품 사이에 빈틈이 많을수록 낮추세요. 직접 센 수량이 있으면 아래에서 보정하세요.</p>
+<details id="cal"><summary>직접 센 수량으로 보정하기</summary>
+<p class="hint">같은 통에 같은 부품을 담고 위에서 표본의 높이를 먼저 입력하세요. 보정 후에는 담는 방식과 모양을 유지하세요.</p>
+<div class="bar"><label>표본 수량 (개)<input id="known" type="number" min="1" max="100000000" step="1" required inputmode="numeric"></label><button id="apply" class="primary">기준 적용</button><button id="release" hidden>해제</button></div>
+<p id="reference" class="hint" role="status"></p></details>
+</section>
+</div>
+<div class="right">
+<section class="viewer">
+<div class="bar"><h2>3D 미리보기</h2><div id="views"><button data-view="iso">입체</button><button data-view="top">위</button><button data-view="side">옆</button></div></div>
+<div id="canvas-wrapper" aria-label="부품함 모형"></div>
+<div id="cap-notice" class="hidden">모형은 최대 2,500개까지 표시합니다.</div>
+<div class="bar checks"><label><input type="checkbox" id="transparent"> 투명한 통</label><label><input type="checkbox" id="surface"> 높이선</label><button id="mix">다시 섞기</button></div>
+</section>
+<section id="boxSection">
+<div class="bar"><h2>부품함 안쪽 치수</h2><span class="unit"></span></div>
+<select id="bin" aria-label="부품함 규격"></select>
+<div id="bottom" class="fields"></div>
+<label class="taper"><input id="taper" type="checkbox"> 위쪽과 바닥 크기가 다름</label>
+<div id="topDims" class="fields"></div>
+</section>
+</div>
+<footer>입력한 치수와 충전율로 계산한 추정치입니다. 모형은 배치 예시이며 실사나 출하 전에는 실제 수량을 확인하세요. 입력값은 저장되지 않습니다.</footer>
+</main></body></html>{{end}}

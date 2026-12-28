@@ -74,7 +74,7 @@ func mobileDesignPreview(s, name string, v any) string {
 	if name == "manuals.html" {
 		assets = strings.Replace(assets, "/mobile-design-worker-v1.4.105.js", "/mobile-design-v1.4.105.js", 1)
 	}
-	assets += `<script defer src="/schedule-retention-v1.4.95.js"></script><script defer src="/work-tools-v1.4.97.js"></script>`
+	assets += `<script defer src="/schedule-retention-v1.4.95.js"></script><script defer src="/work-tools-v1.4.280.js"></script>`
 	if name == "admin.html" {
 		assets += `<link rel="stylesheet" href="/admin-order-grid-v1.4.59.css">`
 	}

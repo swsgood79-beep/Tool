@@ -816,7 +816,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.materialReceiptsHTTP(w, r) {
 		return
 	}
-	if a.beltHTTP(w, r) {
+	if a.workToolHTTP(w, r) {
 		return
 	}
 	if a.foodHTTP(w, r) {

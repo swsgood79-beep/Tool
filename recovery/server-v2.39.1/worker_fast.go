@@ -30,7 +30,7 @@ var photoResources = map[string]*photoResource{
 	photoCode: {mime: "text/javascript", names: `
  worker-app-theme-bootstrap-v1.4.63.js display-preferences-v1.4.143.js
  shipping-records-v1.4.266.js shipment-photo-viewer-v1.4.62.js tts-speech-v1.4.45.js
- mobile-design-worker-v1.4.105.js talk-unread-v1.4.61.js work-tools-v1.4.97.js
+ mobile-design-worker-v1.4.105.js talk-unread-v1.4.61.js work-tools-v1.4.280.js
  worker-app-v1.4.63.js worker-reconnect-v1.4.61.js`},
 }
 

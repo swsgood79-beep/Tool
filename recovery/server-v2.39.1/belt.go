@@ -5,9 +5,9 @@ import (
 	"strings"
 )
 
-func (a *App) beltHTTP(w http.ResponseWriter, r *http.Request) bool {
+func (a *App) workToolHTTP(w http.ResponseWriter, r *http.Request) bool {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if len(p) == 0 || p[0] != "belt-tension" {
+	if len(p) == 0 || (p[0] != "belt-tension" && p[0] != "parts-counter") {
 		return false
 	}
 	if r.Method != "GET" {
@@ -30,6 +30,6 @@ func (a *App) beltHTTP(w http.ResponseWriter, r *http.Request) bool {
 		http.NotFound(w, r)
 		return true
 	}
-	a.render(w, "belt-tension.html", map[string]any{"Back": back, "WorkerURL": "/work/" + a.state.Board, "Board": a.state.Board, "CSRF": csrf, "ToolWorker": !admin})
+	a.render(w, p[0]+".html", map[string]any{"Back": back, "WorkerURL": "/work/" + a.state.Board, "Board": a.state.Board, "CSRF": csrf, "ToolWorker": !admin})
 	return true
 }
