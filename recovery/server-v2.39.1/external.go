@@ -3,11 +3,13 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -157,42 +159,44 @@ func (a *App) startTunnel() {
 			return
 		}
 		defer release()
-		scan := bufio.NewScanner(pipe)
-		scan.Buffer(make([]byte, 4096), 128<<10)
+		// Drain cloudflared while HTTPS verification and GitHub publication run.
+		// A full Windows pipe must never block tunnel registration.
+		urls := make(chan string, 1)
+		drained := make(chan struct{})
+		go func() {
+			defer close(drained)
+			scanTunnel(pipe, urls)
+			cancel()
+		}()
 		published := ""
 		lastFailure := ""
-		for scan.Scan() {
-			endpoint := cloudURL.FindString(scan.Text())
-			if endpoint == "" || endpoint == published || !strings.Contains(strings.TrimSuffix(strings.TrimPrefix(endpoint, "https://"), ".trycloudflare.com"), "-") {
-				continue
+		select {
+		case <-time.After(60 * time.Second):
+			lastFailure = "Cloudflare 주소 발급 시간 초과"
+		case <-ctx.Done():
+			if parent.Err() == nil {
+				lastFailure = "Cloudflare 프로세스 종료"
 			}
+		case endpoint := <-urls:
 			a.mu.Lock()
 			e = a.transaction(func(s *State) error { s.Integration.Connection.PublicURL = endpoint; return nil })
-			a.integration.TunnelStatus = "외부 주소 확인 중"
 			provider := a.state.Integration.Connection.Provider
 			a.mu.Unlock()
 			if e != nil {
-				lastFailure = e.Error()
-				cancel()
-				break
-			}
-			if e = a.verifyEndpoint(ctx, endpoint); e == nil && provider == "pages" {
-				e = a.publishPointer(ctx, true)
-			}
-			a.mu.Lock()
-			if e == nil {
-				a.integration.TunnelStatus = "외부 접속 연결됨"
+				lastFailure = "연결 정보 저장 실패"
 			} else {
-				a.integration.TunnelStatus = "주소 게시 실패: " + e.Error()
-			}
-			a.mu.Unlock()
-			published = endpoint
-			if e != nil {
-				lastFailure = e.Error()
-				cancel()
-				break
+				if provider == "pages" {
+					published = endpoint
+				}
+				if err := a.connectExternal(ctx, endpoint, provider); err != nil {
+					lastFailure = err.Error()
+				} else {
+					lastFailure = a.watchExternal(ctx, endpoint, 30*time.Second, 8*time.Second)
+				}
 			}
 		}
+		cancel()
+		<-drained
 		cmd.Wait()
 		a.mu.Lock()
 		a.state.Integration.Connection.PublicURL = ""
@@ -264,30 +268,173 @@ func (a *App) publishPointer(ctx context.Context, online bool) error {
 	return nil
 }
 
-func (a *App) verifyEndpoint(ctx context.Context, endpoint string) error {
+func scanTunnel(reader io.Reader, urls chan<- string) {
+	scan := bufio.NewScanner(reader)
+	scan.Buffer(make([]byte, 4096), 128<<10)
+	found := false
+	for scan.Scan() {
+		if found {
+			continue
+		}
+		for _, endpoint := range cloudURL.FindAllString(scan.Text(), -1) {
+			if strings.Contains(endpoint, "-") {
+				urls <- endpoint
+				found = true
+				break
+			}
+		}
+	}
+}
+func (a *App) progress(ctx context.Context, msg string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if ctx.Err() == nil {
+		if a.internetAuto != nil && a.integration.TunnelStatus == "외부 접속 연결됨" && msg != "외부 접속 연결됨" {
+			a.internetAuto.Attempt = time.Now()
+		}
+		a.integration.TunnelStatus = msg
+	}
+}
+func networkReason(err error) string {
+	var dns *net.DNSError
+	var cert *tls.CertificateVerificationError
+	var ne net.Error
+	switch {
+	case errors.As(err, &dns):
+		return "DNS 주소 조회 실패"
+	case errors.As(err, &cert):
+		return "보안 인증서 확인 실패"
+	case errors.As(err, &ne) && ne.Timeout():
+		return "응답 시간 초과"
+	default:
+		return "네트워크 연결 실패"
+	}
+}
+func (a *App) probeAddress(ctx context.Context, endpoint, board, session string) string {
+	req, err := http.NewRequestWithContext(ctx, "GET", endpoint+"/ready/"+board, nil)
+	if err != nil {
+		return "주소 형식 오류"
+	}
+	req.Header.Set("Cache-Control", "no-cache")
+	client := *a.httpClient()
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	res, err := client.Do(req)
+	if err != nil {
+		return networkReason(err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return fmt.Sprintf("Cloudflare HTTP %d", res.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(res.Body, 2048))
+	if err != nil {
+		return "응답 읽기 실패"
+	}
+	var v struct{ Application, Session string }
+	if json.Unmarshal(data, &v) != nil || v.Application != "wanryotalk" {
+		return "알파 PC 응답 확인 실패"
+	}
+	if session == "" || !equal(v.Session, session) {
+		return "연결 세션 불일치"
+	}
+	return ""
+}
+func (a *App) connectExternal(ctx context.Context, endpoint, provider string) error {
 	a.mu.Lock()
 	board, session := a.state.Board, a.integration.TunnelSession
 	a.mu.Unlock()
-	probe, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	for {
-		r, e := http.NewRequestWithContext(probe, "GET", endpoint+"/ready/"+board, nil)
-		if e != nil {
-			return e
+	probe, stop := context.WithTimeout(ctx, 90*time.Second)
+	defer stop()
+	reason := "응답 대기"
+	for i := 1; ; i++ {
+		a.progress(ctx, fmt.Sprintf("외부 주소 확인 %d회 · %s", i, reason))
+		shot, end := context.WithTimeout(probe, 6*time.Second)
+		result := a.probeAddress(shot, endpoint, board, session)
+		end()
+		if result == "" && probe.Err() == nil {
+			break
 		}
-		res, e := a.httpClient().Do(r)
-		if e == nil {
-			var v struct{ Application, Session string }
-			data, err := io.ReadAll(io.LimitReader(res.Body, 2048))
-			res.Body.Close()
-			if err == nil && res.StatusCode == 200 && json.Unmarshal(data, &v) == nil && v.Application == "wanryotalk" && equal(v.Session, session) {
-				return nil
-			}
+		if probe.Err() == nil {
+			reason = result
 		}
 		select {
 		case <-probe.Done():
-			return errors.New("외부 접속 검증 실패 · 주소를 게시하지 않았습니다")
+			return errors.New("외부 주소 · " + reason)
 		case <-time.After(time.Second):
 		}
+	}
+	if provider != "pages" {
+		return nil
+	}
+	for i := 1; i <= 3; i++ {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if i == 1 {
+			a.mu.Lock()
+			if a.internetAuto != nil {
+				a.internetAuto.Attempt = time.Now()
+			}
+			a.mu.Unlock()
+		}
+		a.progress(ctx, fmt.Sprintf("GitHub 고정 QR 연결 중 %d/3", i))
+		publish, end := context.WithTimeout(ctx, 25*time.Second)
+		err := a.publishPointer(publish, true)
+		end()
+		if err == nil {
+			return nil
+		}
+		msg := err.Error()
+		if !strings.HasPrefix(msg, "GitHub ") {
+			msg = "GitHub · " + networkReason(err)
+		}
+		if i == 3 || strings.HasSuffix(msg, " 401") || strings.HasSuffix(msg, " 403") || strings.HasSuffix(msg, " 422") {
+			return errors.New(msg)
+		}
+		a.progress(ctx, msg+" · 같은 주소로 재시도")
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Duration(i) * 2 * time.Second):
+		}
+	}
+	return errors.New("GitHub 게시 실패")
+}
+
+// Probe the live tunnel, even when cloudflared is running but no longer forwarding.
+// Only the owning goroutine stops the child. The existing backoff handles restarts.
+func (a *App) watchExternal(ctx context.Context, endpoint string, normal, retry time.Duration) string {
+	a.mu.Lock()
+	board, session := a.state.Board, a.integration.TunnelSession
+	a.mu.Unlock()
+	a.progress(ctx, "외부 접속 연결됨")
+	delay := normal
+	failures := 0
+	for {
+		select {
+		case <-ctx.Done():
+			return ""
+		case <-time.After(delay):
+		}
+		shot, end := context.WithTimeout(ctx, 6*time.Second)
+		reason := a.probeAddress(shot, endpoint, board, session)
+		end()
+		if ctx.Err() != nil {
+			return ""
+		}
+		if reason == "" {
+			if failures > 0 {
+				a.progress(ctx, "외부 접속 연결됨")
+			}
+			delay = normal
+			failures = 0
+			continue
+		}
+		failures++
+		if failures >= 3 {
+			return "외부 연결 3회 연속 실패 · " + reason
+		}
+		delay = retry
+		a.progress(ctx, fmt.Sprintf("연결 재확인 %d/3 · %s", failures, reason))
 	}
 }
