@@ -415,6 +415,7 @@ func (a *App) applyRestoredState(next State) error {
 			next.ClientNotes[i].Photos[j].Legacy = false
 		}
 	}
+	a.repairStagedShipments(&next)
 	if e := a.persist(&next); e != nil {
 		return e
 	}

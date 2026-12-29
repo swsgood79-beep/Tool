@@ -1,0 +1,14 @@
+=== RUN   TestEarlyShipment165Browser
+--- PASS: TestEarlyShipment165Browser (57.06s)
+=== RUN   TestEarlyFilesBrowser271
+PASS early files 390
+PASS early files 320
+PASS early files 1100
+--- PASS: TestEarlyFilesBrowser271 (38.39s)
+=== RUN   TestWorkerEarlyBrowser272
+PASS worker photos 390
+PASS worker photos 320
+PASS worker photos 1100
+--- PASS: TestWorkerEarlyBrowser272 (21.06s)
+PASS
+ok  	wanryotalk-reconstructed-server	116.865s

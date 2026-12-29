@@ -48,6 +48,7 @@ func (a *App) deleteShippingArchive(id string) (bool, error) {
 				r := &s.ShippingRecords[i]
 				r.ID = token()
 				r.ArchivedAt = nil
+				r.EarlyPhotoArchive = false
 				r.Photos = nil
 				r.Memo = ""
 				r.PhotoUploadKeys = nil

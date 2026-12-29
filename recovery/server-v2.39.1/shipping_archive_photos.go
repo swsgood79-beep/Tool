@@ -44,6 +44,7 @@ func (a *App) addShippingPhotos(id string, r *http.Request) error {
 		}
 		record.Photos = append(record.Photos, photos...)
 		record.PhotoUploadKeys = append(record.PhotoUploadKeys, key)
+		record.EarlyPhotoArchive = false
 		return nil
 	})
 	if err != nil {

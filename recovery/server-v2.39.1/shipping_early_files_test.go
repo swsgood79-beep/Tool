@@ -158,7 +158,7 @@ func TestEarlyFilesLifecycle271(t *testing.T) {
 	}
 	check(streamed)
 	rec := approveShipment(t, a)
-	if len(rec.Attachments) != 1 || len(a.state.ShippingPhotoDrafts) != 0 {
+	if rec.ArchivedAt != nil || len(rec.Attachments) != 1 || len(a.state.ShippingPhotoDrafts) != 0 {
 		t.Fatal("file did not follow approval")
 	}
 	if w = earlyFilePost(a, base+"start", meta, owner); w.Code != 404 {

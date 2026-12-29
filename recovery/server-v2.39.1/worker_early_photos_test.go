@@ -128,7 +128,7 @@ func TestWorkerEarlyTransfer272(t *testing.T) {
 		t.Fatal("no preview")
 	}
 	saved := approveShipment(t, a)
-	if len(saved.Photos) != 3 || saved.Photos[0].ID != ph.ID || saved.ArchivedAt != nil || len(a.state.ShippingPhotoDrafts) != 0 {
+	if len(saved.Photos) != 3 || saved.Photos[0].ID != ph.ID || saved.ArchivedAt == nil || len(a.state.ShippingPhotoDrafts) != 0 {
 		t.Fatal("transfer failed")
 	}
 	if workerPhotoUpload(t, a, base, rev, token(), board, 1).Code != 400 {
@@ -149,7 +149,7 @@ func TestWorkerEarlySplit272(t *testing.T) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	next := finishSplitLot(t, a, 1)
-	if len(next.Photos) != 1 || len(shippingRecord(&a.state, first.ID).Photos) != 0 || a.state.Projects[0].CanStageShippingPhotos() {
+	if next.ArchivedAt == nil || shippingRecord(&a.state, first.ID).ArchivedAt != nil || a.state.Projects[0].Shipping.Completed != nil || len(next.Photos) != 1 || len(shippingRecord(&a.state, first.ID).Photos) != 0 || a.state.Projects[0].CanStageShippingPhotos() {
 		t.Fatal("wrong lot")
 	}
 }
@@ -172,7 +172,7 @@ func TestWorkerEarlyPending272(t *testing.T) {
 	if err := a.approve(p.ID, "combined", p.Setting.EventID); err != nil {
 		t.Fatal(err)
 	}
-	if len(a.state.ShippingRecords) != 1 || len(a.state.ShippingRecords[0].Photos) != 1 {
+	if len(a.state.ShippingRecords) != 1 || a.state.ShippingRecords[0].ArchivedAt == nil || len(a.state.ShippingRecords[0].Photos) != 1 {
 		t.Fatal("missing photo")
 	}
 	if w := call(a, "GET", base, nil); w.Code != 303 {

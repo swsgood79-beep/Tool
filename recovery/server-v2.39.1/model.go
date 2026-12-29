@@ -325,6 +325,7 @@ func newApp(dir string) (*App, error) {
 		n.MachiningPCSeed = token()
 	}
 	removedPhotos := pruneCancelledShippingRecords(&n)
+	a.repairStagedShipments(&n)
 	if e = a.persist(&n); e != nil {
 		return nil, e
 	}

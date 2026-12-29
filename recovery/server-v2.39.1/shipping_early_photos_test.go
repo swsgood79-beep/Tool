@@ -69,10 +69,10 @@ func TestEarlyPhotosPersistMergeAndKeepInspectionState(t *testing.T) {
 		t.Fatal("restart lost early photos", e)
 	}
 	record := approveShipment(t, a)
-	if len(a.state.ShippingPhotoDrafts) != 0 || len(record.Photos) != 2 || record.ArchivedAt != nil {
+	if len(a.state.ShippingPhotoDrafts) != 0 || len(record.Photos) != 2 || record.ArchivedAt == nil || !record.ArchivedAt.Equal(record.InspectedAt) {
 		t.Fatal("approval did not transfer early photos once")
 	}
-	if w := shippingUpload(t, a, record.ID, 3, false); w.Code != 303 {
+	if w := archivePhotoUpload(t, a, record.ID, token(), shippingPhotoRevision(&record), 3); w.Code != 303 {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	final := a.state.ShippingRecords[0]
@@ -113,11 +113,11 @@ func TestEarlyPhotosPermissionsCountAndPhotoOnlyArchive(t *testing.T) {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	rec := approveShipment(t, a)
-	if w := shippingUpload(t, a, rec.ID, 1, false); w.Code != 400 {
+	if w := archivePhotoUpload(t, a, rec.ID, token(), shippingPhotoRevision(&rec), 1); w.Code != 400 {
 		t.Fatal("combined total exceeded configured limit", w.Code)
 	}
-	if w := shippingUpload(t, a, rec.ID, 0, false); w.Code != 303 || a.state.ShippingRecords[0].ArchivedAt == nil || len(a.state.ShippingRecords[0].Photos) != shippingPhotoLimit {
-		t.Fatal("existing-only photos cannot archive", w.Code, w.Body.String())
+	if rec.ArchivedAt == nil || a.state.ShippingRecords[0].ArchivedAt == nil || len(a.state.ShippingRecords[0].Photos) != shippingPhotoLimit {
+		t.Fatal("the full photo set should archive on approval")
 	}
 }
 func TestCancelledApprovalReturnsEarlyPhotosToOrder(t *testing.T) {

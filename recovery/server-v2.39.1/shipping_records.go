@@ -31,17 +31,18 @@ type ShippingRecord struct {
 	ClientSourceID                string               `json:",omitempty"`
 	ClientSourcePhotoIDs          []string             `json:",omitempty"`
 	// Export-only provenance. Never persisted into an archive snapshot.
-	ExportSourceNote string               `json:"-"`
-	Attachments      []ShippingAttachment `json:",omitempty"`
-	PhotoUploadKeys  []string             `json:",omitempty"`
-	ClientName       string
-	ID               string
-	Project          Project
-	Receipts         []MaterialReceipt
-	InspectedAt      time.Time
-	ArchivedAt       *time.Time
-	Photos           []Photo
-	Memo             string
+	ExportSourceNote  string               `json:"-"`
+	Attachments       []ShippingAttachment `json:",omitempty"`
+	PhotoUploadKeys   []string             `json:",omitempty"`
+	ClientName        string
+	ID                string
+	Project           Project
+	Receipts          []MaterialReceipt
+	InspectedAt       time.Time
+	ArchivedAt        *time.Time
+	EarlyPhotoArchive bool `json:",omitempty"`
+	Photos            []Photo
+	Memo              string
 }
 
 func shippingRecord(s *State, id string) *ShippingRecord {
@@ -131,9 +132,19 @@ func (a *App) captureShippingRecord(s *State, p Project) ([]Photo, error) {
 	record := ShippingRecord{ClientSourceRevision: clientSourceRevision, ClientSourceID: clientSourceID, ClientSourcePhotoIDs: sourceIDs, ID: token(), ClientName: clientName, Project: p, Receipts: append([]MaterialReceipt{}, s.MaterialReceipts[p.Number]...), InspectedAt: *p.Shipping.Completed}
 	record.ClientName = shippingCustomerName(s, record)
 	takeEarlyShippingPhotos(s, &record)
+	a.archiveStagedShipment(s, &record, record.InspectedAt)
 	s.ShippingRecords = append(s.ShippingRecords, record)
 	return copies, nil
 }
+func completeShippingArchive(s *State, record *ShippingRecord, at time.Time, early bool) {
+	metadata := shippingExportMetadata(s, *record)
+	record.ClientName = shippingCustomerName(s, metadata)
+	record.Project.ShippingDueDate = metadata.Project.ShippingDueDate
+	record.Project.ShippingDueDates = append([]string(nil), metadata.Project.ShippingDueDates...)
+	record.ArchivedAt = &at
+	record.EarlyPhotoArchive = early
+}
+
 func (a *App) saveShippingRecord(id string, r *http.Request) error {
 	record := shippingRecord(&a.state, id)
 	if record == nil {
@@ -162,12 +173,8 @@ func (a *App) saveShippingRecord(id string, r *http.Request) error {
 		if record == nil || record.ArchivedAt != nil {
 			return errors.New("이미 변경된 보관 자료입니다.")
 		}
-		metadata := shippingExportMetadata(s, *record)
-		record.ClientName = shippingCustomerName(s, metadata)
-		record.Project.ShippingDueDate = metadata.Project.ShippingDueDate
-		record.Project.ShippingDueDates = append([]string(nil), metadata.Project.ShippingDueDates...)
-		now := time.Now()
-		record.Photos, record.Memo, record.ArchivedAt = append(record.Photos, photos...), memo, &now
+		record.Photos, record.Memo = append(record.Photos, photos...), memo
+		completeShippingArchive(s, record, time.Now(), false)
 		return nil
 	})
 	if err != nil {

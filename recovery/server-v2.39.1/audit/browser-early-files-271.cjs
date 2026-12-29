@@ -43,7 +43,9 @@ const files=['축 설정.prm2','설치 확인서.txt'].map(name=>({name,mimeType
    await p.reload();await verify(p,2);
    await wp.goto(base+'/shipping-records/'+cfg.board+'/'+record);
    await verify(wp,2);
-   await wp.locator('#shipment-finish').click();await wp.waitForURL('**?saved=1');
+   assert((await wp.locator('.shipment-state').innerText()).includes('완료 · 보관'));
+   assert.equal(await wp.locator('[data-shipment-photo-group=shipping] img').count(),1);
+   await wp.reload();
    await verify(wp,2);assert.deepEqual(errors,[]);
    if(process.env.FILE_SHOTS)await wp.locator('#shipment-attachment-list').screenshot({path:process.env.FILE_SHOTS+'/archived'+width+'.png'});
    console.log('PASS early files',width);

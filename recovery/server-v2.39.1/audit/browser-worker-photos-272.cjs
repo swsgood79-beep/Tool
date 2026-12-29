@@ -40,7 +40,20 @@ const photo={name:'test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGg
    assert.equal(res.status(),200);
    const record=(await res.json()).id;
    await p.goto(base+'/shipping-records/'+cfg.board+'/'+record);
-   await p.locator('#shipment-finish').click();await p.waitForURL('**?saved=1');
+   assert((await p.locator('.shipment-state').innerText()).includes('완료 · 보관'));
+   assert.equal(await p.locator('[data-shipment-photo-group=shipping] img').count(),1);
+   const list=base+'/shipping-records/'+cfg.board;
+   await p.goto(list+'?pending=1');
+   assert.equal(await p.locator('.shipment-row').count(),0);
+   assert.equal(await p.locator('a[aria-current=page]').filter({hasText:'출하사진 필요'}).locator('b').innerText(),'0');
+   await p.goto(list);
+   assert.equal(await p.locator('.shipment-row').count(),id-9100);
+   assert.equal(await p.locator('a[aria-current=page]').filter({hasText:'보관 완료'}).locator('b').innerText(),String(id-9100));
+   const saved=p.locator('.shipment-row[href$="/'+record+'"]');
+   assert.equal(await saved.count(),1);
+   await saved.locator('img').evaluate(el=>el.decode());
+   assert((await saved.innerText()).includes('사진 1장'));
+   if(width!==320)await shot('auto');
    assert.deepEqual(errors,[]);
    console.log('PASS worker photos',width);
   }catch(e){await shot('error');console.log(errors);throw e}

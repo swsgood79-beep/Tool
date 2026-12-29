@@ -1,9 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"errors"
+	"image"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Photos and files staged against an existing order, with no uploader/actor fields.
@@ -44,6 +47,37 @@ func takeEarlyShippingPhotos(s *State, record *ShippingRecord) {
 		}
 	}
 }
+
+// A completed inspection and a readable shipping photo on this exact snapshot
+// are both required. Project notes and file/video attachments do not count.
+func (a *App) archiveStagedShipment(s *State, r *ShippingRecord, at time.Time) {
+	if r.ArchivedAt != nil || r.Project.Shipping.Completed == nil || at.IsZero() {
+		return
+	}
+	for _, ph := range r.Photos {
+		data, err := shippingExportPhoto(a.dir, ph)
+		if err != nil {
+			continue
+		}
+		if _, _, err := image.DecodeConfig(bytes.NewReader(data)); err != nil {
+			continue
+		}
+		completeShippingArchive(s, r, at, true)
+		return
+	}
+}
+
+// Run during startup and backup import, inside the original durable state write.
+// Historical photos were present at inspection. Do not move them to today's month.
+func (a *App) repairStagedShipments(s *State) {
+	for i := range s.ShippingRecords {
+		r := &s.ShippingRecords[i]
+		if r.ArchivedAt == nil && len(r.Photos) > 0 && !shippingInspectionCancelled(s, *r) {
+			a.archiveStagedShipment(s, r, r.InspectedAt)
+		}
+	}
+}
+
 func restoreEarlyShippingPhotos(s *State, record ShippingRecord) {
 	var staged []ShippingAttachment
 	for _, f := range record.Attachments {
@@ -135,6 +169,12 @@ func (a *App) saveEarlyShippingPhotos(p Project, r *http.Request, worker bool) e
 			record := shippingRecord(s, target)
 			record.Photos = append(record.Photos, photos...)
 			record.PhotoUploadKeys = append(record.PhotoUploadKeys, key)
+			if record.ArchivedAt != nil {
+				// Explicit additions to a finished record make it historical.
+				record.EarlyPhotoArchive = false
+			} else {
+				a.archiveStagedShipment(s, record, time.Now())
+			}
 		} else {
 			d := ensureShippingDraft(s, p.ID)
 			d.Photos = append(d.Photos, photos...)
