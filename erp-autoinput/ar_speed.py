@@ -44,3 +44,7 @@ REFERENCE_DATA = DATA.copy()
 for size,diameter in ((60,12),(70,15)):
     for lead,rated in ((10,500.0),(20,1000.0)):
         DATA[(size,'100',diameter,lead)] = (500,rated,{n:rated for n in range(100,501,100)})
+
+# AR040 shares the AR050 table.
+for size,diameter in ((50,15),(60,12),(70,15)):
+    DATA[(size,'100',diameter,5)] = (500,250.0,{n:250.0 for n in range(100,501,100)})

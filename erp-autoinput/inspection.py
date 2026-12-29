@@ -160,7 +160,8 @@ def speed(prod,code,*,table_watts=None):
             return '',f"대체 속도 불일치 · Ø{diameter} · 리드 {lead} · {stroke} mm · 도면 확인"
         # If the exact table ended, only a matching screw diameter can
         # extend coverage. A thicker screw must not lift a known limit.
-        if key is None:
+        # Keep the previous reference calculation outside the lead-5 range.
+        if key is None or (lead==5 and key not in REFERENCE_DATA):
             value,reason=lead_at_stroke(requested,stroke)
             if reason:return value,reason
     if key is not None:

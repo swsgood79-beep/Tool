@@ -37,12 +37,12 @@
   },
   {
     "name": "erp-autoinput",
-    "version": "0.68",
-    "commit": "1183e015365abbbf4b1ee23bb671ab50a9f6b43c",
-    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/1183e015365abbbf4b1ee23bb671ab50a9f6b43c/ERP_AutoInput_0.68_Windows.zip",
-    "zip_sha256": "001e71188c0202e1d87e7e369ea43e4b450fe947e72e3acc10edabe6801053fc",
+    "version": "0.69",
+    "commit": "cabc5120fd06f78ab2b9cc9e239e078bdd4162c6",
+    "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/cabc5120fd06f78ab2b9cc9e239e078bdd4162c6/ERP_AutoInput_0.69_Windows.zip",
+    "zip_sha256": "44f20bf6abf897c117cdff3061c1295ab8f382a3002d041d078b958a76eee078",
     "exe": "ERP_AutoInput.exe",
-    "exe_sha256": "456b0d77091e2322deff298c238e6367e5deae2b6082087b8094d8f33250658d",
-    "pyz_sha256": "77193acbb0b25ed64ef4c6fd1251c977c7cf8a0bd6eaa37004546e7f0ad10e04"
+    "exe_sha256": "c60a7fd89dafdcfef9be06026439f2532b1e5590def4c85e90e78967a0b57df7",
+    "pyz_sha256": "1f9cdab97ab9d2d1947dfed3430e983f29683b33cf24433f0e3d0db87c23e7c4"
   }
 ]

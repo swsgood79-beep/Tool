@@ -13,10 +13,10 @@ class Rules(unittest.TestCase):
     def setUp(self):
         self.s,self.p,self.big=i.demos()
     def test_table(self):
-        self.assertEqual(len(i.DATA),38)
+        self.assertEqual(len(i.DATA),41)
         motors={v:k for k,v in i.WATTS.items()}
         for (size,watt,d,lead),(limit,v,pts) in i.DATA.items():
-            p=e.parse_product(f"AR{size:03}-S1-100-{motors.get(watt,'15K')}B-{'N' if lead==10 else 'H'}-V3")
+            p=e.parse_product(f"AR{size:03}-S1-100-{motors.get(watt,'15K')}B-{'L' if lead==5 else 'N' if lead==10 else 'H'}-V3")
             code=f"BNK{d:02}{lead:02}CE-2"
             for st in [1,limit,0,limit+1,*pts]:
                 p["스트로크"]=str(st)
