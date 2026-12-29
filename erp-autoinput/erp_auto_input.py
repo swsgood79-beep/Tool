@@ -1,4 +1,4 @@
-"""독립형 ERP 검사성적서 입력 도우미 0.65"""
+"""독립형 ERP 검사성적서 입력 도우미 0.66"""
 import ctypes, ntpath, os, sys, time, threading, queue, subprocess
 from pathlib import Path
 import tkinter as tk
@@ -59,7 +59,7 @@ def saved_folder(options):
 class App:
     def __init__(self,root):
         self.root=root
-        root.title("검사성적서 입력 도우미   0.65")
+        root.title("검사성적서 입력 도우미   0.66")
         self.build=root.title().split(".")[-1]
         root.configure(bg=BG)
         root.geometry(f"{min(root.winfo_screenwidth()-40,1340)}x{min(root.winfo_screenheight()-85,860)}")
@@ -426,6 +426,7 @@ class App:
             tr.delete(*tr.get_children())
             size,watts,diam,lead=keys[pick.current()]
             limit,maximum,pts=inspection.DATA[keys[pick.current()]]
+            exact=inspection.EXACT_SPEEDS.get(keys[pick.current()],{})
             raw=stroke.get().strip()
             value=""
             if raw.isascii() and raw.isdigit() and len(raw)<7:
@@ -433,7 +434,9 @@ class App:
                 value,_=inspection.speed(spec,f"{diam:02}{lead:02}",table_watts=watts)
             reading.config(text=f"{value} mm/s" if value else "범위 확인" if raw else "치수 입력")
             note.config(text=f"최대 스트로크 {limit} mm    ·    최대 속도 {maximum:g} mm/s")
-            for st,val in sorted(pts.items()):
+            if exact:
+                note.config(text=f"기준 스트로크 {limit} mm 이하 · 별도 등록 {', '.join(map(str,exact))} mm")
+            for st,val in sorted({**pts,**exact}.items()):
                 tr.insert("","end",values=(st,f"{val:g}"))
         stroke.trace_add("write",show)
         pick.bind("<<ComboboxSelected>>",show)
@@ -518,7 +521,7 @@ class App:
         self.mode.config(text="화면 감지 중")
         self.status.set("열린 ERP 창에서 품번을 찾고 있어요. 창을 전환하지 않아도 됩니다.")
         def worker():
-            info=["검사성적서 입력 도우미 0.65 · 화면 감지"]
+            info=["검사성적서 입력 도우미 0.66 · 화면 감지"]
             code=None
             try:
                 code=screen_reader.probe(info)
@@ -1073,7 +1076,7 @@ class App:
             except Exception as ex: msg=f"화면 연동 중지({type(ex).__name__}) · ERP에서 입력 상태를 확인하세요."
             finally:
                 if key==7 or first_only or not success:
-                    diag=["도우미 0.65 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
+                    diag=["도우미 0.66 · "+("F7 검사표 확인" if key==7 else "첫 칸만 입력" if first_only else "자동 입력 중지")]
                     diag.extend(getattr(grid,"info",[]))
                     if grid is not None:diag.extend(vars(grid).get("trace",[]))
                     diag.append(msg)
