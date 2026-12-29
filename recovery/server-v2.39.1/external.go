@@ -296,6 +296,10 @@ func (a *App) progress(ctx context.Context, msg string) {
 	}
 }
 func networkReason(err error) string {
+	var fallback *tunnelDNSError
+	if errors.As(err, &fallback) {
+		return fallback.reason
+	}
 	var dns *net.DNSError
 	var cert *tls.CertificateVerificationError
 	var ne net.Error
@@ -317,6 +321,13 @@ func (a *App) probeAddress(ctx context.Context, endpoint, board, session string)
 	}
 	req.Header.Set("Cache-Control", "no-cache")
 	client := *a.httpClient()
+	if client.Transport == nil && cloudURL.FindString(endpoint) == endpoint && endpoint != "" {
+		// Only replace DNS for the direct readiness connection. Keep HTTPS hostname, certificate and proxy checks.
+		tr := http.DefaultTransport.(*http.Transport).Clone()
+		tr.DialContext = withTunnelDNS(req.URL.Hostname(), tr.DialContext, tunnelDNSQuery)
+		client.Transport = tr
+		defer tr.CloseIdleConnections()
+	}
 	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	res, err := client.Do(req)
 	if err != nil {
@@ -348,7 +359,7 @@ func (a *App) connectExternal(ctx context.Context, endpoint, provider string) er
 	reason := "응답 대기"
 	for i := 1; ; i++ {
 		a.progress(ctx, fmt.Sprintf("외부 주소 확인 %d회 · %s", i, reason))
-		shot, end := context.WithTimeout(probe, 6*time.Second)
+		shot, end := context.WithTimeout(probe, 14*time.Second)
 		result := a.probeAddress(shot, endpoint, board, session)
 		end()
 		if result == "" && probe.Err() == nil {
@@ -416,7 +427,7 @@ func (a *App) watchExternal(ctx context.Context, endpoint string, normal, retry 
 			return ""
 		case <-time.After(delay):
 		}
-		shot, end := context.WithTimeout(ctx, 6*time.Second)
+		shot, end := context.WithTimeout(ctx, 14*time.Second)
 		reason := a.probeAddress(shot, endpoint, board, session)
 		end()
 		if ctx.Err() != nil {
