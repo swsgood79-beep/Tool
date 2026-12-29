@@ -13,7 +13,7 @@ class Rules(unittest.TestCase):
     def setUp(self):
         self.s,self.p,self.big=i.demos()
     def test_table(self):
-        self.assertEqual(len(i.DATA),37)
+        self.assertEqual(len(i.DATA),38)
         motors={v:k for k,v in i.WATTS.items()}
         for (size,watt,d,lead),(limit,v,pts) in i.DATA.items():
             p=e.parse_product(f"AR{size:03}-S1-100-{motors.get(watt,'15K')}B-{'N' if lead==10 else 'H'}-V3")
