@@ -3,7 +3,7 @@ from dataclasses import dataclass, field, replace
 import re, unicodedata
 import engine as e
 import br_rules, br_speed
-from ar_speed import DATA, EXACT_SPEEDS
+from ar_speed import DATA, REFERENCE_DATA
 
 WATTS={'10':'100','20':'200','40':'400','75':'750','1K':'1K'}
 MITSU={'10':'HG-KR13','20':'HG-KR23','40':'HG-KR43','75':'HG-KR73','1K':'HG-SR102'}
@@ -75,7 +75,7 @@ def alternate_speeds(requested,stroke):
     size,_,diameter,lead=requested
     same={}
     others={}
-    for key,row in DATA.items():
+    for key,row in REFERENCE_DATA.items():
         if key[2:]!=(diameter,lead):continue
         point=table_speed(row,stroke)
         if point is not None:
@@ -94,7 +94,7 @@ def lead_at_stroke(requested,stroke):
     # before comparing other frames. Prefer 10 to avoid mixing rounded RPMs.
     refs=(10,20) if lead==5 else (lead,)
     rows={}
-    for key,row in DATA.items():
+    for key,row in REFERENCE_DATA.items():
         if key[3] not in refs:continue
         point=table_speed(row,stroke)
         if point is not None:rows[key]=point[0]
@@ -141,9 +141,6 @@ def speed(prod,code,*,table_watts=None):
     if stroke<=0:return '',label+" · 스트로크 확인"
     if key is not None:
         if key[1]!=watt:label+=f" · {key[1]}W 속도표 공용"
-        confirmed=EXACT_SPEEDS.get(requested,{}).get(stroke)
-        if confirmed is not None:
-            return f"{confirmed:g}",label+f" · {stroke} mm 기준"
         point=table_speed(DATA[key],stroke)
         if point is not None:
             val,ref=point
@@ -166,8 +163,6 @@ def speed(prod,code,*,table_watts=None):
         if key is None:
             value,reason=lead_at_stroke(requested,stroke)
             if reason:return value,reason
-    if key in EXACT_SPEEDS:
-        return '',label+" · 속도 미등록 (100 mm 이하 또는 500 mm만 등록)"
     if key is not None:
         return '',label+f" · 허용 범위 확인 (최대 {DATA[key][0]} mm)"
     return '',label+f" · {stroke} mm 속도 근거 확인"

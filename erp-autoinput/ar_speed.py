@@ -39,6 +39,7 @@ DATA = {
     (300, '1.5K', 25, 20): (2000, 660.0, {100: 660.0, 200: 660.0, 300: 660.0, 400: 660.0, 500: 660.0, 600: 660.0, 700: 660.0, 800: 660.0, 900: 660.0, 1000: 660.0, 1100: 660.0, 1200: 614.0, 1300: 432.0, 1400: 465.0, 1500: 410.0, 1600: 364.0, 1700: 326.0, 1800: 293.0, 1900: 265.0, 2000: 241.0}),
 }
 
-# Independently confirmed points must not extend an interpolation interval
-# or provide fallback values for other configurations.
-EXACT_SPEEDS = {(60, '100', 12, 10): {500: 500.0}}
+# Keep cross-model estimates on the original catalog data.
+REFERENCE_DATA = DATA.copy()
+DATA[(60, '100', 12, 10)] = (500, 500.0, {n: 500.0 for n in range(100, 501, 100)})
+DATA[(70, '100', 15, 10)] = (500, 500.0, {n: 500.0 for n in range(100, 501, 100)})

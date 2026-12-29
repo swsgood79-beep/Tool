@@ -28,7 +28,7 @@ class LeadSpeedTests(unittest.TestCase):
 
     def test_table_and_invalid_inputs_keep_existing_behavior(self):
         for job in (
-            job_for_lead(10,product="AR060-S1-125-10B-N-V3",screw="BNK1210CE"),
+            job_for_lead(10,product="AR060-S1-501-10B-N-V3",screw="BNK1210CE"),
             job_for_lead(10,product="AR060-S1-9999-10B-N-V3",screw="BNK1210CE"),
             job_for_lead(10,screw="BNK1520CE"),
             job_for_lead(10,screw="BNK15"),

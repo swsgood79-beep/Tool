@@ -23,7 +23,7 @@ class Speed(unittest.TestCase):
         for j,value,model in zip(example_jobs(),['1000','500'],['HG-KR23','HG-KR13']):
             d=plan(j)
             self.assertEqual((d.std[3],d.result[3],d.std[12]),(value,value,model))
-            self.assertTrue(d.alternative_speed)
+            self.assertEqual(d.alternative_speed, value=='1000')
             rows=records(j,d,True)
             rows[3]['standard']=''
             old=batch.record(j,{j.serial:rows},d.names)
@@ -69,7 +69,7 @@ class Speed(unittest.TestCase):
             self.assertEqual(d.result[3],expected)
             self.assertFalse(d.alternative_speed)
         p=engine.parse_product(example_jobs()[1].product)
-        self.assertFalse(ins.speed(p,'BNK1510',table_watts='100')[0])
+        self.assertEqual(ins.speed(p,'BNK1510',table_watts='100')[0],'500')
 
     def test_invalid_or_unmatched_screws(self):
         for code in ('BNK1510','BNK0000','BNK','BNK15200'):
