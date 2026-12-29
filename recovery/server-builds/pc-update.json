@@ -1,8 +1,8 @@
 {
-  "version": "1.4.283",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.283.zip",
-  "sha256": "56096553618e546b85650b197985feee85dd2263827801180858a7354870c45b",
-  "exe_sha256": "2dd6ec890ba054726b3a85a6e296591397fe84b890a2de92345aa549d7b8ef42",
-  "bytes": 43937303,
-  "notes": "부품함 수량 계산기에 공유 즐겨찾기를 추가했습니다. 관리자가 부품과 A박스 규격을 각각 등록·수정하고 작업자는 불러와 쌓인 높이를 입력합니다. 형상별 실험 자료와 가상 적재 결과로 충전율을 추정합니다. 높이와 수량은 저장하지 않습니다."
+  "version": "1.4.284",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.284.zip",
+  "sha256": "de0aeffcb36ae84dddb5bea31dc0c6de504a4efa9081d62ee1cfde97e31ce325",
+  "exe_sha256": "3c7cc36a71de6599c2d87f6cd7dd7b105e5817af79caeaacc2860bb0118e9ce0",
+  "bytes": 43944070,
+  "notes": "외부 주소 확인과 고정 QR 게시 단계를 구분하고 같은 주소에서 재시도합니다. Cloudflare 로그 처리와 시간 제한을 개선했습니다. 기존 작업자 링크와 QR을 그대로 사용하세요."
 }
