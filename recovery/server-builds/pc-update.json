@@ -1,8 +1,8 @@
 {
-  "version": "1.4.284",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.284.zip",
-  "sha256": "de0aeffcb36ae84dddb5bea31dc0c6de504a4efa9081d62ee1cfde97e31ce325",
-  "exe_sha256": "3c7cc36a71de6599c2d87f6cd7dd7b105e5817af79caeaacc2860bb0118e9ce0",
-  "bytes": 43944070,
-  "notes": "외부 주소 확인과 고정 QR 게시 단계를 구분하고 같은 주소에서 재시도합니다. Cloudflare 로그 처리와 시간 제한을 개선했습니다. 기존 작업자 링크와 QR을 그대로 사용하세요."
+  "version": "1.4.285",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.285.zip",
+  "sha256": "5afbec0c202c87f0114050eb73cf9289d26a7f31f5d0c17615306a25773f8555",
+  "exe_sha256": "8f019c4163c83e860db3650774d8d4614548de5d9a994db1b9e27089e4253047",
+  "bytes": 43952133,
+  "notes": "임시 주소 DNS 조회 실패 시 Cloudflare 보안 DNS로 재확인합니다. PC DNS 설정은 바꾸지 않습니다. 기존 작업자 링크와 QR을 그대로 사용하세요."
 }
