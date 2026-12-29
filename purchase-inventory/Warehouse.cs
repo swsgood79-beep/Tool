@@ -190,7 +190,7 @@ internal sealed class Warehouse:IDisposable {
       if(seen.Count>=100)seen.Remove(seen.OrderBy(kv=>kv.Value).First().Key);
       var key=new byte[24];using(var rng=RandomNumberGenerator.Create())rng.GetBytes(key);
       var ticket=WarehouseLink.Hex(key);
-      answer=fields[0]=="ticket"?Pack("ticket",ticket):handler(this,new[]{"list",ticket});
+      answer=handler(this,new[]{fields[0],ticket});
       seen[ticket]=now.AddMinutes(10);
     }else if(fields.Length==7 && fields[0]=="count"){
       if(!seen.Remove(fields[6]))answer=Fail("이미 처리했거나 입력 시간이 지났습니다. 재고를 다시 확인하세요.");

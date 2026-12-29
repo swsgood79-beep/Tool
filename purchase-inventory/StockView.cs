@@ -71,7 +71,7 @@ namespace PurchaseInventory
                 }catch(Exception ex){
                     error.Text=describe==null?ErrorSummary(ex):describe(ex);
                     foreach(var box in w.Controls.OfType<TextBox>().Where(b=>b.UseSystemPasswordChar))box.Clear();
-                    w.ActiveControl=w.Controls.OfType<TextBox>().FirstOrDefault(b=>b.UseSystemPasswordChar)??w.ActiveControl;
+                    w.ActiveControl=w.Controls.OfType<TextBox>().FirstOrDefault(b=>b.UseSystemPasswordChar && b.Visible)??w.ActiveControl;
                 }finally{
                     writing=false;
                     if(!w.IsDisposed)w.Enabled=true;
@@ -99,8 +99,76 @@ namespace PurchaseInventory
             }
         }
         private void PasswordSettings(){
+            if(busy || dialogOpen || editingDeduction)return;
             var admin=Admin;
-            bool changing=admin.Configured;
+            if(!admin.Configured && !EditAdminPassword(admin,false))return;
+            StockDialog("비밀번호 설정",405,w=>{
+                Label(w,sampleMode?"예시 모드 · 비밀번호 확인":"비밀번호 확인 · PC 및 연결된 휴대폰",
+                    20,12,463,34,12,true,Navy);
+                var ask=new RadioButton{Name="askEveryTime",Text="매번 물어보기",ForeColor=Ink,
+                    Location=new Point(20,54),Size=new Size(193,32),Checked=true};
+                var skip=new RadioButton{Name="skipPrompts",Text="물어보지 않기",ForeColor=Ink,
+                    Location=new Point(235,54),Size=new Size(237,32)};
+                w.Controls.AddRange(new Control[]{ask,skip});
+                Label(w,sampleMode?"예시 비밀번호만 사용하세요. 이 설정은 예시 모드에만 적용됩니다.":
+                    "비밀번호 입력을 생략하려면 현재 비밀번호를 한 번 입력하세요.\n이 Windows 계정에 암호화하여 저장합니다.",
+                    20,92,465,48,10,false,Muted);
+                Label(w,sampleMode?"예시 모드에서는 휴대폰에 연결되지 않습니다.":
+                    "‘물어보지 않기’를 켜면 이 PC 사용자와 휴대폰 링크를 가진\n사람은 누구나 비밀번호 없이 실사수량을 저장할 수 있습니다.",
+                    20,143,465,49,10,true,Color.Firebrick);
+
+                var prompt=Label(w,"현재 비밀번호",20,206,130,30,10,true,Ink);
+                var current=new TextBox{Name="currentPassword",AccessibleName=prompt.Text,
+                    Location=new Point(153,209),Width=328,MaxLength=128,UseSystemPasswordChar=true};
+                w.Controls.Add(current);
+                var statusLine=Label(w,"",20,204,465,34,10,true,Teal);
+                Label(w,"비밀번호를 잊었다면 ‘비밀번호 변경’에서 재설정하세요.",
+                    20,251,465,30,9,false,Muted);
+                bool savedSkip=false;
+                void ShowChoice(){
+                    bool verify=skip.Checked && !savedSkip;
+                    current.Visible=current.Enabled=prompt.Visible=verify;
+                    if(!verify)current.Clear();
+                    statusLine.Visible=!verify;
+                    statusLine.Text=skip.Checked?"현재 설정 · 물어보지 않기":
+                        savedSkip?"적용하면 매번 비밀번호를 확인합니다.":"현재 설정 · 매번 물어보기";
+                }
+                void LoadChoice(){
+                    current.Clear();
+                    try{savedSkip=admin.SkipPrompts;}
+                    catch(Exception ex){
+                        savedSkip=false;
+                        MessageBox.Show(w,AdminPassword.SetupError(ex),"비밀번호 설정");
+                    }
+                    ask.Checked=!savedSkip;
+                    skip.Checked=savedSkip;
+                    ShowChoice();
+                }
+                skip.CheckedChanged+=(s,e)=>ShowChoice();
+                var change=Btn(w,"비밀번호 변경",20,348,164,()=>{
+                    current.Clear();
+                    if(EditAdminPassword(admin,true,w))LoadChoice();
+                });
+                change.Name="changePassword";
+                Submit(w,"적용",()=>{
+                    bool disable=skip.Checked,wasDisabled=savedSkip;
+                    string password=current.Text;
+                    if(disable && !wasDisabled && password.Length==0)
+                        throw new InvalidDataException("현재 비밀번호를 입력하세요.");
+                    return ()=>{
+                        if(disable && wasDisabled){
+                            if(!admin.SkipPrompts)
+                                throw new InvalidDataException("비밀번호 설정이 바뀌었습니다. 창을 닫고 다시 열어 주세요.");
+                        }else admin.SetSkipPrompts(disable,password);
+                        return ()=>Inform("비밀번호 설정 적용 · "+(disable?"물어보지 않기":"매번 물어보기"));
+                    };
+                },AdminPassword.SetupError);
+                ((Button)w.AcceptButton).Name="applySettings";
+                LoadChoice();
+            });
+        }
+        private bool EditAdminPassword(AdminPassword admin,bool changing,Form owner=null){
+            bool saved=false;
             string title="관리자 비밀번호 "+(changing?"변경":"설정");
             Action<string> reset=null;
             StockDialog(title,changing?342:297,w=>{
@@ -125,11 +193,11 @@ namespace PurchaseInventory
                     if(p!=again.Text)throw new InvalidDataException("새 비밀번호를 두 칸에 똑같이 입력하세요.");
                     return ()=>{
                         admin.Set(old,p,changing);
-                        return ()=>Inform(title+" 완료 · 실사수량 입력 때마다 확인합니다.");
+                        return ()=>{saved=true;Inform(title+" 완료 · 매번 비밀번호를 확인합니다.");};
                     };
                 },AdminPassword.SetupError);
-            });
-            if(reset==null)return;
+            },owner);
+            if(reset==null)return saved;
             StockDialog("관리자 비밀번호 재설정",297,w=>{
                 Label(w,sampleMode?"예시 비밀번호 재설정":"이 PC에서 사용할 새 관리자 비밀번호를 입력하세요.",20,12,465,32,10,true,Ink);
                 var next=Field(w,"새 비밀번호",61,true);
@@ -140,10 +208,11 @@ namespace PurchaseInventory
                     if(password!=again.Text)throw new InvalidDataException("새 비밀번호를 두 칸에 똑같이 입력하세요.");
                     return ()=>{
                         reset(password);
-                        return ()=>Inform("관리자 비밀번호 재설정 완료 · 재고와 내역은 그대로 유지됩니다.");
+                        return ()=>{saved=true;Inform("관리자 비밀번호 재설정 완료 · 재고와 내역은 그대로 유지됩니다.");};
                     };
                 },AdminPassword.SetupError);
-            });
+            },owner);
+            return saved;
         }
 
         private static decimal ParseAmount(string text){

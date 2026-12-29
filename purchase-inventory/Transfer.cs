@@ -19,6 +19,7 @@ namespace PurchaseInventory
         static readonly string[] Locks={"inventory.lock","favorites-100.xml.lock","removed-100.xml.lock"};
         const string Drawings="drawings-100";
         const string Invalid="백업 파일이 손상되었거나 지원하지 않는 형식입니다.";
+        internal const string PasswordMismatch="백업 당시 비밀번호가 다르거나 파일이 손상되었습니다.";
         const string Occupied="이미 이 ERP의 자료가 있습니다. 기존 자료를 보호하기 위해 빈 PC에만 복원합니다.";
         readonly string root,source,live;
         readonly AdminPassword admin;
@@ -151,9 +152,9 @@ namespace PurchaseInventory
             if(!Directory.Exists(live))throw new InvalidDataException("저장된 자료가 없습니다.");
             if(File.Exists(path))throw new InvalidDataException("기존 백업을 보존합니다. 다른 파일 이름을 선택하세요.");
             NoLink(live);
-            return admin.WithPassword(password,()=>{
+            return admin.WithDesktop(password,verified=>{
                 using(var a=Gate(0))using(var b=Gate(1))using(var c=Gate(2))
-                    return SaveLocked(path,password);
+                    return SaveLocked(path,verified);
             });
         }
         string SaveLocked(string path,string password){
@@ -233,6 +234,15 @@ namespace PurchaseInventory
         }
         internal string Restore(string path,string password,string localPassword,bool configured){
             CheckEmpty();
+            // An omitted local password is accepted only by the desktop policy.
+            // Hold that authorization through archive validation and installation.
+            if(configured && localPassword==null)
+                return admin.WithDesktop(null,verified=>RestoreVerified(path,password??verified,true));
+            if(String.IsNullOrEmpty(password))throw new InvalidDataException("백업 비밀번호를 입력하세요.");
+            if(configured)return admin.WithDesktop(localPassword,verified=>RestoreVerified(path,password,true));
+            return RestoreVerified(path,password,false);
+        }
+        string RestoreVerified(string path,string password,bool configured){
             string stage=Path.Combine(root,"restore-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(stage);
             try{
@@ -245,7 +255,7 @@ namespace PurchaseInventory
                     var tag=Tag(f,key);
                     int diff=0;
                     for(int i=0;i<32;i++)diff|=supplied[i]^tag[i];
-                    if(diff!=0)throw new InvalidDataException("백업 당시 비밀번호가 다르거나 파일이 손상되었습니다.");
+                    if(diff!=0)throw new InvalidDataException(PasswordMismatch);
                     f.Position=start;
                     using(var aes=Cipher(key,iv))
                     {
@@ -274,7 +284,7 @@ namespace PurchaseInventory
                     Directory.Move(stage,live);
                     return summary;
                 }
-                if(configured)return admin.WithPassword(localPassword,Install);
+                if(configured)return Install();
                 return admin.InstallNew(password,Install);
             }finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
         }

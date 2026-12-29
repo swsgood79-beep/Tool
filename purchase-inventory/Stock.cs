@@ -41,6 +41,66 @@ namespace PurchaseInventory
             file=Path.Combine(folder,"deduction-admin.v1");
         }
         internal bool Configured => File.Exists(file);
+        // An explicit, per-Windows-user choice. Keep the portable backup format
+        // unchanged. The encrypted credential never enters stock or phone data.
+        private string PromptFile => file+".windows-user";
+        private byte[] Binding(){
+            var data=File.ReadAllBytes(file);
+            if(data.Length!=48)throw new InvalidDataException("관리자 설정 파일을 확인하세요.");
+            using(var hash=SHA256.Create())return hash.ComputeHash(data);
+        }
+        // Remember only the identity of a successfully verified, protected blob.
+        // A different Windows user, file or administrator revision needs verification again.
+        private static volatile string verifiedBlob;
+        private string Automatic(bool validate=false){
+            if(!Configured || !File.Exists(PromptFile))return null;
+            try{
+                if(new FileInfo(PromptFile).Length>8192)return null;
+                var protectedBytes=File.ReadAllBytes(PromptFile);
+                var binding=Binding();
+                var raw=ProtectedData.Unprotect(protectedBytes,binding,DataProtectionScope.CurrentUser);
+                try{
+                    var text=Encoding.UTF8.GetString(raw);
+                    if(text.Length<8 || text.Length>128)return null;
+                    if(validate){
+                        string stamp;
+                        using(var hash=SHA256.Create())
+                            stamp=Convert.ToBase64String(hash.ComputeHash(binding.Concat(protectedBytes).ToArray()));
+                        if(stamp!=verifiedBlob){Verify(text);verifiedBlob=stamp;}
+                    }
+                    return text;
+                }finally{Array.Clear(raw,0,raw.Length);}
+            }catch(Exception ex) when(ex is CryptographicException || ex is IOException ||
+                ex is UnauthorizedAccessException || ex is NotSupportedException){return null;}
+        }
+        internal bool SkipPrompts => Automatic()!=null;
+        internal void SetSkipPrompts(bool skip,string current){
+            using(Lock()){
+                if(!skip){File.Delete(PromptFile);return;}
+                Verify(current);
+                var raw=Encoding.UTF8.GetBytes(current);
+                string temp=PromptFile+"."+Guid.NewGuid().ToString("N");
+                try{
+                    var data=ProtectedData.Protect(raw,Binding(),DataProtectionScope.CurrentUser);
+                    File.WriteAllBytes(temp,data);
+                    if(File.Exists(PromptFile))File.Replace(temp,PromptFile,null);
+                    else File.Move(temp,PromptFile);
+                }finally{
+                    Array.Clear(raw,0,raw.Length);
+                    if(File.Exists(temp))File.Delete(temp);
+                }
+            }
+        }
+        // No client flag authorizes a write. Check the setting inside the same
+        // installation lock as changes to the mode or the administrator credential.
+        internal T WithDesktop<T>(string supplied,Func<string,T> action){
+            if(supplied!=null)return WithPassword(supplied,()=>action(supplied));
+            using(Lock()){
+                string current=Automatic(true);
+                if(current==null)throw new InvalidDataException("관리자 비밀번호가 필요합니다. 다시 입력하세요.");
+                return action(current);
+            }
+        }
         internal long Revision => Configured ? File.GetLastWriteTimeUtc(file).Ticks : 0;
         internal static string SetupError(Exception error) {
             if(error is InvalidDataException)return error.Message;
@@ -96,6 +156,7 @@ namespace PurchaseInventory
                 string temp=file+"."+Guid.NewGuid().ToString("N");
                 try {
                     File.WriteAllBytes(temp,salt.Concat(PasswordKey.Derive(next,salt)).ToArray());
+                    File.Delete(PromptFile);
                     if(changing)File.Replace(temp,file,null);
                     else File.Move(temp,file);
                 } finally { if(File.Exists(temp))File.Delete(temp); }

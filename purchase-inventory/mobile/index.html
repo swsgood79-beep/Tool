@@ -212,7 +212,7 @@ dialog input,textarea{margin:5px 0}dialog .step{width:100%}dialog .step input{fo
 <body>
 <header><div class="flex"><div class="row"><h1 id="title">구매재고</h1></div><div class="row"><small id="stamp"></small><button id="update" hidden aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></svg></button></div></div></header>
 <main><div id="notice" role="status"></div>
-<section id="guide" class="card"><h2>구매 PC의 전용 링크로 열어 주세요</h2><p>실사수량 입력은 구매 PC에 연결해야 사용할 수 있습니다.</p><ol><li>구매재고 PC에서 <b>휴대폰 연결</b>을 누르세요.</li><li>관리자 비밀번호를 입력하고 <b>켜고 링크 복사</b>를 선택하세요.</li><li>본인 휴대폰으로 전용 링크를 보내고 Chrome에서 연 뒤 <b>홈 화면에 추가</b>를 누르세요.</li></ol><p class="sub">이미 저장한 전용 링크는 그대로 사용하세요. 링크를 가진 사람은 재고를 볼 수 있으니 공유하지 마세요.</p></section>
+<section id="guide" class="card"><h2>구매 PC의 전용 링크로 열어 주세요</h2><p>실사수량 입력은 구매 PC에 연결해야 사용할 수 있습니다.</p><ol><li>구매재고 PC에서 <b>휴대폰 연결</b>을 누르세요.</li><li>필요한 경우 관리자 비밀번호를 입력하고 <b>저장·링크 복사</b>를 선택하세요.</li><li>본인 휴대폰으로 전용 링크를 보내고 Chrome에서 연 뒤 <b>홈 화면에 추가</b>를 누르세요.</li></ol><p class="sub">이미 저장한 전용 링크는 그대로 사용하세요. 링크를 가진 사람은 재고를 볼 수 있으니 공유하지 마세요.</p></section>
 <div id="page"></div>
 </main>
 <div class="commit" hidden id="bar"><div><button class="primary" id="commit"></button></div></div>
@@ -295,6 +295,7 @@ async function call(fields){
    draw()
   }
   if(op==='locked'){grant='';expires=0}
+  if(fields[0]==='count' && (op==='locked'||res[0][2]==='ask'))passwordMode(false);
   throw err(msg||'구매 PC를 확인하세요.')
  }
  return res
@@ -313,10 +314,15 @@ async function load(){
  $('stamp').textContent=stockStamp?stockStamp.slice(-8)+' 갱신':'';
  $('nav').hidden=!modern;$('guide').hidden=true;
 }
-function ask(title,body,label,job,check=()=>true,danger=false){
+function passwordMode(skip){
+ const input=$('password');
+ input.value='';input.disabled=skip;input.required=!skip;
+ input.parentElement.hidden=skip;
+}
+function ask(title,body,label,job,check=()=>true,danger=false,skip=false){
  if($('modal').open)return;
  $('formBody').innerHTML='<h2>'+h(title)+'</h2>'+body;
- $('password').value='';$('error').textContent='';$('save').textContent=label;
+ passwordMode(skip);$('error').textContent='';$('save').textContent=label;
  $('save').className=danger?'danger':'primary';action=job;validate=check;
  $('modal').showModal();($('amount')||$('password')).focus()
 }
@@ -427,7 +433,14 @@ async function written(msg,refresh=null){
  try{await load();if(refresh)await refresh();render();return msg}
  catch{render();return msg+' · 새로고침해 결과를 확인하세요.'}
 }
-function editItem(op,r,event){
+// Obtain a one-use ticket from the linked PC as the dialog opens. Older
+// versions omit the prompt flag, so their input always requires a password.
+async function startCount(r){
+ const [[type,id,mode]]=await call(['ticket']);
+ if(type!=='ticket'||!id)throw err('구매 PC에 다시 연결해 주세요.');
+ editItem('count',r,null,{id,at:Date.now(),skip:mode==='skip'})
+}
+function editItem(op,r,event,approval=null){
  const count=op==='count',min=op==='minimum',cor=op==='correct',add=op==='add';
  const title=({count:'실사 등록',deduct:'수기 차감',minimum:'최소재고 설정',correct:'수기 차감 수정',add:'사용 품목 추가'})[op];
  let body=heading(r);
@@ -438,7 +451,16 @@ function editItem(op,r,event){
  }
  ask(title,body,add?'추가':'저장',async(pw,{q,why})=>{
   if(count||op==='deduct'){
-   const [[,ticket]]=modern||manualOnly?await call(['ticket']):await call(['list']);
+   let ticket;
+   if(approval && Date.now()-approval.at<540000)ticket=approval.id;
+   else{
+    const [[,id,mode]]=modern||manualOnly?await call(['ticket']):await call(['list']);
+    if(manualOnly && mode!=='skip' && !pw){
+     passwordMode(false);throw err('관리자 비밀번호를 입력하세요.')
+    }
+    ticket=id
+   }
+   approval=null;
    const [[,code,v]]=await call([op,r.code,r.ver,q,why,pw,ticket]);
    return written(code+(manualOnly?' · 실사수량 ':' · 실재고 ')+num(v)+' '+r.unit)
   }
@@ -451,7 +473,7 @@ function editItem(op,r,event){
   if(op==='deduct'&&Number(q)>Number(modern?r.wh:r.real))throw err('차감 가능한 수량을 초과했습니다.');
   if((cor||op==='deduct')&&!why)throw err('차감 사유를 입력하세요.');
   return {q,why}
- },op==='deduct')
+ },op==='deduct',!!approval?.skip)
 }
 async function getOrder(term=terms[1].trim()){
  const [head,...rows]=await rpc('order',term,back?'return':'issue','','',grant);
@@ -667,7 +689,8 @@ $('page').onclick=e=>{
   case 'add':return editItem(op,found.rows[i]);
   case 'recheck':return refresh();
   case 'picture':return picture(r);
-  case 'count':case 'deduct':case 'minimum':return editItem(op,r)
+  case 'count':return manualOnly?task(()=>startCount(r)):editItem(op,r);
+  case 'deduct':case 'minimum':return editItem(op,r)
  }
 };
 $('tabs').onclick=e=>{

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("구매팀 재고 실사")]
-[assembly: AssemblyVersion("0.59.0.0")]
+[assembly: AssemblyVersion("0.60.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PurchaseInventory
@@ -662,22 +662,23 @@ namespace PurchaseInventory
             var prior=Record(item);
             string source=shownSource;
             string expected=Warehouse.Version(prior);
-            StockDialog("실사수량 입력",330,w=>{
+            bool skip=admin.SkipPrompts;
+            StockDialog("실사수량 입력",skip?282:330,w=>{
                 Label(w,item.Code+"  ·  "+item.Name,20,12,464,45,11,true,Ink);
                 Label(w,"현재 실사수량   "+(prior?.ManualCount==null?"미입력":Q(prior.ManualCount.Value)+" "+item.Unit),
                     20,57,464,30,10,true,Teal);
                 var input=Field(w,"실사수량 ("+item.Unit+")",100);
                 if(prior?.ManualCount!=null)input.Text=Warehouse.Number(prior.ManualCount.Value);
-                var password=Field(w,"관리자 비밀번호",148,true);
-                Label(w,"직접 센 전체 수량을 입력하세요. 재고가 없으면 0을 입력하세요.",20,190,465,46,10,false,Muted);
+                var password=skip?null:Field(w,"관리자 비밀번호",148,true);
+                Label(w,"직접 센 전체 수량을 입력하세요. 재고가 없으면 0을 입력하세요.",20,skip?142:190,465,35,10,false,Muted);
                 w.Shown+=(sender,e)=>{input.Focus();input.SelectAll();};
                 Submit(w,"수량 저장",()=>{
                     decimal quantity=ParseAmount(input.Text);
-                    string secret=password.Text;
-                    if(secret.Length==0)throw new InvalidDataException("관리자 비밀번호를 입력하세요.");
+                    string secret=password?.Text;
+                    if(!skip && secret.Length==0)throw new InvalidDataException("관리자 비밀번호를 입력하세요.");
                     var store=Store(source);
                     return ()=>{
-                        var rows=admin.WithPassword(secret,()=>store.SaveCount(item,quantity,expected));
+                        var rows=admin.WithDesktop(secret,_=>store.SaveCount(item,quantity,expected));
                         var saved=store.Favorites.Read(rows);
                         return ()=>{
                             favorites=saved;

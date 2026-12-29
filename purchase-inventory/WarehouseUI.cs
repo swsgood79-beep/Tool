@@ -93,12 +93,13 @@ namespace PurchaseInventory {
         var source=shownSource;
         var admin=Admin;
         var running=phone!=null;
+        bool skip=admin.SkipPrompts;
         StockDialog("구매재고 · 휴대폰 연결",466,w=>{
             Label(w,running?(phone.Ready?"연결됨 · 저장한 휴대폰 아이콘을 사용하세요.":"연결 준비 중 · PC 하단 상태를 확인하세요."):
              "전용 링크를 한 번 열고 휴대폰 홈 화면에 추가하세요.",20,12,465,38,11,true,Ink);
-            Label(w,"링크를 가진 사람은 사용 품목과 재고를 볼 수 있습니다.\n실사수량을 저장할 때마다 비밀번호를 확인합니다.",
+            Label(w,skip?"링크를 가진 사람은 누구나 비밀번호 없이 수량을 저장할 수 있습니다.\n필요하면 ‘비밀번호 설정’에서 매번 물어보기를 선택하세요.":"링크를 가진 사람은 사용 품목과 재고를 볼 수 있습니다.\n실사수량을 저장할 때마다 비밀번호를 확인합니다.",
                 20,54,470,54,10,false,Muted);
-            var password=Field(w,"관리자 비밀번호",126,true);
+            var password=skip?null:Field(w,"관리자 비밀번호",126,true);
             var auto=new CheckBox{Text="Windows 로그인 시 구매재고 실행 및 휴대폰 자동 연결",
                 Checked=startupEnabled,AutoSize=true,ForeColor=Teal,Location=new Point(20,179)};
             w.Controls.Add(auto);
@@ -111,9 +112,9 @@ namespace PurchaseInventory {
             });
             Label(w,"‘연결 끄기’를 누르면 다음 로그인부터 자동 실행도 해제됩니다.",20,315,468,34,9,false,Muted);
             Submit(w,"저장·링크 복사",()=>{
-                var secret=password.Text;var reset=replace.Checked;var enable=auto.Checked;
+                var secret=password?.Text;var reset=replace.Checked;var enable=auto.Checked;
                 return ()=>{
-                    var link=admin.WithPassword(secret,()=>{
+                    var link=admin.WithDesktop(secret,_=>{
                         var selected=WarehouseLink.Load(source,reset);
                         if(enable||startupEnabled){
                             try{
@@ -145,13 +146,14 @@ namespace PurchaseInventory {
     }
     private string PhoneRequest(Warehouse active,string[] fields){
         if(IsDisposed||!IsHandleCreated)return Warehouse.Fail("PC 연결을 다시 확인하세요.");
-        if(fields.Length==0 || !(fields[0]=="list" && fields.Length==2 || fields[0]=="count" && fields.Length==7))
+        if(fields.Length==0 || !((fields[0]=="list" || fields[0]=="ticket") && fields.Length==2 || fields[0]=="count" && fields.Length==7))
             return Warehouse.Fail("실사수량만 입력할 수 있습니다.");
         Item item=null;CountRecord prior=null; AdminPassword admin=null;
 
         var reply=(string)Invoke((Func<string>)(()=>{
             if(active!=phone||!active.Ready||active.Source!=shownSource||!connected||sampleMode)
                 return Warehouse.Fail("PC에서 품목 연결과 휴대폰 연결을 확인하세요.");
+            if(fields[0]=="ticket")return Warehouse.Pack("ticket",fields[1],Admin.SkipPrompts?"skip":"ask");
             if(fields[0]=="list"){
                 var result=new StringBuilder(Warehouse.Pack("list",fields[1],lastSync.ToString("MM-dd HH:mm:ss"),"57"));
                 foreach(var i in favorites.Values.Where(v=>!removed.ContainsKey(v.Id)).OrderBy(v=>v.Code).ThenBy(v=>v.Name)){
@@ -177,9 +179,10 @@ namespace PurchaseInventory {
         try{
             decimal amount=ParseAmount(fields[3]);
             string password=fields[5];
-            if(password.Length<1||password.Length>128)return Warehouse.Fail("비밀번호를 확인하세요.");
+            if(password.Length==0 && !admin.SkipPrompts)return Warehouse.Pack("locked","관리자 비밀번호를 입력하세요.");
+            if(password.Length>128)return Warehouse.Fail("비밀번호를 확인하세요.");
             store=Store(active.Source);
-            rows=admin.WithPassword(password,()=>{
+            rows=admin.WithDesktop(password.Length==0?null:password,_=>{
                 if(!active.Ready)throw new InvalidDataException("PC 연결을 다시 확인하세요.");
                 return store.SaveCount(item,amount,fields[2]);
             });
@@ -187,7 +190,7 @@ namespace PurchaseInventory {
             note="휴대폰 · "+item.Code+" "+item.Name+" 실사수량 "+Q(after)+" 저장";
             return Warehouse.Pack("ok",item.Code,Warehouse.Number(after));
         }catch(InvalidDataException ex){
-            if(ex.Message.Contains("비밀번호"))return Warehouse.Fail("관리자 비밀번호를 확인하세요.");
+            if(ex.Message.Contains("비밀번호"))return Warehouse.Pack("error","관리자 비밀번호를 확인하세요.","ask");
             if(ex.Message.Contains("재고가 변경"))return Warehouse.Fail("재고가 변경되었습니다. 다시 조회하세요.");
             return Warehouse.Fail("수량과 PC 연결 상태를 확인하세요.");
         }catch(Exception){return Warehouse.Fail("저장 결과를 확인할 수 없습니다. 다시 조회해 확인하세요.");}

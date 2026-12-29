@@ -43,22 +43,38 @@ namespace PurchaseInventory
                 }
             }
             var transfer=new Transfer(home,id,admin);
-            bool two=restore && configured;
+            bool skip=configured && admin.SkipPrompts;
+            bool two=restore && configured && !skip;
             string summary=null;
-            StockDialog(backup?"데이터 백업":"데이터 복원",two?330:282,w=>{
+            StockDialog(backup?"데이터 백업":"데이터 복원",two?330:backup && skip?231:282,w=>{
                 Label(w,Path.GetFileName(path),20,10,463,34,10,true,Navy);
-                Label(w,backup?"이 비밀번호가 있어야 새 PC에서 파일을 열 수 있습니다.":
+                var hint=Label(w,skip?(backup?
+                    "이 PC의 관리자 비밀번호로 암호화합니다.\n다른 PC에서 복원하려면 백업 당시 비밀번호가 필요합니다.":
+                    "이 PC의 관리자 비밀번호로 복원을 시도합니다.\n백업 당시 비밀번호가 다르면 직접 입력할 수 있습니다."):
+                    backup?"이 비밀번호가 있어야 새 PC에서 파일을 열 수 있습니다.":
                     two?"새 PC의 관리자 비밀번호는 바뀌지 않습니다.":"백업 당시 비밀번호가 이 PC의 관리자 비밀번호로 설정됩니다.",20,45,464,40,9,false,Ink);
-                var password=Field(w,backup?"관리자 비밀번호":"백업 비밀번호",98,true);
+                var password=skip?null:Field(w,backup?"관리자 비밀번호":"백업 비밀번호",98,true);
                 var current=two?Field(w,"이 PC 비밀번호",144,true):null;
+                Button manual=null;
+                void EnterArchivePassword(){
+                    manual.Visible=false;
+                    hint.Text="백업 당시 비밀번호를 입력하세요. 이 PC의 비밀번호는 바뀌지 않습니다.";
+                    password=Field(w,"백업 비밀번호",98,true);
+                    password.Focus();
+                }
+                if(skip && restore)manual=Btn(w,"백업 비밀번호 직접 입력",20,98,218,EnterArchivePassword);
                 Submit(w,backup?"백업하기":"복원하기",()=>{
-                    string secret=password.Text,local=current?.Text;
-                    if(String.IsNullOrEmpty(secret) || (two && String.IsNullOrEmpty(local)))
+                    string secret=password?.Text,local=current?.Text;
+                    if((password!=null && String.IsNullOrEmpty(secret)) || (two && String.IsNullOrEmpty(local)))
                         throw new InvalidDataException("비밀번호를 입력하세요.");
                     return ()=>{
                         var result=backup?transfer.Save(path,secret):transfer.Restore(path,secret,local,configured);
                         return ()=>summary=result;
                     };
+                },ex=>{
+                    if(skip && restore && password==null && ex is InvalidDataException && ex.Message==Transfer.PasswordMismatch)
+                        EnterArchivePassword();
+                    return ErrorSummary(ex);
                 });
             });
             if(summary==null)return;
