@@ -1,8 +1,8 @@
 {
-  "version": "1.4.282",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.282.zip",
-  "sha256": "46563cd70284aad21d5e316bb3efd263f173fe752b622b3c6c363edbee8ddef5",
-  "exe_sha256": "ef79cf2b281dbee3a29cbb0ad040cacfd8d7964de1ede4338bb5b24f3ae6a6ba",
-  "bytes": 43912072,
-  "notes": "미리 등록한 출하사진이 있으면 출하검사 승인 시 자동으로 보관됩니다. 사진이 있는데도 대기로 남은 기존 건도 시작할 때 정리합니다. 일반 첨부파일만 있는 경우와 사진이 없는 분할 출고 차수는 대기로 유지됩니다."
+  "version": "1.4.283",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.283.zip",
+  "sha256": "56096553618e546b85650b197985feee85dd2263827801180858a7354870c45b",
+  "exe_sha256": "2dd6ec890ba054726b3a85a6e296591397fe84b890a2de92345aa549d7b8ef42",
+  "bytes": 43937303,
+  "notes": "부품함 수량 계산기에 공유 즐겨찾기를 추가했습니다. 관리자가 부품과 A박스 규격을 각각 등록·수정하고 작업자는 불러와 쌓인 높이를 입력합니다. 형상별 실험 자료와 가상 적재 결과로 충전율을 추정합니다. 높이와 수량은 저장하지 않습니다."
 }
