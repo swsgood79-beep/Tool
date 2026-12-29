@@ -1,0 +1,25 @@
+=== RUN   TestPartsCounterFavoritesAccess
+--- PASS: TestPartsCounterFavoritesAccess (0.01s)
+=== RUN   TestPartsCounterFavoritesInput
+--- PASS: TestPartsCounterFavoritesInput (0.01s)
+=== RUN   TestPartsCounterFavoritesLifecycle
+--- PASS: TestPartsCounterFavoritesLifecycle (0.01s)
+=== RUN   TestPartsCounterFavoritesBackup
+--- PASS: TestPartsCounterFavoritesBackup (0.01s)
+=== RUN   TestPartsCounterFavoritesConcurrentUpdate
+--- PASS: TestPartsCounterFavoritesConcurrentUpdate (0.00s)
+=== RUN   TestPartsCounterFavoritesPartShapes
+--- PASS: TestPartsCounterFavoritesPartShapes (0.00s)
+=== RUN   TestPartsCounterFavoritesCommitFailure
+--- PASS: TestPartsCounterFavoritesCommitFailure (0.00s)
+=== RUN   TestPartsCounterBrowser
+PASS 1140 admin 3D
+PASS 390 worker 3D
+PASS 360 admin 3D
+PASS 320 worker fallback
+--- PASS: TestPartsCounterBrowser (93.81s)
+=== RUN   TestPartsCounter
+--- PASS: TestPartsCounter (0.00s)
+PASS
+ok  	wanryotalk-reconstructed-server	94.335s
+PASS 1872 height/shape/bin cases plus units, calibration, equal-volume shapes and wall effects, reference data and deterministic 3 x 240 pours

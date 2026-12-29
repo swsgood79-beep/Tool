@@ -2,16 +2,48 @@
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>부품함 수량 계산기 · 알파</title>
-<link rel="stylesheet" href="/parts-counter-v281.css">
-<script defer src="/parts-counter-v281.js"></script>
+<link rel="stylesheet" href="/parts-counter-v283.css">
+<script defer src="/parts-counter-v283.js"></script>
 <script defer src="/three-r128.min.js"></script>
 <script defer src="/orbit-r128.js"></script>
 </head><body>
 <header><nav><a href="{{.Back}}">‹ 전체 메뉴</a><h1>부품함 수량 계산기</h1><button id="reset">초기화</button></nav></header>
 <main>
 <section class="result">
-<div aria-live="polite"><small>예상 수량</small><div class="total"><strong id="count">—</strong> 개</div><div id="error" role="alert"></div></div>
-<div id="stats"><p>담긴 부피 <b id="litres">—</b></p><p>평평하게 가득 채우면 <b id="full">—</b></p></div>
+<div aria-live="polite" aria-atomic="true"><small>예상 수량</small><div class="total"><strong id="count">—</strong> 개</div><div id="error" role="alert"></div></div>
+<div id="stats"><p class="method"><span id="packMode">자동 충전율</span> <b id="percent">—</b></p><p>담긴 부피 <b id="litres">—</b></p><p>가득 채우면 <b id="full">—</b></p></div>
+</section>
+<section id="favorites" aria-labelledby="favTitle"{{if not .ToolWorker}} data-csrf="{{.CSRF}}"{{end}}>
+  <div class="fav-heading">
+    <h2 id="favTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 7 1-5.1 4.9 1.2 7L12 18l-6.2 3.2 1.2-7-5.1-4.9 7-1z"/></svg>즐겨찾기</h2>
+    <span>불러온 뒤 쌓인 높이를 입력하세요.</span>
+  </div>
+  <div class="fav-row">
+    <label for="favPart">부품</label>
+    <select id="favPart" autocomplete="off" disabled><option value="">불러오는 중…</option></select>
+    {{if not .ToolWorker}}<button type="button" id="savePart" aria-label="부품 즐겨찾기 저장" aria-controls="favForm" aria-expanded="false" disabled>저장</button>{{end}}
+  </div>
+  <div class="fav-row">
+    <label for="favBin">부품함</label>
+    <select id="favBin" autocomplete="off" disabled><option value="">불러오는 중…</option></select>
+    {{if not .ToolWorker}}<button type="button" id="saveBin" aria-label="부품함 즐겨찾기 저장" aria-controls="favForm" aria-expanded="false" disabled>저장</button>{{end}}
+  </div>
+  {{if not .ToolWorker}}
+  <form id="favForm" hidden autocomplete="off">
+    <label id="favLabel" for="favName">즐겨찾기 이름</label>
+    <input id="favName" type="text" maxlength="80" required placeholder="이름 입력" aria-describedby="favDetails">
+    <p id="favDetails"></p>
+    <div class="fav-actions">
+      <button id="favCancel" type="button">취소</button>
+      <button id="favCreate" type="submit" class="primary">새로 저장</button>
+      <button id="favUpdate" type="button" class="primary" hidden>선택 항목 수정</button>
+    </div>
+  </form>
+  {{end}}
+  <div class="fav-feedback" hidden>
+    <span id="favStatus" role="status" aria-live="polite" aria-atomic="true"></span>
+    <button id="favRetry" type="button" hidden>목록 다시 불러오기</button>
+  </div>
 </section>
 <div class="left">
 <a class="bin-link" href="#boxSection"><span id="currentBin"></span><b>통 치수 변경 ›</b></a>
@@ -36,11 +68,12 @@
 <div class="bar scale"><span>바닥</span><span id="limit"></span></div>
 <div class="row" id="profile"><button data-dist="flat">평평함</button><button data-dist="mound">가운데 볼록</button><button data-dist="tilt">한쪽 쏠림</button></div>
 <p class="hint" id="guide"></p>
-<div class="bar"><h2>충전율</h2><b id="percent"></b></div>
-<input id="packing" type="range" min="25" max="80" aria-label="충전율">
-<div class="row" id="rates"><button data-pct="50">느슨하게 50%</button><button data-pct="60">보통 60%</button><button data-pct="68">촘촘히 68%</button></div>
-<p class="hint">부품 사이에 빈틈이 많을수록 낮추세요. 직접 센 수량이 있으면 아래에서 보정하세요.</p>
-<details id="cal"><summary>직접 센 수량으로 보정하기</summary>
+<p class="hint" id="packingHint"></p>
+<details><summary>자동 충전율은 어떻게 계산하나요?</summary>
+<p class="hint">충전율은 쌓인 공간 중 부품 재료가 차지하는 비율입니다. 원통·원판과 정육면체의 자연 적재 실험값을 기준으로, 부품을 여러 방향으로 떨어뜨려 생긴 빈틈과 통 모양을 반영합니다. 구멍은 재료 부피에서 한 번만 뺍니다.</p>
+<p class="hint">링·너트·볼트·사각 부품은 유사 형상의 실험값을 사용합니다. 부품끼리 끼이거나 서로 포개지면 오차가 커질 수 있습니다. 마찰이나 흔들림은 모사하지 않습니다.</p>
+<p class="hint">참고 자료 · Zou &amp; Yu (1996), Brouwers (표 8), Baker &amp; Kudrolli (2010, 표 Ⅱ)</p></details>
+<details id="cal"><summary>직접 센 수량으로 보정하기 (선택)</summary>
 <p class="hint">같은 통에 같은 부품을 담고 위에서 표본의 높이를 먼저 입력하세요. 보정 후에는 담는 방식과 모양을 유지하세요.</p>
 <div class="bar"><label>표본 수량 (개)<input id="known" type="number" min="1" max="100000000" step="1" required inputmode="numeric"></label><button id="apply" class="primary">기준 적용</button><button id="release" hidden>해제</button></div>
 <p id="reference" class="hint" role="status"></p></details>
@@ -61,5 +94,5 @@
 <div id="topDims" class="fields"></div>
 </section>
 </div>
-<footer>입력한 치수와 충전율로 계산한 추정치입니다. 모형은 배치 예시이며 실사나 출하 전에는 실제 수량을 확인하세요. 입력값은 저장되지 않습니다.</footer>
+<footer>예상 수량은 담는 방식과 흔들림에 따라 달라집니다. 3D 모형은 배치 예시입니다. 관리자가 저장한 즐겨찾기만 공유합니다. 쌓인 높이와 수량은 저장하지 않습니다.</footer>
 </main></body></html>{{end}}

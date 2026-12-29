@@ -10,6 +10,10 @@ func (a *App) workToolHTTP(w http.ResponseWriter, r *http.Request) bool {
 	if len(p) == 0 || (p[0] != "belt-tension" && p[0] != "parts-counter") {
 		return false
 	}
+	if p[0] == "parts-counter" && (len(p) == 2 || len(p) == 3) && p[len(p)-1] == "favorites" {
+		a.counterFavoritesHTTP(w, r, p)
+		return true
+	}
 	if r.Method != "GET" {
 		http.Error(w, "GET 요청이 필요합니다", 405)
 		return true
