@@ -30,7 +30,7 @@ final class AppUpdater {
  private static final Object DISK=new Object();
  private static volatile long transferred,total=-1;private static volatile int attempt;
  private final Activity activity;private final BooleanSupplier active;private final java.util.function.Consumer<Runnable> gate;
- private boolean checking,preparing,offering,gateQueued,installerLaunched,waitingPermission,permissionSettingsLaunched,deferred,failureShown,progressHidden;private long checkedAt;
+ private boolean checking,preparing,gateQueued,installerLaunched,waitingPermission,permissionSettingsLaunched,deferred,failureShown,progressHidden;private volatile long checkedAt;
  private Offer current;private AlertDialog progressDialog,prompt;private ProgressBar progress;private TextView progressText;
  private static final class Offer {
   final int code;final String name,url,sha,notes;
@@ -52,22 +52,17 @@ final class AppUpdater {
   if(!active.getAsBoolean())return;
   if(TRANSFERRING.get()){if(manual)progressHidden=false;if(!progressHidden)showProgress();return;}
   if(current!=null||existsJob()){if(manual||!deferred&&!installerLaunched){resume(manual);return;}}
-  if(checking||preparing||offering||!manual&&System.currentTimeMillis()-checkedAt<300000)return;
+  if(checking||preparing||!UpdatePolicy.checkDue(manual,checkedAt,System.currentTimeMillis()))return;
   checking=true;checkedAt=System.currentTimeMillis();new Thread(()->{try{
    Net.Response response=Net.request("GET",MANIFEST+"?t="+System.currentTimeMillis(),null,null);if(response.status!=200)throw new IOException("manifest-http");Offer offer=new Offer(response.json());PackageInfo installed=installed();
-   if(!UpdatePolicy.newer(offer.code,version(installed))){if(manual)say("최신 버전입니다.");return;}
+   if(!UpdatePolicy.newer(offer.code,version(installed))){if(manual)say("설치 버전 "+installed.versionName+" · 서버 버전 "+offer.name);return;}
    if(!manual&&current!=null&&offer.code<=current.code)return;
-   ui(()->showOffer(offer));
-  }catch(Exception e){if(manual)say("업데이트 정보를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.");}
+   ui(()->start(offer));
+  }catch(Exception e){checkedAt=0;if(manual)say("업데이트 정보를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.");}
   finally{activity.runOnUiThread(()->checking=false);}},"alpha-update-check").start();
  }
  private boolean existsJob(){try{return new File(directory(),"job.json").exists();}catch(Exception e){return false;}}
  private PackageInfo installed()throws Exception{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),flags());}
- private void showOffer(Offer offer){if(offering||!active.getAsBoolean())return;offering=true;String notes=offer.notes.length()>500?offer.notes.substring(0,500):offer.notes;
-  prompt=new AlertDialog.Builder(activity).setTitle("앱 업데이트").setMessage("버전 "+offer.name+"\n"+notes+"\n\n업데이트 후에도 로그인 정보는 유지됩니다.")
-   .setNegativeButton("나중에",null).setPositiveButton("업데이트",(d,n)->start(offer))
-   .setOnDismissListener(d->offering=false).show();
- }
  // Starting a download never navigates or discards entered work: only installation is gated.
  private void start(Offer offer){if(!active.getAsBoolean()||!TRANSFERRING.compareAndSet(false,true))return;current=offer;deferred=false;failureShown=false;progressHidden=false;installerLaunched=false;attempt=1;transferred=0;total=-1;showProgress();
   new Thread(()->{File partial=null;boolean success=false;try{
@@ -94,7 +89,7 @@ final class AppUpdater {
   .setMessage(verification?"파일 검증을 통과하지 못해 설치하지 않았습니다. 다시 다운로드해 주세요.":"업데이트를 다운로드하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.")
   .setNegativeButton("나중에",(d,n)->deferred=true).setPositiveButton("다시 시도",(d,n)->{failureShown=false;start(offer);}).setOnCancelListener(d->deferred=true).show();
  }
- void resumeInstall(){progressHidden=false;if(permissionSettingsLaunched){permissionSettingsLaunched=false;waitingPermission=false;if(!activity.getPackageManager().canRequestPackageInstalls()){deferred=true;say("앱 설치 허용이 꺼져 있습니다. 앱 업데이트 확인에서 다시 진행해 주세요.");return;}}resume(false);}
+ void resumeInstall(){progressHidden=false;if(permissionSettingsLaunched){permissionSettingsLaunched=false;waitingPermission=false;if(!activity.getPackageManager().canRequestPackageInstalls()){deferred=true;say("앱 설치 허용이 꺼져 있습니다. 앱 업데이트 확인에서 다시 진행해 주세요.");return;}}if(current!=null||existsJob()||TRANSFERRING.get())resume(false);}
  void dispose(){hideProgress();if(prompt!=null){prompt.dismiss();prompt=null;}}
  private void resume(boolean manual){if(!active.getAsBoolean()||preparing||gateQueued||waitingPermission)return;if(TRANSFERRING.get()){showProgress();return;}
   if(manual){deferred=false;failureShown=false;installerLaunched=false;}else if(deferred||installerLaunched)return;
