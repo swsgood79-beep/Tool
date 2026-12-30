@@ -103,6 +103,7 @@ type IntegrationRuntime struct {
 	CancelTunnel             context.CancelFunc
 	TunnelStatus             string
 	TunnelSession            string
+	trace                    *tunnelTrace
 	NativeSent               map[int64]bool
 	MarketNext               time.Time
 	FXCache                  map[string]any

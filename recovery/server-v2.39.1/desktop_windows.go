@@ -93,6 +93,9 @@ const (
 	idSpeechStatus    = 116
 	idPCUpdate        = 117
 	idPCUpdateStatus  = 118
+	idLogView         = 119
+	idLogCopy         = 120
+	idLogBody         = 121
 )
 
 var desktopMu sync.RWMutex
@@ -117,6 +120,7 @@ type nativePopup struct {
 	Clock        popupClock
 }
 type winDesktop struct {
+	showLog                                          bool
 	confirmingAll, confirmAllFailed                  bool
 	ReceiptWindow                                    receiptWindowOpener
 	PCAlerts                                         *machiningPCWindow
@@ -376,10 +380,12 @@ func (d *winDesktop) initControls() {
 	for _, c := range []struct {
 		id    int
 		label string
-	}{{idConnect, "인터넷 연결"}, {idDisconnect, "인터넷 끊기"}, {idSettings, "고정 QR 설정"}, {idAdmin, "수주 · 메시지 관리"}, {idPreview, "알림 미리보기"}, {idFolder, "엑셀 폴더"}, {idExit, "종료"}, {idUnread, "안 읽은 알림"}, {idSpeechToggle, "음성 알림 켜짐"}, {idSpeechPreview, "음성 설정·테스트"}} {
+	}{{idLogView, "연결 로그"}, {idLogCopy, "로그 복사"}, {idConnect, "인터넷 연결"}, {idDisconnect, "인터넷 끊기"}, {idSettings, "고정 QR 설정"}, {idAdmin, "수주 · 메시지 관리"}, {idPreview, "알림 미리보기"}, {idFolder, "엑셀 폴더"}, {idExit, "종료"}, {idUnread, "안 읽은 알림"}, {idSpeechToggle, "음성 알림 켜짐"}, {idSpeechPreview, "음성 설정·테스트"}} {
 		d.control(c.id, "BUTTON", c.label, 0x0b)
 	}
 	d.control(idURL, "EDIT", "", 0x00800880)
+	d.control(idLogBody, "EDIT", "", 0x00a008c4)
+	win("ShowWindow", d.Controls[idLogBody], 0)
 	d.control(idHistory, "EDIT", "", 0x00a008c4)
 	d.control(idStatus, "STATIC", "", 0)
 	d.control(idConnectionBadge, "STATIC", "● 연결 안 됨", 0)
@@ -416,7 +422,10 @@ func (d *winDesktop) layout() {
 	place(idFolder, w-150, 278, 118, 34)
 	place(idAdmin, 32, 334, (w-76)/2, 44)
 	place(idPreview, 44+(w-76)/2, 334, (w-76)/2, 44)
-	place(idStatus, 32, 397, w-64, 23)
+	place(idStatus, 32, 397, w-260, 23)
+	place(idLogView, w-222, 394, 93, 26)
+	place(idLogCopy, w-124, 394, 92, 26)
+	place(idLogBody, 32, 490, w-64, h-590)
 	place(idSpeechToggle, 32, 423, 170, 25)
 	place(idSpeechPreview, 212, 423, 145, 25)
 	place(idSpeechStatus, 367, 425, w-399, 23)
@@ -471,6 +480,33 @@ func (d *winDesktop) open(path string) {
 }
 func (d *winDesktop) command(id int) {
 	switch id {
+	case idLogView, idLogCopy:
+		d.showLog = !d.showLog || id == idLogCopy
+		if d.showLog {
+			d.set(idLogBody, d.App.connectionLog())
+			win("ShowWindow", d.Controls[idHistory], 0)
+			win("ShowWindow", d.Controls[idLogBody], 5)
+			d.set(idLogView, "소식 보기")
+			if id == idLogCopy {
+				h := d.Controls[idLogBody]
+				win("SendMessageW", h, 0xb1, 0, ^uintptr(0))
+				seq := win("GetClipboardSequenceNumber")
+				win("SendMessageW", h, 0x301, 0, 0)
+				if win("GetClipboardSequenceNumber") != seq {
+					d.set(idLogCopy, "복사 완료")
+				} else {
+					d.set(idLogCopy, "다시 복사")
+				}
+			} else {
+				d.set(idLogCopy, "로그 복사")
+			}
+		} else {
+			win("ShowWindow", d.Controls[idLogBody], 0)
+			win("ShowWindow", d.Controls[idHistory], 5)
+			d.set(idLogView, "연결 로그")
+			d.set(idLogCopy, "로그 복사")
+		}
+		win("InvalidateRect", d.Window, 0, 1)
 	case idConnect:
 		d.App.mu.Lock()
 		d.App.resumeInternetLocked()
@@ -816,7 +852,11 @@ func (d *winDesktop) paintMain(dc uintptr, r winRect) {
 	}
 	drawText(dc, "휴대폰 접속 · 고정 QR", winRect{scale(32), scale(116), r.Right, scale(140)}, cText, d.Bold, 0x20|4)
 	drawText(dc, "월별 검사 기록 · 자동 저장", winRect{scale(32), scale(252), r.Right, scale(277)}, cText, d.Bold, 0x20|4)
-	drawText(dc, "최근 소식 · 검사 신청 / 완료 / 비고", winRect{scale(32), scale(464), r.Right, scale(490)}, cText, d.Bold, 0x20|4)
+	heading := "최근 소식 · 검사 신청 / 완료 / 비고"
+	if d.showLog {
+		heading = "연결 상세 로그 · 로그 복사를 누르면 최신 내용으로 갱신됩니다"
+	}
+	drawText(dc, heading, winRect{scale(32), scale(464), r.Right, scale(490)}, cText, d.Bold, 0x20|4)
 }
 func roundedFill(dc uintptr, r winRect, color, border uintptr, radius int32) {
 	brush := gdi("CreateSolidBrush", color)

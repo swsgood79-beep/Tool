@@ -104,6 +104,14 @@ func (a *App) startTunnel() {
 		a.internetAuto.Failures++
 		a.internetAuto.Next = time.Now().Add(internetRetryDelay(a.internetAuto.Failures))
 	}
+	if a.integration.trace == nil {
+		a.integration.trace = &tunnelTrace{}
+	}
+	trace := a.integration.trace
+	trace.mu.Lock()
+	trace.attempt++
+	trace.mu.Unlock()
+	trace.record("연결 시작 · cloudflared 2026.10.7 · HTTP/2")
 	a.integration.CancelTunnel = cancel
 	a.integration.TunnelStatus = "인터넷 연결 준비 중"
 	a.integration.TunnelSession = token()
@@ -132,6 +140,7 @@ func (a *App) startTunnel() {
 		tool, e := a.cloudTool(ctx)
 		if e != nil {
 			a.mu.Lock()
+			trace.record("도구 준비 실패 · " + networkReason(e))
 			a.integration.TunnelStatus = e.Error()
 			a.mu.Unlock()
 			return
@@ -140,20 +149,25 @@ func (a *App) startTunnel() {
 		hideChildWindow(cmd)
 		pipe, e := cmd.StderrPipe()
 		if e != nil {
+			trace.record("로그 채널 열기 실패")
 			return
 		}
 		cmd.Stdout = cmd.Stderr
 		if e = cmd.Start(); e != nil {
+			trace.record("프로세스 실행 실패")
 			a.mu.Lock()
 			a.integration.TunnelStatus = "연결 프로세스 시작 실패"
 			a.mu.Unlock()
 			return
 		}
+		started := time.Now()
+		trace.record("프로세스 실행 완료 · 주소 발급 대기")
 		release, err := manageChild(cmd)
 		if err != nil {
 			cancel()
 			cmd.Wait()
 			a.mu.Lock()
+			trace.record("프로세스 관리 실패")
 			a.integration.TunnelStatus = "인터넷 프로세스 관리 실패"
 			a.mu.Unlock()
 			return
@@ -165,39 +179,58 @@ func (a *App) startTunnel() {
 		drained := make(chan struct{})
 		go func() {
 			defer close(drained)
-			scanTunnel(pipe, urls)
+			if err := scanCloudLog(pipe, urls, trace); err != nil {
+				trace.record("로그 읽기 실패")
+			} else {
+				trace.record("로그 스트림 끝")
+			}
 			cancel()
 		}()
 		published := ""
 		lastFailure := ""
 		select {
 		case <-time.After(60 * time.Second):
+			trace.record("발급 제한 시간 60초 초과 · 앱에서 종료 요청")
 			lastFailure = "Cloudflare 주소 발급 시간 초과"
 		case <-ctx.Done():
 			if parent.Err() == nil {
 				lastFailure = "Cloudflare 프로세스 종료"
 			}
 		case endpoint := <-urls:
+			trace.record("임시 주소 수신")
 			a.mu.Lock()
 			e = a.transaction(func(s *State) error { s.Integration.Connection.PublicURL = endpoint; return nil })
 			provider := a.state.Integration.Connection.Provider
 			a.mu.Unlock()
 			if e != nil {
 				lastFailure = "연결 정보 저장 실패"
+				trace.record(lastFailure)
 			} else {
 				if provider == "pages" {
 					published = endpoint
 				}
 				if err := a.connectExternal(ctx, endpoint, provider); err != nil {
 					lastFailure = err.Error()
+					trace.record("검증 또는 게시 중단 · " + lastFailure)
 				} else {
 					lastFailure = a.watchExternal(ctx, endpoint, 30*time.Second, 8*time.Second)
+					if lastFailure != "" {
+						trace.record(lastFailure)
+					}
 				}
 			}
+		}
+		if ctx.Err() == nil {
+			trace.record("앱에서 터널 종료 요청")
 		}
 		cancel()
 		<-drained
 		cmd.Wait()
+		if st := cmd.ProcessState; st != nil {
+			trace.record(fmt.Sprintf("프로세스 종료 코드 %d (0x%08X) · 실행 %.1f초", st.ExitCode(), uint32(st.ExitCode()), time.Since(started).Seconds()))
+		} else {
+			trace.record("종료 코드 없음")
+		}
 		a.mu.Lock()
 		a.state.Integration.Connection.PublicURL = ""
 		if lastFailure != "" {
@@ -268,11 +301,13 @@ func (a *App) publishPointer(ctx context.Context, online bool) error {
 	return nil
 }
 
-func scanTunnel(reader io.Reader, urls chan<- string) {
+func scanTunnel(reader io.Reader, urls chan<- string) { scanCloudLog(reader, urls, nil) }
+func scanCloudLog(reader io.Reader, urls chan<- string, trace *tunnelTrace) error {
 	scan := bufio.NewScanner(reader)
 	scan.Buffer(make([]byte, 4096), 128<<10)
 	found := false
 	for scan.Scan() {
+		trace.cloudLine(scan.Text())
 		if found {
 			continue
 		}
@@ -284,6 +319,7 @@ func scanTunnel(reader io.Reader, urls chan<- string) {
 			}
 		}
 	}
+	return scan.Err()
 }
 func (a *App) progress(ctx context.Context, msg string) {
 	a.mu.Lock()
@@ -292,6 +328,7 @@ func (a *App) progress(ctx context.Context, msg string) {
 		if a.internetAuto != nil && a.integration.TunnelStatus == "외부 접속 연결됨" && msg != "외부 접속 연결됨" {
 			a.internetAuto.Attempt = time.Now()
 		}
+		a.integration.trace.record(msg)
 		a.integration.TunnelStatus = msg
 	}
 }
