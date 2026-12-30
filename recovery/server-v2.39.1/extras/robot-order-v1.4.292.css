@@ -1,0 +1,7 @@
+.inspection-project .work-name h2.robot-trigger{cursor:pointer}
+.robot-trigger:focus-visible{outline:2px solid #3487e4;outline-offset:3px}
+dialog.robot-order-dialog .material-receipt-order{padding:14px 18px 4px;overflow-wrap:anywhere}
+dialog.robot-order-dialog .material-receipt-scroll tr>:first-child{width:75%;text-align:left;overflow-wrap:anywhere}
+dialog.robot-order-dialog .material-receipt-scroll tr>:last-child{width:25%;text-align:right;font-variant-numeric:tabular-nums}
+dialog.robot-order-dialog .robot-order-status{padding:16px 0;line-height:1.6}
+dialog.robot-order-dialog .robot-retry{margin-bottom:12px}

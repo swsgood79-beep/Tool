@@ -47,7 +47,24 @@ try {
  $report.status='failed'
  $report.stage='connect'
  $conn.Open();$report.connected=$true
- if($CertificateOrder){
+ if($RobotOrder){
+  $report.stage='robot_order'
+  $robotSql=@'
+SELECT TOP (2001) R.RCVORD_NO,R.ITM_CD,R.RCV_QTY
+FROM dbo.RCVORD_HIS R
+WHERE R.UNT_CD=@unit AND R.RCVORD_NO=@orderNo
+ORDER BY R.RCVORD_SEQ
+'@
+  $cmd=$conn.CreateCommand();$cmd.CommandText=$robotSql;$cmd.CommandTimeout=12
+  [void]$cmd.Parameters.Add('@unit',[Data.SqlDbType]::VarChar,12);$cmd.Parameters['@unit'].Value='100'
+  [void]$cmd.Parameters.Add('@orderNo',[Data.SqlDbType]::VarChar,100);$cmd.Parameters['@orderNo'].Value=$RobotOrder
+  $rd=$cmd.ExecuteReader();$rows=New-Object 'Collections.Generic.List[object]'
+  try{while($rd.Read()){
+   if($rows.Count -ge 2000){$report.truncated=$true;break}
+   $rows.Add([ordered]@{number=[string]$rd[0];item=[string]$rd[1];qty=[Convert]::ToString($rd.GetValue(2),[Globalization.CultureInfo]::InvariantCulture)})
+  }}finally{$rd.Close();$cmd.Dispose()}
+  $report.robot_lines=@($rows.ToArray());$report.status='robot_order';$report.stage='done'
+ }elseif($CertificateOrder){
  # CERTIFICATE_SCRIPT
  }elseif($PendingVendors){
   $report.stage='pending_vendors'

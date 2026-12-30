@@ -305,6 +305,9 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/inspection-inspector-v1.4.90.css"></head>`, 1)
 	}
 	s = a.purchasingWorkerMarkup(s, name)
+	if name == "work.html" {
+		s = strings.Replace(s, "</head>", `<link rel="stylesheet" href="/robot-order-v1.4.292.css"><script defer src="/robot-order-v1.4.292.js"></script></head>`, 1)
+	}
 	s = a.orderOutstandingCardsMarkup(s, name, v)
 	s = a.accountMarkup(s, name, v)
 	s = a.displayMarkup(s, name, v)
@@ -827,6 +830,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.displayHTTP(w, r) {
+		return
+	}
+	if a.robotOrderHTTP(w, r) {
 		return
 	}
 	if a.orderOutstandingCardsHTTP(w, r) {

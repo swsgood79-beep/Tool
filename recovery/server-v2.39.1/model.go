@@ -171,6 +171,7 @@ type App struct {
 	erpCertificates       *erpCertificateJob
 	erpCertificateProbe   func(context.Context, string) ERPDBReport
 
+	robotLookups               int
 	outstandingCards           map[string]orderOutstandingEntry
 	outstandingBusy            bool
 	teamNativeDesktop          bool
