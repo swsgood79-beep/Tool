@@ -1,8 +1,8 @@
 {
-  "version": "1.4.287",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.287.zip",
-  "sha256": "7dec0837f2786ebd136b1c92eb5287e1d74a90dc3f32551faa5bdc1d4deb9efa",
-  "exe_sha256": "7955fc2a3cb23f78407090c09dda9770ef9e05ea3211435c38911e46afa70999",
-  "bytes": 43959154,
-  "notes": "Cloudflare HTTP 429 발생 시 연결 요청을 15분, 반복 시 30분과 60분간 중지합니다. 재시작 후에도 대기시간을 표시하고 DNS 지연 중에는 발급된 터널을 유지합니다."
+  "version": "1.4.288",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.288.zip",
+  "sha256": "cb23264786e51c5f63900db853f4a94a7f4360ee61076eb52c2c384fd7acebbc",
+  "exe_sha256": "8d1bf2eaf9e9bade9d1f0eaea4df3d6e756f4bc840c490070a2cbd359875dfd9",
+  "bytes": 43965619,
+  "notes": "고정 터널이 설치된 PC에서 server.alphaworkapp.com으로 자동 연결합니다. 기존 작업자 앱과 QR을 그대로 사용하세요."
 }
