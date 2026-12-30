@@ -1,8 +1,8 @@
 {
-  "version": "1.4.292",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.292.zip",
-  "sha256": "cf53bcfb3b63f16327ad71144669c3d99b38d6eb02b100a6f84f9069dd573a45",
-  "exe_sha256": "02f21e5f48067f6f647d67c7af39cca1d50431c8829603bd050dd84b67ebea4d",
-  "bytes": 43975651,
-  "notes": "작업자 수주 카드에서 ERP 로봇 품번별 수주수량과 총수량을 조회할 수 있습니다."
+  "version": "1.4.293",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.293.zip",
+  "sha256": "0f92848c595c44ce3adaa035dd1a8f3c720964662b8be99055f052a1a86a84bf",
+  "exe_sha256": "cfbda3f08b0a26dd7fa46b02d9784b14214b0026e47cfc1dcafe95133000bc68",
+  "bytes": 43977337,
+  "notes": "기존 출하 상세와 엑셀에 ERP 로봇 품번별 수주수량 및 합계를 표시합니다."
 }

@@ -1,0 +1,15 @@
+{
+  "pc_version": "1.4.293",
+  "app_version": "1.0.14",
+  "source_zip": "AlphaWorkComplete-Recovered-source-PC-v1.4.293-App-v1.0.14.zip",
+  "source_zip_sha256": "4136ce1d2b3f37000a8aafc84e7383f770b0ff7c72245327d8512095e442b059",
+  "published_pc_exe_sha256": "cfbda3f08b0a26dd7fa46b02d9784b14214b0026e47cfc1dcafe95133000bc68",
+  "rebuilt_pc_exe_sha256": "cfbda3f08b0a26dd7fa46b02d9784b14214b0026e47cfc1dcafe95133000bc68",
+  "identical_to_existing_pc_release": true,
+  "apk_sha256": "01cfac2d1d62eb7b8e54c96f364bd7dabdac9d724d08f10c12360c532b9a78cb",
+  "full_source_checksums": "pass",
+  "windows_execution": "cross-build verification only",
+  "embedded_helper_sha256": "3987d211a4a037548d7af93ea5fd749a941bc6416011d38298a0de7a579d37da",
+  "embedded_helper_rebuild_identical": true,
+  "saved_profile_windows_field_test": "pending"
+}
