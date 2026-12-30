@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "package_name": "com.alpharobotics.admin",
-  "version_code": 13,
-  "version_name": "1.0.12",
-  "apk_url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaAdmin-Android-v1.0.12.apk",
-  "sha256": "960ba0b1f955164995f669de07d52bb907cddc90cbc26966186d942102f907d9",
-  "notes": "앱 시작과 알림을 누를 때 회사 PC 주소 확인을 줄였습니다. 회사 PC에서 기기와 계정을 확인한 뒤 유효한 로그인을 재사용합니다."
+  "version_code": 14,
+  "version_name": "1.0.13",
+  "apk_url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaAdmin-Android-v1.0.13.apk",
+  "sha256": "035decf00e6ac58d1f6f8125282118aa0a5554777767ede5bba1e0b0c78baf40",
+  "notes": "알파 PC 고정 주소 접속을 지원합니다. 기존 등록 정보와 권한을 유지합니다."
 }
