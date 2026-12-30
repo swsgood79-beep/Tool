@@ -138,7 +138,19 @@ func splitListRecords(s *State, pending bool) []ShippingRecord {
 			}
 		}
 		seen[r.DeliveryGroup] = true
-		latest.OverviewPhotoCount = shippingSplitPhotoCount(shippingSplitOverview(s, latest))
+		lots := shippingSplitOverview(s, latest)
+		latest.OverviewPhotoCount = shippingSplitPhotoCount(lots)
+		counts := shipmentCounts{}
+		seenFiles := make(map[string]bool)
+		for _, lot := range lots {
+			for _, file := range lot.Attachments {
+				if !seenFiles[file.ID] {
+					seenFiles[file.ID] = true
+					counts.add(file.Kind)
+				}
+			}
+		}
+		latest.overviewAttachments = &counts
 		out = append(out, latest)
 	}
 	return out

@@ -18,9 +18,10 @@ const shippingPhotoLimit = 50
 // An independent snapshot, captured in the approval transaction. The live schedule
 // remains a projection of the connected sheet and never owns archive records.
 type ShippingRecord struct {
-	UnifiedInspections            []UnifiedInspection  `json:"-"`
-	UnifiedNotes                  []string             `json:"-"`
-	OverviewPhotoCount            int                  `json:"-"`
+	UnifiedInspections            []UnifiedInspection `json:"-"`
+	UnifiedNotes                  []string            `json:"-"`
+	OverviewPhotoCount            int                 `json:"-"`
+	overviewAttachments           *shipmentCounts
 	DeliveryGroup, DeliveryID     string               `json:",omitempty"`
 	DeliveryNumber, DeliveryTotal int                  `json:",omitempty"`
 	DateRevision                  int64                `json:",omitempty"`
