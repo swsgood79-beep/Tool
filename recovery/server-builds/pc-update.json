@@ -1,8 +1,8 @@
 {
-  "version": "1.4.291",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.291.zip",
-  "sha256": "3be52428261d866c2cc851715920fd03869ee07df64e9893ad30dbdb1178be2b",
-  "exe_sha256": "ca73746fa1950e87c8af9d04aca5b1fd51dd19e2a7fbb3f944b95ed370baed56",
-  "bytes": 43972351,
-  "notes": "출하기록 목록에서 사진, 파일, 영상 개수를 구분해 보여 줍니다. 분할 출고는 차수별 첨부를 합산합니다."
+  "version": "1.4.292",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.292.zip",
+  "sha256": "cf53bcfb3b63f16327ad71144669c3d99b38d6eb02b100a6f84f9069dd573a45",
+  "exe_sha256": "02f21e5f48067f6f647d67c7af39cca1d50431c8829603bd050dd84b67ebea4d",
+  "bytes": 43975651,
+  "notes": "작업자 수주 카드에서 ERP 로봇 품번별 수주수량과 총수량을 조회할 수 있습니다."
 }
