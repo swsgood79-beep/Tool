@@ -1,12 +1,12 @@
-# 알파작업완료확인 · PC v1.4.290 / 앱 v1.0.14
+# 알파작업완료확인 · PC v1.4.291 / 앱 v1.0.14
 
 직교로봇 제작 현장의 **수주 확인 → 작업자 검사 신청 → 관리자 검사 → 출하사진 등록 → 기록 보관**을 관리하는 프로그램입니다. 회사 PC에서 서버를 실행하고 작업자·관리자는 휴대폰과 다른 PC에서 같은 자료를 확인합니다.
 
 | 다운로드·안내 | 링크 |
 |---|---|
-| **회사 PC 프로그램 v1.4.290** | [Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.290.zip) |
+| **회사 PC 프로그램 v1.4.291** | [Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.291.zip) |
 | **관리자 Android 앱 v1.0.14** | [APK 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaAdmin-Android-v1.0.14.apk) |
-| **전체 복구 소스 · PC 1.4.290 / 앱 1.0.14 / 작업자 웹 1.4.289** | [소스 ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-source-PC-v1.4.290-App-v1.0.14.zip) |
+| **전체 복구 소스 · PC 1.4.291 / 앱 1.0.14 / 작업자 웹 1.4.289** | [소스 ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-source-PC-v1.4.291-App-v1.0.14.zip) |
 | 작업자 웹 | [작업자 페이지 소스](https://github.com/swsgood79-beep/Tool/tree/gh-pages) |
 | 처음 설치·업데이트 | [빠른 시작](https://github.com/swsgood79-beep/Tool/blob/recovery-v2.39.1/recovery/server-v2.39.1/START-HERE.md) |
 | 관리자 앱·Firebase 설정 | [관리자 앱 설정 안내](https://github.com/swsgood79-beep/Tool/blob/recovery-v2.39.1/recovery/server-v2.39.1/ANDROID-ADMIN-SETUP.md) |
@@ -14,7 +14,13 @@
 
 현재 개발 자료는 **`recovery-v2.39.1` 브랜치의 `recovery/server-v2.39.1`**에 있습니다. [소스 보기](https://github.com/swsgood79-beep/Tool/tree/recovery-v2.39.1/recovery/server-v2.39.1) · [버전별 다운로드 목록](https://github.com/swsgood79-beep/Tool/tree/recovery-v2.39.1/recovery/server-builds). PC 프로그램과 APK는 버전 번호를 따로 사용합니다.
 
-## 이번 업데이트 · 관리자 앱 1.0.14
+## 이번 업데이트 · PC 1.4.291
+
+- 관리자와 작업자의 출하기록 목록에서 사진 수 옆에 첨부 파일과 영상 개수를 따로 표시합니다. 파일이나 영상이 없으면 해당 항목은 숨깁니다.
+- 분할 출고 보관 기록은 차수별 첨부를 합산합니다. 같은 첨부와 영상 재생용 사본은 중복 집계하지 않습니다.
+- 기존 관리자 앱 1.0.14와 작업자 앱을 그대로 사용하시면 됩니다.
+
+## 이전 업데이트 · 관리자 앱 1.0.14
 
 - 고정 주소로 접속할 수 있습니다. 1.0.12 이하에서는 앱 오른쪽 위 **⋮ → 앱 업데이트 확인**을 눌러 주세요.
 - 1.0.14부터는 앱을 열 때 새 버전을 확인하고 자동으로 내려받습니다. 설치 파일의 서명과 무결성을 확인하고, 입력 중인 작업이 끝나면 Android 설치 화면을 엽니다. 휴대폰의 설치 확인은 직접 눌러 주세요.
