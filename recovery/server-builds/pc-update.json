@@ -1,8 +1,8 @@
 {
-  "version": "1.4.289",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.289.zip",
-  "sha256": "a5388dbf4ee2b4dce3c588cb372bf0e9227d815e4327fd5db88e936813b492e0",
-  "exe_sha256": "dbdd51c3b33f62b68c7442f961611ae8ddb3ad5a5b54a076589765ec12ef63b7",
-  "bytes": 43965967,
-  "notes": "작업자 화면 이동 시 같은 버전의 스크립트와 스타일을 재사용합니다. 업무 화면 및 데이터는 매번 새로 불러옵니다."
+  "version": "1.4.290",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.290.zip",
+  "sha256": "523c158604cccd3ffba7a1b2509a3d6e46df2ea5f1b3347aa9c8ae3ec3a7efd3",
+  "exe_sha256": "e80e5746060fad70858dfa7c7eefad4459752dd532bb3d92a4b3790c59aa88ed",
+  "bytes": 43970089,
+  "notes": "누적 수주와 검사 기록 조회를 개선합니다. 관리자 앱 1.0.13은 고정 주소 접속을 지원합니다."
 }
