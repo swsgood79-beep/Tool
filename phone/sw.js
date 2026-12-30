@@ -1,7 +1,7 @@
 'use strict';
 const CACHE='alpha-phone-v4';
 const HOME=new URL('./',self.location).href;
-const ASSETS=['./','index.html','push.js','phone.css','push.js?v=20261108-queue','phone.css?v=20261108-queue','icon.svg','../style.css'].map(p=>new URL(p,self.location).href);
+const ASSETS=['./','index.html','push.js','phone.css','push.js?v=20261230-queue','phone.css?v=20261108-queue','icon.svg','../style.css'].map(p=>new URL(p,self.location).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([self.clients.claim(),caches.delete('alpha-phone-v1'),caches.delete('alpha-phone-v2'),caches.delete('alpha-phone-v3')])));
 // This worker controls /Tool/phone/ only; never caches or intercepts the printed work QR relay.

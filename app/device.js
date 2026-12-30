@@ -51,7 +51,7 @@
     form.remove();
   }
   window.alphaDeviceLogin = async (board, endpoint, current) => {
-    if (!/^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(endpoint) ||
+    if (!/^https:\/\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com|server\.alphaworkapp\.com)$/.test(endpoint) ||
         !/^[A-Za-z0-9_-]{43}$/.test(board)) throw Error('origin');
     let device;
     try { device = await prepare(board); }

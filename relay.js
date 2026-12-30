@@ -17,7 +17,7 @@
     try {
       const u = new URL(value);
       if (u.protocol !== 'https:' || u.username || u.password || u.port || u.search || u.hash || u.pathname !== '/') return null;
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(u.hostname)) return null;
+      if (!/^(?:[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com|server\.alphaworkapp\.com)$/.test(u.hostname)) return null;
       if (value !== u.origin) return null;
       return u.origin;
     } catch (_) { return null; }

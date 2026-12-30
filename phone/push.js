@@ -4,7 +4,7 @@
  const params=new URLSearchParams(location.hash.slice(1));
  const endpoint=params.get('endpoint'),token=params.get('token'),key=params.get('key');
  const validKey=s=>/^[A-Za-z0-9_-]{43}$/.test(s||'');
- function validOrigin(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.pathname==='/'&&!u.search&&!u.hash&&/^[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(u.hostname)}catch(_){return false}}
+ function validOrigin(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.pathname==='/'&&!u.search&&!u.hash&&/^(?:[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com|server\.alphaworkapp\.com)$/.test(u.hostname)}catch(_){return false}}
  const pairing=validOrigin(endpoint)&&validKey(token)&&/^[A-Za-z0-9_-]{87}$/.test(key||'');
  let enrolling=pairing;
  const supported=isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
