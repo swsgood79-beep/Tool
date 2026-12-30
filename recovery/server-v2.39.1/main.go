@@ -319,6 +319,8 @@ func (a *App) renderTemplate(w http.ResponseWriter, t *template.Template, name s
 	s = a.workerAppMarkup(s, name, v)
 	if name == "shipping-early.html" && speechRoot["WorkerEarly"] == true {
 		s = lightWorkerPhotoPage(s)
+	} else if workerAlarm && a.state.Integration.Connection.PublicURL == fixedOrigin {
+		s = nativeStaticVersions(s)
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Write([]byte(s))
@@ -675,6 +677,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/recovery.css" && r.Method == "GET" {
+		allowNativeStatic(w, r, "recovery.css")
 		w.Header().Set("Content-Type", "text/css")
 		fmt.Fprint(w, `.recovery-banner{padding:10px 16px;background:#fff1c2;color:#473700;text-align:center;font:13px sans-serif}.recovery-banner a{color:#173d79;text-decoration:underline;margin:0 4px}.shipping-calendar .calendar-designer{display:inline-flex;align-items:center;min-height:30px;padding:5px 8px;border:1px solid #9bcfb8;border-radius:8px;background:#e2f6ed;color:#126849;font-size:11px;font-weight:700;line-height:18px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}.shipping-calendar a.calendar-designer:active{background:#c8eddd}.shipping-calendar a.calendar-designer:focus-visible{outline:3px solid #4aa881;outline-offset:2px}`)
 		return

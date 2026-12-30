@@ -220,6 +220,7 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 				return true
 			}
 		case "status":
+			today := day(time.Now())
 			active := []int64{}
 			stages := []any{}
 			completed := []any{}
@@ -228,7 +229,7 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 				if p.Hidden {
 					continue
 				}
-				v := a.projectView(p)
+
 				pending := []string{}
 				if p.Setting.Pending {
 					pending = append(pending, "setting")
@@ -237,13 +238,14 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 					pending = append(pending, "shipping")
 				}
 				item := map[string]any{"id": p.ID, "revision": p.Revision, "generation": p.Generation, "pending": pending}
-				if v.Completed {
+				if p.Shipping.Completed != nil || p.LegacyCompleted {
 					completed = append(completed, item)
 				} else {
 					active = append(active, p.ID)
 					stages = append(stages, item)
 				}
-				if v.CompletedToday {
+				if p.Shipping.Completed != nil && day(*p.Shipping.Completed) == today {
+					v := a.projectView(p)
 					url := ""
 					if v.HasSpecialInstructions {
 						url = "/project-info/" + a.state.Board + "/" + fmtID(p.ID)
@@ -251,7 +253,7 @@ func (a *App) worker(w http.ResponseWriter, r *http.Request) bool {
 					shipments = append(shipments, map[string]any{"project_id": p.ID, "number": p.Number, "name": p.Name, "info_url": url, "photo_count": len(v.Photos), "setting_worker": p.Setting.Worker, "shipping_worker": p.Shipping.Worker, "supplied_materials": v.SuppliedMaterials, "supplied_materials_color": v.SuppliedMaterialsColor})
 				}
 			}
-			jsonReply(w, map[string]any{"active": active, "stages": stages, "completed_due": completed, "shipments": shipments, "date": day(time.Now()), "schedule": "복구 서버 · 수동 납기일 기준"})
+			jsonReply(w, map[string]any{"active": active, "stages": stages, "completed_due": completed, "shipments": shipments, "date": today, "schedule": "복구 서버 · 수동 납기일 기준"})
 			return true
 		case "card", "project-info", "project-photo":
 			if len(parts) >= 3 {
