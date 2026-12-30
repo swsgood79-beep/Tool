@@ -1,8 +1,8 @@
 {
-  "version": "1.4.288",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.288.zip",
-  "sha256": "cb23264786e51c5f63900db853f4a94a7f4360ee61076eb52c2c384fd7acebbc",
-  "exe_sha256": "8d1bf2eaf9e9bade9d1f0eaea4df3d6e756f4bc840c490070a2cbd359875dfd9",
-  "bytes": 43965619,
-  "notes": "고정 터널이 설치된 PC에서 server.alphaworkapp.com으로 자동 연결합니다. 기존 작업자 앱과 QR을 그대로 사용하세요."
+  "version": "1.4.289",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.289.zip",
+  "sha256": "a5388dbf4ee2b4dce3c588cb372bf0e9227d815e4327fd5db88e936813b492e0",
+  "exe_sha256": "dbdd51c3b33f62b68c7442f961611ae8ddb3ad5a5b54a076589765ec12ef63b7",
+  "bytes": 43965967,
+  "notes": "작업자 화면 이동 시 같은 버전의 스크립트와 스타일을 재사용합니다. 업무 화면 및 데이터는 매번 새로 불러옵니다."
 }
