@@ -21,7 +21,12 @@ func issuanceLimited(line string) bool {
 }
 
 // Caller holds App.mu. Only the deadline and escalation counter survive restart.
-func (a *App) limitPath() string { return filepath.Join(a.dir, "tunnel-429.json") }
+func (a *App) limitPath() string {
+	if a.fixedLocked() {
+		return filepath.Join(a.dir, "fixed-429.json")
+	}
+	return filepath.Join(a.dir, "tunnel-429.json")
+}
 func (a *App) limitLocked() *tunnelLimit {
 	if a.internetAuto == nil {
 		a.internetAuto = &internetAutoState{}

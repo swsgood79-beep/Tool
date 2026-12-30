@@ -111,7 +111,12 @@ func (a *App) startTunnel() {
 	trace.mu.Lock()
 	trace.attempt++
 	trace.mu.Unlock()
-	trace.record("연결 시작 · cloudflared 2026.10.7 · HTTP/2")
+	fixed := a.fixedLocked()
+	if fixed {
+		trace.record("고정 터널 시작 · Windows 서비스")
+	} else {
+		trace.record("연결 시작 · cloudflared 2026.10.7 · HTTP/2")
+	}
 	a.integration.CancelTunnel = cancel
 	a.integration.TunnelStatus = "인터넷 연결 준비 중"
 	a.integration.TunnelSession = token()
@@ -137,6 +142,10 @@ func (a *App) startTunnel() {
 				}
 			}
 		}()
+		if fixed {
+			a.runFixedTunnel(ctx, trace)
+			return
+		}
 		tool, e := a.cloudTool(ctx)
 		if e != nil {
 			a.mu.Lock()
@@ -370,7 +379,12 @@ func networkReason(err error) string {
 	}
 }
 func (a *App) probeAddress(ctx context.Context, endpoint, board, session string) string {
-	req, err := http.NewRequestWithContext(ctx, "GET", endpoint+"/ready/"+board, nil)
+	started := time.Now()
+	path := "/ready/" + board
+	if endpoint == fixedOrigin {
+		path = "/ready-fixed"
+	}
+	req, err := http.NewRequestWithContext(ctx, "GET", endpoint+path, nil)
 	if err != nil {
 		return "주소 형식 오류"
 	}
@@ -396,12 +410,22 @@ func (a *App) probeAddress(ctx context.Context, endpoint, board, session string)
 	if err != nil {
 		return "응답 읽기 실패"
 	}
-	var v struct{ Application, Session string }
+	var v struct {
+		Application, Session string
+		PCMs                 int64
+	}
 	if json.Unmarshal(data, &v) != nil || v.Application != "wanryotalk" {
 		return "알파 PC 응답 확인 실패"
 	}
 	if session == "" || !equal(v.Session, session) {
 		return "연결 세션 불일치"
+	}
+	if endpoint == fixedOrigin {
+		total := time.Since(started).Milliseconds()
+		a.mu.Lock()
+		trace := a.integration.trace
+		a.mu.Unlock()
+		trace.record(fmt.Sprintf("응답 확인 · PC 내부 %dms · Cloudflare 경유 전체 %dms", v.PCMs, total))
 	}
 	return ""
 }
@@ -536,4 +560,38 @@ func (a *App) watchExternal(ctx context.Context, endpoint string, normal, retry 
 		delay = retry
 		a.progress(ctx, fmt.Sprintf("연결 재확인 %d/3 · %s", failures, reason))
 	}
+}
+
+const fixedHost = "server.alphaworkapp.com"
+const fixedOrigin = "https://" + fixedHost
+
+var fixedServiceAvailable = func() bool { return false }
+
+func (a *App) fixedLocked() bool {
+	return !a.testMode && a.state.Integration.Connection.Provider == "pages" && fixedServiceAvailable()
+}
+
+// Windows owns the connector. Only publish after the external probe returns this PC's session.
+func (a *App) runFixedTunnel(ctx context.Context, trace *tunnelTrace) {
+	a.mu.Lock()
+	a.state.Integration.Connection.PublicURL = fixedOrigin
+	a.mu.Unlock()
+	reason := ""
+	if err := a.connectExternal(ctx, fixedOrigin, "pages"); err != nil {
+		reason = err.Error()
+	} else {
+		trace.record("고정 주소 검증 및 QR 게시 완료")
+		reason = a.watchExternal(ctx, fixedOrigin, 30*time.Second, 8*time.Second)
+	}
+	a.mu.Lock()
+	a.state.Integration.Connection.PublicURL = ""
+	a.integration.TunnelStatus = "인터넷 연결 종료"
+	if reason != "" && ctx.Err() == nil {
+		a.integration.TunnelStatus = "연결 실패: " + reason
+		trace.record("고정 터널 · " + reason)
+	}
+	a.mu.Unlock()
+	cleanup, end := context.WithTimeout(context.Background(), 15*time.Second)
+	defer end()
+	a.publishPointer(cleanup, false)
 }

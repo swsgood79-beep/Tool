@@ -19,7 +19,7 @@ func browserReconnectInstallation(board string) string {
 }
 
 func validBrowserReconnectOrigin(origin string) bool {
-	return origin != "" && cloudURL.FindString(origin) == origin
+	return origin == fixedOrigin || origin != "" && cloudURL.FindString(origin) == origin
 }
 
 // The old PC page pins the public key. A different tunnel cannot receive a

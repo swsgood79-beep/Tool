@@ -62,7 +62,7 @@ async function findVerifiedOrigin(config) {
     const endpoint = data.endpoint;
     if (data.application !== 'wanryotalk' || data.version !== 1 || data.online !== true ||
         data.installation !== config.installation || typeof endpoint !== 'string' || endpoint === self.location.origin ||
-        !/^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(endpoint)) return null;
+        !/^https:\/\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com|server\.alphaworkapp\.com)$/.test(endpoint)) return null;
     const nonce = toBase64url(crypto.getRandomValues(new Uint8Array(32)));
     const challenge = await reconnectFetch(endpoint + '/browser-reconnect/challenge?nonce=' + nonce);
     if (!challenge.ok) return null;

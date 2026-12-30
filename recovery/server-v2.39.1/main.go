@@ -631,6 +631,17 @@ func run() error {
 	return nil
 }
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	started := time.Now()
+	if r.Host == fixedHost && strings.HasPrefix(r.URL.Path, "/work/") {
+		defer func() {
+			if took := time.Since(started); took >= time.Second {
+				a.mu.Lock()
+				trace := a.integration.trace
+				a.mu.Unlock()
+				trace.record(fmt.Sprintf("작업 화면 PC 처리 및 전송 지연 %dms", took.Milliseconds()))
+			}
+		}()
+	}
 	if a.testMode && blockedTestRoute(r.URL.Path) && !(r.URL.Path == "/mobile-admin/passkey/finish" && localRequest(r)) {
 		http.Error(w, "격리 테스트판입니다. 기존 운영 서비스에 영향을 주지 않도록 휴대폰·지문·외부 연결·원격 백업은 꺼져 있습니다.", http.StatusForbidden)
 		return
@@ -682,7 +693,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					w.Header().Set("Service-Worker-Allowed", "/")
 					policy := workerServiceWorkerCSP()
 					if r.URL.Path == browserReconnectServiceWorker {
-						policy = strings.Replace(policy, "connect-src ", "connect-src https://*.trycloudflare.com ", 1)
+						policy = strings.Replace(policy, "connect-src ", "connect-src https://*.trycloudflare.com https://server.alphaworkapp.com ", 1)
 					}
 					w.Header().Set("Content-Security-Policy", policy)
 				}
@@ -765,6 +776,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.workerAppHTTP(w, r) {
+		return
+	}
+	if r.Method == "GET" && r.URL.Path == "/ready-fixed" && r.Host == fixedHost && a.state.Integration.Connection.PublicURL == fixedOrigin {
+		w.Header().Set("Cache-Control", "no-store")
+		jsonReply(w, map[string]any{"application": "wanryotalk", "session": a.integration.TunnelSession, "pcMs": time.Since(started).Milliseconds()})
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/ready/") {

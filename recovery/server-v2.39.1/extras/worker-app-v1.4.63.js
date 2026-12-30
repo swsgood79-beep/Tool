@@ -10,7 +10,7 @@ if(cfg.dataset.device==='1'){
   const a=e.target.closest('a.worker-login-button,a.design-menu-link');
   if(!a||!e.isTrusted||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||a.href!==location.origin+'/login')return;
   if(parent===window){
-   if(location.protocol!=='https:'||!location.hostname.endsWith('.trycloudflare.com'))return;
+   if(location.protocol!=='https:'||(!location.hostname.endsWith('.trycloudflare.com')&&location.hostname!=='server.alphaworkapp.com'))return;
    e.preventDefault();
    location.assign(parentOrigin+'/Tool/app/#k='+board+'&signin=1');
   }else if(deviceReady){
