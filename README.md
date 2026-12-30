@@ -1,12 +1,12 @@
-# 알파작업완료확인 · PC v1.4.292 / 앱 v1.0.14
+# 알파작업완료확인 · PC v1.4.293 / 앱 v1.0.14
 
 직교로봇 제작 현장의 **수주 확인 → 작업자 검사 신청 → 관리자 검사 → 출하사진 등록 → 기록 보관**을 관리하는 프로그램입니다. 회사 PC에서 서버를 실행하고 작업자·관리자는 휴대폰과 다른 PC에서 같은 자료를 확인합니다.
 
 | 다운로드·안내 | 링크 |
 |---|---|
-| **회사 PC 프로그램 v1.4.292** | [Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.292.zip) |
+| **회사 PC 프로그램 v1.4.293** | [Windows ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.293.zip) |
 | **관리자 Android 앱 v1.0.14** | [APK 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaAdmin-Android-v1.0.14.apk) |
-| **전체 복구 소스 · PC 1.4.292 / 앱 1.0.14 / 작업자 웹 1.4.289** | [소스 ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-source-PC-v1.4.292-App-v1.0.14.zip) |
+| **전체 복구 소스 · PC 1.4.293 / 앱 1.0.14 / 작업자 웹 1.4.289** | [소스 ZIP 다운로드](https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-source-PC-v1.4.293-App-v1.0.14.zip) |
 | 작업자 웹 | [작업자 페이지 소스](https://github.com/swsgood79-beep/Tool/tree/gh-pages) |
 | 처음 설치·업데이트 | [빠른 시작](https://github.com/swsgood79-beep/Tool/blob/recovery-v2.39.1/recovery/server-v2.39.1/START-HERE.md) |
 | 관리자 앱·Firebase 설정 | [관리자 앱 설정 안내](https://github.com/swsgood79-beep/Tool/blob/recovery-v2.39.1/recovery/server-v2.39.1/ANDROID-ADMIN-SETUP.md) |
@@ -14,7 +14,13 @@
 
 현재 개발 자료는 **`recovery-v2.39.1` 브랜치의 `recovery/server-v2.39.1`**에 있습니다. [소스 보기](https://github.com/swsgood79-beep/Tool/tree/recovery-v2.39.1/recovery/server-v2.39.1) · [버전별 다운로드 목록](https://github.com/swsgood79-beep/Tool/tree/recovery-v2.39.1/recovery/server-builds). PC 프로그램과 APK는 버전 번호를 따로 사용합니다.
 
-## 이번 업데이트 · PC 1.4.292
+## 이번 업데이트 · PC 1.4.293
+
+- 기존 보관 수주를 포함해 출하 상세 화면과 엑셀 상세 시트에 ERP 로봇 품번별 수주수량과 총수량을 표시합니다.
+- 출하 목록은 그대로 유지합니다. 분할 출고는 수주 전체 기준이며 ERP 조회가 실패해도 기존 자료를 열고 저장할 수 있습니다.
+- 기존 관리자 앱과 작업자 앱을 그대로 사용하시면 됩니다.
+
+## 이전 업데이트 · PC 1.4.292
 
 - 작업자 수주 카드의 제목이나 빈 곳을 누르면 ERP에서 해당 수주번호의 로봇 품번과 수주수량을 조회합니다.
 - 같은 품번은 한 줄로 합산하고 전체 수량을 표시합니다. 사급품, 미입고, 검사, 사진 등록 버튼은 기존대로 사용할 수 있습니다.
