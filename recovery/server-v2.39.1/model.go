@@ -488,14 +488,21 @@ type ProjectView struct {
 }
 
 func (a *App) projectView(p Project) ProjectView {
+	return a.indexedProjectView(p, nil)
+}
+func (a *App) indexedProjectView(p Project, x *viewIndex) ProjectView {
+	designers, clients := a.state.Designers, a.state.ClientNotes
+	if x != nil {
+		designers, clients = x.designers[p.DesignerID], x.clients[p.ClientID]
+	}
 	p.SuppliedMaterials = firstMaterialLine(p.SuppliedMaterials)
-	for _, d := range a.state.Designers {
+	for _, d := range designers {
 		if p.DesignerID == d.ID {
 			p.DesignerName = d.Name
 			p.DesignerPhone = d.Phone
 		}
 	}
-	for _, c := range a.state.ClientNotes {
+	for _, c := range clients {
 		if p.ClientID == c.ID {
 			p.SpecialInstructions = c.Text
 			sourcePhotos := selectedClientPhotos(p, c)
@@ -513,8 +520,12 @@ func (a *App) projectView(p Project) ProjectView {
 	if p.RejectedInspection == "setting" || p.RejectedInspection == "shipping" || p.RejectedInspection == "combined" {
 		v.RejectionMessage = stageLabel(p.RejectedInspection) + " 신청이 반려되었습니다. 확인 후 다시 신청해 주세요."
 	}
-	v.LotViews = a.deliveryViews(p)
-	v.ShippingRecordMissing = shippingRecordRecoverable(&a.state, p)
+	v.LotViews = a.indexedDeliveryViews(p, x)
+	if x == nil {
+		v.ShippingRecordMissing = shippingRecordRecoverable(&a.state, p)
+	} else {
+		v.ShippingRecordMissing = !p.Hidden && p.Setting.Completed != nil && p.Shipping.Completed != nil && p.Shipping.EventID > 0 && !x.shipments[shipmentKey{p.ID, p.Shipping.EventID}]
+	}
 	v.Inspections = []InspectionView{{"setting", "세팅검사", p.SettingForm, 1, p.Setting, false}, {"shipping", "출하검사", p.ShippingForm, 2, p.Shipping, p.Setting.Completed == nil}}
 	if len(p.DeliveryLots) > 0 {
 		v.Inspections = v.Inspections[:1]
@@ -522,14 +533,15 @@ func (a *App) projectView(p Project) ProjectView {
 	return v
 }
 func (a *App) view(csrf string) map[string]any {
-	projects := []ProjectView{}
+	x := indexView(&a.state)
+	projects := make([]ProjectView, 0, len(a.state.Projects))
 	shipments := []ShipmentSummary{}
 	requests := []Event{}
 	events := []Event{}
 	unread := 0
 	var through int64
 	for _, p := range a.state.Projects {
-		v := a.projectView(p)
+		v := a.indexedProjectView(p, x)
 		projects = append(projects, v)
 		if v.CompletedToday {
 			infoURL := ""
@@ -540,7 +552,7 @@ func (a *App) view(csrf string) map[string]any {
 		}
 	}
 	sort.SliceStable(projects, func(i, j int) bool {
-		a, b := projects[i], projects[j]
+		a, b := &projects[i], &projects[j]
 		if a.ShippingDueDate != b.ShippingDueDate {
 			if a.ShippingDueDate == "" {
 				return false
@@ -560,7 +572,7 @@ func (a *App) view(csrf string) map[string]any {
 		if e.Rejected {
 			e.InspectionName = eventInspectionLabel(e) + " 반려"
 		}
-		if p := a.state.project(e.ProjectID); p != nil {
+		if p := x.orders[e.ProjectID]; p != nil {
 			e.Order = p.Number
 			e.Project = p.Name
 			e.Active = !p.Hidden && p.Shipping.Completed == nil

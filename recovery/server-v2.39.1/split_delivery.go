@@ -67,11 +67,18 @@ func (p Project) DeliverySummary() string {
 	}
 	return label
 }
-func (a *App) deliveryViews(p Project) []DeliveryView {
+func (a *App) deliveryViews(p Project) []DeliveryView { return a.indexedDeliveryViews(p, nil) }
+func (a *App) indexedDeliveryViews(p Project, x *viewIndex) []DeliveryView {
 	out := []DeliveryView{}
 	for _, l := range p.DeliveryLots {
 		v := DeliveryView{DeliveryLot: l}
-		if r := deliveryRecord(&a.state, p, l); r != nil {
+		var r *ShippingRecord
+		if x == nil {
+			r = deliveryRecord(&a.state, p, l)
+		} else {
+			r = x.lots[lotKey{shipmentKey{p.ID, l.Inspection.EventID}, p.DeliveryGroup, l.ID}]
+		}
+		if r != nil {
 			v.RecordID = r.ID
 			v.PhotoDone = r.ArchivedAt != nil
 		}
