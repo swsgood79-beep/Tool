@@ -22,6 +22,7 @@ type desktopEvent struct {
 type desktopView struct {
 	Connection, WorkerURL, ReportPath, History, Storage string
 	Connected                                           bool
+	ConnectionBlocked                                   bool
 	SpeechMuted, WebSpeech                              bool
 	Unread                                              int
 	Events                                              []desktopEvent
@@ -35,6 +36,12 @@ func (a *App) desktopSnapshot() desktopView {
 	if a.testMode {
 		v.Connection = "격리 테스트 · 외부 접속/알림/백업 꺼짐"
 		v.Storage = "테스트 전용 자료 · 기존 원본은 읽거나 쓰지 않음"
+	}
+	if !a.testMode {
+		if msg := a.limitTextLocked(time.Now()); msg != "" {
+			v.Connection = msg
+			v.ConnectionBlocked = true
+		}
 	}
 	if v.Connection == "" {
 		v.Connection = "인터넷 연결 대기"

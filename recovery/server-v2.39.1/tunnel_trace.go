@@ -66,7 +66,7 @@ var tunnelLabels = [][2]string{
 	{"failed to resolve", "주소 확인 실패"}, {"unable to reach the origin", "PC 서버 접근 실패"},
 	{"unexpected eof", "응답 중단"}, {"flag provided but not defined", "지원하지 않는 실행 옵션"},
 	{"address already in use", "포트 사용 중"}, {"panic:", "프로그램 내부 오류"}, {"fatal", "치명적 오류"},
-	{"unable to establish", "터널 연결 실패"}, {"quic", "QUIC"}, {"http2", "HTTP/2"},
+	{"unable to establish", "터널 연결 실패"}, {"protocol quic", "QUIC"}, {"http2", "HTTP/2"},
 }
 
 func (t *tunnelTrace) cloudLine(raw string) {

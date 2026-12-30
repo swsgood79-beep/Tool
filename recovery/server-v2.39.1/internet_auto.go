@@ -14,6 +14,8 @@ type internetAutoState struct {
 	Restoring       bool
 	Attempt, Next   time.Time
 	Failures        int
+	limit           tunnelLimit
+	loadedLimit     bool
 }
 
 func internetRetryDelay(failures int) time.Duration {
@@ -72,7 +74,7 @@ func (a *App) runInternetAuto(ctx context.Context, interval time.Duration, start
 		auto := a.internetAuto
 		shouldStart := false
 		now := time.Now()
-		if !auto.Paused && !auto.Restoring {
+		if !auto.Paused && !auto.Restoring && !now.Before(a.limitLocked().Until) {
 			if a.integration.CancelTunnel == nil && !now.Before(auto.Next) {
 				c := a.state.Integration.Connection
 				if c.Provider == "pages" && c.GitHubToken == "" {

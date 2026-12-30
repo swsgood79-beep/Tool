@@ -625,6 +625,13 @@ func (d *winDesktop) applyDesktopSnapshot(v desktopView) {
 		win("InvalidateRect", d.Controls[idConnectionBadge], 0, 1)
 	}
 	d.set(idStatus, v.Connection)
+	if v.ConnectionBlocked != d.Last.ConnectionBlocked {
+		var enable uintptr = 1
+		if v.ConnectionBlocked {
+			enable = 0
+		}
+		win("EnableWindow", d.Controls[idConnect], enable)
+	}
 	d.set(idStore, v.Storage)
 	d.set(idHistory, v.History)
 	d.set(idUnread, fmt.Sprintf("안 읽은 알림 %d", v.Unread))

@@ -80,7 +80,7 @@ func (a *App) startTunnel() {
 	}
 
 	a.mu.Lock()
-	if a.integration.CancelTunnel != nil {
+	if a.integration.CancelTunnel != nil || time.Now().Before(a.limitLocked().Until) {
 		a.mu.Unlock()
 		return
 	}
@@ -177,9 +177,10 @@ func (a *App) startTunnel() {
 		// A full Windows pipe must never block tunnel registration.
 		urls := make(chan string, 1)
 		drained := make(chan struct{})
+		limited := false
 		go func() {
 			defer close(drained)
-			if err := scanCloudLog(pipe, urls, trace); err != nil {
+			if err := scanIssuance(pipe, urls, trace, &limited); err != nil {
 				trace.record("로그 읽기 실패")
 			} else {
 				trace.record("로그 스트림 끝")
@@ -232,6 +233,10 @@ func (a *App) startTunnel() {
 			trace.record("종료 코드 없음")
 		}
 		a.mu.Lock()
+		if limited {
+			a.throttleLocked(time.Now())
+			lastFailure = "Cloudflare HTTP 429 · 요청 제한"
+		}
 		a.state.Integration.Connection.PublicURL = ""
 		if lastFailure != "" {
 			a.integration.TunnelStatus = "연결 실패: " + lastFailure
@@ -303,6 +308,9 @@ func (a *App) publishPointer(ctx context.Context, online bool) error {
 
 func scanTunnel(reader io.Reader, urls chan<- string) { scanCloudLog(reader, urls, nil) }
 func scanCloudLog(reader io.Reader, urls chan<- string, trace *tunnelTrace) error {
+	return scanIssuance(reader, urls, trace, nil)
+}
+func scanIssuance(reader io.Reader, urls chan<- string, trace *tunnelTrace, limited *bool) error {
 	scan := bufio.NewScanner(reader)
 	scan.Buffer(make([]byte, 4096), 128<<10)
 	found := false
@@ -311,8 +319,15 @@ func scanCloudLog(reader io.Reader, urls chan<- string, trace *tunnelTrace) erro
 		if found {
 			continue
 		}
+		if limited != nil && issuanceLimited(scan.Text()) {
+			*limited = true
+			continue
+		}
 		for _, endpoint := range cloudURL.FindAllString(scan.Text(), -1) {
 			if strings.Contains(endpoint, "-") {
+				if limited != nil {
+					*limited = false
+				}
 				urls <- endpoint
 				found = true
 				break
@@ -325,7 +340,10 @@ func (a *App) progress(ctx context.Context, msg string) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if ctx.Err() == nil {
-		if a.internetAuto != nil && a.integration.TunnelStatus == "외부 접속 연결됨" && msg != "외부 접속 연결됨" {
+		if msg == "외부 접속 연결됨" {
+			a.clearThrottleLocked()
+		}
+		if a.internetAuto != nil && (a.integration.TunnelStatus == "외부 접속 연결됨" && msg != "외부 접속 연결됨" || strings.HasPrefix(msg, "외부 주소 확인")) {
 			a.internetAuto.Attempt = time.Now()
 		}
 		a.integration.trace.record(msg)
@@ -391,24 +409,43 @@ func (a *App) connectExternal(ctx context.Context, endpoint, provider string) er
 	a.mu.Lock()
 	board, session := a.state.Board, a.integration.TunnelSession
 	a.mu.Unlock()
-	probe, stop := context.WithTimeout(ctx, 90*time.Second)
-	defer stop()
+	deadline := time.Now().Add(90 * time.Second)
 	reason := "응답 대기"
 	for i := 1; ; i++ {
 		a.progress(ctx, fmt.Sprintf("외부 주소 확인 %d회 · %s", i, reason))
-		shot, end := context.WithTimeout(probe, 14*time.Second)
+		shot, end := context.WithTimeout(ctx, 14*time.Second)
 		result := a.probeAddress(shot, endpoint, board, session)
 		end()
-		if result == "" && probe.Err() == nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if result == "" {
 			break
 		}
-		if probe.Err() == nil {
-			reason = result
+		reason = result
+		if result == "Cloudflare HTTP 429" {
+			if !a.waitLimitedProbe(ctx) {
+				return ctx.Err()
+			}
+			deadline = time.Now().Add(90 * time.Second)
+			continue
 		}
+		delay := time.Second
+		if time.Now().After(deadline) {
+			if !strings.Contains(reason, "DNS") {
+				return errors.New("외부 주소 · " + reason)
+			}
+			delay = 20 * time.Second
+		}
+		a.mu.Lock()
+		if a.internetAuto != nil {
+			a.internetAuto.Attempt = time.Now()
+		}
+		a.mu.Unlock()
 		select {
-		case <-probe.Done():
-			return errors.New("외부 주소 · " + reason)
-		case <-time.After(time.Second):
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(delay):
 		}
 	}
 	if provider != "pages" {
@@ -476,6 +513,20 @@ func (a *App) watchExternal(ctx context.Context, endpoint string, normal, retry 
 			}
 			delay = normal
 			failures = 0
+			continue
+		}
+		if reason == "Cloudflare HTTP 429" {
+			a.progress(ctx, "외부 연결 재확인 · HTTP 429")
+			if !a.waitLimitedProbe(ctx) {
+				return ""
+			}
+			a.mu.Lock()
+			if a.internetAuto != nil {
+				a.internetAuto.Attempt = time.Now()
+			}
+			a.mu.Unlock()
+			failures = 1
+			delay = 0
 			continue
 		}
 		failures++
