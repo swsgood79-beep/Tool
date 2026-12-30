@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>AlphaClaims.Dashboard</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Data.cs;Workbook.cs;App.cs"/>
+    <Reference Include="System.Windows.Forms"/>
+    <Reference Include="System.Drawing"/>
+    <Reference Include="System.IO.Compression"/>
+    <Reference Include="System.Data"/>
+  </ItemGroup>
+</Project>
