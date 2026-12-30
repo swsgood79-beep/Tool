@@ -18,6 +18,7 @@ const shippingPhotoLimit = 50
 // An independent snapshot, captured in the approval transaction. The live schedule
 // remains a projection of the connected sheet and never owns archive records.
 type ShippingRecord struct {
+	robots                        shippingRobotResult
 	UnifiedInspections            []UnifiedInspection `json:"-"`
 	UnifiedNotes                  []string            `json:"-"`
 	OverviewPhotoCount            int                 `json:"-"`
@@ -267,6 +268,10 @@ func (a *App) shippingRecordsHTTP(w http.ResponseWriter, r *http.Request) bool {
 		record := shippingRecord(&a.state, rest[0])
 		if record == nil {
 			http.NotFound(w, r)
+			return true
+		}
+		if len(rest) == 2 && rest[1] == "robot-items" && r.Method == "GET" {
+			a.shippingRobotHTTP(w, r, record, admin, csrf)
 			return true
 		}
 		if record.DeliveryID != "" {

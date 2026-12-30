@@ -54,6 +54,13 @@ func erpDBPowerShellCommand(ctx context.Context, folder string) *exec.Cmd {
 	if order, ok := ctx.Value(robotOrderKey{}).(string); ok {
 		prefix += "$RobotOrder='" + strings.ReplaceAll(order, "'", "''") + "'\n"
 	}
+	if orders, ok := ctx.Value(robotBatchKey{}).([]string); ok && len(orders) > 1 {
+		values := make([]string, len(orders))
+		for i, order := range orders {
+			values[i] = "'" + strings.ReplaceAll(order, "'", "''") + "'"
+		}
+		prefix += "$RobotBatch=@(" + strings.Join(values, ",") + ")\n"
+	}
 	script := prefix + "$ERPFolder='" + strings.ReplaceAll(folder, "'", "''") + "'\n" + strings.Replace(erpDBScript, "# CERTIFICATE_SCRIPT", erpCertificateScript, 1)
 	units := utf16.Encode([]rune(erpDBBootstrap))
 	encoded := make([]byte, len(units)*2)

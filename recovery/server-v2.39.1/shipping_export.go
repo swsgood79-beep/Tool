@@ -145,6 +145,7 @@ func (a *App) runShippingExport(j *shippingExportJob, records []ShippingRecord) 
 				err = fmt.Errorf("export panic: %v", v)
 			}
 		}()
+		a.prepareShippingRobots(ctx, records)
 		size, books, warnings, err = buildShippingExport(ctx, j.Dir, records, j.CreatedAt, func(p Photo) ([]byte, error) { return shippingExportPhoto(j.SourceDir, p) }, func(done int) { a.mu.Lock(); j.Processed = done; a.mu.Unlock() }, shippingExportLimits{PhotoBytes: 24 << 20, Records: 40, Single: j.RecordID != ""})
 		return err
 	}()

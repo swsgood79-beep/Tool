@@ -1,0 +1,6 @@
+.shipping-robots table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+.shipping-robots :is(th,td){padding:10px 6px;text-align:left;overflow-wrap:anywhere;border-bottom:1px solid #8398ad55}
+.shipping-robots th{background:#679ddd1a}
+.shipping-robots :is(th,td):last-child{width:30%;text-align:right}
+.shipping-robots strong{display:block;text-align:right;padding-top:10px}
+.shipping-robots .muted{margin:4px 0 12px;font-size:13px}

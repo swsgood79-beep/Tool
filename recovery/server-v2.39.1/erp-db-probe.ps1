@@ -47,7 +47,7 @@ try {
  $report.status='failed'
  $report.stage='connect'
  $conn.Open();$report.connected=$true
- if($RobotOrder){
+ if($RobotOrder -or $RobotBatch){
   $report.stage='robot_order'
   $robotSql=@'
 SELECT TOP (2001) R.RCVORD_NO,R.ITM_CD,R.RCV_QTY
@@ -57,7 +57,16 @@ ORDER BY R.RCVORD_SEQ
 '@
   $cmd=$conn.CreateCommand();$cmd.CommandText=$robotSql;$cmd.CommandTimeout=12
   [void]$cmd.Parameters.Add('@unit',[Data.SqlDbType]::VarChar,12);$cmd.Parameters['@unit'].Value='100'
+  if($RobotBatch){
+   $names=@()
+   for($i=0;$i -lt $RobotBatch.Count;$i++){
+    $key='@robot'+$i;$names+=$key
+    [void]$cmd.Parameters.Add($key,[Data.SqlDbType]::VarChar,100);$cmd.Parameters[$key].Value=$RobotBatch[$i]
+   }
+   $cmd.CommandText=$robotSql.Replace('R.RCVORD_NO=@orderNo','R.RCVORD_NO IN ('+($names -join ',')+')')
+  }else{
   [void]$cmd.Parameters.Add('@orderNo',[Data.SqlDbType]::VarChar,100);$cmd.Parameters['@orderNo'].Value=$RobotOrder
+  }
   $rd=$cmd.ExecuteReader();$rows=New-Object 'Collections.Generic.List[object]'
   try{while($rd.Read()){
    if($rows.Count -ge 2000){$report.truncated=$true;break}

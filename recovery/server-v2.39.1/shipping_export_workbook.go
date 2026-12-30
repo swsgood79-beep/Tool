@@ -342,7 +342,7 @@ func (b *exportBook) detail(entry exportEntry, photos []exportPhoto) {
 		b.height(sheet, 6, 19)
 	}
 	b.height(sheet, 9, 5)
-	row := 10
+	row := b.robotSection(sheet, 10, r.robots)
 	b.detailSection(sheet, row, "검사 완료 기록")
 	row++
 	if len(r.UnifiedInspections) > 0 {

@@ -8,6 +8,7 @@
 </nav>
 {{end}}
 <div class="shipment-info"><span>분할 출고 <b>{{len .SplitSiblings}}회</b></span><span>전체 출하사진 <b>{{.SplitPhotoCount}}장</b></span><span>고객사 <b>{{if $r.ClientName}}{{$r.ClientName}}{{else}}미등록{{end}}</b></span></div>
+{{template "shipping-robots" .}}
 <p class="muted">모든 차수의 검사 기록과 출하사진입니다. 차수별 자료는 각각 보존됩니다.</p>
 {{if .ShippingAdmin}}<form class="shipment-export-panel" data-shipping-export method="post" action="/shipping-archive-admin/export"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="record" value="{{$r.ID}}"><button type="submit" class="quiet">이 수주 엑셀 저장</button><p role="status"></p><a data-export-download hidden>준비된 파일 다운로드</a></form>{{end}}
 {{template "split-close-panel" .}}
