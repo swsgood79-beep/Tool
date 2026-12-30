@@ -1,8 +1,8 @@
 {
-  "version": "1.4.290",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.290.zip",
-  "sha256": "523c158604cccd3ffba7a1b2509a3d6e46df2ea5f1b3347aa9c8ae3ec3a7efd3",
-  "exe_sha256": "e80e5746060fad70858dfa7c7eefad4459752dd532bb3d92a4b3790c59aa88ed",
-  "bytes": 43970089,
-  "notes": "누적 수주와 검사 기록 조회를 개선합니다. 관리자 앱 1.0.13은 고정 주소 접속을 지원합니다."
+  "version": "1.4.291",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.291.zip",
+  "sha256": "3be52428261d866c2cc851715920fd03869ee07df64e9893ad30dbdb1178be2b",
+  "exe_sha256": "ca73746fa1950e87c8af9d04aca5b1fd51dd19e2a7fbb3f944b95ed370baed56",
+  "bytes": 43972351,
+  "notes": "출하기록 목록에서 사진, 파일, 영상 개수를 구분해 보여 줍니다. 분할 출고는 차수별 첨부를 합산합니다."
 }
