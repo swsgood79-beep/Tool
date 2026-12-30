@@ -1,8 +1,8 @@
 {
-  "version": "1.4.286",
-  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.286.zip",
-  "sha256": "207722c02c79fafdbdda53fe297fd49b9d410ca86e0e2df34a226de752017792",
-  "exe_sha256": "b28e94857a7c9f86d4a59c034937ce678f3f3c1818adf39e5407af14fb2be570",
-  "bytes": 43956467,
-  "notes": "연결 로그 및 로그 복사 버튼을 추가했습니다. 최근 연결 단계, 오류 분류, 종료 코드와 실행 시간을 확인합니다. 기존 작업자 링크와 QR을 그대로 사용하세요."
+  "version": "1.4.287",
+  "url": "https://raw.githubusercontent.com/swsgood79-beep/Tool/recovery-v2.39.1/recovery/server-builds/AlphaWorkComplete-Recovered-Windows-x64-v1.4.287.zip",
+  "sha256": "7dec0837f2786ebd136b1c92eb5287e1d74a90dc3f32551faa5bdc1d4deb9efa",
+  "exe_sha256": "7955fc2a3cb23f78407090c09dda9770ef9e05ea3211435c38911e46afa70999",
+  "bytes": 43959154,
+  "notes": "Cloudflare HTTP 429 발생 시 연결 요청을 15분, 반복 시 30분과 60분간 중지합니다. 재시작 후에도 대기시간을 표시하고 DNS 지연 중에는 발급된 터널을 유지합니다."
 }
