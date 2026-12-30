@@ -37,8 +37,25 @@ addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!==tar
  if(d.type==='alpha-app-theme-request'){if(!rememberedTheme&&themes.includes(d.value))applyTheme(d.value);frame.contentWindow?.postMessage({type:'alpha-app-theme-apply',board,value:appTheme},target);return}if(d.type==='alpha-app-theme'){applyTheme(d.value);return}if(d.type==='alpha-app-error'){if(direct&&window.alphaDeviceLogin){direct=false;deviceLogin();return}notice(typeof d.text==='string'?d.text:'작업 화면 연결을 확인해 주세요.');return}if(d.type==='alpha-app-leaving'){busy=true;return}if(d.type!=='alpha-app-state'||typeof d.dirty!=='boolean')return;busy=d.dirty;if(d.unavailable===true)connect();currentPath=path(d.path);if(typeof d.release==='string')release=d.release;
  if(!pending&&!signingIn&&!deviceError)update.hidden=true;if(!pending&&waitingWorker)schedule({kind:'worker'});if(pending&&nonce&&d.nonce===nonce){nonce='';if(!busy){apply();return}}if(typeof d.availableRelease==='string'&&release&&d.availableRelease!==release&&!pending)schedule({kind:'server',endpoint:target});if(pending&&!busy&&d.nonce!==nonce)safe();
 });
-async function timed(url,ms=6000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal})}finally{clearTimeout(t)}}
-async function pointer(){let url='https://raw.githubusercontent.com/swsgood79-beep/Tool/main/qr-endpoint.json';try{const r=await timed('https://api.github.com/repos/swsgood79-beep/Tool/commits?path=qr-endpoint.json&per_page=1&t='+Date.now());if(r.ok){const d=await r.json(),sha=Array.isArray(d)&&d[0]?.sha;if(/^[a-f0-9]{40}$/.test(sha||''))url='https://raw.githubusercontent.com/swsgood79-beep/Tool/'+sha+'/qr-endpoint.json'}}catch(_){}const r=await timed(url+'?t='+Date.now());if(!r.ok)throw Error();const d=await r.json();if(d.application!=='wanryotalk'||d.version!==1||d.online!==true)throw Error('offline');return origin(d.endpoint)}
+async function timed(url,ms=6000,headers={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{headers,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal})}finally{clearTimeout(t)}}
+async function pointer(){
+ const stamp=Date.now();
+ const api='https://api.github.com/repos/swsgood79-beep/Tool/contents/qr-endpoint.json?ref=main&t='+stamp;
+ const raw='https://raw.githubusercontent.com/swsgood79-beep/Tool/main/qr-endpoint.json?t='+stamp;
+ let d;
+ try{
+  const r=await timed(api,2500,{'Accept':'application/vnd.github.raw+json'});
+  if(!r.ok)throw Error('api');
+  d=await r.json();
+  if(d?.application!=='wanryotalk'||d.version!==1)throw Error('format');
+ }catch(_){
+  const r=await timed(raw);
+  if(!r.ok)throw Error('pointer');
+  d=await r.json();
+ }
+ if(d?.application!=='wanryotalk'||d.version!==1||d.online!==true)throw Error('offline');
+ return origin(d.endpoint)
+}
 async function connect(force=false){if(checking||document.hidden||target&&force!==true&&Date.now()-lastLookup<10000)return;lastLookup=Date.now();checking=true;try{const endpoint=await pointer();if(!endpoint)throw Error();if(!target)load(endpoint);else if(endpoint!==target&&(!pending||pending.endpoint!==endpoint))schedule({kind:'server',endpoint});}catch(_){if(!target){heading.textContent='회사 PC 연결을 기다리고 있어요';message.textContent='회사 PC와 프로그램의 인터넷 연결을 확인해 주세요.\n15초마다 자동으로 다시 연결합니다.'}else notice('서버 연결을 확인하고 있습니다. 작성 중인 화면은 유지합니다.')}finally{checking=false}}
 document.getElementById('retry').addEventListener('click',()=>connect(true));addEventListener('online',()=>connect(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden){connect();reg?.update().catch(()=>{});if(pending)safe()}});setInterval(()=>{if(!target)connect();if(pending)safe()},15000);
 if('serviceWorker'in navigator&&isSecureContext){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)schedule({kind:'shell'});else hadController=true});navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{reg=r;const ready=()=>{if(r.waiting&&navigator.serviceWorker.controller){waitingWorker=r.waiting;schedule({kind:'worker'})}};ready();r.addEventListener('updatefound',()=>r.installing?.addEventListener('statechange',ready));setInterval(()=>r.update().catch(()=>{}),60000)}).catch(()=>{dispatchEvent(new CustomEvent('alpha-install-error'))})}

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const pointerURL = 'https://raw.githubusercontent.com/swsgood79-beep/Tool/main/qr-endpoint.json';
-  const commitURL = 'https://api.github.com/repos/swsgood79-beep/Tool/commits?path=qr-endpoint.json&per_page=1';
+  const contentsURL = 'https://api.github.com/repos/swsgood79-beep/Tool/contents/qr-endpoint.json?ref=main';
   const key = new URLSearchParams(location.hash.slice(1)).get('k') || '';
   const title = document.getElementById('title');
   const message = document.getElementById('message');
@@ -28,18 +28,19 @@
     try { return await fetch(url, {...options, signal: controller.signal}); }
     finally { clearTimeout(timer); }
   }
-  async function latestPointerURL() {
-    // Branch-name raw responses can remain cached after a reconnect. Prefer
-    // the latest pointer commit and read its immutable content, without tokens.
+  async function currentPointer() {
+    const opts = {cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
+    const stamp = Date.now();
     try {
-      const response = await fetchTimed(`${commitURL}&t=${Date.now().toString(36)}`, {cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'}, 5000);
+      const response = await fetchTimed(contentsURL+'&t='+stamp, {...opts,headers:{Accept:'application/vnd.github.raw+json'}}, 2500);
       if (response.ok) {
-        const commits = await response.json();
-        const sha = Array.isArray(commits) && commits[0]?.sha;
-        if (typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha)) return `https://raw.githubusercontent.com/swsgood79-beep/Tool/${sha}/qr-endpoint.json`;
+        const d = await response.json();
+        if (d?.application === 'wanryotalk' && d.version === 1) return d;
       }
-    } catch (_) { /* Public API rate limits or temporary failure use the existing raw path. */ }
-    return pointerURL;
+    } catch (_) { /* Keep the public raw fallback for network or API limits. */ }
+    const response = await fetchTimed(pointerURL+'?t='+stamp, opts, 6000);
+    if (!response.ok) throw Error('pointer');
+    return response.json();
   }
   async function connect() {
     if (busy) return;
@@ -52,9 +53,7 @@
     title.textContent = '작업장에 연결하고 있어요.';
     message.textContent = '회사 PC의 최신 접속 주소를 확인하고 있습니다.';
     try {
-      const response = await fetchTimed(`${await latestPointerURL()}?t=${Date.now().toString(36)}`, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'}, 10000);
-      if (!response.ok) throw new Error('pointer');
-      const state = await response.json();
+      const state = await currentPointer();
       if (state.application !== 'wanryotalk' || state.version !== 1 || state.online !== true) {
         error('지금은 접수 연결이 꺼져 있어요.', '관리자에게 회사 PC의 인터넷 연결을 시작해 달라고 요청하세요.'); return;
       }
